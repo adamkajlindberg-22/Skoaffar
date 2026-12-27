@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { sidmeta } from "@/lib/meta";
 import { Konto } from "@/verktyg/Konto";
 import css from "@/verktyg/Verktyg.module.css";
@@ -21,7 +21,7 @@ export default async function Kontosidan({ params }: PageProps<"/[locale]/konto"
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
       </Miljo>
-      <div className={`innehall ${css.under}`}><Suspense><Konto /></Suspense></div>
+      <div className={`innehall ${css.under}`}><UrAdressen><Konto /></UrAdressen></div>
     </Texter>
   );
 }

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { klass } from "@/lib/form";
 import { miljoer, type Miljobild, type Miljonamn } from "@/lib/miljoer";
@@ -14,17 +13,18 @@ interface Props {
   smal?: boolean;
   /** Texten överst i fotot i stället för nederst. */
   uppe?: boolean;
+  /** Hämtar fotot före allt annat. Av på 404-sidan, som Next.js skickar med varje sida. */
+  forst?: boolean;
   className?: string;
   children: ReactNode;
 }
 
 /** En fotograferad miljö från kant till kant, med texten på den lugna delen av bilden. */
-export function Miljo({ bild, hel = false, smal = false, uppe = false, className, children }: Props) {
+export function Miljo({ bild, hel = false, smal = false, uppe = false, forst = true, className, children }: Props) {
   const { ljus, fokus: [x, y], mobil, film, fil = bild, engang }: Miljobild = miljoer[bild];
   const src = `/bilder/${fil}.webp`;
-  const still = mobil
-    ? <Konstbild forst bred={{ src, b: 3840, h: 2160 }} hog={{ src: `/bilder/${fil}-mobil.webp`, b: 2160, h: 3840 }} alt="" sizes="max(100vw, 120vh)" hogSizes="100vw" />
-    : <Image src={src} alt="" fill priority sizes="max(100vw, 120vh)" quality={86} />;
+  const hog = mobil ? { src: `/bilder/${fil}-mobil.webp`, b: 2160, h: 3840 } : { src: `/bilder/${fil}-telefon.webp`, b: 2160, h: 2160 };
+  const still = <Konstbild forst={forst} telefon={!mobil} bred={{ src, b: 3840, h: 2160 }} hog={hog} alt="" sizes="max(100vw, 120vh)" hogSizes={mobil ? "100vw" : hel ? "max(100vw, 66vh)" : "max(100vw, 58vh)"} />;
   return (
     <section className={klass(css.miljo, hel && css.hel, smal && css.smal, uppe && css.uppe, className)} data-miljo={ljus} style={{ "--fokus": `${x}% ${y}%` } as CSSProperties}>
       <div className={css.bild}>{film ? <Slinga namn={film} mobil={mobil} engang={engang} bild={still} /> : still}</div>

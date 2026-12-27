@@ -53,7 +53,7 @@ export const en: Innehall = {
       ],
     },
     om: {
-      titel: "About us", beskrivning: "Why Kardua exists, how we work out the fit and what is made with AI.", rubrik: "We started from the ground up.", ingress: "About one in three shoes bought online is sent back. Mostly because it did not fit. We wanted to do something about that.",
+      titel: "About us", beskrivning: "Why Kardua exists, how we work out the fit and what is made with AI.", rubrik: "We started from the ground up.", ingress: "Between 22 and 37 per cent of shoes bought online are sent back, depending on the study. Mostly because they did not fit. We wanted to do something about that.",
       delar: [
         { id: "ide", rubrik: "The idea", stycken: ["You measure your feet once. Then every shoe shows how much room is left in front of the toe, in millimetres, before it is in your cart.", "We have no warehouse of our own. The shoes are sent straight from shoemakers and suppliers in Europe. But you buy from us, and we are the ones who answer if something goes wrong."] },
         { id: "rakning", rubrik: "How we calculate", stycken: ["A European shoe size is two thirds of a centimetre. So size 42 is 280 millimetres inside, on paper. In reality it differs between shoes, so we want the inside length from whoever makes the shoe, or measure a pair ourselves.", "Then we subtract your longest foot. A sneaker wants 10 to 15 millimetres to spare, a ballet flat 4 to 9. If the measurement is missing we say so, instead of guessing."] },

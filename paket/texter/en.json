@@ -99,7 +99,8 @@
     "slut": "{storlek}, sold out",
     "last_smal": "Narrow last",
     "last_normal": "Regular last",
-    "last_bred": "Wide last"
+    "last_bred": "Wide last",
+    "last_saknas": "Last not stated"
   },
   "start": {
     "hero": {
@@ -181,7 +182,8 @@
     "textil": "Textile",
     "gummi": "Natural rubber",
     "vaxad_bomull": "Waxed cotton",
-    "annat": "Other material"
+    "annat": "Other material",
+    "saknas": "Not stated"
   },
   "farg": {
     "konjak": "Cognac",
@@ -189,7 +191,8 @@
     "svart": "Black",
     "marin": "Navy",
     "brun": "Dark brown",
-    "vinrod": "Wine red"
+    "vinrod": "Wine red",
+    "saknas": "Colour not stated"
   },
   "kategori": {
     "sneakers": "Sneakers",

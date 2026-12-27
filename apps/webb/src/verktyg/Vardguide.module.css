@@ -1,5 +1,5 @@
 .val { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 5vw, 96px); scroll-margin-top: 110px; }
 .steg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 72px); margin-top: 8px; }
 .steg li { display: grid; gap: 14px; align-content: start; padding-top: 18px; border-top: 2px solid var(--text); }
-.nr { font-size: clamp(44px, 4.4vw, 76px); font-stretch: 125%; font-weight: 640; line-height: 1; }
-@media (max-width: 759.98px) { .steg { grid-template-columns: minmax(0, 1fr); } .steg li { grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; } }
+.nr { font-size: clamp(2.75rem, 4.4vw, 4.75rem); font-stretch: 125%; font-weight: 640; line-height: 1; }
+@media (max-width: 47.49875em) { .steg { grid-template-columns: minmax(0, 1fr); } .steg li { grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; } }

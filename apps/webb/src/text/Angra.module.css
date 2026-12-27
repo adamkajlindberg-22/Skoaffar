@@ -9,6 +9,6 @@
 .orsaker legend { margin-bottom: 16px; font-weight: 600; float: left; }
 .orsaker legend + * { clear: both; }
 .val { display: flex; flex-wrap: wrap; gap: 8px; }
-.val button { min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 16px; font-stretch: 103%; font-weight: 500; }
+.val button { min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 1rem; font-stretch: 103%; font-weight: 500; }
 .val button:hover { border-color: var(--text); }
-@media (max-width: 499px) { .kvitto { grid-template-columns: minmax(0, 1fr); gap: 0; } .kvitto dd { margin-bottom: 12px; } }
+@media (max-width: 31.1875em) { .kvitto { grid-template-columns: minmax(0, 1fr); gap: 0; } .kvitto dd { margin-bottom: 12px; } }

@@ -89,7 +89,7 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
     >
       <div className={css.dag} data-start="">{dag}</div>
       <div className={css.rontgen} data-slut="">{rontgen}</div>
-      <div className={css.ring} aria-hidden="true" />
+      <div className={css.bana} aria-hidden="true"><div className={css.ring} /></div>
       {children}
     </div>
   );

@@ -23,7 +23,7 @@ export function Storlekar({ sko, eu, valj, etikett, ref }: Props) {
   const sprak = useLocale();
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   return (
-    <div ref={ref} className={css.storlekar} role="radiogroup" aria-labelledby={etikett} onKeyDown={piltangent} style={{ fontStretch: `${sifferbredd(sko.last)}%` }}>
+    <div ref={ref} className={css.storlekar} role="radiogroup" aria-labelledby={etikett} onKeyDown={piltangent} style={{ fontStretch: `${sifferbredd(sko.last ?? "normal")}%` }}>
       {sko.storlekar.map((s, i) => (
         <button key={s.eu} type="button" role="radio" aria-checked={s.eu === eu} tabIndex={s.eu === eu || (eu === null && i === 0) ? 0 : -1} data-slut={!s.iLager || undefined} aria-label={s.iLager ? skriv(s.eu) : t("slut", { storlek: skriv(s.eu) })} onClick={() => valj(s.eu)}>
           {skriv(s.eu)}

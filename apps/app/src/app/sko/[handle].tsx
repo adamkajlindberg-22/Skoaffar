@@ -110,7 +110,7 @@ function Skon({ sko }: { sko: Sko }) {
         <View style={{ gap: 4 }}>
           <View style={stil.namn}>
             <Text sort="stark" accessibilityRole="header">{t("passning.storlek")}</Text>
-            <Text sort="liten" farg="tyst">{t(`passning.last_${sko.last}`)}</Text>
+            <Text sort="liten" farg="tyst">{t(`passning.last_${sko.last ?? "saknas"}`)}</Text>
           </View>
           <Storlekar sko={sko} eu={eu} sitter={forslag?.passning === "sitter" ? forslag.storlek.eu : null} valj={(n) => { valj(n); sattKlar(false); }} />
         </View>
@@ -130,7 +130,7 @@ function Skon({ sko }: { sko: Sko }) {
         <Text>{sko.beskrivning[sprak]}</Text>
         <Fakta sko={sko} />
         <Text sort="liten" farg="tyst">
-          {sko.exempel ? t("app.sko.exempel") : `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ${t("korg.oppetKop")}`}
+          {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}
         </Text>
         {fel && <Text farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
       </View>
@@ -154,14 +154,14 @@ function Panel({ children }: { children: React.ReactNode }) {
 }
 
 function Fakta({ sko }: { sko: Sko }) {
-  const m = (k: string) => tfri(`material.${k}`);
+  const m = (k: string | null) => tfri(`material.${k ?? "saknas"}`);
   return (
     <Uppgifter
       rader={[
         [t("produkt.gjordFor"), versal(rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].map((s) => s.toLowerCase())))],
         [t("produkt.ovandel"), m(sko.material.ovandel)],
         [t("jamfor.sula"), m(sko.material.yttersula)],
-        [t("jamfor.klack"), t("gemensamt.mm", { tal: sko.klackMm })],
+        [t("jamfor.klack"), sko.klackMm === null ? t("jamfor.saknas") : t("gemensamt.mm", { tal: sko.klackMm })],
       ]}
     />
   );

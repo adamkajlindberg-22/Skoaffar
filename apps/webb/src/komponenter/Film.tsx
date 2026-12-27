@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { klass } from "@/lib/form";
+import { narLaddad } from "@/lib/laddad";
 import css from "./Film.module.css";
 import { skapaFilmduk } from "./filmgl";
 
@@ -33,6 +34,8 @@ interface Props {
 }
 
 const nr = (i: number) => String(i + 1).padStart(3, "0");
+/** På en platta på höjden sänks bilden så här stor del av det som beskärs. */
+const SANK = 0.4;
 /** Fler punkter än en 4K-skärm har ritas aldrig. */
 const MEST = 3840 * 2160;
 
@@ -92,6 +95,8 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
         bild.close();
       } catch { /* Utan stillbild visas bildrutan som den är. */ }
     };
+    const platta = matchMedia("(max-aspect-ratio: 1/1) and (min-width: 40.0625em)");
+    let hojd = 0.5;
     const nyDetalj = { da: () => void laggDetalj("da"), dz: () => void laggDetalj("dz") };
 
     const avkoda = async (i: number) => {
@@ -131,7 +136,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       const s = Math.max(c.width / b, c.height / h);
       const ub = c.width / (b * s);
       const uh = c.height / (h * s);
-      gl.rita(mellan, [ub, uh, (1 - ub) / 2, nere ? 1 - uh : (1 - uh) / 2]);
+      gl.rita(mellan, [ub, uh, (1 - ub) / 2, (1 - uh) * hojd]);
       smutsig = false;
       el.dataset.film = "";
     };
@@ -210,6 +215,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
         format = nytt;
         if (nara) { nollstall(); void hamta(); }
       }
+      hojd = nere ? (platta.matches ? 1 - SANK : 1) : 0.5;
       mat();
       begar();
     };
@@ -235,7 +241,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       if ("requestIdleCallback" in window) requestIdleCallback(kor, { timeout: 1500 });
       else setTimeout(kor, 300);
     }, { rootMargin: "120% 0px" });
-    io.observe(el);
+    const avbrytVantan = narLaddad(() => io.observe(el));
     addEventListener("scroll", skroll, { passive: true });
     mat();
 
@@ -246,6 +252,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       bilder.da?.removeEventListener("load", nyDetalj.da);
       bilder.dz?.removeEventListener("load", nyDetalj.dz);
       ro.disconnect();
+      avbrytVantan();
       io.disconnect();
       cancelAnimationFrame(id);
       avbryt.abort();

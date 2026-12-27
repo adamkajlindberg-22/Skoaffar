@@ -2,7 +2,7 @@
 
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Ruta } from "@/komponenter/Ruta";
@@ -18,7 +18,7 @@ const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | 
 export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: string; rubrik?: string }) {
   const t = useTranslations();
   const sprak = useLocale();
-  const params = useSearchParams();
+  const params = useAdress();
   const pass = useFotpass();
   const [panel, sattPanel] = useState(false);
   const filter = useMemo(() => lasFilter(new URLSearchParams(params.toString())), [params]);

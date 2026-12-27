@@ -3,7 +3,7 @@
 import { behover, type Vard } from "@kardua/passform";
 import type { Materialnyckel, Vardvara } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useState } from "react";
 import { Vardval } from "@/butik/Under";
 import { somPar } from "@/lib/hylla";
@@ -24,7 +24,7 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
   const t = useTranslations("skovard");
   const m = useTranslations("material");
   const h = useTranslations("hyllan");
-  const onskad = useSearchParams().get("gor");
+  const onskad = useAdress().get("gor");
   const klient = useArKlient();
   const { hylla } = useKund();
   const [material, sattMaterial] = useState<Material>(onskad === "borste" ? "mocka" : "lader");

@@ -7,11 +7,11 @@ export type Smakord = "laga" | "hoga" | "ljusa" | "morka" | "bruna" | "smala" | 
 export interface Smak { ord: Smakord[]; helst: Kategori | null }
 
 const drag: [Smakord, (s: Sko) => boolean][] = [
-  ["laga", (s) => s.typ !== "kanga" && s.klackMm <= 30],
-  ["hoga", (s) => s.typ === "kanga" || s.klackMm > 50],
+  ["laga", (s) => s.typ !== "kanga" && s.klackMm !== null && s.klackMm <= 30],
+  ["hoga", (s) => s.typ === "kanga" || (s.klackMm ?? 0) > 50],
   ["ljusa", (s) => s.farg === "vit"],
-  ["morka", (s) => ["svart", "marin", "vinrod"].includes(s.farg)],
-  ["bruna", (s) => ["konjak", "brun"].includes(s.farg)],
+  ["morka", (s) => ["svart", "marin", "vinrod"].includes(s.farg ?? "")],
+  ["bruna", (s) => ["konjak", "brun"].includes(s.farg ?? "")],
   ["smala", (s) => s.last === "smal"],
   ["breda", (s) => s.last === "bred"],
   ["snorlosa", (s) => s.material.snoren === null],

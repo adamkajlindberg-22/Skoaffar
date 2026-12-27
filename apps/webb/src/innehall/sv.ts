@@ -53,7 +53,7 @@ export const sv: Innehall = {
       ],
     },
     om: {
-      titel: "Om oss", beskrivning: "Varför Kardua finns, hur vi räknar ut passformen och vad som är gjort med AI.", rubrik: "Vi började nerifrån.", ingress: "Ungefär var tredje sko som köps på nätet skickas tillbaka. Oftast för att den inte satt. Det ville vi göra något åt.",
+      titel: "Om oss", beskrivning: "Varför Kardua finns, hur vi räknar ut passformen och vad som är gjort med AI.", rubrik: "Vi började nerifrån.", ingress: "Mellan 22 och 37 procent av skorna som köps på nätet skickas tillbaka, beroende på undersökning. Oftast för att de inte satt. Det ville vi göra något åt.",
       delar: [
         { id: "ide", rubrik: "Idén", stycken: ["Du mäter fötterna en gång. Sedan visar varje sko hur mycket plats som är kvar framför tån, i millimeter, innan den ligger i varukorgen.", "Vi har inget eget lager. Skorna skickas direkt från skomakare och leverantörer i Europa. Men du köper av oss, och det är vi som svarar om något blir fel."] },
         { id: "rakning", rubrik: "Så räknar vi", stycken: ["En skostorlek är två tredjedels centimeter. Storlek 42 är därför 280 millimeter inuti, på pappret. I verkligheten skiljer det mellan skor, så vi vill ha innermåttet från den som gör skon, eller mäta ett par själva.", "Sedan drar vi av din längsta fot. En sneaker vill ha 10 till 15 millimeter över, en ballerina 4 till 9. Saknas måttet skriver vi det, i stället för att gissa."] },

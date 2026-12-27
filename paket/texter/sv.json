@@ -99,7 +99,8 @@
     "slut": "{storlek}, slut",
     "last_smal": "Smal läst",
     "last_normal": "Normal läst",
-    "last_bred": "Bred läst"
+    "last_bred": "Bred läst",
+    "last_saknas": "Läst saknas"
   },
   "start": {
     "hero": {
@@ -181,7 +182,8 @@
     "textil": "Textil",
     "gummi": "Naturgummi",
     "vaxad_bomull": "Vaxad bomull",
-    "annat": "Annat material"
+    "annat": "Annat material",
+    "saknas": "Uppgift saknas"
   },
   "farg": {
     "konjak": "Konjak",
@@ -189,7 +191,8 @@
     "svart": "Svart",
     "marin": "Marinblå",
     "brun": "Mörkbrun",
-    "vinrod": "Vinröd"
+    "vinrod": "Vinröd",
+    "saknas": "Färg saknas"
   },
   "kategori": {
     "sneakers": "Sneakers",

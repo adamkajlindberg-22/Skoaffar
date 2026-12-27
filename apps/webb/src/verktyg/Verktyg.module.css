@@ -8,23 +8,23 @@
 .hog > * { width: 100%; }
 .hog > :is(.knapp-bredd, a) { width: auto; }
 .rad { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-.steg { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; color: var(--text-tyst); }
-.siffra { font-size: clamp(56px, 7vw, 128px); font-stretch: 125%; font-weight: 640; line-height: 1; letter-spacing: -.012em; }
+.steg { display: flex; justify-content: space-between; gap: 16px; font-size: 1rem; color: var(--text-tyst); }
+.siffra { font-size: clamp(3.5rem, 7vw, 8rem); font-stretch: 125%; font-weight: 640; line-height: 1; letter-spacing: -.012em; }
 .siffra small { font-size: .32em; font-stretch: 105%; font-weight: 560; letter-spacing: 0; }
 .mork { padding: clamp(20px, 3vw, 48px); }
 .kant { margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); }
 .tabell { width: 100%; border-collapse: collapse; }
 .tabell :is(th, td) { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--kant); text-align: left; vertical-align: baseline; font-weight: 430; }
 .tabell th { font-stretch: 105%; font-weight: 560; }
-.tabell thead th { font-size: 16px; }
+.tabell thead th { font-size: 1rem; }
 .tabell tr > :last-child { padding-right: 0; }
 .lista { display: grid; }
 .lista > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid var(--kant); }
 .val { display: flex; flex-wrap: wrap; gap: 8px; }
-.val button { min-height: 44px; min-width: 52px; padding: 8px 16px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 16px; font-stretch: 103%; font-weight: 500; }
+.val button { min-height: 44px; min-width: 52px; padding: 8px 16px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 1rem; font-stretch: 103%; font-weight: 500; }
 .val button:hover { border-color: var(--text); }
 .val button:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--text); border-color: var(--text); color: var(--botten); }
-@media (max-width: 899px) {
+@media (max-width: 56.1875em) {
   .tva { grid-template-columns: minmax(0, 1fr); }
   .sida { padding-top: calc(80px + env(safe-area-inset-top)); }
   .tva > .mork { margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); }

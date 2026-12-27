@@ -2,7 +2,7 @@
 
 import type { Skal, Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
@@ -17,7 +17,7 @@ interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; 
 /** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
 export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) {
   const t = useTranslations("fraga");
-  const start = useSearchParams().get("q");
+  const start = useAdress().get("q");
   const [turer, sattTurer] = useState<Tur[]>([]);
   const [arbetar, sattArbetar] = useState(false);
   const sista = useRef<HTMLElement>(null);

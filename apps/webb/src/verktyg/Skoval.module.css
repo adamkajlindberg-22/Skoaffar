@@ -1,6 +1,6 @@
 .rad { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--sida) * -1); padding: 6px var(--sida) 10px; scroll-padding-inline: var(--sida); }
 .rad::-webkit-scrollbar { display: none; }
-.rad button { flex: none; display: grid; gap: 8px; text-align: left; font-size: 16px; font-stretch: 105%; font-weight: 540; line-height: 1.2; color: var(--text-tyst); }
+.rad button { flex: none; display: grid; gap: 8px; text-align: left; font-size: 1rem; font-stretch: 105%; font-weight: 540; line-height: 1.2; color: var(--text-tyst); }
 .bild { position: relative; display: block; width: clamp(84px, 8vw, 120px); aspect-ratio: 1; overflow: hidden; background: var(--yta); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color var(--rorelse-knapp) ease-out; }
 .bild img { object-fit: cover; }
 .rad button:hover { color: var(--text); }

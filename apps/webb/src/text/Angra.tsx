@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
@@ -14,7 +14,7 @@ interface Klart { ordernummer: string; epost: string; id: string | null; kvitto:
 export function Angra() {
   const t = useTranslations("angra");
   const sprak = useLocale();
-  const p = useSearchParams();
+  const p = useAdress();
   const [skickar, sattSkickar] = useState(false);
   const [fel, sattFel] = useState<{ sort: string; mejl: string | null } | null>(null);
   const [saknas, sattSaknas] = useState<{ ordernummer?: true; epost?: true }>({});

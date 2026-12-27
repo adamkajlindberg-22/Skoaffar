@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { klass } from "@/lib/form";
+import { narLaddad } from "@/lib/laddad";
 import css from "./Slinga.module.css";
 
 interface Props {
@@ -56,10 +57,9 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     if (!el) return;
     const spar = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || spar) return;
-    sattKan(true);
     const o = new IntersectionObserver(([e]) => sattSyns(!!e?.isIntersecting), { rootMargin: "25% 0px" });
-    o.observe(el);
-    return () => o.disconnect();
+    const avbryt = narLaddad(() => { sattKan(true); o.observe(el); });
+    return () => { avbryt(); o.disconnect(); };
   }, []);
 
   useEffect(() => {

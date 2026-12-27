@@ -7,7 +7,6 @@ export const miljoer = {
   "kat-ballerinor": { ljus: "mork", fokus: [68, 64], film: "kat-ballerinor" },
   fotpass: { ljus: "mork", fokus: [62, 40] },
   studio: { ljus: "ljus", fokus: [50, 70], film: "studio" },
-  svep: { ljus: "mork", fokus: [68, 50] },
   paket: { ljus: "ljus", fokus: [60, 60] },
   tack: { ljus: "ljus", fokus: [60, 60], fil: "paket", film: "paket", engang: true },
   skovard: { ljus: "mork", fokus: [60, 60], mobil: true, film: "skovard" },

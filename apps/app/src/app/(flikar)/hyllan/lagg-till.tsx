@@ -49,7 +49,7 @@ function UrButiken() {
   const b = enspalt ? width - 2 * SIDA : (width - 2 * SIDA - 12) / 2;
   if (vald) {
     const spara = () => {
-      laggPaHyllan({ namn: vald.namn, handle: vald.handle, eu, pris: vald.pris.belopp, material: vald.material.ovandel, vader: [...vald.vader] });
+      laggPaHyllan({ namn: vald.namn, handle: vald.handle, eu, pris: vald.pris.belopp, material: vald.material.ovandel ?? "annat", vader: [...vald.vader] });
       kannKlart();
       router.back();
     };

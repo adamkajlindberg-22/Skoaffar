@@ -5,7 +5,7 @@
 .text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px clamp(48px, 8vw, 160px); }
 .text:has(.lista) { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); align-items: start; }
 .lista { position: sticky; top: 112px; }
-.lista a { display: block; padding: 9px 0; color: var(--text); font-size: 17px; line-height: 1.35; text-decoration: none; }
+.lista a { display: block; padding: 9px 0; color: var(--text); font-size: 1.0625rem; line-height: 1.35; text-decoration: none; }
 .lista a:hover { text-decoration: underline; }
 .delar { display: grid; gap: clamp(36px, 4vw, 64px); max-width: 42rem; }
 .delar > section { display: grid; gap: 14px; scroll-margin-top: 112px; }
@@ -19,7 +19,7 @@
 .bolag dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 24px; }
 .bolag :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
 .text:has(.lista) ~ .bolag { margin-left: calc(min(280px, 24vw) + clamp(48px, 8vw, 160px)); }
-@media (max-width: 899px) {
+@media (max-width: 56.1875em) {
   .sida { padding-top: calc(96px + env(safe-area-inset-top)); }
   .text:has(.lista) { grid-template-columns: minmax(0, 1fr); }
   .lista { position: static; padding-block: 8px; border-block: 1px solid var(--kant); }
@@ -38,14 +38,14 @@
 .guide:hover img { transform: scale(1.025); }
 .guide:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .vidare { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
-@media (max-width: 899px) {
+@media (max-width: 56.1875em) {
   .guide { grid-column: 1 / -1; }
   .guide .bild, .guide:nth-child(1):not([data-par]) .bild { aspect-ratio: 4 / 3; margin-inline: calc(var(--sida) * -1); }
 }
 /* Frågor och svar */
 .fragor { max-width: 50rem; border-top: 1px solid var(--kant); }
 .fragor details { border-bottom: 1px solid var(--kant); }
-.fragor summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 64px; padding: 14px 0; cursor: pointer; list-style: none; font-size: clamp(19px, 1.5vw, 23px); font-stretch: 106%; font-weight: 560; line-height: 1.3; }
+.fragor summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 64px; padding: 14px 0; cursor: pointer; list-style: none; font-size: clamp(1.1875rem, 1.5vw, 1.4375rem); font-stretch: 106%; font-weight: 560; line-height: 1.3; }
 .fragor summary::-webkit-details-marker { display: none; }
 .fragor summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: transform var(--rorelse-knapp) ease-out; }
 .fragor [open] summary::after { background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; }

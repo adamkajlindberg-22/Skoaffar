@@ -3,7 +3,7 @@
 import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
@@ -29,7 +29,7 @@ const kandaFel = new Set<string>(["prova", "manad", "dag", "tak", "barn", "naken
 /** Studion. Kundens eget foto, med en av våra skor på. children är fotot av papperet man ställer sig framför. Kundens foto lämnar webbläsaren först när man trycker på knappen. */
 export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" | "bilder" | "kategori">[]; children: ReactNode }) {
   const t = useTranslations("studion");
-  const fraga = useSearchParams();
+  const fraga = useAdress();
   const start = fraga.get("sko");
   const [info, sattInfo] = useState<Lagesinfo | null>(null);
   const [lage, sattLage] = useState<Lage>("prova");

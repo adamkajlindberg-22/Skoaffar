@@ -74,7 +74,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
             <p className="liten tyst">{p(storlek.matt?.kalla === "uppmatt" ? "uppmatt" : storlek.matt?.kalla === "tabell" ? "tabell" : storlek.matt ? "leverantor" : "raknad")}. {!pass && p("exempelfot")}</p>
           </div>
           <div>
-            <p id="rstorlek" className="stark">{p("storlek")} <span className="liten tyst">{p(`last_${sko.last}`)}</span></p>
+            <p id="rstorlek" className="stark">{p("storlek")} <span className="liten tyst">{p(`last_${sko.last ?? "saknas"}`)}</span></p>
             <Storlekar sko={sko} eu={eu} valj={valj} etikett="rstorlek" />
           </div>
           <div className={css.rad}>

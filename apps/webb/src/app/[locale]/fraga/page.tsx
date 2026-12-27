@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
-import { Suspense } from "react";
 import { Slinga } from "@/komponenter/Slinga";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 import { Fraga } from "@/verktyg/Fraga";
@@ -21,11 +21,11 @@ export default async function Fragesidan({ params }: PageProps<"/[locale]/fraga"
   const skor = await allaSkor(locale);
   return (
     <Texter namn={["fraga", "underlag", "vader", "farg"]}>
-      <Suspense>
+      <UrAdressen>
         <Fraga skor={skor}>
           <Slinga namn="disk" engang bild={<Image src="/bilder/disk.webp" alt="" fill priority sizes="max(100vw, 178vh)" quality={86} />} />
         </Fraga>
-      </Suspense>
+      </UrAdressen>
     </Texter>
   );
 }

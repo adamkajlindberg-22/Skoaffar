@@ -50,7 +50,7 @@ export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) 
         style={[stil.ruta, { width: b, height: h }]}
       >
         <Ogla synlig={vald} bredd={b} hojd={h} />
-        <Text maxFontSizeMultiplier={1.8} style={[stil.siffra, { fontFamily: snitt[sifferbredd(sko.last)] }, !s.iLager && { color: ljus.tyst, textDecorationLine: "line-through" }]}>{siffra}</Text>
+        <Text maxFontSizeMultiplier={1.8} style={[stil.siffra, { fontFamily: snitt[sifferbredd(sko.last ?? "normal")] }, !s.iLager && { color: ljus.tyst, textDecorationLine: "line-through" }]}>{siffra}</Text>
       </Tryck>
     );
   });

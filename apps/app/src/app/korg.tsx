@@ -54,7 +54,7 @@ function Rad({ rad, exempel, jobbar }: { rad: Korgrad; exempel: boolean; jobbar:
           <Text sort="stark">{visaPris({ ...rad.pris, belopp: rad.pris.belopp * rad.antal })}</Text>
         </View>
         <Text sort="liten" farg="tyst">{rad.eu !== null ? t("app.korg.storlek", { storlek: skrivTal(rad.eu) }) : rad.detalj[sprak]}</Text>
-        {!exempel && <Text sort="liten" farg="tyst">{t("korg.hosDig", { dag: visaDag(leveransdag(rad.leveransdagar[1])) })}</Text>}
+        {!exempel && rad.leveransdagar && <Text sort="liten" farg="tyst">{t("korg.hosDig", { dag: visaDag(leveransdag(rad.leveransdagar[1])) })}</Text>}
         <View style={stil.andra}>
           <View style={stil.antal}>
             <Stegknapp tecken="−" etikett={t("korg.farre", { namn: rad.namn })} av={jobbar || rad.antal <= 1} onPress={() => void andraAntal(rad.id, rad.antal - 1)} />

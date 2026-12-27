@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
-import { Suspense } from "react";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 import { Studio } from "@/verktyg/Studio";
@@ -35,7 +35,7 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
         <p className="ingress">{t("ingress")}</p>
       </Miljo>
       <div className={`innehall ${css.under}`}>
-        <Suspense><Studio skor={skor.map(({ handle, namn, bilder, kategori }) => ({ handle, namn, bilder, kategori }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></Suspense>
+        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori }) => ({ handle, namn, bilder, kategori }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
       </div>
       <section className={`innehall ${css.under}`} aria-labelledby="platser">
         <div className={css.topp}>

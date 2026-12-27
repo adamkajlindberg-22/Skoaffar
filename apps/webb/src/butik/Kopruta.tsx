@@ -70,13 +70,13 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       {farger.length > 1 && (
         <nav className={css.farger} aria-label={t("produkt.farger")}>
           {farger.map((f) => (
-            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle } }} aria-current={f.vald ? "page" : undefined} aria-label={`${f.namn}, ${t(`farg.${f.farg}`)}`} title={t(`farg.${f.farg}`)} data-farg={f.farg} />
+            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle } }} aria-current={f.vald ? "page" : undefined} aria-label={`${f.namn}, ${t(`farg.${f.farg ?? "saknas"}`)}`} title={t(`farg.${f.farg ?? "saknas"}`)} data-farg={f.farg} />
           ))}
         </nav>
       )}
 
       <div>
-        <div className={css.storleksrad}><h2 id="storlek">{t("passning.storlek")}</h2><span className="liten tyst">{t(`passning.last_${sko.last}`)}</span></div>
+        <div className={css.storleksrad}><h2 id="storlek">{t("passning.storlek")}</h2><span className="liten tyst">{t(`passning.last_${sko.last ?? "saknas"}`)}</span></div>
         <Storlekar ref={lista} sko={sko} eu={eu} valj={(n) => { valj(n); sattSaknar(false); sattKlar(false); }} etikett="storlek" />
       </div>
 
@@ -97,7 +97,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       <div className={css.handla}>
         <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || jobbar} onClick={lagg}>{klar ? t("produkt.iKorgen") : koptext}</button>
         {saknar && <p className="fel" role="alert">{t("produkt.valjForst")}</p>}
-        <p>{sko.leveransdagar[1] > 0 && klient && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>
+        <p>{sko.leveransdagar && klient && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>
       </div>
 
       <div className={css.fast} data-syns={!knappSyns || undefined} aria-hidden={knappSyns}>

@@ -4,4 +4,4 @@
 .far { display: grid; gap: 0; }
 .far li { padding: 14px 0; border-top: 1px solid var(--kant); }
 .sakert { display: grid; gap: 12px; padding: 20px; background: var(--skugga); }
-@media (max-width: 899px) { .konto { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 56.1875em) { .konto { grid-template-columns: minmax(0, 1fr); } }

@@ -23,14 +23,26 @@
   .lamptext { left: 56%; right: var(--sida); min-width: 0; top: calc(88px + env(safe-area-inset-top)); }
   .mitt, .slut { color: var(--kalk); right: var(--sida); bottom: auto; top: 67%; max-width: 9em; }
   .text { left: var(--sida); right: var(--sida); bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .text h1 { font-size: clamp(38px, 11.6vw, 104px); }
+  .text h1 { font-size: clamp(2.375rem, 11.6vw, 6.5rem); }
   .rad { margin-top: 10px; }
   .knappar { width: 100%; display: grid; grid-template-columns: 1.25fr 1fr; }
   .knappar :global(.knapp) { padding-inline: 12px; }
 }
+/* Platta på höjden: fotot sänks, så att skon kommer närmare rubriken och lampan går fri från texten. Samma tal som SANK i Film.tsx. */
+@media (max-aspect-ratio: 1/1) and (min-width: 40.0625em) {
+  .lampa { bottom: calc((200vw - 100vh) * -.4); bottom: calc((200vw - 100svh) * -.4); }
+}
+/* Kunden har valt dubbelt så stor text. Här är texten redan stor, så den får växa med skärmen och inte över skon. */
+@media (max-aspect-ratio: 1/1) and (max-width: 17em) {
+  .lamptext { left: var(--sida); gap: 6px; font-size: min(1em, 5.4vw); }
+  .lamptext button { font-size: inherit; }
+  .text h1 { font-size: 11.6vw; }
+  .rad p { font-size: min(var(--t-ingress), 5.8vw); }
+  .knappar :global(.knapp) { font-size: min(1rem, 5vw); }
+}
 /* Låga fönster, som en telefon på bredden. */
-@media (max-height: 520px) and (min-width: 560px) {
-  .text h1 { font-size: 44px; }
+@media (max-height: 520px) and (min-width: 35em) {
+  .text h1 { font-size: 2.75rem; }
   .lamptext { top: 84px; }
 }
 @media (prefers-reduced-motion: reduce) {

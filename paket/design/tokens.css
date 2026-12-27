@@ -27,13 +27,14 @@
   --feltext: var(--fel);
 
   --typsnitt: var(--mona, "Mona Sans"), "Helvetica Neue", Arial, sans-serif;
-  --t-hero: clamp(46px, 1.55rem + 4.1vw, 104px);
-  --t-rubrik: clamp(34px, 1.5rem + 2.25vw, 68px);
-  --t-mellan: clamp(24px, 1.2rem + 0.72vw, 34px);
-  --t-ingress: clamp(18px, 1.05rem + 0.22vw, 22px);
-  --t-brod: clamp(17px, 1.03rem + 0.1vw, 19px);
-  --t-knapp: 16px;
-  --t-liten: 14px;
+  /* Taket i vw håller långa ord på skärmen när kunden har valt stor text. */
+  --t-hero: min(clamp(2.875rem, 1.55rem + 4.1vw, 6.5rem), 14.5vw);
+  --t-rubrik: min(clamp(2.125rem, 1.5rem + 2.25vw, 4.25rem), 12vw);
+  --t-mellan: clamp(1.5rem, 1.2rem + 0.72vw, 2.125rem);
+  --t-ingress: clamp(1.125rem, 1.05rem + 0.22vw, 1.375rem);
+  --t-brod: clamp(1.0625rem, 1.03rem + 0.1vw, 1.1875rem);
+  --t-knapp: 1rem;
+  --t-liten: 0.875rem;
 
   --sida: clamp(20px, 4.45vw, 112px);
   --bredd: 1312px;
@@ -49,7 +50,7 @@
   --rorelse-snore: 700ms;
 }
 
-@media (min-width: 1920px) { :root { --bredd: 1640px; } }
+@media (min-width: 120em) { :root { --bredd: 1640px; } }
 
 /* Ingen egen mörk version. Den som har mörkt läge får skuggan som botten i stället för kalken. */
 @media (prefers-color-scheme: dark) { :root { --botten: var(--skugga); --yta: #CDD3E1; --kant: #A3ACC3; --dis: #3E4764; } }

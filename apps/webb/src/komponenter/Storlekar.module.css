@@ -1,5 +1,5 @@
-.storlekar { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 4px 2px; margin-inline: var(--ut, -14px); }
-.storlekar button { position: relative; height: 62px; font-size: 29px; font-weight: 440; line-height: 1; font-stretch: inherit; }
+.storlekar { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.125rem, 1fr)); gap: 4px 2px; margin-inline: var(--ut, -14px); }
+.storlekar button { position: relative; height: 3.875rem; min-width: 0; font-size: 1.8125rem; font-weight: 440; line-height: 1; font-stretch: inherit; }
 .storlekar button:hover { color: var(--lank); }
 .storlekar button[aria-checked="true"] { font-weight: 640; }
 .storlekar button[data-slut] { color: var(--ram); text-decoration: line-through; text-decoration-thickness: 2px; }

@@ -14,7 +14,7 @@ export const formFor = (sko: Pick<Sko, "typ">): Hyllform => (sko.typ === "kanga"
 
 /** En sko ur butiken, så som den ställs på hyllan. */
 export const franButik = (sko: Sko): Pick<Hyllsko, "handle" | "namn" | "bild" | "form" | "pris" | "material" | "vader" | "underlag"> => ({
-  handle: sko.handle, namn: sko.namn, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? formFor(sko) : null, pris: sko.pris.belopp, material: sko.material.ovandel, vader: [...sko.vader], underlag: [...sko.underlag],
+  handle: sko.handle, namn: sko.namn, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? formFor(sko) : null, pris: sko.pris.belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
 });
 
 /** Vad hyllan visar innan man har ställt dit något eget. Talen är exempel. */

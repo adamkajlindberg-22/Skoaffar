@@ -47,7 +47,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
             <div className={css.om}>
               <p className="stark">{r.namn}{r.eu && `, ${String(r.eu).replace(".", ",")}`}</p>
               <p className="liten tyst">{r.detalj[sprak]}</p>
-              {r.leveransdagar[1] > 0 && <p className="liten">{t("hosDig", { dag: visaDag(leveransdag(r.leveransdagar[1]), sprak) })}</p>}
+              {r.leveransdagar && <p className="liten">{t("hosDig", { dag: visaDag(leveransdag(r.leveransdagar[1]), sprak) })}</p>}
               <div className={css.antal}>
                 <button type="button" onClick={() => andraAntal(r.id, r.antal - 1)} disabled={jobbar} aria-label={r.antal > 1 ? t("farre", { namn: r.namn }) : t("taBort", { namn: r.namn })}>−</button>
                 <span aria-live="polite">{r.antal}</span>

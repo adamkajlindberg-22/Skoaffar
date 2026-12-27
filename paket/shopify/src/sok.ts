@@ -24,7 +24,7 @@ export type Skal =
   | { typ: "farg"; varde: Fargnyckel }
   | { typ: "underlag"; varde: Underlag }
   | { typ: "vader"; varde: Vader }
-  | { typ: "last"; varde: Sko["last"] }
+  | { typ: "last"; varde: NonNullable<Sko["last"]> }
   | { typ: "klack"; varde: number }
   | { typ: "pris"; varde: number }
   | { typ: "namn"; varde: string };
@@ -159,24 +159,24 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (!namntraff && f.tom) continue;
     if (f.maxPris !== null && sko.pris.belopp > f.maxPris) continue;
     if (f.minPris !== null && sko.pris.belopp < f.minPris) continue;
-    if (f.maxKlack !== null && sko.klackMm > f.maxKlack) continue;
-    if (f.inteFarg.includes(sko.farg)) continue;
+    if (f.maxKlack !== null && (sko.klackMm === null || sko.klackMm > f.maxKlack)) continue;
+    if (sko.farg && f.inteFarg.includes(sko.farg)) continue;
     if (!namntraff && f.kategori.length && !f.kategori.includes(sko.kategori)) continue;
 
     const skal: Skal[] = [];
     let betyg = 0;
     let missar = 0;
     if (namntraff) { betyg += 20; skal.push({ typ: "namn", varde: sko.namn }); }
-    if (f.farg.length) { if (f.farg.includes(sko.farg)) { betyg += 5; skal.push({ typ: "farg", varde: sko.farg }); } else missar += 3; }
+    if (f.farg.length) { if (sko.farg && f.farg.includes(sko.farg)) { betyg += 5; skal.push({ typ: "farg", varde: sko.farg }); } else missar += 3; }
     if (f.kategori.length) betyg += 2;
     for (const u of f.underlag) if (sko.underlag.includes(u)) { betyg += 3; skal.push({ typ: "underlag", varde: u }); } else missar += 1;
     for (const v of f.vader) if (sko.vader.includes(v)) { betyg += 3; skal.push({ typ: "vader", varde: v }); } else missar += 2;
-    if (f.last.length) { if (f.last.includes(sko.last)) { betyg += 3; skal.push({ typ: "last", varde: sko.last }); } else missar += 2; }
-    if (f.material.length && !f.material.includes(sko.material.ovandel)) missar += 3;
+    if (f.last.length) { if (sko.last && f.last.includes(sko.last)) { betyg += 3; skal.push({ typ: "last", varde: sko.last }); } else missar += 2; }
+    if (f.material.length && !(sko.material.ovandel && f.material.includes(sko.material.ovandel))) missar += 3;
     if (f.fint) { if (sko.kategori === "ballerinor" || sko.kategori === "loafers" || sko.kategori === "pumps") betyg += 2; else if (sko.farg === "vit" || sko.farg === "svart") betyg += 1; else missar += 2; }
-    if (f.maxKlack !== null) { betyg += 1; skal.push({ typ: "klack", varde: sko.klackMm }); }
+    if (f.maxKlack !== null && sko.klackMm !== null) { betyg += 1; skal.push({ typ: "klack", varde: sko.klackMm }); }
     if (f.maxPris !== null) { betyg += 0.5; skal.push({ typ: "pris", varde: sko.pris.belopp }); }
-    const bara = f.farg.length > 0 && !f.farg.includes(sko.farg) && !f.fint && !namntraff;
+    const bara = f.farg.length > 0 && !(sko.farg && f.farg.includes(sko.farg)) && !f.fint && !namntraff;
     if (bara || (!namntraff && betyg - missar <= 0 && missar > 0)) continue;
     traffar.push({ sko, betyg: betyg - missar, skal });
   }

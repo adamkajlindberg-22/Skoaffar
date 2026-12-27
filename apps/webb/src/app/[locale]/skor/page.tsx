@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
 import { Butiken } from "@/butik/Butiken";
-import { Tradning } from "@/komponenter/Snore";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 
@@ -20,9 +19,9 @@ export default async function Skor({ params }: PageProps<"/[locale]/skor">) {
   const t = await getTranslations("butik");
   return (
     <Texter namn={["butik", "start", "kategori", "underlag", "vader", "material", "farg", "lastord"]}>
-      <Suspense fallback={<div className="innehall" style={{ paddingBlock: 200 }}><Tradning text={t("hamtar")} /></div>}>
+      <UrAdressen>
         <Butiken skor={await allaSkor(locale)} rubrik={t("rubrik")} />
-      </Suspense>
+      </UrAdressen>
     </Texter>
   );
 }

@@ -7,10 +7,10 @@
 .om { display: grid; align-content: start; gap: 2px; }
 .pris { font-weight: 560; white-space: nowrap; }
 .antal { display: flex; align-items: center; gap: 4px; margin: 6px 0 0 -12px; }
-.antal button { width: 44px; height: 44px; font-size: 22px; line-height: 1; }
+.antal button { width: 44px; height: 44px; font-size: 1.375rem; line-height: 1; }
 .antal button:hover { color: var(--lank); }
 .antal span { min-width: 20px; text-align: center; font-weight: 560; }
 .hjalp { padding: 16px 18px; background: var(--yta); line-height: 1.45; }
 .summa { margin-top: auto; padding-top: 18px; border-top: 2px solid var(--text); display: grid; gap: 10px; }
-.summa p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; }
+.summa p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; }
 .summa b { font-weight: 640; font-stretch: 108%; }

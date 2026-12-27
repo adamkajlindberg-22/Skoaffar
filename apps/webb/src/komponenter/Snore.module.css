@@ -2,7 +2,7 @@
 .ogla path { fill: none; stroke: var(--snore); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 90ms ease-out, opacity 90ms ease-out; }
 .ogla[data-synlig] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--rorelse-rontgen) var(--kurva), opacity 1ms; }
 
-.tradning { display: flex; align-items: center; gap: 16px; color: var(--text-tyst); font-size: 16px; }
+.tradning { display: flex; align-items: center; gap: 16px; color: var(--text-tyst); font-size: 1rem; }
 .tradning svg { width: 128px; overflow: visible; flex: none; }
 .tradning path { fill: none; stroke: var(--snore); stroke-width: 13; stroke-dasharray: .34 .66; animation: tra 1.7s var(--kurva-mjuk) infinite; }
 @keyframes tra { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

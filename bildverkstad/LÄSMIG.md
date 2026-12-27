@@ -11,6 +11,7 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 | `bilder.py <mapp>` | Alla stillbilder: färg, beskärning, röntgenton och storlek |
 | `film.py <mapp>` | De två filmerna som följer skrollen (väggen och isär) |
 | `loop.py <mapp> ut=in` | Filmerna som går runt: AV1 och HEVC i 4K, H.264 i HD |
+| `apps/webb/skript/telefon.mjs` | Telefonens utsnitt av miljöerna. Kör om när en miljö eller dess fokus ändras. |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
 
 ## Så blir filmerna skarpa i 4K utan att väga för mycket
@@ -45,6 +46,7 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | kat-sneakers, kat-kangor, kat-ballerinor | 25ba2fdc, bf12321b, 941ce0c2 |
 | verkstad, konto, borta | 1c12a2e1, b49df443, 105901f2 |
 | paket, svep, kontor, dans, disk | 7ac3a9f1, cabc49f6, 60b31782, 84018ecf, 33a0c772 |
+| horn (golvet bakom 3D-skorna) | dea111cf |
 | Filmer: vaggen-bred, vaggen-hog | 71ac7bf3, 7ace9e99 |
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |

@@ -47,8 +47,10 @@ export function skrivFilter(f: Filter): string {
 
 export const antalFilter = (f: Filter) => listfalt.reduce((n, l) => n + f.listor[l].length, 0) + [f.storlek, f.maxPris, f.maxKlack, f.maxDagar].filter(Boolean).length;
 
+/** Saknar skon uppgiften räknas den inte in i något val. */
+const finns = (v: string | null) => (v ? [v] : []);
 const varden: Record<Listfalt, (s: Sko) => string[]> = {
-  kategori: (s) => [s.kategori], underlag: (s) => s.underlag, vader: (s) => s.vader, material: (s) => [s.material.ovandel], farg: (s) => [s.farg], last: (s) => [s.last],
+  kategori: (s) => [s.kategori], underlag: (s) => s.underlag, vader: (s) => s.vader, material: (s) => finns(s.material.ovandel), farg: (s) => finns(s.farg), last: (s) => finns(s.last),
 };
 
 export interface Urval { skor: Sko[]; dolda: number; utanMatt: number }
@@ -60,13 +62,13 @@ export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null): U
     listfalt.every((l) => !f.listor[l].length || varden[l](s).some((v) => f.listor[l].includes(v))) &&
     (!f.storlek || s.storlekar.some((x) => x.eu === f.storlek && x.iLager)) &&
     (!f.maxPris || s.pris.belopp <= f.maxPris) &&
-    (!f.maxKlack || s.klackMm <= f.maxKlack) &&
-    (!f.maxDagar || (s.leveransdagar[1] > 0 && s.leveransdagar[1] <= f.maxDagar)),
+    (!f.maxKlack || (s.klackMm !== null && s.klackMm <= f.maxKlack)) &&
+    (!f.maxDagar || (s.leveransdagar !== null && s.leveransdagar[1] <= f.maxDagar)),
   );
   const visa = par && f.sitter !== false ? kvar.filter((s) => sitter(s, par)) : kvar;
   if (f.sort === "pris") visa.sort((a, b) => a.pris.belopp - b.pris.belopp);
   if (f.sort === "prisner") visa.sort((a, b) => b.pris.belopp - a.pris.belopp);
-  if (f.sort === "snabbast") visa.sort((a, b) => a.leveransdagar[1] - b.leveransdagar[1]);
+  if (f.sort === "snabbast") visa.sort((a, b) => (a.leveransdagar?.[1] ?? 999) - (b.leveransdagar?.[1] ?? 999));
   return { skor: visa, dolda: kvar.length - visa.length, utanMatt: par && f.sitter !== false ? kvar.filter((s) => !harMatt(s)).length : 0 };
 }
 

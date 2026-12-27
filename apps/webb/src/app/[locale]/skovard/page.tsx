@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { allVard } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 import { Vardguide } from "@/verktyg/Vardguide";
@@ -25,7 +25,7 @@ export default async function Skovard({ params }: PageProps<"/[locale]/skovard">
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
       </Miljo>
-      <div className={`innehall ${css.under}`}><Suspense><Vardguide varor={varor} /></Suspense></div>
+      <div className={`innehall ${css.under}`}><UrAdressen><Vardguide varor={varor} /></UrAdressen></div>
     </Texter>
   );
 }

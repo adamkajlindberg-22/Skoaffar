@@ -54,13 +54,13 @@ export default async function Produkt({ params }: Props) {
   const farger = [sko, ...syskon].map((s) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, vald: s === sko }));
   const varor = sko.skovard.flatMap((h) => vard.find((v) => v.handle === h) ?? []);
   const liknande = alla.filter((s) => s !== sko).sort((a, b) => Number(b.kategori === sko.kategori) - Number(a.kategori === sko.kategori) || Math.abs(a.pris.belopp - sko.pris.belopp) - Math.abs(b.pris.belopp - sko.pris.belopp));
-  const lager = (m: Sko["material"]["ovandel"]) => (m === "gummi" ? t("produkt.annatGummi") : t(`material.${m}`));
+  const lager = (m: Sko["material"]["ovandel"]) => (m === "gummi" ? t("produkt.annatGummi") : t(`material.${m ?? "saknas"}`));
   const rader: [string, string][] = [
     [t("produkt.ovandel"), lager(sko.material.ovandel)],
     [t("start.isar.foder"), lager(sko.material.foder)],
     [t("start.isar.yttersula"), lager(sko.material.yttersula)],
-    ...(sko.klackMm ? [[t("butik.klack"), `${sko.klackMm} mm`] as [string, string]] : []),
-    [t("produkt.gjordFor"), [...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].join(", ")],
+    [t("butik.klack"), sko.klackMm === null ? t("jamfor.saknas") : `${sko.klackMm} mm`],
+    [t("produkt.gjordFor"), [...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].join(", ") || t("jamfor.saknas")],
   ];
   const kontakt = (k: Sko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
 

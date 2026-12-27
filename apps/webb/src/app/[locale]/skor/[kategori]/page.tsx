@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Butiken } from "@/butik/Butiken";
 import { Miljo } from "@/komponenter/Miljo";
-import { Tradning } from "@/komponenter/Snore";
 import { Texter } from "@/komponenter/Texter";
+import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 import type { Miljonamn } from "@/lib/miljoer";
@@ -42,9 +41,9 @@ export default async function Kategorisida({ params }: PageProps<"/[locale]/skor
           <p className="ingress">{t(`butik.kategoritext.${kategori}` as "butik.kategoritext.sneakers")}</p>
         </Miljo>
       )}
-      <Suspense fallback={<div className="innehall" style={{ paddingBlock: 200 }}><Tradning text={t("butik.hamtar")} /></div>}>
+      <UrAdressen>
         <Butiken skor={skor} kategori={kategori} rubrik={bild ? undefined : rubrik} />
-      </Suspense>
+      </UrAdressen>
     </Texter>
   );
 }

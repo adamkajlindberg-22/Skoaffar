@@ -29,7 +29,7 @@ export function Tack({ skor }: { skor: Sko[] }) {
     kopforrad.skriv({ rader: [], klara: rader });
   }, [betalt, rader, skor]);
   const kopta: Korgrad[] = betalt ? rader : klara;
-  const senast = Math.max(0, ...kopta.map((r) => r.leveransdagar[1]));
+  const senast = Math.max(0, ...kopta.map((r) => r.leveransdagar?.[1] ?? 0));
   return (
     <div className={`innehall ${css.under}`}>
       <div className={css.tva}>

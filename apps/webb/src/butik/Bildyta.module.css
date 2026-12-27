@@ -27,13 +27,13 @@
 .knappar :global(.knapp[aria-pressed="true"]) { background: var(--natt); border-color: var(--natt); color: var(--kalk); }
 .yta[data-mork] .knappar :global(.knapp[aria-pressed="true"]) { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
 .treval { display: flex; align-items: center; gap: 22px; }
-.isar { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 540; }
+.isar { display: flex; align-items: center; gap: 12px; font-size: 1rem; font-weight: 540; }
 .isar input { width: clamp(120px, 12vw, 190px); height: 44px; accent-color: var(--patio); }
 .yta[data-mork] .isar input { accent-color: var(--sken); }
-@media (max-width: 899px) {
+@media (max-width: 56.1875em) {
   .scen { flex: none; aspect-ratio: 1; }
   .reglage, .yta:not([data-mork]) .reglage { color: inherit; }
   .reglage { position: static; padding: 12px var(--sida) 16px; gap: 8px 18px; }
-  .knappar { width: 100%; }
+  .knappar { width: 100%; flex-wrap: wrap; }
   .knappar :global(.knapp) { flex: 1; padding-inline: 8px; }
 }

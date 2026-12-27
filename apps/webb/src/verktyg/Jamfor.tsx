@@ -44,15 +44,16 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   };
   const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: n > 0 ? A.namn : B.namn, mm: Math.abs(n) }));
   const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)} mm${raknat ? ` (${t("raknat")})` : ""}`);
+  const klack = (s: Sko) => (s.klackMm === null ? t("saknas") : `${s.klackMm} mm`);
   const rader: [string, string, string, string?][] = [
     [p("storlek"), skriv(sa.eu), skriv(sb.eu)],
     [t("dom"), p(da.passning, { storlek: skriv(sa.eu) }), p(db.passning, { storlek: skriv(sb.eu) })],
     [t("langd"), inre(mattFor(sa).inreLangd, !sa.matt), inre(mattFor(sb).inreLangd, !sb.matt), mm(skillnad.langd, "langre")],
     [t("bredd"), inre(sa.matt?.inreBredd, false), inre(sb.matt?.inreBredd, false), mm(skillnad.bredd, "bredare")],
-    [t("klack"), `${A.klackMm} mm`, `${B.klackMm} mm`, mm(A.klackMm - B.klackMm, "hogre")],
-    [t("ovandel"), alla(`material.${A.material.ovandel}`), alla(`material.${B.material.ovandel}`)],
-    [t("sula"), alla(`material.${A.material.yttersula}`), alla(`material.${B.material.yttersula}`)],
-    [t("vader"), A.vader.map((v) => alla(`vader.${v}`)).join(", "), B.vader.map((v) => alla(`vader.${v}`)).join(", ")],
+    [t("klack"), klack(A), klack(B), mm(A.klackMm === null || B.klackMm === null ? null : A.klackMm - B.klackMm, "hogre")],
+    [t("ovandel"), alla(`material.${A.material.ovandel ?? "saknas"}`), alla(`material.${B.material.ovandel ?? "saknas"}`)],
+    [t("sula"), alla(`material.${A.material.yttersula ?? "saknas"}`), alla(`material.${B.material.yttersula ?? "saknas"}`)],
+    [t("vader"), A.vader.map((v) => alla(`vader.${v}`)).join(", ") || t("saknas"), B.vader.map((v) => alla(`vader.${v}`)).join(", ") || t("saknas")],
     [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
   ];
 
@@ -62,7 +63,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
       <div className={egen.val}>
         <div className="falt">
           <label htmlFor={`sko-${vilken}`}>{t(vilken === "a" ? "forsta" : "andra")}</label>
-          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{skor.map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg}`).toLowerCase()}</option>)}</select>
+          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{skor.map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg ?? "saknas"}`).toLowerCase()}</option>)}</select>
         </div>
         <div className="falt">
           <label htmlFor={`stl-${vilken}`}>{p("storlek")}</label>

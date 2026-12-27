@@ -4,8 +4,8 @@
 .stor .bild { flex: 1 1 auto; aspect-ratio: auto; min-height: 320px; }
 .bild img { object-fit: cover; transform: scale(1.001); transition: transform 900ms var(--kurva); }
 @media (hover: hover) { .kort a:hover .bild img { transform: scale(1.045); } }
-.rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-top: 14px; font-size: 17px; line-height: 1.35; }
+.rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-top: 14px; font-size: 1.0625rem; line-height: 1.35; }
 .pris { font-weight: 520; }
 .pris s { color: var(--text-tyst); font-weight: 400; }
-.dom { padding-top: 3px; font-size: 15px; font-weight: 480; line-height: 1.4; color: var(--text-tyst); }
+.dom { padding-top: 3px; font-size: 0.9375rem; font-weight: 480; line-height: 1.4; color: var(--text-tyst); }
 .sitter { color: var(--lank); }

@@ -1,10 +1,10 @@
 .inledning { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 24px clamp(32px, 5vw, 96px); align-items: end; }
 .inledning header { display: grid; gap: 16px; max-width: 34rem; }
-@media (min-width: 900px) { .inledning > :last-child { flex-wrap: wrap; margin: 0; padding: 6px; gap: 12px 14px; overflow: visible; } .inledning > :last-child > button > :first-child { width: 72px; } }
-@media (max-width: 899px) { .inledning { grid-template-columns: minmax(0, 1fr); } .inledning > * { min-width: 0; } }
+@media (min-width: 56.25em) { .inledning > :last-child { flex-wrap: wrap; margin: 0; padding: 6px; gap: 12px 14px; overflow: visible; } .inledning > :last-child > button > :first-child { width: 72px; } }
+@media (max-width: 56.1875em) { .inledning { grid-template-columns: minmax(0, 1fr); } .inledning > * { min-width: 0; } }
 .sida { display: grid; gap: 16px; justify-items: start; }
 .lampa { position: relative; width: 100%; aspect-ratio: 1; max-height: min(76vh, 900px); overflow: hidden; background: var(--yta); }
 .lampa img { object-fit: cover; }
 .ovan { margin-inline: clamp(-24px, -1vw, 0px); }
 .dom { display: grid; gap: 8px; }
-@media (max-width: 899px) { .lampa { margin-inline: calc(var(--sida) * -1); width: calc(100% + 2 * var(--sida)); max-height: none; } }
+@media (max-width: 56.1875em) { .lampa { margin-inline: calc(var(--sida) * -1); width: calc(100% + 2 * var(--sida)); max-height: none; } }

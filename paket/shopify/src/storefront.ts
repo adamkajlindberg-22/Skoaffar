@@ -86,6 +86,10 @@ const lasJson = <T>(text: string | undefined): T | null => {
   if (!text) return null;
   try { return JSON.parse(text) as T; } catch { return null; }
 };
+const lasDagar = (text: string | undefined): [number, number] | null => {
+  const d = lasJson<unknown>(text);
+  return Array.isArray(d) && d.length === 2 && d.every((x) => Number.isInteger(x) && x > 0) ? [d[0], d[1]] : null;
+};
 const arStorlek = (namn: string) => /storlek|size/i.test(namn);
 const kategoriAv: Record<Skotyp, Kategori> = { sneaker: "sneakers", kanga: "kangor", ballerina: "ballerinor", loafer: "loafers", pump: "pumps", lopsko: "lopskor" };
 const skotyper = Object.keys(kategoriAv) as Skotyp[];
@@ -107,25 +111,25 @@ export function tillSko(ra: RaSko, sprak: Sprak): Sko | null {
     const r = matt[String(eu)];
     return [{ eu, variantId: v.id, iLager: v.availableForSale, matt: r ? { eu, inreLangd: r.langd, inreBredd: r.bredd, kalla: r.kalla ?? "leverantor" } : null }];
   }).sort((a, b) => a.eu - b.eu);
+  if (!storlekar.length) return null;
 
   const nu = pris(ra.priceRange.minVariantPrice);
   const fore = pris(ra.compareAtPriceRange.minVariantPrice);
   const nedsatt = fore.belopp > nu.belopp;
   const lagsta = Number(m.lagsta_pris_30);
-  const dagar = lasJson<[number, number]>(m.leveransdagar);
-  const bild = ra.featuredImage?.url ?? ra.images.nodes[0]?.url ?? "";
+    const bild = ra.featuredImage?.url ?? ra.images.nodes[0]?.url ?? "";
 
   return {
-    id: ra.id, handle: ra.handle, namn: ra.title, kategori: kategoriAv[typ], typ, last: (m.last as Last) ?? "normal",
-    farg: (m.farg as Fargnyckel) ?? "svart", rubrik: text(ra.productType || ra.title), alt: text(ra.featuredImage?.altText ?? ra.title), beskrivning: text(ra.description),
+    id: ra.id, handle: ra.handle, namn: ra.title, kategori: kategoriAv[typ], typ, last: (m.last as Last | undefined) ?? null,
+    farg: (m.farg as Fargnyckel | undefined) ?? null, rubrik: text(ra.productType || ra.title), alt: text(ra.featuredImage?.altText ?? ra.title), beskrivning: text(ra.description),
     pris: nu, forePris: nedsatt ? fore : null, lagstaPris30: nedsatt && Number.isFinite(lagsta) && lagsta > 0 ? { belopp: lagsta, valuta: nu.valuta } : null,
     storlekar,
     material: {
-      ovandel: (m.material_ovandel as Materialnyckel) ?? "annat", foder: (m.material_foder as Materialnyckel) ?? "annat",
-      yttersula: (m.material_yttersula as Materialnyckel) ?? "annat", snoren: (m.material_snoren as Materialnyckel) ?? null,
+      ovandel: (m.material_ovandel as Materialnyckel | undefined) ?? null, foder: (m.material_foder as Materialnyckel | undefined) ?? null,
+      yttersula: (m.material_yttersula as Materialnyckel | undefined) ?? null, snoren: (m.material_snoren as Materialnyckel | undefined) ?? null,
     },
-    underlag: lasJson<Underlag[]>(m.underlag) ?? [], vader: lasJson<Vader[]>(m.vader) ?? [], klackMm: Number(m.klackhojd) || 0,
-    leveransdagar: dagar ?? [0, 0], leverantor: ra.vendor,
+    underlag: lasJson<Underlag[]>(m.underlag) ?? [], vader: lasJson<Vader[]>(m.vader) ?? [], klackMm: m.klackhojd && Number.isFinite(Number(m.klackhojd)) ? Number(m.klackhojd) : null,
+    leveransdagar: lasDagar(m.leveransdagar), leverantor: ra.vendor,
     tillverkare: lasJson<Tillverkare>(m.tillverkare), ansvarigEu: lasJson<Tillverkare>(m.ansvarig_eu),
     skovard: lasJson<string[]>(m.skovard) ?? [], syskon: [],
     bilder: { kort: bild, dag: m.modell_dag || bild, rontgen: m.modell_rontgen ?? "", par: ra.images.nodes[1]?.url ?? bild, fri: null },
@@ -193,7 +197,7 @@ export function tillKorg(ra: RaKorg): Korg {
       id: l.id, variantId: l.merchandise.id, handle: l.merchandise.product.handle, namn: l.merchandise.product.title,
       detalj: { sv: l.merchandise.product.productType, en: l.merchandise.product.productType }, eu: Number.isFinite(eu) ? eu : null, antal: l.quantity,
       pris: pris(l.cost.amountPerQuantity), bild: l.merchandise.image?.url ?? null,
-      leveransdagar: lasJson<[number, number]>(l.merchandise.product.metafield?.value) ?? [0, 0], leverantor: l.merchandise.product.vendor,
+      leveransdagar: lasDagar(l.merchandise.product.metafield?.value), leverantor: l.merchandise.product.vendor,
     };
   });
   return { id: ra.id, rader, summa: pris(ra.cost.subtotalAmount), kassa: ra.checkoutUrl, exempel: false };

@@ -1,11 +1,11 @@
-.form input { width: 100%; border: 0; border-bottom: 3px solid var(--text); border-radius: 0; background: transparent; padding: 12px 0 14px; font-size: clamp(26px, 3.6vw, 58px); font-weight: 580; font-stretch: 114%; line-height: 1.15; letter-spacing: -.01em; -webkit-appearance: none; appearance: none; }
+.form input { width: 100%; border: 0; border-bottom: 3px solid var(--text); border-radius: 0; background: transparent; padding: 12px 0 14px; font-size: clamp(1.625rem, 3.6vw, 3.625rem); font-weight: 580; font-stretch: 114%; line-height: 1.15; letter-spacing: -.01em; -webkit-appearance: none; appearance: none; }
 .form input::placeholder { color: var(--text-tyst); opacity: .75; }
 .form input:focus { outline: 0; border-color: var(--snore); }
 .form input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .forslag { margin-top: 28px; display: grid; gap: 8px; }
-.forslag button { padding: 9px 0; font-size: clamp(18px, 1.5vw, 23px); font-weight: 500; text-align: left; line-height: 1.35; }
+.forslag button { padding: 9px 0; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); font-weight: 500; text-align: left; line-height: 1.35; }
 .forslag button:hover { color: var(--lank); }
 .traffar { margin-top: 24px; display: grid; gap: 18px; }
 .rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(12px, 1.4vw, 24px); }
-@media (max-width: 1080px) { .rutnat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 759.98px) { .rutnat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 67.5em) { .rutnat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 47.49875em) { .rutnat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

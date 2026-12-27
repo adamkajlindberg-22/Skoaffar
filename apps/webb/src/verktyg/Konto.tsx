@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useAdress } from "@/lib/adress";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
@@ -21,7 +21,7 @@ const statusar: Record<string, "packas" | "delvis" | "skickad" | "vantar" | "ret
 export function Konto() {
   const t = useTranslations("konto");
   const sprak = useLocale();
-  const p = useSearchParams();
+  const p = useAdress();
   const [svar, sattSvar] = useState<Svar | null>(null);
   const [fel, sattFel] = useState<string | null>(p.get("fel"));
 

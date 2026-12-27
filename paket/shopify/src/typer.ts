@@ -34,8 +34,9 @@ export interface Sko {
   namn: string;
   kategori: Kategori;
   typ: Skotyp;
-  last: Last;
-  farg: Fargnyckel;
+  /** null när leverantören inte har lämnat uppgiften. Gissa aldrig. */
+  last: Last | null;
+  farg: Fargnyckel | null;
   rubrik: Flertext;
   alt: Flertext;
   beskrivning: Flertext;
@@ -45,11 +46,11 @@ export interface Sko {
   /** Lägsta priset de senaste 30 dagarna. Måste visas när varan är nedsatt. */
   lagstaPris30: Pris | null;
   storlekar: Storlek[];
-  material: { ovandel: Materialnyckel; foder: Materialnyckel; yttersula: Materialnyckel; snoren: Materialnyckel | null };
+  material: { ovandel: Materialnyckel | null; foder: Materialnyckel | null; yttersula: Materialnyckel | null; snoren: Materialnyckel | null };
   underlag: Underlag[];
   vader: Vader[];
-  klackMm: number;
-  leveransdagar: readonly [min: number, max: number];
+  klackMm: number | null;
+  leveransdagar: readonly [min: number, max: number] | null;
   leverantor: string;
   tillverkare: Tillverkare | null;
   ansvarigEu: Tillverkare | null;
@@ -86,7 +87,7 @@ export interface Korgrad {
   antal: number;
   pris: Pris;
   bild: string | null;
-  leveransdagar: readonly [number, number];
+  leveransdagar: readonly [number, number] | null;
   leverantor: string;
 }
 
