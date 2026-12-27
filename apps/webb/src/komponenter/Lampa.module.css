@@ -1,0 +1,15 @@
+.lampa { position: relative; container-type: inline-size; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: none; }
+.lampa[data-hel] { cursor: auto; }
+.lampa a, .lampa button { cursor: pointer; }
+.dag, .rontgen { position: absolute; inset: 0; }
+.rontgen { clip-path: circle(10.7% at var(--x) var(--y)); clip-path: circle(var(--r) at var(--x) var(--y)); will-change: clip-path; }
+.lampa[data-hel] .rontgen { clip-path: circle(150% at var(--x) var(--y)); animation: oppna var(--rorelse-rontgen) var(--kurva); }
+@keyframes oppna { from { clip-path: circle(var(--r) at var(--x) var(--y)); } }
+.ring {
+  position: absolute; left: var(--x); top: var(--y); width: var(--d); aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 3px solid var(--kalk); pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(5, 15, 51, .18), 0 10px 44px rgba(5, 15, 51, .3), inset 0 0 34px rgba(169, 196, 255, .22);
+  transition: opacity 160ms ease-out;
+}
+.lampa[data-hel] .ring { opacity: 0; }
+@media (forced-colors: active) { .ring { border-color: Highlight; } }

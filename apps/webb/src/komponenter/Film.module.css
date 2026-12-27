@@ -1,0 +1,21 @@
+.film { position: relative; height: calc(100vh + var(--langd) * 100vh); height: calc(100svh + var(--langd) * 100svh); }
+.fast { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; overflow: clip; }
+.stilla, .duk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stilla :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.duk { opacity: 0; }
+.film[data-film] .duk { opacity: 1; }
+/* I början ligger stillbilden överst så att lampan och skärpan finns kvar. */
+.film[data-film][data-vila="start"] .duk { opacity: 0; }
+.over { position: absolute; inset: 0; pointer-events: none; }
+.over :global(a), .over :global(button) { pointer-events: auto; }
+.film[data-lugn] { height: auto; }
+.film[data-lugn] .fast { position: relative; }
+.film[data-lugn] .duk { display: none; }
+.film[data-lugn] .over { position: static; }
+@media (prefers-reduced-motion: reduce) {
+  .film { height: auto; }
+  .fast { position: relative; }
+  .duk { display: none; }
+  .over { position: static; }
+}
+@media print { .film { height: auto; } .duk { display: none; } }

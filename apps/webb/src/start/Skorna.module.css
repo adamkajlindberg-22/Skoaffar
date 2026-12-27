@@ -1,0 +1,16 @@
+.scen { padding-block: var(--luft); display: grid; gap: clamp(32px, 4vw, 56px); }
+.topp { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) clamp(12px, 1.4vw, 24px); }
+.stor { grid-column: span 2; grid-row: span 2; }
+.fraga { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(20px, 1.7vw, 30px); background: var(--patio); color: #FFFFFF; text-decoration: none; align-self: start; aspect-ratio: 10 / 11; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.4; }
+.frubrik { font-size: clamp(22px, 1.85vw, 32px); font-weight: 600; font-stretch: 114%; line-height: 1.12; text-wrap: balance; }
+.fraga > :last-child { margin-top: auto; }
+.fraga:hover :global(.knapp) { background: var(--natt); border-color: var(--natt); color: #FFFFFF; }
+@media (max-width: 1080px) { .rutnat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 759.98px) {
+  .rutnat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stor { grid-row: auto; margin-inline: calc(var(--sida) * -1); }
+  .stor > a > :not(:first-child) { margin-inline: var(--sida); }
+  .stor > a > :first-child { aspect-ratio: 1; min-height: 0; flex: none; }
+  .fraga { grid-column: 1 / -1; aspect-ratio: auto; min-height: 260px; }
+}

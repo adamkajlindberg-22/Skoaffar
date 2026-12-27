@@ -1,0 +1,18 @@
+.ogla { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ogla path { fill: none; stroke: var(--snore); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 90ms ease-out, opacity 90ms ease-out; }
+.ogla[data-synlig] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--rorelse-rontgen) var(--kurva), opacity 1ms; }
+
+.tradning { display: flex; align-items: center; gap: 16px; color: var(--text-tyst); font-size: 16px; }
+.tradning svg { width: 128px; overflow: visible; flex: none; }
+.tradning path { fill: none; stroke: var(--snore); stroke-width: 13; stroke-dasharray: .34 .66; animation: tra 1.7s var(--kurva-mjuk) infinite; }
+@keyframes tra { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.rosett { width: 175px; overflow: visible; }
+.rosett path { fill: none; stroke: var(--snore); stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.rosett[data-knyt] path:first-child { animation: knyt 1100ms var(--kurva-mjuk) forwards; }
+.rosett[data-knyt] path:last-child { animation: knyt 420ms var(--kurva) 900ms forwards; }
+@keyframes knyt { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rosett path { stroke-dashoffset: 0; }
+  .tradning path { stroke-dasharray: none; }
+}

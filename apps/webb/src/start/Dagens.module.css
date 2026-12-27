@@ -1,0 +1,7 @@
+.scen { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); background: var(--yta); min-height: min(760px, 92vh); }
+.bild { position: relative; min-height: 420px; overflow: hidden; }
+.bild img { object-fit: cover; }
+.text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 28px; padding: var(--luft) max(var(--sida), calc((100vw - var(--bredd)) / 2)) var(--luft) clamp(32px, 4.6vw, 96px); }
+.text p { max-width: 29em; }
+.text h2 { max-width: 9em; }
+@media (max-width: 899px) { .scen { grid-template-columns: minmax(0, 1fr); } .bild { aspect-ratio: 1; min-height: 0; } .text { padding: 48px var(--sida) var(--luft); } }

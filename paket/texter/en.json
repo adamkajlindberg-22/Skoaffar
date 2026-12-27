@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "titel": "Kardua. Shoes checked against your feet",
+    "mall": "%s | Kardua",
+    "beskrivning": "Measure your feet once. Then see how every shoe fits, in millimetres, before you buy."
+  },
+  "gemensamt": {
+    "hoppa": "Skip to content",
+    "stang": "Close",
+    "tillbaka": "Back",
+    "avbryt": "Cancel",
+    "spara": "Save",
+    "taBort": "Remove",
+    "nasta": "Next",
+    "klar": "Done",
+    "ja": "Yes",
+    "nej": "No",
+    "exempel": "The shoes, names and prices are examples.",
+    "laddar": "Loading",
+    "forsokIgen": "Try again",
+    "nagotGickFel": "That did not work. Try again in a moment.",
+    "mm": "{tal} mm",
+    "visaAlla": "Show all",
+    "lasMer": "Read more"
+  },
+  "meny": {
+    "namn": "Main menu",
+    "tillStart": "Kardua, to the start page",
+    "skor": "Shoes",
+    "rontgen": "Shoe X-ray",
+    "studion": "Studio",
+    "skovard": "Shoe care",
+    "fraga": "Ask",
+    "sok": "Search",
+    "hyllan": "The shelf",
+    "varukorg": "Cart",
+    "varukorgAntal": "Cart, {antal, plural, =0 {empty} one {# item} other {# items}}",
+    "konto": "Account"
+  },
+  "flikar": {
+    "namn": "Tabs",
+    "skor": "Shoes",
+    "rontgen": "X-ray",
+    "studion": "Studio",
+    "hyllan": "Shelf",
+    "fraga": "Ask"
+  },
+  "sidfot": {
+    "namn": "Footer",
+    "handla": "Shop",
+    "verktyg": "Tools",
+    "hjalp": "Help",
+    "kardua": "Kardua",
+    "frakt": "Shipping and returns",
+    "angra": "Withdraw from the contract here",
+    "kundservice": "Customer service",
+    "villkor": "Terms",
+    "integritet": "Privacy",
+    "kakor": "Cookies",
+    "tillganglighet": "Accessibility",
+    "om": "About us",
+    "guider": "Guides",
+    "fotpasset": "Foot passport",
+    "dagens": "Today's shoes",
+    "svep": "Swipe",
+    "jamfor": "Compare two shoes",
+    "sprak": "Language",
+    "svenska": "Svenska",
+    "engelska": "English"
+  },
+  "passning": {
+    "klammer": "{storlek} pinches",
+    "tajt": "{storlek} is tight",
+    "sitter": "{storlek} fits",
+    "rymlig": "{storlek} is roomy",
+    "glappar": "{storlek} slips",
+    "luftHoger": "{mm} mm in front of the toe on your right foot.",
+    "luftVanster": "{mm} mm in front of the toe on your left foot.",
+    "luftLika": "{mm} mm in front of the toe.",
+    "ingenLuft": "Your foot is {mm} mm longer than the shoe.",
+    "saknas": "No inner measurement",
+    "leverantor": "Inner measurement from the supplier",
+    "uppmatt": "Measured by us",
+    "tabell": "From the brand's size chart",
+    "raknad": "Calculated from the size, not measured",
+    "tvaStorlekar": "{a} or {b}. The measuring error is larger than the step between sizes.",
+    "ingenSitter": "No size fits you",
+    "bild": "The foot seen from above, inside the shoe in size {storlek}",
+    "bredd_smal": "The shoe is narrower than your foot.",
+    "bredd_lagom": "The width matches.",
+    "bredd_bred": "The shoe is wider than your foot.",
+    "exempelfot": "This is how it looks for a foot of 267 mm.",
+    "ingenRontgen": "The picture is calculated from measurements. No X-rays are used.",
+    "storlek": "Size",
+    "slut": "{storlek}, sold out",
+    "last_smal": "Narrow last",
+    "last_normal": "Regular last",
+    "last_bred": "Wide last"
+  },
+  "start": {
+    "hero": {
+      "alt": "A cognac shoe on a blue plinth in hard sunlight. A blue shoelace hangs in loops in front of a limewashed wall.",
+      "altRontgen": "The same shoe seen through, with the bones of the foot visible inside",
+      "lampa": "Drag the lamp over the shoe and see your foot inside.",
+      "hela": "See through the whole shoe",
+      "dagsljus": "Back to daylight",
+      "rubrik": "From the ground up.",
+      "ingress": "Shoes checked against your feet before you buy.",
+      "mat": "Measure your feet",
+      "seSkorna": "See the shoes"
+    },
+    "film": {
+      "vagg": "The shoe on the wall turns into a see-through picture where the bones of the foot show",
+      "mitt": "Every shoe looks good on the wall.",
+      "slut": "What matters is on the inside."
+    },
+    "rontgen": {
+      "text": "Measure your feet once. Then see how every shoe fits, in millimetres, before it is in the cart.",
+      "fotpass": "Make your foot passport",
+      "ditt": "Calculated from your foot passport, {mm} mm.",
+      "se": "See the shoes that fit"
+    },
+    "isar": {
+      "rubrik": "This is what it is made of.",
+      "alt": "The shoe comes apart in layers in front of a sunlit wall: laces, tongue, upper, insole and outsole",
+      "snoren": "Laces",
+      "ovandel": "Upper and tongue",
+      "foder": "Lining and insole",
+      "yttersula": "Outsole"
+    },
+    "skor": {
+      "rubrik": "Shoes we would have picked ourselves.",
+      "sitter": "Fits me, {antal} of {alla}",
+      "mat": "Measure and see what fits",
+      "fraga": "Describe the shoe you are looking for.",
+      "fragaExempel": "“Something white for a wedding on grass, under 1,500 kronor.”",
+      "fragaKnapp": "Ask us"
+    },
+    "dagens": {
+      "text": "Every morning Kardua picks a pair from your own shelf to suit the weather. And tells you when they need waterproofing.",
+      "knapp": "Open the shelf",
+      "exempel": "An example for a rainy day. Choose a city and we show the weather where you are.",
+      "valjStad": "Choose city"
+    },
+    "provning": {
+      "rubrik": "Same shoe. Three floors.",
+      "text": "Pick where you are going and listen to the step.",
+      "kullersten": "Cobblestone",
+      "sno": "Snow",
+      "tra": "Wooden floor",
+      "lyssna": "Hear the step",
+      "knapp": "Try them on your own picture",
+      "alt": "Omväg on {underlag}"
+    },
+    "rosett": {
+      "rubrik": "Tie. Go."
+    }
+  },
+  "underlag": {
+    "gata": "Street",
+    "kullersten": "Cobblestone",
+    "gras": "Grass",
+    "sno": "Snow",
+    "inne": "Indoors"
+  },
+  "vader": {
+    "torrt": "Dry",
+    "regn": "Rain",
+    "slask": "Slush",
+    "minusgrader": "Below freezing",
+    "varme": "Warm"
+  },
+  "material": {
+    "lader": "Leather",
+    "mocka": "Suede",
+    "textil": "Textile",
+    "gummi": "Other material, natural rubber",
+    "vaxad_bomull": "Waxed cotton",
+    "annat": "Other material"
+  },
+  "farg": {
+    "konjak": "Cognac",
+    "vit": "White",
+    "svart": "Black",
+    "marin": "Navy",
+    "brun": "Dark brown",
+    "vinrod": "Wine red"
+  },
+  "kategori": {
+    "sneakers": "Sneakers",
+    "kangor": "Boots",
+    "ballerinor": "Ballet flats",
+    "loafers": "Loafers",
+    "pumps": "Pumps",
+    "lopskor": "Running shoes"
+  },
+  "dagens": {
+    "titel": "Today's shoes",
+    "rubrik": "Today's shoes",
+    "ingress": "Choose a city. Kardua reads the weather between eight and six and picks a pair from your own shelf.",
+    "regnFran": "Rain from {tid}.",
+    "slaskFran": "Slush from {tid}.",
+    "snoFran": "Snow from {tid}.",
+    "idag": {
+      "torrt": "Dry all day.",
+      "regn": "Rain from the morning.",
+      "slask": "Slush from the morning.",
+      "minusgrader": "Below freezing today.",
+      "varme": "Warm and dry today."
+    },
+    "tips": {
+      "torrt": "Take the sneakers.",
+      "regn": "Take the boots.",
+      "slask": "Take the boots.",
+      "minusgrader": "Take the boots.",
+      "varme": "Take something light."
+    },
+    "ta": "Take {sko}.",
+    "klockan": {
+      "9": "nine",
+      "10": "ten",
+      "11": "eleven",
+      "12": "twelve",
+      "13": "one",
+      "14": "two",
+      "15": "three",
+      "16": "four",
+      "17": "five",
+      "18": "six"
+    },
+    "grader": "{min} to {max} degrees.",
+    "oppna": "See today's shoes",
+    "stad": "City",
+    "valjStad": "Choose city",
+    "ingetPar": "Nothing on your shelf is made for this weather.",
+    "tomHylla": "The shelf is empty. Add the shoes you already own and we pick from those.",
+    "laggTill": "Add shoes",
+    "harDu": "You already own the right shoe. We are not trying to sell you another.",
+    "seSkor": "See shoes that handle {vader}",
+    "tagPa": "I am wearing them today",
+    "tagna": "Noted. {sko} has been worn {antal, plural, one {# time} other {# times}}.",
+    "behoverImpregnering": "They need waterproofing before they go out in the wet.",
+    "behoverKram": "They have gone a long time without cream.",
+    "behoverBorste": "Brush them before you go.",
+    "vaderFel": "We cannot fetch the weather right now. Pick the weather yourself for now.",
+    "valjVader": "Today's weather",
+    "kalla": "Weather from MET Norway, CC BY 4.0. We only send the city's position, never anything about you."
+  },
+  "korg": {
+    "rubrik": "Cart",
+    "tom": "The cart is empty.",
+    "seSkor": "See the shoes",
+    "hamtar": "Fetching your cart",
+    "fel": "The cart could not be changed. Try again.",
+    "hosDig": "With you by {dag}",
+    "farre": "One fewer {namn}",
+    "fler": "One more {namn}",
+    "taBort": "Remove {namn}",
+    "tvaStorlekar": "You have the same shoe in two sizes. Would you like help choosing?",
+    "valjStorlek": "Measure and choose one",
+    "fleraPaket": "The shoes come from {antal} different warehouses and may arrive in separate parcels.",
+    "summa": "Total",
+    "moms": "VAT included. Shipping is worked out at checkout.",
+    "tillKassan": "To checkout",
+    "exempel": "This is an example shop. Checkout opens when the real shoes are in place.",
+    "oppetKop": "30 days to return."
+  },
+  "sokning": {
+    "rubrik": "Search",
+    "etikett": "Describe the shoe you are looking for",
+    "platshallare": "Describe the shoe you are looking for",
+    "tipsa": "Write the way you talk. For example:",
+    "forslag1": "Something white for a wedding on grass, under 1,500 kronor",
+    "forslag2": "Boots that handle slush",
+    "forslag3": "Black sneakers in 42",
+    "letar": "Looking on the shelves",
+    "antal": "{antal, plural, =0 {No shoes match} one {# shoe matches} other {# shoes match}}",
+    "inga": "We have no shoe that matches everything.",
+    "fragaOss": "Ask us instead",
+    "fel": "We cannot fetch the shoes right now. Try again in a moment."
+  }
+}

@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { klass } from "@/lib/form";
+import css from "./Lampa.module.css";
+
+interface Props {
+  dag: ReactNode;
+  rontgen: ReactNode;
+  /** Hela skon genomlyst. */
+  hel: boolean;
+  /** Var lampan vilar, i procent av ytan. */
+  vila: { x: number; y: number };
+  granser: { x: [number, number]; y: [number, number] };
+  /** Lampans diameter som andel av ytans bredd. */
+  storlek?: number;
+  /** Lampan glider över skon en gång så att man förstår att den går att dra. */
+  visa?: boolean;
+  className?: string;
+  children?: ReactNode;
+}
+
+const kl = (v: number, [a, b]: [number, number]) => Math.min(b, Math.max(a, v));
+
+/** Lampan. Flyttas direkt på elementet, utan omritning, så att den följer fingret utan fördröjning. */
+export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa = true, className, children }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const rord = useRef(false);
+  const ruta = useRef(0);
+  const { x: vx, y: vy } = vila;
+  const [x0, x1] = granser.x;
+
+  const stall = (x: number, y: number) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--x", `${x}%`);
+    el.style.setProperty("--y", `${y}%`);
+  };
+
+  useEffect(() => {
+    if (!visa || hel || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    let id = 0;
+    let start = 0;
+    const tid = 3400;
+    const steg = (t: number) => {
+      if (rord.current) return;
+      start ||= t;
+      const p = Math.min(1, (t - start) / tid);
+      const m = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+      /* Från hälen till tån och tillbaka till vilan. */
+      const vag = m < 0.72 ? x0 + (x1 - x0) * (m / 0.72) : x1 + (vx - x1) * ((m - 0.72) / 0.28);
+      stall(vag, vy);
+      if (p < 1) id = requestAnimationFrame(steg);
+    };
+    const o = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      o.disconnect();
+      id = requestAnimationFrame(steg);
+    }, { threshold: 0.5 });
+    const vanta = setTimeout(() => o.observe(el), 700);
+    return () => { clearTimeout(vanta); o.disconnect(); cancelAnimationFrame(id); };
+  }, [visa, hel, vx, vy, x0, x1]);
+
+  const flytta = (e: PointerEvent<HTMLDivElement>) => {
+    if (hel || (e.target as Element).closest("a, button")) return;
+    if (e.pointerType !== "mouse" && e.type === "pointermove" && e.buttons === 0) return;
+    rord.current = true;
+    const { clientX, clientY, pointerType } = e;
+    const yta = e.currentTarget;
+    cancelAnimationFrame(ruta.current);
+    ruta.current = requestAnimationFrame(() => {
+      const r = yta.getBoundingClientRect();
+      /* På mobil ligger lampan ovanför fingret så att man ser vad man lyser på. */
+      const lyft = pointerType === "touch" ? r.width * storlek * 0.42 : 0;
+      stall(kl(((clientX - r.left) / r.width) * 100, granser.x), kl(((clientY - lyft - r.top) / r.height) * 100, granser.y));
+    });
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={klass(css.lampa, className)}
+      data-hel={hel || undefined}
+      style={{ "--x": `${vx}%`, "--y": `${vy}%`, "--d": `${storlek * 100}%`, "--r": `${storlek * 50}cqw` } as CSSProperties}
+      onPointerDown={flytta}
+      onPointerMove={flytta}
+    >
+      <div className={css.dag}>{dag}</div>
+      <div className={css.rontgen}>{rontgen}</div>
+      <div className={css.ring} aria-hidden="true" />
+      {children}
+    </div>
+  );
+}

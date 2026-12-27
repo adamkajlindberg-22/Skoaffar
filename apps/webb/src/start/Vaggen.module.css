@@ -1,0 +1,35 @@
+.vagg { background: var(--natt); color: var(--natt); }
+/* Lampans yta är alltid hela bilden, även den del som ligger utanför skärmen. Då stämmer lampan med skon på varje format. */
+.lampa { position: absolute; bottom: 0; left: 50%; width: max(100vw, 177.78vh); width: max(100vw, 177.78svh); aspect-ratio: 16 / 9; margin-left: calc(max(100vw, 177.78vh) / -2); margin-left: calc(max(100vw, 177.78svh) / -2); }
+.forsta { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; min-height: 480px; color: #FFFFFF; }
+.lamptext { position: absolute; left: 81%; right: var(--sida); top: 19.5%; min-width: 178px; color: var(--natt); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: color var(--rorelse-rontgen) var(--kurva); }
+.forsta[data-hel] .lamptext { color: var(--kalk); }
+.text { position: absolute; left: 37.4%; right: var(--sida); bottom: clamp(28px, 6.2vh, 72px); }
+.rad { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; margin-top: 18px; flex-wrap: wrap; }
+.rad p { max-width: 19em; font-weight: 440; }
+.knappar { display: flex; gap: 12px; flex-wrap: wrap; }
+.ramknapp { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
+.ramknapp:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--natt); }
+
+.mitt, .slut { position: absolute; left: var(--sida); max-width: 8.4em; font-weight: 600; font-stretch: 118%; line-height: 1.06; letter-spacing: -.01em; text-wrap: balance; }
+.mitt { top: 136vh; top: 136svh; color: var(--natt); }
+.slut { top: 238vh; top: 238svh; color: var(--kalk); }
+
+@media (max-aspect-ratio: 1/1) {
+  .lampa { width: max(100vw, 50vh); width: max(100vw, 50svh); aspect-ratio: 1 / 2; margin-left: calc(max(100vw, 50vh) / -2); margin-left: calc(max(100vw, 50svh) / -2); }
+  .lamptext { left: var(--sida); right: auto; top: calc(80px + env(safe-area-inset-top)); max-width: 15em; }
+  .text { left: var(--sida); right: var(--sida); bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .text h1 { font-size: clamp(38px, 11.6vw, 104px); }
+  .rad { margin-top: 10px; }
+  .knappar { width: 100%; display: grid; grid-template-columns: 1.25fr 1fr; }
+  .knappar :global(.knapp) { padding-inline: 12px; }
+}
+/* Låga fönster, som en telefon på bredden. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .text h1 { font-size: 44px; }
+  .lamptext { top: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forsta { position: absolute; }
+  .mitt, .slut { display: none; }
+}

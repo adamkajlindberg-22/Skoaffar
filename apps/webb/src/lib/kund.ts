@@ -1,0 +1,82 @@
+"use client";
+
+import type { Fotpar, Passvar } from "@kardua/passform";
+import { skapaForrad, useForrad } from "./lager";
+
+export interface Person {
+  id: string;
+  namn: string;
+  par: Fotpar;
+  uppdaterad: string;
+}
+
+export interface Hyllsko {
+  id: string;
+  handle: string | null;
+  namn: string;
+  bild: string | null;
+  eu: number | null;
+  pris: number | null;
+  material: string;
+  vader: string[];
+  underlag: string[];
+  /** Datum (ÅÅÅÅ-MM-DD) för varje gång skon burits. */
+  burna: string[];
+  /** Senaste gången skon sköttes om. */
+  vardad: string | null;
+  paVag: boolean;
+  tillagd: string;
+  svar: Passvar | null;
+}
+
+export interface Kund {
+  personer: Person[];
+  aktiv: string | null;
+  hylla: Hyllsko[];
+  svep: { handle: string; ja: boolean }[];
+  stad: string | null;
+}
+
+export const tomKund: Kund = { personer: [], aktiv: null, hylla: [], svep: [], stad: null };
+export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
+
+export const useKund = () => useForrad(kundforrad);
+export const useFotpass = (): Person | null => {
+  const { personer, aktiv } = useKund();
+  return personer.find((p) => p.id === aktiv) ?? personer[0] ?? null;
+};
+
+export const nyttId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+export const idag = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Utan konto ryms ett fotpass och tre skor på hyllan. */
+export const GRANS_UTAN_KONTO = { personer: 1, hylla: 3 } as const;
+
+export function sparaPerson(person: Omit<Person, "id" | "uppdaterad"> & { id?: string }): string {
+  const id = person.id ?? nyttId();
+  const ny: Person = { ...person, id, uppdaterad: new Date().toISOString() };
+  kundforrad.skriv((k) => ({ ...k, aktiv: id, personer: k.personer.some((p) => p.id === id) ? k.personer.map((p) => (p.id === id ? ny : p)) : [...k.personer, ny] }));
+  return id;
+}
+
+export const taBortPerson = (id: string) =>
+  kundforrad.skriv((k) => {
+    const personer = k.personer.filter((p) => p.id !== id);
+    return { ...k, personer, aktiv: k.aktiv === id ? (personer[0]?.id ?? null) : k.aktiv };
+  });
+
+export const valjPerson = (id: string) => kundforrad.skriv((k) => ({ ...k, aktiv: id }));
+
+export const laggPaHyllan = (sko: Partial<Hyllsko> & Pick<Hyllsko, "namn">): string => {
+  const id = nyttId();
+  kundforrad.skriv((k) => ({
+    ...k,
+    hylla: [...k.hylla, { handle: null, bild: null, eu: null, pris: null, material: "lader", vader: [], underlag: [], burna: [], vardad: null, paVag: false, tillagd: idag(), svar: null, ...sko, id }],
+  }));
+  return id;
+};
+
+export const andraHyllsko = (id: string, andra: Partial<Hyllsko> | ((s: Hyllsko) => Partial<Hyllsko>)) =>
+  kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.map((s) => (s.id === id ? { ...s, ...(typeof andra === "function" ? andra(s) : andra) } : s)) }));
+
+export const taBortHyllsko = (id: string) => kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.filter((s) => s.id !== id) }));

@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { behover, kostnadPerGang, sammanfatta, valjPar, type Hyllpar } from "../src";
+
+const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
+const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
+
+describe("dagens väder", () => {
+  it("säger när regnet börjar", () => expect(sammanfatta(tim([9, 9, 8, 8, 7, 6], [0, 0, 1.2, 2, 1, 0.3]))).toEqual({ lage: "regn", fran: 12, min: 6, max: 9 }));
+  it("kallt regn är slask", () => expect(sammanfatta(tim([4, 4, 3, 3, 2, 1], [0, 0, 1, 2, 1, 0.4]))?.lage).toBe("slask"));
+  it("snö i minusgrader är minusgrader", () => expect(sammanfatta(tim([-4, -3, -3], [0, 0.5, 0.5]))?.lage).toBe("minusgrader"));
+  it("varmt och torrt", () => expect(sammanfatta(tim([18, 22, 25], []))?.lage).toBe("varme"));
+  it("natten räknas inte", () => expect(sammanfatta([{ tim: 3, grad: 5, mm: 4 }, { tim: 12, grad: 10, mm: 0 }])).toEqual({ lage: "torrt", fran: null, min: 10, max: 10 }));
+  it("utan timmar finns inget svar", () => expect(sammanfatta([])).toBeNull());
+});
+
+describe("Skohyllan", () => {
+  const burna = (n: number, fran = "2026-01-01") => Array.from({ length: n }, (_, i) => new Date(Date.parse(fran) + i * 86_400_000).toISOString().slice(0, 10));
+  it("kostnad per gång", () => {
+    expect(kostnadPerGang({ pris: 1199, burna: burna(112) })).toBe(11);
+    expect(kostnadPerGang({ pris: 1199, burna: [] })).toBeNull();
+    expect(kostnadPerGang({ pris: null, burna: burna(3) })).toBeNull();
+  });
+  it("läder behöver kräm efter 40 gånger", () => expect(behover(sko("a", { burna: burna(41) }), "2026-12-27")).toBe("kram"));
+  it("kängor behöver impregneras efter fyra veckor", () => expect(behover(sko("b", { vader: ["regn"], burna: burna(5, "2026-11-20"), tillagd: "2026-11-20" }), "2026-12-27")).toBe("impregnering"));
+  it("nyskötta skor behöver inget", () => expect(behover(sko("c", { vader: ["regn"], burna: burna(60), vardad: "2026-12-20" }), "2026-12-27")).toBeNull());
+  it("skor på väg behöver inget", () => expect(behover(sko("d", { burna: burna(60), paVag: true }), "2026-12-27")).toBeNull());
+});
+
+describe("Dagens skor", () => {
+  const sneaker = sko("sneaker", { vader: ["torrt", "varme"] });
+  const kanga = sko("kanga", { vader: ["regn", "slask", "minusgrader"] });
+  it("kängan i regn, sneakern i sol", () => {
+    expect(valjPar([sneaker, kanga], "regn", "2026-12-27")?.id).toBe("kanga");
+    expect(valjPar([sneaker, kanga], "torrt", "2026-12-27")?.id).toBe("sneaker");
+  });
+  it("låter gårdagens skor vila", () => expect(valjPar([sko("a", { burna: ["2026-12-26"] }), sko("b", { burna: ["2026-12-20"] })], "torrt", "2026-12-27")?.id).toBe("b"));
+  it("säger hellre inget än fel", () => expect(valjPar([sneaker], "slask", "2026-12-27")).toBeNull());
+  it("hoppar över skor som inte har kommit", () => expect(valjPar([sko("x", { paVag: true })], "torrt", "2026-12-27")).toBeNull());
+});

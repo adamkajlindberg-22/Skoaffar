@@ -1,0 +1,99 @@
+import type { Granser, Last, Skostorlek, Skotyp } from "@kardua/passform";
+
+export type Sprak = "sv" | "en";
+export type Flertext = Record<Sprak, string>;
+
+export type Kategori = "sneakers" | "kangor" | "ballerinor" | "loafers" | "pumps" | "lopskor";
+export type Underlag = "gata" | "kullersten" | "gras" | "sno" | "inne";
+export type Vader = "torrt" | "regn" | "slask" | "minusgrader" | "varme";
+export type Materialnyckel = "lader" | "mocka" | "textil" | "gummi" | "vaxad_bomull" | "annat";
+export type Fargnyckel = "konjak" | "vit" | "svart" | "marin" | "brun" | "vinrod";
+
+export interface Pris {
+  belopp: number;
+  valuta: string;
+}
+
+export interface Storlek {
+  eu: number;
+  variantId: string;
+  iLager: boolean;
+  /** Skons mått inuti. null betyder att leverantören inte har lämnat något. */
+  matt: Skostorlek | null;
+}
+
+export interface Tillverkare {
+  namn: string;
+  adress: string;
+  epost: string;
+}
+
+export interface Sko {
+  id: string;
+  handle: string;
+  namn: string;
+  kategori: Kategori;
+  typ: Skotyp;
+  last: Last;
+  farg: Fargnyckel;
+  rubrik: Flertext;
+  alt: Flertext;
+  beskrivning: Flertext;
+  pris: Pris;
+  /** Ordinarie pris när varan är nedsatt. */
+  forePris: Pris | null;
+  /** Lägsta priset de senaste 30 dagarna. Måste visas när varan är nedsatt. */
+  lagstaPris30: Pris | null;
+  storlekar: Storlek[];
+  material: { ovandel: Materialnyckel; foder: Materialnyckel; yttersula: Materialnyckel; snoren: Materialnyckel | null };
+  underlag: Underlag[];
+  vader: Vader[];
+  klackMm: number;
+  leveransdagar: readonly [min: number, max: number];
+  leverantor: string;
+  tillverkare: Tillverkare | null;
+  ansvarigEu: Tillverkare | null;
+  skovard: string[];
+  /** Samma modell i andra färger. */
+  syskon: string[];
+  bilder: { kort: string; dag: string; rontgen: string; par: string };
+  modell: string | null;
+  granser: Granser | null;
+  omdomen: { antal: number; snitt: number } | null;
+  /** Påhittad vara som visar hur butiken ser ut. Går aldrig att köpa. */
+  exempel: boolean;
+}
+
+export interface Vardvara {
+  id: string;
+  handle: string;
+  namn: Flertext;
+  varfor: Flertext;
+  pris: Pris;
+  variantId: string;
+  material: Materialnyckel[];
+  exempel: boolean;
+}
+
+export interface Korgrad {
+  id: string;
+  variantId: string;
+  handle: string;
+  namn: string;
+  detalj: Flertext;
+  eu: number | null;
+  antal: number;
+  pris: Pris;
+  bild: string | null;
+  leveransdagar: readonly [number, number];
+  leverantor: string;
+}
+
+export interface Korg {
+  id: string;
+  rader: Korgrad[];
+  summa: Pris;
+  /** Shopifys kassa. Saknas i exempelläget. */
+  kassa: string | null;
+  exempel: boolean;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "kardua",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/webb",
+    "paket/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @kardua/webb",
+    "build": "npm run build -w @kardua/webb",
+    "start": "npm run start -w @kardua/webb",
+    "test": "vitest run",
+    "typer": "npm run typer --workspaces --if-present",
+    "e2e": "npm run e2e -w @kardua/webb"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
