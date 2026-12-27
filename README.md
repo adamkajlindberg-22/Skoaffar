@@ -6,13 +6,11 @@ Skobutik på nätet som visar hur skon sitter på dina fötter innan du köper d
 
 ## Titta på sajten
 
-Den startar i webbläsaren, utan att något installeras på din dator. Bara du kan se den.
+Öppna [Kardua](https://claude.ai/artifact/G8JCZCtM6KevGCGFNGK1hU). Den fungerar i mobilen och på datorn. Bara grundaren kan se den, inloggad på claude.ai.
 
-1. Tryck på **Code**, sedan **Codespaces** och **Create codespace**.
-2. Vänta några minuter medan sajten byggs. Den öppnas sedan i en egen flik. Händer inget: öppna fliken **Ports** och tryck på jordgloben vid Kardua.
-3. Stäng av den när du är klar: **Code**, **Codespaces**, de tre prickarna och **Stop codespace**.
+Länken visar samma sajt, byggd med samma kod, men utan server. `npm run visning -w @kardua/webb` bygger den till `apps/webb/.visning`. En sida på claude.ai rymmer 512 filer och 256 MB, så filmerna finns där i HEVC och HD men inte i AV1.
 
-Ett personligt GitHub-konto har 60 timmar gratis i månaden på den minsta maskinen.
+Sajten med server går att starta i en Codespace: **Code**, **Codespaces**, **Create codespace**. Stäng av den efteråt, för gratistimmarna är 60 i månaden.
 
 Utan nycklar visas exempelbutiken, som inte går att handla i.
 

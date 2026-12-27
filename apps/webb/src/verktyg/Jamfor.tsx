@@ -10,6 +10,7 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
 import { basta, doma, exempelfot, mattFor } from "@/lib/passa";
+import { skrivFraga } from "@/lib/skrivfraga";
 import css from "./Verktyg.module.css";
 import egen from "./Jamfor.module.css";
 
@@ -40,7 +41,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
     sattStl({});
     const nyA = vilken === "a" ? h : h === ha ? hb : ha;
     const nyB = vilken === "b" ? h : h === hb ? ha : hb;
-    window.history.replaceState(null, "", `?a=${nyA}&b=${nyB}`);
+    skrivFraga(`a=${nyA}&b=${nyB}`);
   };
   const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: n > 0 ? A.namn : B.namn, mm: Math.abs(n) }));
   const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)} mm${raknat ? ` (${t("raknat")})` : ""}`);

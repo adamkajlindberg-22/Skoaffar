@@ -10,6 +10,7 @@ import { kontoforrad, sparaIKontot, useKonto } from "@/lib/konto";
 import { kundforrad, tomKund, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { tomBas } from "@/lib/slaihop";
+import { sparaFil } from "@/lib/sparafil";
 import css from "./Konto.module.css";
 import v from "./Verktyg.module.css";
 
@@ -95,10 +96,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
   const tomt = !kund.personer.length && !kund.hylla.length && !kund.svep.length;
 
   const hamta = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ hamtat: new Date().toISOString(), ...kund }, null, 2)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "kardua-min-data.json" });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    void sparaFil(new Blob([JSON.stringify({ hamtat: new Date().toISOString(), ...kund }, null, 2)], { type: "application/json" }), "kardua-min-data.json");
   };
   const radera = async () => {
     if (inloggad) {

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kardua</title>
+<meta name="claude:search" content="Kardua är en visningsversion av en svensk skobutik på nätet, med butik, sökning, produktsidor och varukorg. Besökaren mäter foten i Fotpasset, ser med en röntgenlampa hur skon sitter, vrider skor i 3D, jämför skor, sveper fram sin smak och läser om skovård. Filmade miljöer i 4K, skrollfilm och ett blått snöre som går genom sidorna. Skorna är exempel och inget köp genomförs. E-handel, shoe store, skor, prototyp.">
+<meta name="description" content="Se hur skon sitter på dina egna fötter innan du köper.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6F7F5">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="../src/app/icon.svg">
+<link rel="preload" href="../src/app/Kardua.woff2" as="font" type="font/woff2" crossorigin>
+<style>html{background:#F6F7F5}</style>
+</head>
+<body>
+<script>try{if(sessionStorage.getItem("kardua.besok"))document.documentElement.dataset.besokt="";sessionStorage.setItem("kardua.besok","1")}catch(e){}</script>
+<div id="kardua"></div>
+<noscript>Kardua behöver JavaScript för att visa skorna.</noscript>
+<script type="module" src="./start.tsx"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import { Skokort } from "@/komponenter/Skokort";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
+import { skrivFraga } from "@/lib/skrivfraga";
 import css from "./Butiken.module.css";
 
 const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | "farg" | "lastord"> = { kategori: "kategori", underlag: "underlag", vader: "vader", material: "material", farg: "farg", last: "lastord" };
@@ -29,8 +30,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   if (forraQ !== filter.q) { sattForra(filter.q); sattText(filter.q); }
 
   const andra = (f: Partial<Filter>) => {
-    const q = skrivFilter({ ...filter, ...f });
-    window.history.replaceState(null, "", q ? `?${q}` : location.pathname);
+    skrivFraga(skrivFilter({ ...filter, ...f }));
   };
   const vaxla = (l: Listfalt, v: string) => andra({ listor: { ...filter.listor, [l]: filter.listor[l].includes(v) ? filter.listor[l].filter((x) => x !== v) : [...filter.listor[l], v] } });
   const rensa = () => andra({ listor: { kategori: [], underlag: [], vader: [], material: [], farg: [], last: [] }, storlek: null, maxPris: null, maxKlack: null, maxDagar: null });
@@ -85,7 +85,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         <div className={css.tom}>
           <p className="ingress">{t("butik.inga")}</p>
           <div className={css.vanster}>
-            {(antal > 0 || filter.q) && <button type="button" className="knapp" onClick={() => { rensa(); window.history.replaceState(null, "", location.pathname); }}>{t("butik.rensa")}</button>}
+            {(antal > 0 || filter.q) && <button type="button" className="knapp" onClick={() => { rensa(); skrivFraga(""); }}>{t("butik.rensa")}</button>}
             <Link href={{ pathname: "/fraga", query: filter.q ? { q: filter.q } : {} }} className="knapp knapp-ram">{t("sokning.fragaOss")}</Link>
           </div>
         </div>

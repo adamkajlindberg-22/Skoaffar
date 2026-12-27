@@ -1,0 +1,3 @@
+@font-face { font-family: "Mona Kardua"; src: url("../src/app/Kardua.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+:root { --mona: "Mona Kardua"; }
+main:focus-visible { outline: none; }

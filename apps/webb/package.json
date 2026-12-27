@@ -9,6 +9,7 @@
     "start": "next start",
     "typer": "tsc --noEmit",
     "e2e": "playwright test --trace off",
+    "visning": "vite build --config visning/vite.config.mjs",
     "ikoner": "node skript/ikoner.mjs"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

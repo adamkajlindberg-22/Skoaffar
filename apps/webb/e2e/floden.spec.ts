@@ -217,3 +217,13 @@ test("en 4K-film som flyter får vara kvar", async ({ browser }, info) => {
   await expect(page.locator("video").first()).toHaveAttribute("src", /4k-av1/);
   await stang();
 });
+test("startsidan är aldrig bredare än en liten telefon", async ({ browser }, info) => {
+  test.skip(info.project.name !== "mobil", "Gäller telefoner");
+  for (const sprak of ["sv", "en"]) {
+    const c = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const page = await c.newPage();
+    await page.goto(`/${sprak}`);
+    expect(await page.evaluate(() => innerWidth), sprak).toBe(360);
+    await c.close();
+  }
+});

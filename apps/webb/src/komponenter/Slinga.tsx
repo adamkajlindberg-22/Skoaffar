@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FILMFORMAT } from "@/lib/filmformat";
 import { klass } from "@/lib/form";
 import { narLaddad } from "@/lib/laddad";
 import css from "./Slinga.module.css";
@@ -39,7 +40,7 @@ async function valjFil(bas: string, behov: number, staende: boolean): Promise<st
   const hd = `${bas}-hd.mp4`;
   if (hackar || behov <= smal * 1.05 || !navigator.mediaCapabilities) return hd;
   const [width, height] = staende ? [2160, 3840] : [3840, 2160];
-  const format = await Promise.all(([["av01.0.12M.08", "av1"], ["hvc1.1.6.L150.B0", "hevc"]] as const).map(async ([kodek, slut]) => {
+  const format = await Promise.all(FILMFORMAT.map(async ([kodek, slut]) => {
     /* Kan webbläsaren inte svara räknas formatet bort. */
     const svar = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: `video/mp4; codecs="${kodek}"`, width, height, bitrate: 15_000_000, framerate: 24 } }).catch(() => null);
     return { fil: `${bas}-4k-${slut}.mp4`, gar: !!svar?.supported && svar.smooth, krets: !!svar?.powerEfficient };

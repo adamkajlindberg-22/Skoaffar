@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { allaSkor } from "@/lib/butik";
+import { enkeltRad, omHalsa, type Rad } from "@/lib/rad";
 import { claude } from "@/lib/server/claude";
 import { rensaFoto } from "@/lib/server/foto";
 import { vem } from "@/lib/server/kundkonto";
 import { dra, kanRakna } from "@/lib/server/kvot";
-import { enkeltRad, omHalsa, radMedAi, type Rad } from "@/lib/server/rad";
+import { radMedAi } from "@/lib/server/rad";
 import { egenBegaran } from "@/lib/server/ursprung";
 
 export const maxDuration = 60;

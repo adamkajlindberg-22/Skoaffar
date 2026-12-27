@@ -11,6 +11,7 @@ import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass, useKund, valjPerson } from "@/lib/kund";
 import { basta, doma, exempelfot } from "@/lib/passa";
+import { skrivFraga } from "@/lib/skrivfraga";
 import { Skoval } from "./Skoval";
 import css from "./Verktyg.module.css";
 import egen from "./Rontgen.module.css";
@@ -37,7 +38,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const byt = (h: string) => {
     sattHandle(h);
     valj(null);
-    window.history.replaceState(null, "", `?sko=${h}`);
+    skrivFraga(`sko=${h}`);
   };
   const bild = (src: string, alt: string) => <Image src={src} alt={alt} fill sizes="(min-width: 900px) 50vw, 100vw" quality={86} preload />;
 
