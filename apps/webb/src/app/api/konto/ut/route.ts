@@ -5,5 +5,5 @@ import { egenBegaran } from "@/lib/server/ursprung";
 export async function POST(req: NextRequest) {
   if (!egenBegaran(req)) return NextResponse.json({ fel: "ursprung" }, { status: 403 });
   const till = egenVag(req.nextUrl.searchParams.get("till"));
-  return NextResponse.redirect(await loggaUt(req.nextUrl.origin, till).catch(() => new URL(till, sajt(req.nextUrl.origin)).toString()), 303);
+  return NextResponse.json({ till: await loggaUt(req.nextUrl.origin, till).catch(() => new URL(till, sajt(req.nextUrl.origin)).toString()) });
 }

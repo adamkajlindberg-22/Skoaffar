@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import Image from "next/image";
+import { Suspense } from "react";
+import { Miljo } from "@/komponenter/Miljo";
+import { Texter } from "@/komponenter/Texter";
+import { allaSkor } from "@/lib/butik";
+import { sidmeta } from "@/lib/meta";
+import { Studio } from "@/verktyg/Studio";
+import s from "@/verktyg/Studio.module.css";
+import css from "@/verktyg/Verktyg.module.css";
+
+export const revalidate = 600;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/studion">): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "studion" });
+  return sidmeta(t("titel"), t("beskrivning"), "/studion", "/bilder/studio.webp");
+}
+
+const galleri = [
+  { plats: "kontor", src: "/bilder/kontor.webp", lage: "70% 80%" },
+  { plats: "sno", src: "/bilder/underlag-sno.webp", lage: "55% 70%" },
+  { plats: "kullersten", src: "/bilder/underlag-kullersten.webp", lage: "55% 70%" },
+  { plats: "dansgolv", src: "/bilder/dans.webp", lage: "70% 80%" },
+] as const;
+
+export default async function Studion({ params }: PageProps<"/[locale]/studion">) {
+  const locale = (await params).locale as "sv" | "en";
+  setRequestLocale(locale);
+  const [t, skor] = await Promise.all([getTranslations("studion"), allaSkor(locale)]);
+  return (
+    <Texter namn={["studion"]}>
+      <Miljo bild="studio" hel smal>
+        <h1 className="hero-rubrik">{t("rubrik")}</h1>
+        <p className="ingress">{t("ingress")}</p>
+      </Miljo>
+      <div className={`innehall ${css.under}`}>
+        <Suspense><Studio skor={skor.map(({ handle, namn, bilder, kategori }) => ({ handle, namn, bilder, kategori }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></Suspense>
+      </div>
+      <section className={`innehall ${css.under}`} aria-labelledby="platser">
+        <div className={css.topp}>
+          <h2 className="rubrik" id="platser">{t("galleriRubrik")}</h2>
+          <p className="ingress">{t("galleriText")}</p>
+        </div>
+        <div className={s.galleri}>
+          {galleri.map(({ plats, src, lage }) => (
+            <figure key={plats}>
+              <Image src={src} alt={t(`galleriAlt.${plats}`)} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} style={{ objectPosition: lage }} />
+              <figcaption>{t(`platser.${plats}`)}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="liten tyst">{t("galleriMarkning")}</p>
+      </section>
+    </Texter>
+  );
+}

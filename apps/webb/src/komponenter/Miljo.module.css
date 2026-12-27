@@ -11,6 +11,16 @@
 .text > div { display: grid; gap: 18px; justify-items: start; }
 .text > div > * { max-width: 34rem; pointer-events: auto; }
 .text h1 { max-width: 8.2em; }
+/* Samma sak för ljusa foton, där något mörkt kan stå bakom menyn. */
+.miljo[data-miljo="ljus"] .bild::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(246, 247, 245, .82), rgba(246, 247, 245, .5) 45%, rgba(246, 247, 245, 0)); pointer-events: none; }
+/* Texten överst, när det viktiga i fotot står nere till vänster. */
+@media (min-aspect-ratio: 1/1) {
+  .uppe { justify-content: flex-start; }
+  .uppe .text { padding-block: clamp(110px, 16vh, 210px) 160px; }
+  .miljo.uppe[data-miljo="ljus"] .text { background: radial-gradient(90% 120% at 0 30%, rgba(246, 247, 245, .7), rgba(246, 247, 245, .3) 40%, rgba(246, 247, 245, 0) 62%); }
+}
+/* Smal rubrik när det viktiga i fotot står nära texten. */
+@media (min-aspect-ratio: 1/1) { .smal h1 { max-width: 4.4em; } .smal .text > div > p { max-width: 21rem; } }
 /* Stående skärm: fotot får vara ifred och texten står under det. */
 @media (max-aspect-ratio: 1/1) {
   .miljo { display: block; min-height: 0; background: var(--botten); }

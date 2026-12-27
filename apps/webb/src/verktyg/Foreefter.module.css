@@ -1,0 +1,9 @@
+.ruta { position: relative; overflow: hidden; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; background: var(--skugga); }
+.ruta img { width: 100%; height: auto; }
+.fore { position: absolute; inset: 0; height: 100% !important; object-fit: cover; clip-path: inset(0 calc(100% - var(--grans)) 0 0); }
+.snore { position: absolute; top: 0; bottom: 0; left: var(--grans); width: 0; pointer-events: none; }
+.snore::before { content: ""; position: absolute; inset: 0 auto 0 -2.5px; width: 5px; background: var(--patio); box-shadow: 2px 0 4px rgba(5, 15, 51, .35); }
+/* Pinnen i metall, som änden på ett skosnöre. */
+.snore i { position: absolute; top: 50%; left: -7px; width: 14px; height: 52px; margin-top: -26px; border-radius: 7px; background: linear-gradient(90deg, #8D93A3, #F1F3F7 38%, #A9AFBE 70%, #757B8C); box-shadow: 0 2px 8px rgba(5, 15, 51, .4); }
+.ruta input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; pointer-events: none; margin: 0; }
+.ruta:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 3px; }

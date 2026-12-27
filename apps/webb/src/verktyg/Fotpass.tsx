@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { bcp } from "@/lib/form";
+import { useInloggad } from "@/lib/konto";
 import { GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { Matband } from "./Matband";
@@ -116,7 +117,7 @@ function Klart({ pass, personer, mat, ny, sko }: { pass: NonNullable<ReturnType<
   const sprak = useLocale();
   const { fot, sida, skillnad, inlagg } = langstaFoten(pass.par);
   const storlek = (s: Skotyp) => bastaStorlek(pass.par, heltal, s)?.storlek.eu;
-  const fler = personer.length >= GRANS_UTAN_KONTO.personer;
+  const fler = !useInloggad() && personer.length >= GRANS_UTAN_KONTO.personer;
   return (
     <>
       {personer.length > 1 && (

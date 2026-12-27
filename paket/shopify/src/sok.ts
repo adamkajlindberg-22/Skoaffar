@@ -49,6 +49,11 @@ const lexikon: [Faltnamn, string, string][] = [
   ["farg", "brun", "brun bruna brunt brown morkbrun morkbruna"],
   ["farg", "konjak", "konjak konjaksfargad konjaksfargade cognac tan ljusbrun ljusbruna"],
   ["farg", "vinrod", "vinrod vinroda vinrott rod roda rott red burgundy bordeaux"],
+  /* "Något mörkt" är flera färger på en gång. */
+  ["farg", "svart", "mork morka morkt dark"],
+  ["farg", "marin", "mork morka morkt dark"],
+  ["farg", "brun", "mork morka morkt dark"],
+  ["farg", "vit", "ljus ljusa ljust light"],
   ["material", "lader", "lader skinn laderskor leather skinnskor"],
   ["material", "mocka", "mocka mockaskor suede"],
   ["material", "textil", "textil tyg canvas"],

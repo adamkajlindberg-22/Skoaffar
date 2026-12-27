@@ -27,6 +27,11 @@ describe("tolkaFraga", () => {
   });
   it("inte svarta", () => expect(tolkaFraga("sneakers, inte svarta")).toMatchObject({ farg: [], inteFarg: ["svart"], kategori: ["sneakers"] }));
   it("engelska", () => expect(tolkaFraga("brown boots for rain and cobblestone")).toMatchObject({ kategori: ["kangor"], vader: ["regn"], underlag: ["kullersten"], farg: ["brun"] }));
+  it("mörkt är flera färger", () => {
+    expect(tolkaFraga("Något mörkt till kontoret").farg).toEqual(["svart", "marin", "brun"]);
+    expect(tolkaFraga("something dark for the office")).toMatchObject({ farg: ["svart", "marin", "brun"], underlag: ["inne"], ord: [] });
+    expect(tolkaFraga("mörkblå").farg).toEqual(["marin"]);
+  });
   it("obegripligt blir en tom fråga", () => expect(tolkaFraga("asdf qwerty").tom).toBe(true));
   it("vanliga ord misstolkas inte", () => expect(tolkaFraga("jag vill ha en sko som är bra").tom).toBe(true));
 });

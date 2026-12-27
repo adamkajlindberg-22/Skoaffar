@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { visaPris } from "@/lib/form";
 import { exempelhylla, somPar } from "@/lib/hylla";
+import { useInloggad } from "@/lib/konto";
 import { andraHyllsko, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { LaggTill } from "./LaggTill";
@@ -26,7 +27,7 @@ export function Hylla({ skor }: { skor: Sko[] }) {
   const arExempel = !klient || hylla.length === 0;
   const visa = arExempel ? exempel : hylla;
   const sko = visa.find((s) => s.id === vald) ?? visa[0] ?? null;
-  const full = hylla.length >= GRANS_UTAN_KONTO.hylla;
+  const full = !useInloggad() && hylla.length >= GRANS_UTAN_KONTO.hylla;
   const knapp = full
     ? <p>{t("full")} <Link href="/konto">{t("tillKonto")}</Link></p>
     : <button type="button" className="knapp" onClick={() => oppna(true)}>{t("laggTill")}</button>;

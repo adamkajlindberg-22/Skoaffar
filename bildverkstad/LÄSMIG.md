@@ -17,6 +17,14 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 
 Kameran står stilla i de två skrollfilmerna. Bildrutorna skickas därför små, och de finaste detaljerna hämtas ur stillbilderna i 4K som ändå visas före och efter. Under varje bildruta ligger två masker som säger var detaljerna ska läggas tillbaka. Webbläsaren gör det på grafikkortet, se `apps/webb/src/komponenter/filmgl.ts`.
 
+## Filmerna som går runt
+
+`loop.py` läser hur filmen ska gå runt efter namnet: `@ton` tonar ihop slut och början, `@fram-bak` spelar filmen baklänges tillbaka och `@en` spelar den en gång. Utan tillägg söker skriptet upp två rutor där steget är likadant. Mastern i 4K ska heta `<namn>-4k.mp4` och den med ljud `<namn>.mp4`.
+
+## Byta en bild eller film efter lanseringen
+
+Filerna i `slinga`, `film` och `3d` sparas i ett år hos besökaren. Lägg därför en ändrad film under ett nytt namn, annars ser gamla besökare den förra.
+
 ## Ljuset
 
 Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i skuggan. Kalkad vägg där putsen syns. Skon står på den blå sockeln eller på väggen. Röntgenbilden är tagen från exakt samma plats som dagsljusbilden.
@@ -36,10 +44,17 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | hyllan, studio, fotpass | f548d61a, 547c01a8, 3fe1add4 |
 | kat-sneakers, kat-kangor, kat-ballerinor | 25ba2fdc, bf12321b, 941ce0c2 |
 | verkstad, konto, borta | 1c12a2e1, b49df443, 105901f2 |
+| paket, svep, kontor, dans, disk | 7ac3a9f1, cabc49f6, 60b31782, 84018ecf, 33a0c772 |
 | Filmer: vaggen-bred, vaggen-hog | 71ac7bf3, 7ace9e99 |
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |
 | Filmer: steghog-kullersten, -sno, -tra | 3c52f28b, 690ff8cf, e138ac58 |
 | Filmer: regn, skovard | 9e75a19a, 33800551 |
+| Filmer: skovardhog, paket | c33edb87, 47259b57 |
+| Filmer: kat-sneakers, -kangor, -ballerinor | 22e5369a, ab6ee22e, 29f1f911 |
+| Filmer: studio, verkstad, konto, borta, disk | c8ab5c3e, 9224c91a, 7e4382d2, d3e5a4c4, ecd2e2da |
+| Samma i 4K: skovardhog, paket | 72ec7b83, 5456b983 |
+| Samma i 4K: kat-sneakers, -kangor, -ballerinor | 605f6177, f7bf8f07, e694f765 |
+| Samma i 4K: studio, verkstad, konto, borta, disk | 8affa11c, 74a9c774, 090a6b83, d15c0a06, 15e88ee5 |
 
 Bilderna är skapade med AI. Det står på sidan Om oss. När riktiga skor finns i lager ska produktbilderna bytas mot foton av de skorna.

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typer": "tsc --noEmit",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "ikoner": "node skript/ikoner.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

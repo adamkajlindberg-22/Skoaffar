@@ -1,0 +1,7 @@
+.konto { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: clamp(40px, 6vw, 120px); align-items: start; }
+.konto > :global(.fel) { grid-column: 1 / -1; }
+.order { display: grid; gap: 4px; }
+.far { display: grid; gap: 0; }
+.far li { padding: 14px 0; border-top: 1px solid var(--kant); }
+.sakert { display: grid; gap: 12px; padding: 20px; background: var(--skugga); }
+@media (max-width: 899px) { .konto { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,153 @@
+"use client";
+
+import type { Skal, Sko } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
+import { Skokort } from "@/komponenter/Skokort";
+import { Tradning } from "@/komponenter/Snore";
+import { visaPris } from "@/lib/form";
+import { krympFoto } from "@/lib/hylla";
+import css from "./Fraga.module.css";
+
+interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
+interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
+
+/** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
+export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) {
+  const t = useTranslations("fraga");
+  const start = useSearchParams().get("q");
+  const [turer, sattTurer] = useState<Tur[]>([]);
+  const [arbetar, sattArbetar] = useState(false);
+  const sista = useRef<HTMLElement>(null);
+  const borjat = useRef(false);
+  const sprak = useLocale();
+
+  const fraga = async (text: string, foto: string | null) => {
+    if (arbetar || (!text.trim() && !foto)) return;
+    const id = Date.now();
+    const tidigare = turer.filter((x) => x.rad?.typ === "skor" && x.text).map((x) => x.text).slice(-4);
+    sattTurer((l) => [...l, { id, text: text.trim(), foto, rad: null, fel: null }]);
+    sattArbetar(true);
+    const form = new FormData();
+    form.set("text", text.trim());
+    form.set("sprak", sprak);
+    for (const x of tidigare) form.append("tidigare", x);
+    let rad: Rad | null = null;
+    let fel: Tur["fel"] = "nat";
+    try {
+      if (foto) form.set("foto", await (await fetch(foto)).blob(), "foto.jpg");
+      const svar = await fetch("/api/fraga", { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
+      const kropp = (await svar.json()) as Rad & { fel?: string };
+      if (svar.ok) { rad = kropp; fel = null; }
+      else if (kropp.fel === "stangd" || kropp.fel === "bild" || kropp.fel === "tak") fel = kropp.fel;
+    } catch { /* fel är redan "nat" */ }
+    sattTurer((l) => l.map((x) => (x.id === id ? { ...x, rad, fel } : x)));
+    sattArbetar(false);
+  };
+  /* Kommer man från sökrutan är frågan redan skriven. */
+  useEffect(() => {
+    if (!start || borjat.current) return;
+    borjat.current = true;
+    void fraga(start.slice(0, 500), null);
+  });
+  useEffect(() => { if (turer.length) sista.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [turer.length]);
+
+  const exempel = [t("exempel1"), t("exempel2"), t("exempel3")];
+  return (
+    <>
+      <section className={css.disk} data-miljo="ljus">
+        <div className={css.bild}>{children}</div>
+        <div className={`innehall ${css.vagg}`}>
+          <h1 className="hero-rubrik">{t("rubrik")}</h1>
+          <Skriv etikett={t("etikett")} platshallare={t("platshallare")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
+          {turer.length === 0 && <ul className={css.exempel}>{exempel.map((e) => <li key={e}><button type="button" onClick={() => void fraga(e, null)}>{e}</button></li>)}</ul>}
+        </div>
+      </section>
+      <div className={`innehall ${css.samtal}`} aria-live="polite">
+        {turer.map((x, i) => (
+          <article key={x.id} ref={i === turer.length - 1 ? sista : undefined} className={css.tur}>
+            <div className={css.du}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}
+              {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
+              <h2 className="mellan">{x.text || t("baraFoto")}</h2>
+            </div>
+            {x.rad ? <Svar rad={x.rad} skor={skor} /> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+          </article>
+        ))}
+        {turer.length > 0 && !arbetar && (
+          <div className={css.mer}>
+            <Skriv etikett={t("merEtikett")} platshallare={t("merExempel")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
+          </div>
+        )}
+        <p className={css.manniska}>{t("ai")} <Link href="/kundservice">{t("manniska")}</Link></p>
+      </div>
+    </>
+  );
+}
+
+function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: string; platshallare: string; knapp: string; arbetar: boolean; skicka: (text: string, foto: string | null) => Promise<void> }) {
+  const t = useTranslations("fraga");
+  const [text, sattText] = useState("");
+  const [foto, sattFoto] = useState<string | null>(null);
+  const [fel, sattFel] = useState(false);
+  const gor = () => { if (!text.trim() && !foto) return; void skicka(text, foto); sattText(""); sattFoto(null); };
+  return (
+    <form className={css.form} onSubmit={(e) => { e.preventDefault(); gor(); }}>
+      <label className="dold" htmlFor={`f-${etikett}`}>{etikett}</label>
+      <textarea id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gor(); } }} />
+      <div className={css.knappar}>
+        <label className={css.fota}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}
+          {foto && <img src={foto} alt="" />}
+          <span className="textknapp">{t(foto ? "bytFoto" : "fota")}</span>
+          <input type="file" accept="image/*" className="dold" onChange={async (e) => {
+            const fil = e.target.files?.[0];
+            e.target.value = "";
+            if (!fil) return;
+            try { sattFoto(await krympFoto(fil, 1200)); sattFel(false); } catch { sattFel(true); }
+          }} />
+        </label>
+        <button type="submit" className="knapp" disabled={arbetar || (!text.trim() && !foto)}>{knapp}</button>
+      </div>
+      {fel && <p className="fel" role="alert">{t("fel.bild")}</p>}
+    </form>
+  );
+}
+
+function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
+  const t = useTranslations("fraga");
+  const alla = useTranslations();
+  const sprak = useLocale() as "sv" | "en";
+  if (rad.typ === "vard") return <div className={css.text}><p className="ingress">{t("vard")}</p><p>{t("vardMer")}</p></div>;
+  if (rad.typ === "manniska") return <div className={css.text}><p className="ingress">{rad.svar ?? t("order")}</p><p><Link href="/kundservice" className="knapp">{t("tillKundservice")}</Link></p></div>;
+  const traffar = rad.skor.flatMap((r) => { const sko = skor.find((s) => s.handle === r.handle); return sko ? [{ ...r, sko }] : []; });
+  const skriv = (s: Skal): string => {
+    switch (s.typ) {
+      case "farg": return alla(`farg.${s.varde}`);
+      case "underlag": return t("skal.underlag", { pa: alla(`underlag.${s.varde}`).toLowerCase() });
+      case "vader": return t("skal.vader", { i: alla(`vader.${s.varde}`).toLowerCase() });
+      case "last": return t(`skal.last_${s.varde}`);
+      case "klack": return t("skal.klack", { mm: s.varde });
+      case "pris": return visaPris({ belopp: s.varde, valuta: "SEK" }, sprak);
+      default: return "";
+    }
+  };
+  return (
+    <>
+      <p className="ingress">{rad.svar ?? t(traffar.length ? "utanAi" : "inga", { antal: traffar.length })}</p>
+      {traffar.length > 0 && (
+        <ol className={css.skor} data-antal={traffar.length}>
+          {traffar.map(({ sko, varfor, skal }) => (
+            <li key={sko.handle}>
+              <Skokort sko={sko} sizes="(min-width: 900px) 30vw, 80vw" />
+              <p>{varfor ?? skal.filter((s) => s.typ !== "pris").slice(0, 3).map(skriv).filter(Boolean).map((s) => `${s[0]!.toUpperCase()}${s.slice(1)}.`).join(" ")}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="liten tyst">{t(rad.ai ? "kallaAi" : "kallaSok")}</p>
+    </>
+  );
+}

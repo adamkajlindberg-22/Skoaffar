@@ -1,0 +1,39 @@
+/* Frågan skrivs på väggen ovanför disken. */
+.disk { position: relative; min-height: max(100vh, 640px); min-height: max(100svh, 640px); overflow: hidden; overflow: clip; background: #CFC9BF; color: var(--natt); }
+.bild { position: absolute; inset: 0; }
+.bild img, .bild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; }
+.bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(246, 247, 245, .6), rgba(246, 247, 245, 0) 150px), radial-gradient(70% 80% at 30% 30%, rgba(246, 247, 245, .5), rgba(246, 247, 245, 0)); pointer-events: none; }
+.vagg { position: relative; display: grid; gap: clamp(18px, 2.6vh, 32px); padding-top: clamp(104px, 15vh, 190px); }
+.vagg h1 { max-width: 9.5em; }
+.form { width: min(100%, 780px); padding: 6px; border-radius: 10px; background: #FFFFFF; color: var(--natt); box-shadow: 0 1px 2px rgba(5, 15, 51, .22), 0 18px 40px -18px rgba(40, 30, 16, .5); }
+.form:focus-within { outline: 3px solid var(--patio); outline-offset: 2px; }
+.form textarea { display: block; width: 100%; min-height: 84px; padding: 16px 18px 4px; border: 0; background: none; resize: none; font-size: clamp(18px, 1.35vw, 24px); line-height: 1.4; outline: 0; field-sizing: content; max-height: 220px; }
+.form textarea::placeholder { color: var(--dis); opacity: 1; }
+.knappar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px 4px 18px; }
+.fota { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.fota:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 3px; }
+.fota img { width: 44px; height: 44px; object-fit: cover; }
+.form > :global(.fel) { padding: 4px 18px 12px; }
+.exempel { display: grid; gap: 4px; justify-items: start; max-width: 780px; }
+.exempel button { min-height: 44px; padding: 6px 0; text-align: left; font-size: 17px; font-weight: 480; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.exempel button:hover { text-decoration-thickness: 3px; }
+.samtal { display: grid; gap: clamp(56px, 7vw, 120px); padding-block: clamp(40px, 5vw, 88px) var(--luft); }
+.tur { display: grid; gap: 24px; scroll-margin-top: 108px; min-height: 40vh; align-content: start; }
+.du { display: flex; align-items: center; gap: 20px; max-width: 54rem; }
+.du img { width: 96px; height: 96px; object-fit: cover; flex: none; }
+.text { display: grid; gap: 16px; max-width: 42rem; }
+.skor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(14px, 1.6vw, 28px); }
+.skor > li { display: grid; gap: 10px; align-content: start; }
+.skor > li > p { max-width: 26rem; }
+.mer { display: grid; }
+.mer .form { border: 2px solid var(--ram); box-shadow: none; }
+.manniska { padding-top: 24px; border-top: 1px solid var(--kant); color: var(--text-tyst); }
+@media (max-width: 899px) {
+  .skor { grid-template-columns: minmax(0, 1fr); }
+  .exempel li:nth-child(3) { display: none; }
+}
+/* Stående skärm: disken ligger i nederkant och väggen fortsätter uppåt. */
+@media (max-aspect-ratio: 1/1) {
+  .bild img, .bild video { object-position: 52% 100%; }
+  .vagg { padding-top: calc(92px + env(safe-area-inset-top)); }
+}

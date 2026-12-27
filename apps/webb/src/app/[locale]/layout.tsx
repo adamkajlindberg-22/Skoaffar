@@ -9,6 +9,7 @@ import { Korglada } from "@/komponenter/Korglada";
 import { Sidfot } from "@/komponenter/Sidfot";
 import { Skal } from "@/komponenter/Skal";
 import { Sokruta } from "@/komponenter/Sokruta";
+import { Synk } from "@/komponenter/Synk";
 import { Texter } from "@/komponenter/Texter";
 import "../globals.css";
 
@@ -62,6 +63,7 @@ export default async function Layout({ children, params }: { children: ReactNode
           <Sidfot />
           <Korglada />
           <Sokruta />
+          <Synk />
         </Texter>
       </body>
     </html>

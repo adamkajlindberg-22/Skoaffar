@@ -1,0 +1,46 @@
+.studio { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); gap: clamp(32px, 4vw, 80px); align-items: start; }
+.scen { position: sticky; top: 104px; }
+.ladda { position: relative; display: grid; place-content: center; justify-items: center; gap: 18px; min-height: min(74vh, 820px); padding: 32px; background: #C3D2DD; text-align: center; cursor: pointer; overflow: hidden; isolation: isolate; }
+/* Den tomma ytan är papperet i studion. */
+.papper { position: absolute; z-index: -1; inset: 0; }
+.papper img { object-fit: cover; object-position: 48% 22%; transform: scale(1.75); transform-origin: 47% 24%; }
+.ladda:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 3px; }
+.ladda[data-foto] { display: block; min-height: 0; padding: 0; background: var(--skugga); }
+.ladda[data-foto] img { width: 100%; height: auto; max-height: 82vh; object-fit: contain; }
+.ladda[data-foto] > :global(.knapp) { position: absolute; left: 16px; bottom: 16px; }
+.rad { max-width: 27rem; font-size: 17px; line-height: 1.5; }
+.arbetar { position: absolute; inset: auto 0 0; padding: 20px 24px; background: rgba(246, 247, 245, .94); }
+.resultat { display: grid; gap: 28px; }
+.flera { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.resultat figcaption { display: grid; gap: 4px; padding-top: 14px; font-size: 16px; line-height: 1.45; }
+.resultat b { font-size: var(--t-brod); font-stretch: 106%; font-weight: 580; }
+.spara { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.val { display: grid; gap: 30px; }
+.val > * { min-width: 0; }
+.stangt { padding: 18px 20px; background: var(--skugga); }
+.stangt b { font-stretch: 106%; font-weight: 580; }
+.platser { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.platser button { display: grid; gap: 8px; font-size: 16px; text-align: left; line-height: 1.3; }
+.platser button > span { position: relative; aspect-ratio: 1; overflow: hidden; }
+.platser img { object-fit: cover; object-position: 62% 90%; }
+.platser [aria-checked="true"] { font-weight: 600; }
+.platser [aria-checked="true"] > span { box-shadow: 0 0 0 2px var(--botten), 0 0 0 5px var(--patio); }
+.samtycke { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; cursor: pointer; }
+.samtycke input { width: 26px; height: 26px; margin: 1px 0 0; accent-color: var(--patio); }
+.gor { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.galleri { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(8px, .8vw, 16px); }
+.galleri figure { position: relative; grid-column: span 7; aspect-ratio: 16 / 9; overflow: hidden; }
+.galleri figure:nth-child(2), .galleri figure:nth-child(3) { grid-column: span 5; aspect-ratio: auto; }
+.galleri img { object-fit: cover; }
+.galleri figcaption { position: absolute; inset: auto 0 0; padding: 64px 20px 16px; background: linear-gradient(rgba(5, 15, 51, 0), rgba(5, 15, 51, .7)); color: #FFFFFF; font-stretch: 106%; font-weight: 580; }
+@media (max-width: 899px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .scen { position: relative; top: auto; margin-inline: calc(var(--sida) * -1); }
+  .ladda { min-height: 380px; }
+  .resultat figcaption { padding-inline: var(--sida); }
+  .flera { grid-template-columns: repeat(3, 82vw); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .flera figure { scroll-snap-align: start; }
+  .platser { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .platser button > span { aspect-ratio: 3 / 2; }
+  .galleri figure, .galleri figure:nth-child(n) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+}
