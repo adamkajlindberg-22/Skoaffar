@@ -2,12 +2,32 @@
 
 Skobutik på nätet som visar hur skon sitter på dina fötter innan du köper den. Sajt och app, på svenska och engelska.
 
+![Startsidan på dator](docs/bilder/start.jpg)
+
+## Titta på sajten
+
+Den startar i webbläsaren, utan att något installeras på din dator. Bara du kan se den.
+
+1. Tryck på **Code**, sedan **Codespaces** och **Create codespace**.
+2. Vänta några minuter medan sajten byggs. Den öppnas sedan i en egen flik. Händer inget: öppna fliken **Ports** och tryck på jordgloben vid Kardua.
+3. Stäng av den när du är klar: **Code**, **Codespaces**, de tre prickarna och **Stop codespace**.
+
+Ett personligt GitHub-konto har 60 timmar gratis i månaden på den minsta maskinen.
+
+Utan nycklar visas exempelbutiken, som inte går att handla i.
+
+![Regnet, på dator](docs/bilder/regn.jpg)
+![En produktsida](docs/bilder/produkt.jpg)
+![Sex sidor i mobilen](docs/bilder/mobil.jpg)
+
+## På egen dator
+
 ```bash
 npm install
 npm run dev
 ```
 
-Öppna http://localhost:3000. Utan nycklar visas exempelbutiken, som inte går att handla i.
+Öppna http://localhost:3000.
 
 | Läs | Om |
 |---|---|

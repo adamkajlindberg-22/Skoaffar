@@ -6,7 +6,8 @@ export function egenBegaran(req: NextRequest): boolean {
   const ursprung = req.headers.get("origin");
   if (!ursprung) return req.headers.get("sec-fetch-site") !== "cross-site";
   try {
-    return new URL(ursprung).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
+    /* Bakom en mellanserver, som i GitHub Codespaces, står adressen i det ena eller det andra. Ingen främmande sida kan sätta dem. */
+    return [req.headers.get("x-forwarded-host"), req.headers.get("host")].includes(new URL(ursprung).host);
   } catch {
     return false;
   }

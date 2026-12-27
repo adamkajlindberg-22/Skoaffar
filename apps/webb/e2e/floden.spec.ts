@@ -156,3 +156,10 @@ test("en sko utan röntgenbild visar fotot utan tom lampa", async ({ page }) => 
   await page.waitForTimeout(800);
   await expect(page.locator('[data-start] ~ div [class*="ring"]').first()).toHaveCSS("opacity", "0");
 });
+
+test("varukorgen fungerar bakom en mellanserver men inte från en främmande sida", async ({ request, baseURL }) => {
+  const lagg = (origin: string) => request.post("/api/korg", { headers: { origin, "x-forwarded-host": "kardua-3000.app.github.dev" }, data: { variantId: "exempel/omvag/42" } });
+  expect((await lagg("https://kardua-3000.app.github.dev")).status()).toBe(200);
+  expect((await lagg(baseURL!)).status()).toBe(200);
+  expect((await lagg("https://exempel.invalid")).status()).toBe(403);
+});

@@ -1,0 +1,9 @@
+{
+  "name": "Kardua",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "onCreateCommand": "npm ci",
+  "updateContentCommand": "npm run build",
+  "postAttachCommand": "npm start",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Kardua", "onAutoForward": "openBrowser" } }
+}

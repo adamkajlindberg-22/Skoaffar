@@ -28,8 +28,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   images: {
-    /* AVIF i fyra tusen punkter tar tid att räkna. Under utveckling räcker WebP. */
-    formats: utveckling ? ["image/webp"] : ["image/avif", "image/webp"],
+    /* AVIF i fyra tusen punkter tar tid att räkna. Under utveckling och på GitHubs små maskiner räcker WebP. */
+    formats: utveckling || process.env.CODESPACES === "true" ? ["image/webp"] : ["image/avif", "image/webp"],
     qualities: [75, 86],
     deviceSizes: [390, 640, 828, 1080, 1290, 1640, 1920, 2560, 3840, 5120],
     imageSizes: [96, 160, 240, 320],
