@@ -16,6 +16,13 @@ interface Props {
   aktiv?: boolean;
   /** Ljudet är av tills någon ber om det. */
   ljud?: boolean;
+  /** Hämta filmen i förväg, så att den kan börja direkt när det blir dess tur. */
+  forbered?: boolean;
+  /** Spelar filmen en gång och ropar sedan, i stället för att gå runt. */
+  onSlut?: () => void;
+  /** Spelar filmen en gång och stannar på sista rutan. */
+  engang?: boolean;
+  onRullar?: () => void;
   className?: string;
 }
 
@@ -35,7 +42,7 @@ async function valjFil(bas: string, behov: number, staende: boolean): Promise<st
 }
 
 /** Filmad miljö som går runt. Hämtas först när den närmar sig och pausas när den inte syns. */
-export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, className }: Props) {
+export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, forbered = false, engang = false, onSlut, onRullar, className }: Props) {
   const t = useTranslations("gemensamt");
   const ref = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -57,7 +64,7 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !kan || !syns || !aktiv) return;
+    if (!el || !kan || !syns || !(aktiv || forbered)) return;
     let giltig = true;
     const staende = matchMedia("(max-aspect-ratio: 1/1)");
     const valj = () => {
@@ -70,14 +77,21 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     valj();
     staende.addEventListener("change", valj);
     return () => { giltig = false; staende.removeEventListener("change", valj); };
-  }, [kan, syns, aktiv, namn, mobil]);
+  }, [kan, syns, aktiv, forbered, namn, mobil]);
 
   useEffect(() => {
     const v = film.current;
     if (!v || !fil) return;
-    if (syns && aktiv && !pausad) void v.play().catch(() => { /* Webbläsaren sa nej. Stillbilden står kvar. */ });
+    if (!aktiv) {
+      v.pause();
+      /* Spola tillbaka när bilden har bytts, så att den gamla filmen inte hoppar. */
+      const id = setTimeout(() => { v.currentTime = 0; }, 800);
+      return () => clearTimeout(id);
+    }
+    if (engang && v.ended) return;
+    if (syns && !pausad) void v.play().catch(() => { /* Webbläsaren sa nej. Stillbilden står kvar. */ });
     else v.pause();
-  }, [fil, syns, aktiv, pausad]);
+  }, [fil, syns, aktiv, pausad, engang]);
 
   useEffect(() => {
     const v = film.current;
@@ -88,10 +102,10 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     <div ref={ref} className={klass(css.slinga, className)}>
       {bild}
       {kan && fil && (
-        <video key={fil} ref={film} className={css.film} src={fil} muted loop playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1}
-          onPlaying={(e) => { e.currentTarget.dataset.rullar = ""; }} />
+        <video key={fil} ref={film} className={css.film} src={fil} muted loop={!onSlut && !engang} playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1}
+          onPlaying={(e) => { e.currentTarget.dataset.rullar = ""; onRullar?.(); }} onEnded={onSlut} />
       )}
-      {kan && aktiv && (
+      {kan && aktiv && !engang && (
         <button type="button" className={css.knapp} onClick={() => pausa((p) => !p)} aria-label={t(pausad ? "spelaFilm" : "pausaFilm")}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{pausad ? <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /> : <path d="M8.5 6v12M15.5 6v12" stroke="currentColor" strokeWidth="2.4" />}</svg>
         </button>

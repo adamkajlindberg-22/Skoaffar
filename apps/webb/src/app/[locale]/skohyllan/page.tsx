@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Texter } from "@/komponenter/Texter";
+import { allaSkor } from "@/lib/butik";
+import { sidmeta } from "@/lib/meta";
+import { Hylla } from "@/verktyg/Hylla";
+
+export const revalidate = 600;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/skohyllan">): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "hyllan" });
+  return sidmeta(t("titel"), t("beskrivning"), "/skohyllan", "/bilder/hyllan.webp");
+}
+
+export default async function Skohyllan({ params }: PageProps<"/[locale]/skohyllan">) {
+  const locale = (await params).locale as "sv" | "en";
+  setRequestLocale(locale);
+  return <Texter namn={["hyllan", "skotyp", "farg", "material"]}><Hylla skor={await allaSkor(locale)} /></Texter>;
+}

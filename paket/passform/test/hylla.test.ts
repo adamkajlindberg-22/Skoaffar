@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { behover, kostnadPerGang, sammanfatta, valjPar, type Hyllpar } from "../src";
+import { antalGanger, behover, kostnadPerGang, sammanfatta, valjPar, type Hyllpar } from "../src";
 
 const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
 const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
@@ -36,4 +36,15 @@ describe("Dagens skor", () => {
   it("låter gårdagens skor vila", () => expect(valjPar([sko("a", { burna: ["2026-12-26"] }), sko("b", { burna: ["2026-12-20"] })], "torrt", "2026-12-27")?.id).toBe("b"));
   it("säger hellre inget än fel", () => expect(valjPar([sneaker], "slask", "2026-12-27")).toBeNull());
   it("hoppar över skor som inte har kommit", () => expect(valjPar([sko("x", { paVag: true })], "torrt", "2026-12-27")).toBeNull());
+});
+
+describe("gånger innan hyllan", () => {
+  it("räknas in i antalet och i kostnaden", () => {
+    const s = sko("a", { forut: 38, burna: ["2026-12-02", "2026-12-03"] });
+    expect(antalGanger(s)).toBe(40);
+    expect(kostnadPerGang(s)).toBe(30);
+    expect(behover(s, "2026-12-04")).toBe("kram");
+  });
+  it("räknas inte när skon har skötts om", () => expect(behover(sko("a", { forut: 90, vardad: "2026-12-01", burna: ["2026-12-02"] }), "2026-12-04")).toBeNull());
+  it("den mindre slitna väljs när två passar lika bra", () => expect(valjPar([sko("sliten", { forut: 112 }), sko("nyare", { forut: 31 })], "torrt", "2026-12-04")?.id).toBe("nyare"));
 });

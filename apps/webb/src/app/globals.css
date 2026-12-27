@@ -69,6 +69,7 @@ p { text-wrap: pretty; }
 
 .falt { display: flex; flex-direction: column; gap: 8px; }
 .falt label, .falt .etikett { font-size: var(--t-knapp); font-stretch: 105%; font-weight: 560; }
+.falt legend.etikett { padding: 0; margin-bottom: 8px; }
 .inmatning {
   width: 100%; min-height: var(--mal); padding: 12px 14px; border: 2px solid var(--ram); border-radius: var(--radie);
   background: transparent; font-size: 17px; line-height: 1.4;

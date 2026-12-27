@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
-import { andraAntal, korgforrad, useKorg } from "@/lib/korg";
+import { andraAntal, kopforrad, korgforrad, useKorg } from "@/lib/korg";
 import css from "./Korglada.module.css";
 import { Ruta } from "./Ruta";
 import { Tradning } from "./Snore";
@@ -67,7 +67,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
         <p><span>{t("summa")}</span><b>{visaPris(korg!.summa, sprak)}</b></p>
         <p className="liten tyst">{t("moms")}</p>
         {korg!.kassa
-          ? <a className="knapp knapp-full" href={korg!.kassa}>{t("tillKassan")}</a>
+          ? <a className="knapp knapp-full" href={korg!.kassa} onClick={() => kopforrad.skriv({ rader, klara: [] })}>{t("tillKassan")}</a>
           : <><button type="button" className="knapp knapp-full" disabled>{t("tillKassan")}</button><p className="liten">{t("exempel")}</p></>}
         <p className="liten tyst">{t("oppetKop")}</p>
       </div>

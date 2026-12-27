@@ -3,12 +3,14 @@
 .miljo[data-miljo="mork"] { color: var(--kalk); background: var(--natt); }
 .bild { --knapp-topp: 100px; position: absolute; inset: 0; }
 .bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fokus, 50% 50%); }
+/* Menyn ligger på fotot. Ett svagt mörker uppifrån gör den läsbar även mot en ljus vägg. */
+.miljo[data-miljo="mork"] .bild::after { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(5, 15, 51, .62), rgba(5, 15, 51, .34) 45%, rgba(5, 15, 51, 0)); pointer-events: none; }
 .text { position: relative; width: 100%; padding-block: 200px clamp(32px, 5vw, 80px); pointer-events: none; }
 .miljo[data-miljo="mork"] .text { background: radial-gradient(130% 150% at 0 100%, rgba(5, 15, 51, .8), rgba(5, 15, 51, .4) 40%, rgba(5, 15, 51, 0) 66%); }
 .miljo[data-miljo="ljus"] .text { background: radial-gradient(120% 130% at 0 100%, rgba(246, 247, 245, .72), rgba(246, 247, 245, .3) 36%, rgba(246, 247, 245, 0) 52%); }
 .text > div { display: grid; gap: 18px; justify-items: start; }
 .text > div > * { max-width: 34rem; pointer-events: auto; }
-.text h1 { max-width: 12em; }
+.text h1 { max-width: 8.2em; }
 /* Stående skärm: fotot får vara ifred och texten står under det. */
 @media (max-aspect-ratio: 1/1) {
   .miljo { display: block; min-height: 0; background: var(--botten); }
@@ -16,4 +18,5 @@
   .bild { position: relative; height: 58vh; height: 58svh; }
   .hel .bild { height: 66vh; height: 66svh; }
   .miljo[data-miljo] .text { padding-block: 28px 12px; background: none; }
+  .text :global(.knapp-kalk) { background: var(--knapp); border-color: var(--knapp); color: var(--knapptext); }
 }

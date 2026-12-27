@@ -1,11 +1,11 @@
 "use client";
 
-import { bedomBredd, langstaFoten, sifferbredd } from "@kardua/passform";
+import { bedomBredd, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { Ogla } from "@/komponenter/Snore";
+import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { laggIKorgen, useKorg } from "@/lib/korg";
@@ -38,7 +38,6 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   const luft = dom.luft < 0 ? t("passning.ingenLuft", { mm: -dom.luft }) : t(dom.sida === "hoger" ? "passning.luftHoger" : dom.sida === "vanster" ? "passning.luftVanster" : "passning.luftLika", { mm: dom.luft });
   const breddom = visad.matt ? bedomBredd(langstaFoten(par).fot, visad.matt, sko.typ) : null;
-  const bredd = sifferbredd(sko.last);
 
   useEffect(() => {
     const el = kopknapp.current;
@@ -55,13 +54,6 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       return;
     }
     sattKlar(await laggIKorgen(storlek.variantId));
-  };
-  const piltangent = (e: KeyboardEvent<HTMLDivElement>) => {
-    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const knappar = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
-    knappar[(knappar.indexOf(document.activeElement as HTMLButtonElement) + d + knappar.length) % knappar.length]?.focus();
   };
   const slut = storlek !== null && !storlek.iLager;
   const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skriv(storlek.eu) }) : t("produkt.lagg", { storlek: skriv(storlek.eu) });
@@ -85,14 +77,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
 
       <div>
         <div className={css.storleksrad}><h2 id="storlek">{t("passning.storlek")}</h2><span className="liten tyst">{t(`passning.last_${sko.last}`)}</span></div>
-        <div ref={lista} className={css.storlekar} role="radiogroup" aria-labelledby="storlek" onKeyDown={piltangent} style={{ fontStretch: `${bredd}%` }}>
-          {sko.storlekar.map((s, i) => (
-            <button key={s.eu} type="button" role="radio" aria-checked={s.eu === eu} tabIndex={s.eu === eu || (eu === null && i === 0) ? 0 : -1} data-slut={!s.iLager || undefined} aria-label={s.iLager ? skriv(s.eu) : t("passning.slut", { storlek: skriv(s.eu) })} onClick={() => { valj(s.eu); sattSaknar(false); sattKlar(false); }}>
-              {skriv(s.eu)}
-              <Ogla synlig={s.eu === eu} />
-            </button>
-          ))}
-        </div>
+        <Storlekar ref={lista} sko={sko} eu={eu} valj={(n) => { valj(n); sattSaknar(false); sattKlar(false); }} etikett="storlek" />
       </div>
 
       <div className={css.dom} data-ljus="rontgen">

@@ -25,6 +25,8 @@ export interface Hyllpar {
   vader: readonly string[];
   /** ÅÅÅÅ-MM-DD, en gång per dag skon burits. */
   burna: readonly string[];
+  /** Gånger skon burits innan den ställdes på hyllan. */
+  forut?: number;
   vardad: string | null;
   tillagd: string;
   paVag?: boolean;
@@ -58,7 +60,7 @@ export type Vard = "impregnering" | "kram" | "borste";
 export function behover(sko: Hyllpar, idag: string): Vard | null {
   if (sko.paVag) return null;
   const sedan = sko.vardad ?? sko.tillagd;
-  const ganger = sko.burna.filter((d) => (sko.vardad ? d > sko.vardad : true)).length;
+  const ganger = sko.vardad ? sko.burna.filter((d) => d > sko.vardad!).length : antalGanger(sko);
   const vat = sko.vader.some((v) => v === "regn" || v === "slask");
   if (vat && ganger >= 3 && dagar(sedan, idag) >= 28) return "impregnering";
   if (sko.material === "mocka" && ganger >= 15) return "borste";
@@ -66,9 +68,12 @@ export function behover(sko: Hyllpar, idag: string): Vard | null {
   return null;
 }
 
+/** Alla gånger skon har burits, även innan den ställdes på hyllan. */
+export const antalGanger = (sko: Pick<Hyllpar, "burna" | "forut">): number => sko.burna.length + (sko.forut ?? 0);
+
 /** Vad skon har kostat per gång den burits. null när priset saknas eller den aldrig använts. */
-export const kostnadPerGang = (sko: Pick<Hyllpar, "pris" | "burna">): number | null =>
-  sko.pris === null || sko.burna.length === 0 ? null : Math.round(sko.pris / sko.burna.length);
+export const kostnadPerGang = (sko: Pick<Hyllpar, "pris" | "burna" | "forut">): number | null =>
+  sko.pris === null || antalGanger(sko) === 0 ? null : Math.round(sko.pris / antalGanger(sko));
 
 const grannar: Record<Vaderlage, Partial<Record<Vaderlage, number>>> = {
   torrt: { varme: 2, regn: 1, minusgrader: 0.5 },
@@ -88,7 +93,7 @@ export function valjPar<T extends Hyllpar>(hylla: readonly T[], lage: Vaderlage,
     if (klarar < 1) return -1;
     const senast = s.burna.at(-1);
     const vila = senast && dagar(senast, idag) === 1 ? -1.5 : 0;
-    return klarar + vila - Math.min(s.burna.length, 200) / 1000;
+    return klarar + vila - Math.min(antalGanger(s), 200) / 1000;
   };
   let bast: T | null = null;
   let hogst = 0;

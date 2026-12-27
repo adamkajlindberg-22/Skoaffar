@@ -1,6 +1,6 @@
 "use client";
 
-import type { Korg } from "@kardua/shopify";
+import type { Korg, Korgrad } from "@kardua/shopify";
 import { useEffect } from "react";
 import { skapaForrad, useForrad } from "./lager";
 
@@ -14,6 +14,9 @@ interface Korglage {
 
 /** Korgen bor på servern. Här ligger bara det som visas just nu. */
 export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: false, hamtad: false });
+
+/** Det som följde med till kassan. Används på tacksidan när köpet är klart. */
+export const kopforrad = skapaForrad<{ rader: Korgrad[]; klara: Korgrad[] }>("kop.v1", { rader: [], klara: [] });
 
 async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<boolean> {
   korgforrad.skriv((k) => ({ ...k, jobbar: true, fel: false }));

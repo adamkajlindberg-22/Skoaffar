@@ -56,7 +56,8 @@ export interface Sko {
   skovard: string[];
   /** Samma modell i andra färger. */
   syskon: string[];
-  bilder: { kort: string; dag: string; rontgen: string; par: string };
+  /** fri: skon friställd på genomskinlig botten, till Skohyllan. null när det bara finns foton. */
+  bilder: { kort: string; dag: string; rontgen: string; par: string; fri: string | null };
   modell: string | null;
   granser: Granser | null;
   omdomen: { antal: number; snitt: number } | null;

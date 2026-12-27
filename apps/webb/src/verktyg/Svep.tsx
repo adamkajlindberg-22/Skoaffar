@@ -1,0 +1,167 @@
+"use client";
+
+import type { Sko } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { Link } from "@/i18n/navigation";
+import { Skokort } from "@/komponenter/Skokort";
+import { klass, visaPris } from "@/lib/form";
+import { kundforrad } from "@/lib/kund";
+import { blanda, smak } from "@/lib/smak";
+import css from "./Svep.module.css";
+import v from "./Verktyg.module.css";
+
+type Fas = "start" | "svep" | "byt" | "klart";
+type Svar = Record<string, boolean>;
+
+/** Svep. Fotona ligger på gatan. Höger för gilla, vänster för nästa. Två kan svepa ihop. */
+export function Svep({ skor }: { skor: Sko[] }) {
+  const t = useTranslations("svep");
+  const sprak = useLocale() as "sv" | "en";
+  const kort = useMemo(() => blanda(skor), [skor]);
+  const [fas, sattFas] = useState<Fas>("start");
+  const [tva, sattTva] = useState(false);
+  const [vem, sattVem] = useState<0 | 1>(0);
+  const [svar, sattSvar] = useState<[Svar, Svar]>([{}, {}]);
+  const [ut, sattUt] = useState<"ja" | "nej" | null>(null);
+  const kortet = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; t: number; dx: number } | null>(null);
+  const mina = svar[vem];
+  const index = Object.keys(mina).length;
+  const sko = kort[index];
+
+  const borja = (par: boolean) => { sattTva(par); sattVem(0); sattSvar([{}, {}]); sattUt(null); sattFas("svep"); };
+  const svara = (ja: boolean) => {
+    if (!sko || ut) return;
+    sattUt(ja ? "ja" : "nej");
+    const lugn = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      const nytt = { ...mina, [sko.handle]: ja };
+      sattSvar((s) => (vem === 0 ? [nytt, s[1]] : [s[0], nytt]));
+      sattUt(null);
+      if (index + 1 < kort.length) return;
+      if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: Object.entries(nytt).map(([handle, j]) => ({ handle, ja: j })) }));
+      sattFas(tva && vem === 0 ? "byt" : "klart");
+    }, lugn ? 0 : 260);
+  };
+  const angra = () => {
+    const sista = kort[index - 1];
+    if (!sista) return;
+    const { [sista.handle]: _, ...kvar } = mina;
+    sattSvar((s) => (vem === 0 ? [kvar, s[1]] : [s[0], kvar]));
+  };
+
+  useEffect(() => {
+    if (fas !== "svep") return;
+    const tangent = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === "ArrowRight") svara(true);
+      if (e.key === "ArrowLeft") svara(false);
+    };
+    window.addEventListener("keydown", tangent);
+    return () => window.removeEventListener("keydown", tangent);
+  });
+
+  /* Kortet följer fingret direkt, utan omritning. */
+  const flytta = (dx: number, dy: number) => {
+    const el = kortet.current;
+    if (!el) return;
+    el.style.setProperty("--dx", `${dx}px`);
+    el.style.setProperty("--dy", `${dy * 0.35}px`);
+    el.style.setProperty("--vrid", `${dx / 26}deg`);
+    el.style.setProperty("--ja", String(Math.min(1, Math.max(0, dx / 110))));
+    el.style.setProperty("--nej", String(Math.min(1, Math.max(0, -dx / 110))));
+  };
+  const ned = (e: PointerEvent<HTMLDivElement>) => {
+    if (ut) return;
+    drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.dataset.drar = "";
+  };
+  const ror = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    d.dx = e.clientX - d.x;
+    flytta(d.dx, e.clientY - d.y);
+  };
+  const upp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    delete e.currentTarget.dataset.drar;
+    if (!d) return;
+    const fart = d.dx / Math.max(1, e.timeStamp - d.t);
+    if (Math.abs(d.dx) > e.currentTarget.clientWidth * 0.28 || Math.abs(fart) > 0.6) svara(d.dx > 0);
+    else flytta(0, 0);
+  };
+
+  const gillade = (s: Svar) => kort.filter((x) => s[x.handle]);
+  const bada = kort.filter((x) => svar[0][x.handle] && svar[1][x.handle]);
+  const domen = smak(gillade(svar[0]), kort.filter((x) => svar[0][x.handle] === false));
+  const lista = new Intl.ListFormat(sprak === "sv" ? "sv-SE" : "en-GB", { type: "conjunction" });
+  const ord = domen.ord.length ? lista.format(domen.ord.map((o) => t(`ord.${o}`))) : "";
+  const mening = ord ? `${ord[0]!.toUpperCase()}${ord.slice(1)}.` : "";
+
+  if (fas === "klart") {
+    const visa = tva ? bada : gillade(svar[0]);
+    return (
+      <div className={`innehall ${v.sida}`}>
+        <header className={v.topp}>
+          <h1 className="rubrik">{tva ? t(bada.length ? "badaRubrik" : "ingaBada") : mening || t("blandat")}</h1>
+          <p className="ingress">{tva ? t("badaText", { antal: bada.length, alla: kort.length }) : t("smakText", { antal: visa.length, alla: kort.length })}{!tva && domen.helst && <> {t(`helst.${domen.helst}` as "helst.sneakers")}</>}</p>
+          <div className={v.rad}><button type="button" className="knapp" onClick={() => borja(tva)}>{t("omIgen")}</button><Link href="/skor" className="textknapp">{t("allaSkor")}</Link></div>
+        </header>
+        <div className={css.lista}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
+      </div>
+    );
+  }
+
+  const nasta = kort[index + 1];
+  return (
+    <section className={css.gata} data-miljo="mork" data-fas={fas}>
+      <div className={css.foto}><Image src="/bilder/svep.webp" alt="" fill preload sizes="(max-aspect-ratio: 1/1) 180vh, 190vw" quality={86} /></div>
+      {fas === "start" && (
+        <div className={css.start}>
+          <div className="innehall">
+            <h1 className="hero-rubrik">{t("rubrik")}</h1>
+            <p className="ingress">{t("ingress", { antal: kort.length })}</p>
+            <div className={v.rad}>
+              <button type="button" className="knapp knapp-kalk" onClick={() => borja(false)}>{t("sjalv")}</button>
+              <button type="button" className={klass("knapp knapp-ram", css.ljusram)} onClick={() => borja(true)}>{t("tva")}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {fas === "byt" && (
+        <div className={css.start}>
+          <div className="innehall">
+            <h1 className="hero-rubrik">{t("lamnaOver")}</h1>
+            <p className="ingress">{t("lamnaText")}</p>
+            <button type="button" className="knapp knapp-kalk" onClick={() => { sattVem(1); sattFas("svep"); }}>{t("minTur")}</button>
+          </div>
+        </div>
+      )}
+      {fas === "svep" && sko && (
+        <div className={css.bord}>
+          <h1 className="dold">{t("titel")}</h1>
+          <div className={css.hog}>
+            {nasta && <div key={nasta.handle} className={klass(css.kort, css.under)} aria-hidden="true"><Image src={nasta.bilder.kort} alt="" fill sizes="460px" quality={86} /></div>}
+            <div key={sko.handle} ref={kortet} className={css.kort} data-ut={ut ?? undefined} onPointerDown={ned} onPointerMove={ror} onPointerUp={upp} onPointerCancel={() => { drag.current = null; flytta(0, 0); }}>
+              <Image src={sko.bilder.kort} alt={sko.alt[sprak]} fill sizes="460px" quality={86} draggable={false} preload />
+              <span className={css.ja} aria-hidden="true">{t("gilla")}</span>
+              <span className={css.nej} aria-hidden="true">{t("nasta")}</span>
+            </div>
+          </div>
+          <div className={css.fot}>
+            <p aria-live="polite"><b>{sko.namn}</b> {visaPris(sko.pris, sprak)}<br /><span>{tva && `${t(vem ? "person2" : "person1")}, `}{t("raknare", { nu: index + 1, alla: kort.length })}</span></p>
+            <div className={css.knappar}>
+              <button type="button" className={klass("knapp knapp-ram", css.ljusram)} onClick={() => svara(false)}>{t("nasta")}</button>
+              <button type="button" className="knapp knapp-kalk" onClick={() => svara(true)}>{t("gilla")}</button>
+            </div>
+            {index > 0 && <button type="button" className="textknapp" onClick={angra}>{t("angra")}</button>}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

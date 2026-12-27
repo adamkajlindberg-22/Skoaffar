@@ -127,7 +127,7 @@ def ovan(m):
 @recept
 def miljo(m):
     yield "regn", skala(las(m / "regn.png"), 3000), 88
-    for n in ("skovard", "hyllan", "studio", "fotpass", "kat-sneakers", "kat-kangor", "kat-ballerinor", "verkstad", "konto", "borta"):
+    for n in ("skovard", "hyllan", "studio", "fotpass", "kat-sneakers", "kat-kangor", "kat-ballerinor", "verkstad", "konto", "borta", "paket", "svep", "kontor", "dans"):
         yield n, skala(las(m / f"{n}.png"), 3840), 88
     yield "skovard-mobil", skala(las(m / "skovardhog.png"), 2160), 88
 
@@ -172,6 +172,51 @@ def ballerinor(m):
     for h, x in (("torg", b), ("vals", skofarg.farga(b, mask, "svart"))):
         yield h, skala(beskar(x[int(x.shape[0] * .27):], 1, .5, .79), 1600), 88
         yield f"{h}-par", skala(x, 3200), 88
+
+
+def _lader(b):
+    h = cv2.cvtColor(cv2.GaussianBlur(b, (0, 0), 1.5), cv2.COLOR_RGB2HSV)
+    return ((h[..., 0] < 16) & (h[..., 1] > 125)) | ((h[..., 0] > 105) & (h[..., 0] < 125) & (h[..., 1] > 140))
+
+
+def _morkt_lader(b):
+    h = cv2.cvtColor(cv2.GaussianBlur(b, (0, 0), 1.5), cv2.COLOR_RGB2HSV)
+    return ((h[..., 0] < 12) | (h[..., 0] > 172)) & (h[..., 1] > 75) & (h[..., 2] > 30)
+
+
+def _ljusa(b, styrka, farg=(1, 1, 1)):
+    """Skogens och kvällens ljus blir hyllans dagsljus."""
+    f = (b.astype(np.float32) / 255) ** 2.2 * np.array(farg, np.float32) * styrka
+    return (np.clip(f / (1 + f * .25), 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
+
+
+def _hela_ladret(b, lader, kant, varm):
+    """Tar med de sista pixlarna längs skons ytterkant, så att den gamla färgen inte lyser igenom."""
+    nara = cv2.dilate((lader > .5).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+    return np.maximum(lader, (nara & (kant > .05) & varm).astype(np.float32))
+
+
+@recept
+def fria(m):
+    """Skorna på genomskinlig botten, till Skohyllan."""
+    import frilagg
+    import skofarg
+    b = skala(las(m / "isar-hel.png"), 3840)
+    kant, lader = frilagg.kontur(b, frilagg.SNEAKER, plocka=_lader, utanfor=.12), skofarg.mask_sneaker(b)
+    h = cv2.cvtColor(b, cv2.COLOR_RGB2HSV)
+    lader = _hela_ladret(b, lader, kant, ((h[..., 0] < 15) | (h[..., 0] > 165)) & (h[..., 1] > 55))
+    for h, farg in SNEAKERS.items():
+        yield f"{h}-fri", frilagg.fristall(patioblatt(skofarg.farga(b, lader, farg) if farg else b), kant, 1400), 88
+    b = skala(las(m / "kat-kangor.png"), 3840)
+    kant, lader = frilagg.kontur(b, frilagg.KANGOR, plocka=_morkt_lader, utanfor=.01), skofarg.mask_sok(b, (.46, .26, .845, .765))
+    for h, x in (("backe", b), ("trapp", skofarg.farga(b, lader, "konjak", (62, 36, 26)))):
+        yield f"{h}-fri", frilagg.fristall(_ljusa(x, 1.9 if h == "backe" else 1.25, (1.02, .97, 1.02)), kant, 1200, mark=.07), 88
+    b = skala(las(m / "kat-ballerinor.png"), 3840)
+    kant, lader = frilagg.kontur(b, frilagg.BALLERINA), skofarg.mask_sok(b, (.515, .53, .835, .74), _vinrod)
+    h = cv2.cvtColor(b, cv2.COLOR_RGB2HSV)
+    lader = _hela_ladret(b, lader, kant, ((h[..., 0] < 7) | (h[..., 0] > 160)) & (h[..., 1] > 50))
+    for h, x in (("torg", b), ("vals", skofarg.farga(b, lader, "svart"))):
+        yield f"{h}-fri", frilagg.fristall(_ljusa(x, 1.05, (.94, 1, 1.12)), kant, 1100), 88
 
 
 @recept

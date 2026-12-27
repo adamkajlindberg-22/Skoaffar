@@ -1,0 +1,9 @@
+.vy { position: relative; width: 100%; aspect-ratio: 350 / 160; overflow: hidden; }
+.fot { position: absolute; inset: 0 0 12.5%; transition: transform var(--rorelse-rontgen) var(--kurva); }
+.vy svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vagg { stroke: var(--text); stroke-width: 3; }
+.tan { transition: transform var(--rorelse-rontgen) var(--kurva); }
+.tan > path:not(.ande) { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.band, .ande { fill: none; stroke: var(--snore); stroke-width: 4.4; stroke-linecap: butt; }
+.band { transition: d var(--rorelse-rontgen) var(--kurva); }
+.streck path { stroke: var(--botten); stroke-width: .7; }

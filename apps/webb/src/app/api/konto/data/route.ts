@@ -1,0 +1,55 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { databas } from "@/lib/server/data";
+import { session } from "@/lib/server/kundkonto";
+import { egenBegaran } from "@/lib/server/ursprung";
+
+const datum = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const id = z.string().min(1).max(64);
+const fot = z.object({ langd: z.number().min(100).max(360), bredd: z.number().min(40).max(160).optional(), fel: z.number().min(0).max(20) });
+const svar = z.enum(["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"]);
+const Kund = z.object({
+  aktiv: id.nullable(),
+  stad: z.string().max(40).nullable(),
+  personer: z.array(z.object({ id, namn: z.string().max(40), par: z.object({ vanster: fot, hoger: fot, metod: z.string().max(20) }), uppdaterad: z.string().max(40) })).max(12),
+  hylla: z.array(z.object({
+    id, handle: z.string().max(120).nullable(), namn: z.string().min(1).max(80), bild: z.string().max(600_000).regex(/^(\/bilder\/|https:\/\/cdn\.shopify\.com\/|data:image\/jpeg;base64,)/).nullable(), form: z.enum(["lag", "hog", "ballerina"]).nullable(),
+    eu: z.number().min(15).max(55).nullable(), pris: z.number().min(0).max(99_999).nullable(), material: z.string().max(30), vader: z.array(z.string().max(20)).max(8), underlag: z.array(z.string().max(20)).max(8),
+    burna: z.array(datum).max(3000), forut: z.number().int().min(0).max(5000), vardad: datum.nullable(), paVag: z.boolean(), tillagd: datum, svar: svar.nullable(),
+  })).max(200),
+  svep: z.array(z.object({ handle: z.string().max(120), ja: z.boolean() })).max(500),
+});
+
+const nej = (fel: string, status: number) => NextResponse.json({ fel }, { status, headers: { "Cache-Control": "no-store" } });
+
+async function kund(req: NextRequest) {
+  const db = databas();
+  const s = db && (await session(req.nextUrl.origin));
+  return db && s ? { db, id: s.kundId } : null;
+}
+
+export async function GET(req: NextRequest) {
+  const k = await kund(req);
+  if (!k) return nej("inloggning", 401);
+  const { data, error } = await k.db.rpc("hamta_kund", { p_kund: k.id });
+  return error ? nej("nat", 502) : NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PUT(req: NextRequest) {
+  if (!egenBegaran(req)) return nej("ursprung", 403);
+  const k = await kund(req);
+  if (!k) return nej("inloggning", 401);
+  const kropp = Kund.safeParse(await req.json().catch(() => null));
+  if (!kropp.success) return nej("falt", 400);
+  const { error } = await k.db.rpc("spara_kund", { p_kund: k.id, p_data: kropp.data, p_sprak: req.nextUrl.searchParams.get("sprak") === "en" ? "en" : "sv" });
+  return error ? nej("nat", 502) : NextResponse.json({ ok: true });
+}
+
+/** Raderar allt Kardua har sparat om kunden. Ordrarna ligger kvar hos Shopify, eftersom bokföringen kräver det. */
+export async function DELETE(req: NextRequest) {
+  if (!egenBegaran(req)) return nej("ursprung", 403);
+  const k = await kund(req);
+  if (!k) return nej("inloggning", 401);
+  const { error } = await k.db.from("profil").delete().eq("kund_id", k.id);
+  return error ? nej("nat", 502) : NextResponse.json({ ok: true });
+}

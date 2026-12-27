@@ -10,11 +10,15 @@ export interface Person {
   uppdaterad: string;
 }
 
+export type Hyllform = "lag" | "hog" | "ballerina";
+
 export interface Hyllsko {
   id: string;
   handle: string | null;
   namn: string;
   bild: string | null;
+  /** Vilken form bilden har: en friställd sko, eller ett eget foto när form saknas. */
+  form: Hyllform | null;
   eu: number | null;
   pris: number | null;
   material: string;
@@ -22,6 +26,8 @@ export interface Hyllsko {
   underlag: string[];
   /** Datum (ÅÅÅÅ-MM-DD) för varje gång skon burits. */
   burna: string[];
+  /** Gånger skon burits innan den ställdes på hyllan. */
+  forut: number;
   /** Senaste gången skon sköttes om. */
   vardad: string | null;
   paVag: boolean;
@@ -71,7 +77,7 @@ export const laggPaHyllan = (sko: Partial<Hyllsko> & Pick<Hyllsko, "namn">): str
   const id = nyttId();
   kundforrad.skriv((k) => ({
     ...k,
-    hylla: [...k.hylla, { handle: null, bild: null, eu: null, pris: null, material: "lader", vader: [], underlag: [], burna: [], vardad: null, paVag: false, tillagd: idag(), svar: null, ...sko, id }],
+    hylla: [...k.hylla, { handle: null, bild: null, form: null, eu: null, pris: null, material: "lader", vader: [], underlag: [], burna: [], forut: 0, vardad: null, paVag: false, tillagd: idag(), svar: null, ...sko, id }],
   }));
   return id;
 };

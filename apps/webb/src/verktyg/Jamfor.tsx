@@ -1,0 +1,93 @@
+"use client";
+
+import { jamforSkor, langstaFoten } from "@kardua/passform";
+import type { Sko } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { Uppifran } from "@/komponenter/Uppifran";
+import { visaPris } from "@/lib/form";
+import { useFotpass } from "@/lib/kund";
+import { basta, doma, exempelfot, mattFor } from "@/lib/passa";
+import css from "./Verktyg.module.css";
+import egen from "./Jamfor.module.css";
+
+/** Två skor i samma skala, ovanpå varandra, med foten i. */
+export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string; b?: string }) {
+  const t = useTranslations("jamfor");
+  const p = useTranslations("passning");
+  const alla = useTranslations();
+  const sprak = useLocale() as "sv" | "en";
+  const pass = useFotpass();
+  const par = pass?.par ?? exempelfot;
+  const finns = (h?: string) => skor.find((s) => s.handle === h)?.handle;
+  const [ha, sattA] = useState(finns(startA) ?? skor[0]!.handle);
+  const [hb, sattB] = useState(finns(startB) ?? skor.find((s) => s.handle !== (finns(startA) ?? skor[0]!.handle))!.handle);
+  const [stl, sattStl] = useState<{ a?: number; b?: number }>({});
+  const A = skor.find((s) => s.handle === ha)!;
+  const B = skor.find((s) => s.handle === hb)!;
+  const vald = (s: Sko, eu?: number) => s.storlekar.find((x) => x.eu === eu) ?? s.storlekar.find((x) => x.eu === basta(s, par, { raknade: true, slut: true })?.storlek.eu) ?? s.storlekar[0]!;
+  const sa = vald(A, stl.a);
+  const sb = vald(B, stl.b);
+  const da = doma(A, sa, par);
+  const db = doma(B, sb, par);
+  const skillnad = jamforSkor(mattFor(sa), mattFor(sb));
+  const fot = langstaFoten(par).fot.langd;
+  const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
+  const byt = (vilken: "a" | "b", h: string) => {
+    if (vilken === "a") { if (h === hb) sattB(ha); sattA(h); } else { if (h === ha) sattA(hb); sattB(h); }
+    sattStl({});
+    const nyA = vilken === "a" ? h : h === ha ? hb : ha;
+    const nyB = vilken === "b" ? h : h === hb ? ha : hb;
+    window.history.replaceState(null, "", `?a=${nyA}&b=${nyB}`);
+  };
+  const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: n > 0 ? A.namn : B.namn, mm: Math.abs(n) }));
+  const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)} mm${raknat ? ` (${t("raknat")})` : ""}`);
+  const rader: [string, string, string, string?][] = [
+    [p("storlek"), skriv(sa.eu), skriv(sb.eu)],
+    [t("dom"), p(da.passning, { storlek: skriv(sa.eu) }), p(db.passning, { storlek: skriv(sb.eu) })],
+    [t("langd"), inre(mattFor(sa).inreLangd, !sa.matt), inre(mattFor(sb).inreLangd, !sb.matt), mm(skillnad.langd, "langre")],
+    [t("bredd"), inre(sa.matt?.inreBredd, false), inre(sb.matt?.inreBredd, false), mm(skillnad.bredd, "bredare")],
+    [t("klack"), `${A.klackMm} mm`, `${B.klackMm} mm`, mm(A.klackMm - B.klackMm, "hogre")],
+    [t("ovandel"), alla(`material.${A.material.ovandel}`), alla(`material.${B.material.ovandel}`)],
+    [t("sula"), alla(`material.${A.material.yttersula}`), alla(`material.${B.material.yttersula}`)],
+    [t("vader"), A.vader.map((v) => alla(`vader.${v}`)).join(", "), B.vader.map((v) => alla(`vader.${v}`)).join(", ")],
+    [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
+  ];
+
+  const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
+    <div className={egen.sko}>
+      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Image src={s.bilder.dag} alt={s.alt[sprak]} fill sizes="50vw" quality={86} preload /></Link>
+      <div className={egen.val}>
+        <div className="falt">
+          <label htmlFor={`sko-${vilken}`}>{t(vilken === "a" ? "forsta" : "andra")}</label>
+          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{skor.map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg}`).toLowerCase()}</option>)}</select>
+        </div>
+        <div className="falt">
+          <label htmlFor={`stl-${vilken}`}>{p("storlek")}</label>
+          <select id={`stl-${vilken}`} className="inmatning" value={eu} onChange={(e) => sattStl((x) => ({ ...x, [vilken]: Number(e.target.value) }))}>{s.storlekar.map((x) => <option key={x.eu} value={x.eu}>{skriv(x.eu)}</option>)}</select>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className={egen.par}>{Kolumn("a", A, sa.eu)}{Kolumn("b", B, sb.eu)}</div>
+      <div className={egen.ovan} data-ljus="rontgen">
+        <div className={egen.ritning}><Uppifran fot={fot} sko={mattFor(sa).inreLangd} andra={mattFor(sb).inreLangd} storlek={sa.eu} matt={false} sizes="(min-width: 1100px) 1000px, 100vw" /></div>
+        <div className={egen.rad}>
+          <p><i data-hel="" /> {A.namn} {skriv(sa.eu)}</p>
+          <p><i /> {B.namn} {skriv(sb.eu)}</p>
+          <p className="tyst">{pass ? t("dinFot", { mm: fot }) : p("exempelfot")}</p>
+        </div>
+      </div>
+      <table className={css.tabell}>
+        <caption className="dold">{t("rubrik")}</caption>
+        <thead><tr><td /><th scope="col">{A.namn}</th><th scope="col">{B.namn}</th></tr></thead>
+        <tbody>{rader.map(([rubrik, x, y, s]) => <tr key={rubrik}><th scope="row">{rubrik}{s && <><br /><span className="liten tyst">{s}</span></>}</th><td>{x}</td><td>{y}</td></tr>)}</tbody>
+      </table>
+    </>
+  );
+}

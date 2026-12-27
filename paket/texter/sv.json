@@ -247,7 +247,22 @@
     "behoverBorste": "Borsta dem innan du går.",
     "vaderFel": "Vädret går inte att hämta just nu. Välj väder själv så länge.",
     "valjVader": "Vädret i dag",
-    "kalla": "Väder från MET Norway, CC BY 4.0. Vi skickar bara stadens läge, aldrig något om dig."
+    "kalla": "Väder från MET Norway, CC BY 4.0. Vi skickar bara stadens läge, aldrig något om dig.",
+    "valtFor": "Ett par ur din egen hylla.",
+    "annat": "Visa ett annat par",
+    "ingetAnnat": "Det finns inget annat par på hyllan för det här vädret.",
+    "varfor": {
+      "torrt": "De är gjorda för torrt väder.",
+      "regn": "De klarar regn.",
+      "slask": "De klarar slask.",
+      "minusgrader": "De är gjorda för kyla.",
+      "varme": "De är lätta och svala."
+    },
+    "senast": "Du skötte om dem senast i {manad}. Gör om det i kväll, det tar fem minuter.",
+    "aldrig": "Du har inte skött om dem än. Gör det i kväll, det tar fem minuter.",
+    "vard": "Så gör du",
+    "exempelRad": "Exempel. Lägg in dina egna skor så väljer vi bland dem.",
+    "bytStad": "Byt stad"
   },
   "korg": {
     "rubrik": "Varukorg",
@@ -370,5 +385,293 @@
     "exempelTillverkare": "En riktig sko läggs inte upp förrän tillverkarens namn och adress finns här.",
     "liknande": "Liknande skor",
     "liknandeSitter": "Liknande skor som sitter på dig"
+  },
+  "skotyp": {
+    "sneaker": "Sneakers",
+    "kanga": "Kängor",
+    "loafer": "Loafers",
+    "ballerina": "Ballerinor",
+    "pump": "Pumps",
+    "lopsko": "Löpskor"
+  },
+  "fotpasset": {
+    "titel": "Fotpasset",
+    "beskrivning": "Mät båda fötterna på två minuter. Sedan visar Kardua vilken storlek som sitter i varje sko, i millimeter.",
+    "rubrik": "Mät en gång. Handla rätt sedan.",
+    "ingress": "Du behöver ett papper, en penna och en linjal. Det tar två minuter.",
+    "borja": "Börja mäta",
+    "steg": "Steg {nu} av 3",
+    "fraga": {
+      "vanster": "Hälen mot väggen, mät till längsta tån.",
+      "hoger": "Nu den högra foten."
+    },
+    "gor": {
+      "papper": "Lägg ett papper mot väggen och ställ dig med hälen mot listen.",
+      "streck": "Dra ett streck rakt framför den längsta tån.",
+      "linjal": "Mät från papperskanten vid väggen till strecket."
+    },
+    "falt": {
+      "vanster": "Vänster fot i millimeter",
+      "hoger": "Höger fot i millimeter"
+    },
+    "hjalp": "Till exempel 264. Centimeter går också bra, 26,4.",
+    "fel": {
+      "tomt": "Skriv måttet från linjalen.",
+      "for_kort": "Det är kortare än 20 centimeter. Mät från väggen till strecket en gång till.",
+      "for_langt": "Det är längre än 33 centimeter. Mät en gång till.",
+      "storlek": "Det ser ut som en skostorlek. Skriv längden på foten i millimeter.",
+      "olika": "Fötterna skiljer {mm} mm. Så mycket är ovanligt. Mät båda en gång till."
+    },
+    "bild": "Fot som är {mm} mm lång, med hälen mot väggen och ett snöre som måttband",
+    "vems": "Vems fötter är det här?",
+    "namn": "Namn",
+    "du": "Du",
+    "spara": "Spara fotpasset",
+    "sparasHar": "Fotpasset sparas bara i den här webbläsaren tills du loggar in.",
+    "klart": "{namn}, så här långa är dina fötter.",
+    "langst": {
+      "vanster": "Vänster fot är {mm} mm längre, så vi räknar på den.",
+      "hoger": "Höger fot är {mm} mm längre, så vi räknar på den.",
+      "lika": "Fötterna är lika långa."
+    },
+    "sakert": {
+      "linjal": "±{mm} mm, mätt med linjal.",
+      "foto": "±{mm} mm, från foto.",
+      "sko": "±{mm} mm, räknat från en sko."
+    },
+    "inlagg": {
+      "vanster": "Lägg en innersula i vänster sko, så glappar den inte.",
+      "hoger": "Lägg en innersula i höger sko, så glappar den inte."
+    },
+    "seSkor": "Se skorna som sitter",
+    "matOm": "Mät om",
+    "storlekar": "Din storlek, ungefär",
+    "typ": "Typ av sko",
+    "storlek": "Storlek",
+    "ingen": "Ingen",
+    "storlekarText": "Uträknat från storleken. Skor med samma siffra kan skilja en centimeter inuti, så titta på siffran vid varje sko.",
+    "familj": "Fler fötter",
+    "vh": "Vänster {v} mm, höger {h} mm",
+    "taBortPerson": "Ta bort {namn}",
+    "familjKonto": "Med konto får hela familjen plats.",
+    "tillKonto": "Till kontot",
+    "laggTill": "Lägg till en person",
+    "harSko": "Jag har en sko som sitter bra",
+    "sko": {
+      "rubrik": "Räkna från en sko som sitter.",
+      "vilken": "Vilken sko?",
+      "annan": "Ett annat märke",
+      "storlek": "Storlek i skon (EU)",
+      "fel": "Skriv en EU-storlek mellan 30 och 52.",
+      "satt": "Hur sitter den?",
+      "tajt": "Lite tajt",
+      "sitter": "Precis lagom",
+      "rymlig": "Lite rymlig",
+      "harMatt": "Vi har skons innermått, så vi räknar från det.",
+      "saknarMatt": "Vi har inte innermåttet på den skon. Då räknar vi från storleken, och svaret blir osäkrare än med linjal."
+    },
+    "matIstallet": "Mät med linjal i stället"
+  },
+  "rontgen": {
+    "titel": "Skoröntgen",
+    "beskrivning": "Se din fot inuti skon innan du köper den. Från sidan, uppifrån och i millimeter.",
+    "rubrik": "Se foten inuti skon.",
+    "ingress": "Välj en sko och dra lampan över den. Uppifrån ser du hur mycket luft det finns framför tån.",
+    "valjSko": "Välj sko",
+    "vems": "Vems fötter?",
+    "hela": "Genomlys hela skon",
+    "dagsljus": "Tillbaka till dagsljus",
+    "ingenSidobild": "Den här skon har ingen genomlyst sidobild än. Måtten uppifrån stämmer ändå.",
+    "tillSkon": "Till {namn}",
+    "mat": "Mät dina fötter",
+    "jamfor": "Jämför med en annan sko",
+    "sa": "Så räknar vi",
+    "saText": "Vi tar skons längd inuti och drar bort din längsta fot. Det som blir över är luften framför tån.",
+    "behov": "Så mycket luft behövs",
+    "fran": "{min} till {max} mm",
+    "ansvar": "Bilden är uträknad från mått. Ingen röntgen används, och det är inte medicinsk rådgivning. Har du ont eller sår på fötterna ska du prata med vården eller en fotterapeut."
+  },
+  "jamfor": {
+    "titel": "Jämför två skor",
+    "beskrivning": "Lägg två skor ovanpå varandra i samma skala och se skillnaden i millimeter.",
+    "rubrik": "Två skor, samma skala.",
+    "forsta": "Första skon",
+    "andra": "Andra skon",
+    "dom": "På din fot",
+    "langd": "Längd inuti",
+    "bredd": "Bredd inuti",
+    "klack": "Klack",
+    "ovandel": "Ovandel",
+    "sula": "Yttersula",
+    "vader": "Väder",
+    "pris": "Pris",
+    "langre": "{namn} är {mm} mm längre",
+    "bredare": "{namn} är {mm} mm bredare",
+    "hogre": "{namn} är {mm} mm högre",
+    "lika": "Lika",
+    "vetInte": "Går inte att jämföra",
+    "saknas": "Uppgift saknas",
+    "raknat": "uträknat",
+    "dinFot": "Din längsta fot, {mm} mm"
+  },
+  "hyllan": {
+    "titel": "Skohyllan",
+    "beskrivning": "Dina skor på en hylla. Hur ofta du går i dem, vad de kostat per gång och när de behöver vård.",
+    "rubrik": "Dina skor, samlade.",
+    "ingress": "Lägg in skorna du redan äger. Kardua håller reda på hur ofta du går i dem och när de behöver vård.",
+    "laggTill": "Lägg till skor",
+    "exempel": "Så här kan din hylla se ut. Skorna är exempel.",
+    "burna": "{antal, plural, =0 {Inte burna än} one {Burna # gång} other {Burna # gånger}}",
+    "perGang": "{pris} per gång",
+    "paVag": "På väg",
+    "vard": {
+      "impregnering": "Behöver impregneras",
+      "kram": "Behöver kräm",
+      "borste": "Behöver borstas"
+    },
+    "bra": "Behöver ingenting just nu",
+    "idag": "Jag hade dem i dag",
+    "idagKlar": "Noterat för i dag",
+    "angraIdag": "Ångra för i dag",
+    "skott": "Jag har skött om dem",
+    "seHur": "Så gör du",
+    "taBort": "Ta bort från hyllan",
+    "sakert": "Vill du ta bort {namn} från hyllan? Räkningen försvinner.",
+    "framme": "De har kommit",
+    "tillSkon": "Se skon i butiken",
+    "hurSatt": "Hur satt den?",
+    "svar": {
+      "for_liten": "För liten",
+      "lite_liten": "Lite liten",
+      "perfekt": "Perfekt",
+      "lite_stor": "Lite stor",
+      "for_stor": "För stor"
+    },
+    "tackSvar": "Tack. Svaret hjälper nästa person med samma fot.",
+    "valj": "Välj en sko på hyllan",
+    "fran": "Från Kardua",
+    "egen": "En annan sko",
+    "namn": "Vad kallar du dem?",
+    "namnExempel": "Till exempel Sommarskorna",
+    "typ": "Vilken sort?",
+    "farg": "Vilken färg liknar mest?",
+    "material": "Material",
+    "pris": "Vad kostade de?",
+    "prisHjalp": "Frivilligt. Då räknar vi ut vad de kostar per gång.",
+    "foto": "Eget foto",
+    "fotoVal": "Välj foto",
+    "fotoHjalp": "Frivilligt. Fotot stannar i den här webbläsaren.",
+    "bytFoto": "Byt foto",
+    "fotoFel": "Bilden gick inte att öppna. Prova en annan.",
+    "ganger": "Ungefär hur många gånger har du haft dem?",
+    "staller": "Ställ på hyllan",
+    "namnFel": "Ge skorna ett namn.",
+    "full": "Utan konto får tre par plats. Med konto får alla plats, och hyllan följer med till telefonen.",
+    "tillKonto": "Till kontot",
+    "dagens": "Vilka ska jag ta i dag?",
+    "sparas": "Hyllan sparas bara i den här webbläsaren tills du loggar in.",
+    "hylla": "Hylla med {antal, plural, one {# par skor} other {# par skor}}"
+  },
+  "svep": {
+    "titel": "Svep",
+    "beskrivning": "Svep höger på skorna du gillar. Efter en minut säger Kardua vad du har för smak, i ord.",
+    "rubrik": "Höger om du gillar den.",
+    "ingress": "{antal} skor, en minut. Sedan säger vi vad du har för smak.",
+    "sjalv": "Svep själv",
+    "tva": "Svep två tillsammans",
+    "gilla": "Gilla",
+    "nasta": "Nästa",
+    "angra": "Ångra senaste",
+    "raknare": "{nu} av {alla}",
+    "person1": "Första personen",
+    "person2": "Andra personen",
+    "lamnaOver": "Lämna över telefonen.",
+    "lamnaText": "Nu sveper den andra på samma skor. Era svar jämförs först när båda är klara.",
+    "minTur": "Min tur",
+    "badaRubrik": "De här gillade ni båda.",
+    "ingaBada": "Ni gillade inte samma skor.",
+    "badaText": "Ni var överens om {antal} av {alla}.",
+    "smakText": "Du gillade {antal} av {alla}.",
+    "blandat": "Du gillar lite av varje.",
+    "omIgen": "Svep igen",
+    "allaSkor": "Se alla skor",
+    "ord": {
+      "laga": "låga",
+      "hoga": "höga",
+      "ljusa": "ljusa",
+      "morka": "mörka",
+      "bruna": "bruna",
+      "smala": "smala",
+      "breda": "breda",
+      "snorlosa": "utan snören"
+    },
+    "helst": {
+      "sneakers": "Helst sneakers.",
+      "kangor": "Helst kängor.",
+      "ballerinor": "Helst ballerinor.",
+      "loafers": "Helst loafers.",
+      "pumps": "Helst pumps.",
+      "lopskor": "Helst löpskor."
+    }
+  },
+  "skovard": {
+    "titel": "Skovård",
+    "beskrivning": "Tre steg för läder, mocka och textil. Högst två saker behövs.",
+    "rubrik": "Fem minuter i kväll. Ett år till i skorna.",
+    "ingress": "Välj vad skon är gjord av, så visar vi tre steg.",
+    "dinaRubrik": "På din hylla väntar",
+    "material": "Vad är skon gjord av?",
+    "vad": "Vad ska göras?",
+    "syssla": {
+      "kram": "Kräma",
+      "impregnering": "Impregnera",
+      "borste": "Borsta",
+      "rengoring": "Rengöra"
+    },
+    "guide": {
+      "kram": {
+        "1": "Ta ur snörena och borsta bort dammet.",
+        "2": "Ta lite kräm på en trasa och gnid in den i små cirklar.",
+        "3": "Vänta tio minuter och borsta tills lädret blänker.",
+        "rubrik": "Ge lädret fett.",
+        "nar": "Gör om det när lädret känns torrt, ungefär var fyrtionde gång du haft dem."
+      },
+      "impregnering": {
+        "1": "Borsta skorna rena och låt dem torka helt.",
+        "2": "Ställ dem utomhus och spraya tunt från tjugo centimeter.",
+        "3": "Låt dem torka över natten innan du går ut.",
+        "rubrik": "Stäng ute vattnet.",
+        "nar": "Gör om det var fjärde vecka när det är blött ute."
+      },
+      "borste": {
+        "1": "Låt skorna torka helt. Aldrig vid ett element.",
+        "2": "Borsta åt ett håll, från hälen mot tån.",
+        "3": "Ta fläckar med ett suddgummi för mocka och borsta en gång till.",
+        "rubrik": "Borsta upp mockan.",
+        "nar": "Gör om det när ytan ser platt ut."
+      },
+      "rengoring": {
+        "1": "Ta ur snörena och borsta bort den torra smutsen.",
+        "2": "Torka av med en fuktig trasa och lite medel.",
+        "3": "Fyll skorna med tidningspapper och låt dem torka i rumsvärme.",
+        "rubrik": "Få dem rena.",
+        "nar": "Impregnera när de är torra, så fastnar mindre smuts nästa gång."
+      }
+    }
+  },
+  "varukorg": {
+    "titel": "Varukorg"
+  },
+  "tack": {
+    "titel": "Tack",
+    "rubrik": "Knutet och klart.",
+    "ingress": "En bekräftelse är på väg till din mejl.",
+    "paVag": "{skor} är på väg.",
+    "hosDig": "Hos dig senast {dag}.",
+    "hyllan": "Skorna står redan på din hylla med texten ”På väg”. Två dagar efter att de kommit får du tips om hur du går in dem.",
+    "tillHyllan": "Till Skohyllan",
+    "hjalp": "Något som inte stämmer?",
+    "tomt": "Inget köp att visa här.",
+    "tomtText": "Har du handlat på en annan enhet finns allt i mejlet från oss."
   }
 }

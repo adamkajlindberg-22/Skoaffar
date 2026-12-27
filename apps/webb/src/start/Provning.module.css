@@ -1,6 +1,8 @@
 .scen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--natt); color: #FFFFFF; }
 .golv { --knapp-topp: 88px; position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--kurva-mjuk), visibility 0s 700ms; }
 .golv[data-vald] { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* Under rundturen klipps det rakt, som i en film. */
+.golv[data-klipp] { transition: none; }
 .text { position: relative; width: 100%; padding: 220px max(var(--sida), calc((100vw - var(--bredd)) / 2)) clamp(36px, 6vh, 72px); display: grid; gap: 14px; background: linear-gradient(to top, rgba(5, 15, 51, .84), rgba(5, 15, 51, .56) 45%, rgba(5, 15, 51, 0)); }
 .reglage { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; margin-top: 10px; }
 .flikar { display: flex; gap: clamp(18px, 2.4vw, 36px); flex-wrap: wrap; }
