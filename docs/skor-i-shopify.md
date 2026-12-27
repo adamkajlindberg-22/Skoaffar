@@ -17,9 +17,33 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 | `klackhojd` | | `25`, i millimeter |
 | `underlag`, `vader` | | `gata`, `kullersten`, `gras`, `sno`, `inne` och `torrt`, `regn`, `slask`, `minusgrader`, `varme`. Skrivs `["gata","gras"]`. |
 | `material_snoren`, `skovard` | | `textil` och `["kram"]`, där texten är vårdvarans handle i Shopify |
-| `modell_dag`, `modell_rontgen` | För lampan | Adressen till två bilder tagna från samma plats |
+| `modell_dag`, `modell_rontgen` | För lampan | Två bildfiler med samma plats och beskärning. Saknas de visas bara fotot. |
 | `granser` | När minst 20 kunder har svarat på "Hur satt den?" | `[11,16]`, se [passform.md](passform.md) |
 
 En vårdvara är en vanlig produkt i en samling med handtaget `skovard`. Den har fältet `for_material`, till exempel `["lader"]`.
 
-Bild 1 är skon ensam från sidan. Bild 2 är paret.
+Bild 1 är skon ensam från sidan. Bild 2 är paret. Högst 5000 punkter breda och 20 MB.
+
+## Förberett, men inte inlagt
+
+`paket/shopify/src/upplagg.ts` beskriver allt som ska in i butiken, och `upplagg.json` är det som skickas. Testet håller filerna lika. Ändra koden och kör `npx vitest run paket/shopify -u`.
+
+- **21 fält** med svenska namn, hjälptexter och färdiga val. Alla går att läsa för sajten.
+- **4 exempelskor**: Omväg (med lampa), Backe, Torg och Trapp (saknar innermått). Bilderna finns redan i `apps/webb/public/bilder`.
+
+Exempelskorna läggs in som utkast, med `exempel-` först i adressen och fältet `exempel` på. Då märks de på sajten, hålls borta från sökmotorer, går inte att betala och försvinner när `KARDUA_OPPEN=1`. Inget lagersaldo hittas på: storleken som visas som slut räknas men har inget saldo.
+
+## Ordningen
+
+1. Butiken är aktiv och har svenska kronor.
+2. Kontrollera att inget med samma namn redan finns: fält i namnrymden `kardua` och produkter som börjar på `exempel-`.
+3. Skapa fälten.
+4. Ladda upp bilderna och skapa skorna som utkast. Lägg in de engelska texterna om engelska är påslaget i butiken.
+5. Installera kanalen Headless, skapa en storefront och lägg in nycklarna, se [nycklar.md](nycklar.md). Den behöver få läsa produkter, lager och varukorg.
+
+Sajten ser inte utkast. För ett provköp behövs dessutom:
+
+1. Sätt Shopifys betalningar i testläge.
+2. Gör de fyra skorna aktiva, bara i kanalen Headless.
+3. Sätt `KARDUA_PROVKOP=1` och gör köpet med ett testkort.
+4. Ta bort `KARDUA_PROVKOP` och gör skorna till utkast igen.

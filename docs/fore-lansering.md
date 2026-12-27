@@ -8,6 +8,7 @@ Sajten är stängd för sökmotorer tills `KARDUA_OPPEN=1`.
 - [ ] Välj leverantör: tar emot returer, lämnar innermått per storlek, material och tillverkarens kontaktuppgifter
 - [ ] Beställ ett provpar och gör en testretur
 - [ ] Skapa Shopify, Supabase, Resend och AI-kontona och lägg in nycklarna, se [nycklar.md](nycklar.md)
+- [ ] Bestäm vilken Shopify-butik som är Karduas och se till att den är aktiv. Resten är förberett, se [skor-i-shopify.md](skor-i-shopify.md).
 - [ ] Fyll i företagets uppgifter
 - [ ] Låt en jurist läsa Köpvillkor, Integritet och Ångra. Texterna är utkast. Kontrollera särskilt löftena: 30 dagars öppet köp, fri retur vid fel och att ni följer ARN.
 - [ ] Teckna biträdesavtal med Shopify, Supabase, Resend, Anthropic, FASHN och fal, och gör en konsekvensbedömning för Studion
@@ -28,6 +29,7 @@ De här delarna är byggda och testade mot låtsassvar, men har aldrig körts mo
 
 ## Sist
 
+- [ ] Ta bort exempelskorna ur Shopify och se till att `KARDUA_PROVKOP` är tom
 - [ ] Byt exempelfilmen på startsidan mot en sko ur sortimentet
 - [ ] Be någon som aldrig sett sajten mäta fötterna på under tre minuter
 - [ ] Sätt `KARDUA_OPPEN=1`

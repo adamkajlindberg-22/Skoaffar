@@ -37,7 +37,7 @@ export default function Varukorg() {
         )}
         {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
         {korg?.rader.map((r) => <Rad key={r.id} rad={r} exempel={korg.exempel} jobbar={jobbar} />)}
-        {korg?.exempel && !tom && <Text sort="liten" farg="tyst">{t("korg.exempel")}</Text>}
+        {korg?.exempel && !korg.kassa && !tom && <Text sort="liten" farg="tyst">{t("korg.exempel")}</Text>}
       </View>
     </Skarm>
   );
@@ -77,10 +77,10 @@ function Stegknapp({ tecken, etikett, av, onPress }: { tecken: string; etikett: 
   );
 }
 
-/** Exempelskor går aldrig att köpa, och det står på knappen. */
+/** Exempelskor har ingen kassa, och det står på knappen. Bara servern kan släppa fram ett provköp. */
 function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
   const router = useRouter();
-  const kassa = korg.exempel ? null : korg.kassa;
+  const kassa = korg.kassa;
   return (
     <View style={{ gap: 10 }}>
       <View style={stil.namn}>

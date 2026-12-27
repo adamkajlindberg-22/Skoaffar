@@ -21,6 +21,7 @@ Allt fungerar utan nycklar, men då visas exempelbutiken och de delar som saknar
 | `SHOPIFY_STOREFRONT_PRIVAT` | Privat nyckel till Storefront API | Kanalen Headless → din storefront → Storefront API |
 | `SHOPIFY_KUNDKLIENT` | Client ID till Customer Account API | Samma ställe → Customer Account API |
 | `SHOPIFY_KUNDHEMLIGHET` | Bara om du väljer en konfidentiell klient | Samma ställe |
+| `KARDUA_PROVKOP` | `1` släpper fram exempelskor till kassan. Bara när betalningarna står i testläge. Gäller inte när `KARDUA_OPPEN=1`. | Du |
 
 Fyll i de här adresserna i Customer Account API: **Callback** `https://kardua.se/api/konto/klar`, **Logout** `https://kardua.se/sv/konto` och `https://kardua.se/en/account`. Shopify godtar bara https, så inloggningen går att prova först när sajten ligger på en riktig adress.
 

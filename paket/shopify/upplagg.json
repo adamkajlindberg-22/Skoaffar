@@ -1,0 +1,1360 @@
+{
+  "faltmutation": "mutation Falt($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id key } userErrors { field message code } } }",
+  "falt": [
+    {
+      "namespace": "kardua",
+      "key": "skotyp",
+      "name": "Skotyp",
+      "description": "Krävs. Utan skotyp visas inte skon på sajten.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"sneaker\",\"kanga\",\"ballerina\",\"loafer\",\"pump\",\"lopsko\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "innermatt",
+      "name": "Innermått",
+      "description": "Millimeter per EU-storlek: {\"42\":{\"langd\":280,\"bredd\":101,\"kalla\":\"leverantor\"}}. Bara mått ni har fått eller mätt.",
+      "ownerType": "PRODUCT",
+      "type": "json",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "last",
+      "name": "Läst",
+      "description": "Hur bred skon är.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"smal\",\"normal\",\"bred\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "farg",
+      "name": "Färg",
+      "description": "Skons huvudfärg.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"konjak\",\"vit\",\"svart\",\"brun\",\"vinrod\",\"marin\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "material_ovandel",
+      "name": "Ovandel",
+      "description": "Krävs enligt lag.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"lader\",\"mocka\",\"textil\",\"gummi\",\"vaxad_bomull\",\"annat\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "material_foder",
+      "name": "Foder och innersula",
+      "description": "Krävs enligt lag.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"lader\",\"mocka\",\"textil\",\"gummi\",\"vaxad_bomull\",\"annat\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "material_yttersula",
+      "name": "Yttersula",
+      "description": "Krävs enligt lag.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"lader\",\"mocka\",\"textil\",\"gummi\",\"vaxad_bomull\",\"annat\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "material_snoren",
+      "name": "Snören",
+      "description": "Lämna tomt om skon saknar snören.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"lader\",\"mocka\",\"textil\",\"gummi\",\"vaxad_bomull\",\"annat\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "klackhojd",
+      "name": "Klackhöjd",
+      "description": "Hela millimeter.",
+      "ownerType": "PRODUCT",
+      "type": "number_integer",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "underlag",
+      "name": "Underlag",
+      "description": "Det skon är gjord för.",
+      "ownerType": "PRODUCT",
+      "type": "list.single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"gata\",\"kullersten\",\"gras\",\"sno\",\"inne\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "vader",
+      "name": "Väder",
+      "description": "Det skon tål.",
+      "ownerType": "PRODUCT",
+      "type": "list.single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"torrt\",\"regn\",\"slask\",\"minusgrader\",\"varme\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "leveransdagar",
+      "name": "Leveransdagar",
+      "description": "Två tal: minst och högst antal vardagar.",
+      "ownerType": "PRODUCT",
+      "type": "list.number_integer",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "lagsta_pris_30",
+      "name": "Lägsta pris 30 dagar",
+      "description": "Krävs när priset är sänkt.",
+      "ownerType": "PRODUCT",
+      "type": "number_decimal",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "tillverkare",
+      "name": "Tillverkare",
+      "description": "Krävs enligt lag: {\"namn\":\"\",\"adress\":\"\",\"epost\":\"\"}",
+      "ownerType": "PRODUCT",
+      "type": "json",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "ansvarig_eu",
+      "name": "Ansvarig i EU",
+      "description": "Krävs enligt lag: {\"namn\":\"\",\"adress\":\"\",\"epost\":\"\"}",
+      "ownerType": "PRODUCT",
+      "type": "json",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "skovard",
+      "name": "Skovård",
+      "description": "Vårdvarornas handle, till exempel kram.",
+      "ownerType": "PRODUCT",
+      "type": "list.single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "modell_dag",
+      "name": "Lampan: dagsljus",
+      "description": "Bild på skon. Samma plats och beskärning som röntgenbilden.",
+      "ownerType": "PRODUCT",
+      "type": "file_reference",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "file_type_options",
+          "value": "[\"Image\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "modell_rontgen",
+      "name": "Lampan: röntgen",
+      "description": "Röntgenbild. Samma plats och beskärning som dagsljusbilden.",
+      "ownerType": "PRODUCT",
+      "type": "file_reference",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "file_type_options",
+          "value": "[\"Image\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "granser",
+      "name": "Passformens gränser",
+      "description": "Två tal i millimeter. Fylls i först när minst 20 kunder har svarat på hur skon satt.",
+      "ownerType": "PRODUCT",
+      "type": "json",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "exempel",
+      "name": "Exempel",
+      "description": "Påhittad sko. Visas som exempel, går inte att betala och försvinner när sajten öppnar.",
+      "ownerType": "PRODUCT",
+      "type": "boolean",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
+    },
+    {
+      "namespace": "kardua",
+      "key": "for_material",
+      "name": "Vårdar material",
+      "description": "Bara för skovård: materialen varan passar till.",
+      "ownerType": "PRODUCT",
+      "type": "list.single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"lader\",\"mocka\",\"textil\",\"gummi\",\"vaxad_bomull\",\"annat\"]"
+        }
+      ]
+    }
+  ],
+  "skomutation": "mutation Sko($identifier: ProductSetIdentifiers!, $input: ProductSetInput!) { productSet(identifier: $identifier, input: $input, synchronous: true) { product { id handle status variants(first: 60) { nodes { id title } } } userErrors { field message code } } }",
+  "skor": [
+    {
+      "input": {
+        "handle": "exempel-omvag",
+        "title": "Omväg",
+        "descriptionHtml": "<p>Låg sneaker i ett enda stycke läder runt foten. Mjuk från början, bättre efter en månad.</p>",
+        "productType": "Sneaker i konjaksfärgat läder, normal läst",
+        "vendor": "Exempel",
+        "status": "DRAFT",
+        "tags": [
+          "exempel"
+        ],
+        "productOptions": [
+          {
+            "name": "Storlek",
+            "values": [
+              {
+                "name": "39"
+              },
+              {
+                "name": "40"
+              },
+              {
+                "name": "41"
+              },
+              {
+                "name": "42"
+              },
+              {
+                "name": "43"
+              },
+              {
+                "name": "44"
+              },
+              {
+                "name": "45"
+              },
+              {
+                "name": "46"
+              }
+            ]
+          }
+        ],
+        "variants": [
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "39"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "40"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "41"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "42"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "43"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "44"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "45"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": true
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "46"
+              }
+            ],
+            "price": "1299.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          }
+        ],
+        "metafields": [
+          {
+            "namespace": "kardua",
+            "key": "exempel",
+            "type": "boolean",
+            "value": "true"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skotyp",
+            "type": "single_line_text_field",
+            "value": "sneaker"
+          },
+          {
+            "namespace": "kardua",
+            "key": "innermatt",
+            "type": "json",
+            "value": "{\"39\":{\"langd\":260,\"bredd\":95,\"kalla\":\"leverantor\"},\"40\":{\"langd\":267,\"bredd\":97,\"kalla\":\"leverantor\"},\"41\":{\"langd\":273,\"bredd\":99,\"kalla\":\"leverantor\"},\"42\":{\"langd\":280,\"bredd\":101,\"kalla\":\"leverantor\"},\"43\":{\"langd\":287,\"bredd\":103,\"kalla\":\"leverantor\"},\"44\":{\"langd\":293,\"bredd\":105,\"kalla\":\"leverantor\"},\"45\":{\"langd\":300,\"bredd\":107,\"kalla\":\"leverantor\"},\"46\":{\"langd\":307,\"bredd\":109,\"kalla\":\"leverantor\"}}"
+          },
+          {
+            "namespace": "kardua",
+            "key": "last",
+            "type": "single_line_text_field",
+            "value": "normal"
+          },
+          {
+            "namespace": "kardua",
+            "key": "farg",
+            "type": "single_line_text_field",
+            "value": "konjak"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_ovandel",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_foder",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_yttersula",
+            "type": "single_line_text_field",
+            "value": "gummi"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_snoren",
+            "type": "single_line_text_field",
+            "value": "vaxad_bomull"
+          },
+          {
+            "namespace": "kardua",
+            "key": "klackhojd",
+            "type": "number_integer",
+            "value": "28"
+          },
+          {
+            "namespace": "kardua",
+            "key": "underlag",
+            "type": "list.single_line_text_field",
+            "value": "[\"gata\",\"kullersten\",\"inne\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "vader",
+            "type": "list.single_line_text_field",
+            "value": "[\"torrt\",\"varme\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "leveransdagar",
+            "type": "list.number_integer",
+            "value": "[8,12]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skovard",
+            "type": "list.single_line_text_field",
+            "value": "[\"kram\",\"impregnering\"]"
+          }
+        ]
+      },
+      "bilder": [
+        {
+          "fil": "omvag.webp",
+          "alt": "Konjaksfärgad sneaker med vit sula och blå snören"
+        },
+        {
+          "fil": "omvag-par.webp",
+          "alt": ""
+        }
+      ],
+      "lampbilder": [
+        {
+          "key": "modell_dag",
+          "fil": "omvag-dag.webp"
+        },
+        {
+          "key": "modell_rontgen",
+          "fil": "omvag-rontgen.webp"
+        }
+      ],
+      "engelska": {
+        "body_html": "<p>A low sneaker with one piece of leather around the foot. Soft from the start, better after a month.</p>",
+        "product_type": "Cognac leather sneaker, regular last"
+      }
+    },
+    {
+      "input": {
+        "handle": "exempel-backe",
+        "title": "Backe",
+        "descriptionHtml": "<p>Hög nog för slask, låg nog för kontoret. Sulan har djupt mönster och greppar på blöt sten.</p>",
+        "productType": "Känga i mörkbrunt läder, normal läst",
+        "vendor": "Exempel",
+        "status": "DRAFT",
+        "tags": [
+          "exempel"
+        ],
+        "productOptions": [
+          {
+            "name": "Storlek",
+            "values": [
+              {
+                "name": "38"
+              },
+              {
+                "name": "39"
+              },
+              {
+                "name": "40"
+              },
+              {
+                "name": "41"
+              },
+              {
+                "name": "42"
+              },
+              {
+                "name": "43"
+              },
+              {
+                "name": "44"
+              },
+              {
+                "name": "45"
+              },
+              {
+                "name": "46"
+              },
+              {
+                "name": "47"
+              }
+            ]
+          }
+        ],
+        "variants": [
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "38"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "39"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": true
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "40"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "41"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "42"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "43"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "44"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "45"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "46"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "47"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          }
+        ],
+        "metafields": [
+          {
+            "namespace": "kardua",
+            "key": "exempel",
+            "type": "boolean",
+            "value": "true"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skotyp",
+            "type": "single_line_text_field",
+            "value": "kanga"
+          },
+          {
+            "namespace": "kardua",
+            "key": "innermatt",
+            "type": "json",
+            "value": "{\"38\":{\"langd\":249,\"bredd\":92,\"kalla\":\"leverantor\"},\"39\":{\"langd\":256,\"bredd\":94,\"kalla\":\"leverantor\"},\"40\":{\"langd\":263,\"bredd\":96,\"kalla\":\"leverantor\"},\"41\":{\"langd\":269,\"bredd\":98,\"kalla\":\"leverantor\"},\"42\":{\"langd\":276,\"bredd\":100,\"kalla\":\"leverantor\"},\"43\":{\"langd\":283,\"bredd\":102,\"kalla\":\"leverantor\"},\"44\":{\"langd\":289,\"bredd\":104,\"kalla\":\"leverantor\"},\"45\":{\"langd\":296,\"bredd\":106,\"kalla\":\"leverantor\"},\"46\":{\"langd\":303,\"bredd\":108,\"kalla\":\"leverantor\"},\"47\":{\"langd\":309,\"bredd\":110,\"kalla\":\"leverantor\"}}"
+          },
+          {
+            "namespace": "kardua",
+            "key": "last",
+            "type": "single_line_text_field",
+            "value": "normal"
+          },
+          {
+            "namespace": "kardua",
+            "key": "farg",
+            "type": "single_line_text_field",
+            "value": "brun"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_ovandel",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_foder",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_yttersula",
+            "type": "single_line_text_field",
+            "value": "gummi"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_snoren",
+            "type": "single_line_text_field",
+            "value": "vaxad_bomull"
+          },
+          {
+            "namespace": "kardua",
+            "key": "klackhojd",
+            "type": "number_integer",
+            "value": "34"
+          },
+          {
+            "namespace": "kardua",
+            "key": "underlag",
+            "type": "list.single_line_text_field",
+            "value": "[\"gata\",\"kullersten\",\"sno\",\"gras\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "vader",
+            "type": "list.single_line_text_field",
+            "value": "[\"regn\",\"slask\",\"minusgrader\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "leveransdagar",
+            "type": "list.number_integer",
+            "value": "[8,12]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skovard",
+            "type": "list.single_line_text_field",
+            "value": "[\"impregnering\",\"kram\"]"
+          }
+        ]
+      },
+      "bilder": [
+        {
+          "fil": "backe.webp",
+          "alt": "Mörkbrun snörkänga med svart sula"
+        },
+        {
+          "fil": "backe-par.webp",
+          "alt": ""
+        }
+      ],
+      "lampbilder": [],
+      "engelska": {
+        "body_html": "<p>High enough for slush, low enough for the office. The deep tread grips on wet stone.</p>",
+        "product_type": "Dark brown leather boot, regular last"
+      }
+    },
+    {
+      "input": {
+        "handle": "exempel-torg",
+        "title": "Torg",
+        "descriptionHtml": "<p>Ingen klack, ingen söm mot tårna. Böjer sig där foten böjer sig.</p>",
+        "productType": "Ballerina i vinrött läder, smal läst",
+        "vendor": "Exempel",
+        "status": "DRAFT",
+        "tags": [
+          "exempel"
+        ],
+        "productOptions": [
+          {
+            "name": "Storlek",
+            "values": [
+              {
+                "name": "35"
+              },
+              {
+                "name": "36"
+              },
+              {
+                "name": "37"
+              },
+              {
+                "name": "38"
+              },
+              {
+                "name": "39"
+              },
+              {
+                "name": "40"
+              },
+              {
+                "name": "41"
+              },
+              {
+                "name": "42"
+              }
+            ]
+          }
+        ],
+        "variants": [
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "35"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "36"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "37"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "38"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "39"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "40"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "41"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "42"
+              }
+            ],
+            "price": "899.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          }
+        ],
+        "metafields": [
+          {
+            "namespace": "kardua",
+            "key": "exempel",
+            "type": "boolean",
+            "value": "true"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skotyp",
+            "type": "single_line_text_field",
+            "value": "ballerina"
+          },
+          {
+            "namespace": "kardua",
+            "key": "innermatt",
+            "type": "json",
+            "value": "{\"35\":{\"langd\":233,\"bredd\":78,\"kalla\":\"leverantor\"},\"36\":{\"langd\":240,\"bredd\":80,\"kalla\":\"leverantor\"},\"37\":{\"langd\":247,\"bredd\":82,\"kalla\":\"leverantor\"},\"38\":{\"langd\":253,\"bredd\":84,\"kalla\":\"leverantor\"},\"39\":{\"langd\":260,\"bredd\":86,\"kalla\":\"leverantor\"},\"40\":{\"langd\":267,\"bredd\":88,\"kalla\":\"leverantor\"},\"41\":{\"langd\":273,\"bredd\":90,\"kalla\":\"leverantor\"},\"42\":{\"langd\":280,\"bredd\":92,\"kalla\":\"leverantor\"}}"
+          },
+          {
+            "namespace": "kardua",
+            "key": "last",
+            "type": "single_line_text_field",
+            "value": "smal"
+          },
+          {
+            "namespace": "kardua",
+            "key": "farg",
+            "type": "single_line_text_field",
+            "value": "vinrod"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_ovandel",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_foder",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_yttersula",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "klackhojd",
+            "type": "number_integer",
+            "value": "9"
+          },
+          {
+            "namespace": "kardua",
+            "key": "underlag",
+            "type": "list.single_line_text_field",
+            "value": "[\"inne\",\"gata\",\"gras\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "vader",
+            "type": "list.single_line_text_field",
+            "value": "[\"torrt\",\"varme\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "leveransdagar",
+            "type": "list.number_integer",
+            "value": "[6,10]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skovard",
+            "type": "list.single_line_text_field",
+            "value": "[\"kram\",\"borste\"]"
+          }
+        ]
+      },
+      "bilder": [
+        {
+          "fil": "torg.webp",
+          "alt": "Vinröd ballerina med tunn brun sula"
+        },
+        {
+          "fil": "torg-par.webp",
+          "alt": ""
+        }
+      ],
+      "lampbilder": [],
+      "engelska": {
+        "body_html": "<p>No heel and no seam against the toes. It bends where the foot bends.</p>",
+        "product_type": "Wine red leather ballet flat, narrow last"
+      }
+    },
+    {
+      "input": {
+        "handle": "exempel-trapp",
+        "title": "Trapp",
+        "descriptionHtml": "<p>Mjukt skaft och tjock gummisula. Skon att ta när termometern visar minus.</p>",
+        "productType": "Känga i konjaksfärgat läder, bred läst",
+        "vendor": "Exempel",
+        "status": "DRAFT",
+        "tags": [
+          "exempel"
+        ],
+        "productOptions": [
+          {
+            "name": "Storlek",
+            "values": [
+              {
+                "name": "38"
+              },
+              {
+                "name": "39"
+              },
+              {
+                "name": "40"
+              },
+              {
+                "name": "41"
+              },
+              {
+                "name": "42"
+              },
+              {
+                "name": "43"
+              },
+              {
+                "name": "44"
+              },
+              {
+                "name": "45"
+              },
+              {
+                "name": "46"
+              }
+            ]
+          }
+        ],
+        "variants": [
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "38"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "39"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "40"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "41"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "42"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "43"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "44"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "45"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          },
+          {
+            "optionValues": [
+              {
+                "optionName": "Storlek",
+                "name": "46"
+              }
+            ],
+            "price": "1799.00",
+            "inventoryPolicy": "DENY",
+            "inventoryItem": {
+              "tracked": false
+            }
+          }
+        ],
+        "metafields": [
+          {
+            "namespace": "kardua",
+            "key": "exempel",
+            "type": "boolean",
+            "value": "true"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skotyp",
+            "type": "single_line_text_field",
+            "value": "kanga"
+          },
+          {
+            "namespace": "kardua",
+            "key": "last",
+            "type": "single_line_text_field",
+            "value": "bred"
+          },
+          {
+            "namespace": "kardua",
+            "key": "farg",
+            "type": "single_line_text_field",
+            "value": "konjak"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_ovandel",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_foder",
+            "type": "single_line_text_field",
+            "value": "lader"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_yttersula",
+            "type": "single_line_text_field",
+            "value": "gummi"
+          },
+          {
+            "namespace": "kardua",
+            "key": "material_snoren",
+            "type": "single_line_text_field",
+            "value": "vaxad_bomull"
+          },
+          {
+            "namespace": "kardua",
+            "key": "klackhojd",
+            "type": "number_integer",
+            "value": "32"
+          },
+          {
+            "namespace": "kardua",
+            "key": "underlag",
+            "type": "list.single_line_text_field",
+            "value": "[\"gata\",\"sno\",\"gras\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "vader",
+            "type": "list.single_line_text_field",
+            "value": "[\"regn\",\"slask\",\"minusgrader\"]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "leveransdagar",
+            "type": "list.number_integer",
+            "value": "[8,12]"
+          },
+          {
+            "namespace": "kardua",
+            "key": "skovard",
+            "type": "list.single_line_text_field",
+            "value": "[\"impregnering\",\"borste\"]"
+          }
+        ]
+      },
+      "bilder": [
+        {
+          "fil": "trapp.webp",
+          "alt": "Konjaksfärgad snörkänga med svart sula"
+        },
+        {
+          "fil": "trapp-par.webp",
+          "alt": ""
+        }
+      ],
+      "lampbilder": [],
+      "engelska": {
+        "body_html": "<p>A soft shaft and a thick rubber sole. The one to take when it is below freezing.</p>",
+        "product_type": "Cognac leather boot, wide last"
+      }
+    }
+  ]
+}

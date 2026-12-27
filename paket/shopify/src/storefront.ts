@@ -11,6 +11,8 @@ export interface Butik {
   sprak?: Sprak;
   /** Kundens IP-adress, så att Shopify kan skilja kunder från robotar. */
   ip?: string;
+  /** Släpper fram exempelskor till kassan. Bara när Shopifys betalningar står i testläge. */
+  provkop?: boolean;
   fetch?: typeof fetch;
 }
 
@@ -21,9 +23,10 @@ export class Shopifyfel extends Error {
   }
 }
 
-const METAFALT = [
+/** Fälten i namnrymden kardua. upplagg.ts beskriver vad varje fält får innehålla. */
+export const METAFALT = [
   "innermatt", "material_ovandel", "material_foder", "material_yttersula", "material_snoren", "last", "skotyp", "underlag", "vader",
-  "klackhojd", "farg", "tillverkare", "ansvarig_eu", "skovard", "modell_dag", "modell_rontgen", "leveransdagar", "lagsta_pris_30", "granser",
+  "klackhojd", "farg", "tillverkare", "ansvarig_eu", "skovard", "modell_dag", "modell_rontgen", "leveransdagar", "lagsta_pris_30", "granser", "exempel",
 ] as const;
 
 const SKOFALT = /* GraphQL */ `
@@ -34,7 +37,7 @@ const SKOFALT = /* GraphQL */ `
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
   options { name optionValues { name } }
   variants(first: 60) { nodes { id availableForSale selectedOptions { name value } } }
-  metafields(identifiers: [${METAFALT.map((key) => `{ namespace: "kardua", key: "${key}" }`).join(", ")}]) { key value }
+  metafields(identifiers: [${METAFALT.map((key) => `{ namespace: "kardua", key: "${key}" }`).join(", ")}]) { key value reference { ... on MediaImage { image { url } } } }
 `;
 
 const KORGFALT = /* GraphQL */ `
@@ -45,7 +48,7 @@ const KORGFALT = /* GraphQL */ `
     cost { amountPerQuantity { amount currencyCode } }
     merchandise { ... on ProductVariant {
       id title image { url } selectedOptions { name value }
-      product { handle title productType vendor metafield(namespace: "kardua", key: "leveransdagar") { value } }
+      product { handle title productType vendor metafield(namespace: "kardua", key: "leveransdagar") { value } exempel: metafield(namespace: "kardua", key: "exempel") { value } }
     } }
   } }
 `;
@@ -78,7 +81,7 @@ interface RaSko {
   compareAtPriceRange: { minVariantPrice: RaPris };
   options: { name: string; optionValues: { name: string }[] }[];
   variants: { nodes: { id: string; availableForSale: boolean; selectedOptions: { name: string; value: string }[] }[] };
-  metafields: ({ key: string; value: string } | null)[];
+  metafields: ({ key: string; value: string; reference?: { image?: { url: string } | null } | null } | null)[];
 }
 
 const pris = (p: RaPris): Pris => ({ belopp: Number(p.amount), valuta: p.currencyCode });
@@ -100,6 +103,7 @@ const skotyper = Object.keys(kategoriAv) as Skotyp[];
  */
 export function tillSko(ra: RaSko, sprak: Sprak): Sko | null {
   const m = Object.fromEntries(ra.metafields.filter((f) => f !== null).map((f) => [f.key, f.value]));
+  const fil = (key: string) => ra.metafields.find((f) => f?.key === key)?.reference?.image?.url ?? "";
   const typ = m.skotyp as Skotyp | undefined;
   if (!typ || !skotyper.includes(typ)) return null;
   const matt = lasJson<Record<string, { langd: number; bredd?: number; kalla?: Kalla }>>(m.innermatt) ?? {};
@@ -132,8 +136,8 @@ export function tillSko(ra: RaSko, sprak: Sprak): Sko | null {
     leveransdagar: lasDagar(m.leveransdagar), leverantor: ra.vendor,
     tillverkare: lasJson<Tillverkare>(m.tillverkare), ansvarigEu: lasJson<Tillverkare>(m.ansvarig_eu),
     skovard: lasJson<string[]>(m.skovard) ?? [], syskon: [],
-    bilder: { kort: bild, dag: m.modell_dag || bild, rontgen: m.modell_rontgen ?? "", par: ra.images.nodes[1]?.url ?? bild, fri: null },
-    modell: null, granser: lasJson<Granser>(m.granser), omdomen: null, exempel: false,
+    bilder: { kort: bild, dag: fil("modell_dag") || bild, rontgen: fil("modell_rontgen"), par: ra.images.nodes[1]?.url ?? bild, fri: null },
+    modell: null, granser: lasJson<Granser>(m.granser), omdomen: null, exempel: m.exempel === "true",
   } satisfies Sko;
 }
 
@@ -186,11 +190,12 @@ interface RaKorg {
   id: string; checkoutUrl: string; cost: { subtotalAmount: RaPris };
   lines: { nodes: { id: string; quantity: number; cost: { amountPerQuantity: RaPris }; merchandise: {
     id: string; title: string; image: { url: string } | null; selectedOptions: { name: string; value: string }[];
-    product: { handle: string; title: string; productType: string; vendor: string; metafield: { value: string } | null };
+    product: { handle: string; title: string; productType: string; vendor: string; metafield: { value: string } | null; exempel?: { value: string } | null };
   } }[] };
 }
 
-export function tillKorg(ra: RaKorg): Korg {
+/** Ligger en exempelsko i korgen finns ingen kassa, om inte provköp är påslaget. */
+export function tillKorg(ra: RaKorg, provkop = false): Korg {
   const rader: Korgrad[] = ra.lines.nodes.map((l) => {
     const eu = Number(l.merchandise.selectedOptions.find((o) => arStorlek(o.name))?.value.replace(",", "."));
     return {
@@ -200,7 +205,8 @@ export function tillKorg(ra: RaKorg): Korg {
       leveransdagar: lasDagar(l.merchandise.product.metafield?.value), leverantor: l.merchandise.product.vendor,
     };
   });
-  return { id: ra.id, rader, summa: pris(ra.cost.subtotalAmount), kassa: ra.checkoutUrl, exempel: false };
+  const exempel = ra.lines.nodes.some((l) => l.merchandise.product.exempel?.value === "true");
+  return { id: ra.id, rader, summa: pris(ra.cost.subtotalAmount), kassa: exempel && !provkop ? null : ra.checkoutUrl, exempel };
 }
 
 type Korgsvar = Record<string, { cart: RaKorg | null; userErrors: { message: string }[] }>;
@@ -213,12 +219,12 @@ async function andraKorg(butik: Butik, namn: string, args: string, anrop: string
   );
   const svar = data[namn];
   if (!svar?.cart || svar.userErrors.length) throw new Shopifyfel(svar?.userErrors[0]?.message ?? "Varukorgen kunde inte ändras", svar?.userErrors);
-  return tillKorg(svar.cart);
+  return tillKorg(svar.cart, butik.provkop);
 }
 
 export async function hamtaKorg(butik: Butik, id: string): Promise<Korg | null> {
   const data = await fraga<{ cart: RaKorg | null }>(butik, `query Korg($id: ID!, $land: CountryCode, $sprak: LanguageCode) ${KONTEXT} { cart(id: $id) { ${KORGFALT} } }`, { id });
-  return data.cart ? tillKorg(data.cart) : null;
+  return data.cart ? tillKorg(data.cart, butik.provkop) : null;
 }
 
 export const skapaKorg = (butik: Butik, variantId: string, antal = 1, kundtoken?: string) =>

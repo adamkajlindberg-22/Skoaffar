@@ -80,7 +80,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
           </div>
         )}
       </div>
-      <div className={css.reglage}>
+      {(sko.bilder.rontgen || sko.modell) && <div className={css.reglage}>
         <div role="group" aria-label={t("vy")} className={css.knappar}>
           <button type="button" className="knapp knapp-ram" aria-pressed={lage === "lampa"} onClick={() => satt("lampa")}>{t("dagsljus")}</button>
           {sko.bilder.rontgen && <button type="button" className="knapp knapp-ram" aria-pressed={lage === "rontgen"} onClick={() => satt("rontgen")}>{t("rontgen")}</button>}
@@ -92,7 +92,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
             <button type="button" className="textknapp" aria-pressed={genom} onClick={() => sattGenom((v) => !v)}>{genom ? t("dagsljus") : t("genomlys")}</button>
           </div>
         ) : lage === "lampa" && sko.bilder.rontgen && <p className="stark">{t("draLampan")}</p>}
-      </div>
+      </div>}
     </div>
   );
 }

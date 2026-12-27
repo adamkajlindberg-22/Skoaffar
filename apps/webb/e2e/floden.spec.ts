@@ -147,3 +147,12 @@ test("lampan tänds först när röntgenbilden har laddats", async ({ page }) =>
   slapp();
   await expect(ring).toHaveCSS("opacity", "1");
 });
+
+test("en sko utan röntgenbild visar fotot utan tom lampa", async ({ page }) => {
+  await page.goto("/sv/skor/kangor/backe");
+  const foto = page.locator("[data-start] img").first();
+  await expect(foto).toBeVisible();
+  await expect.poll(() => foto.evaluate((b: HTMLImageElement) => b.complete && b.naturalWidth > 0)).toBe(true);
+  await page.waitForTimeout(800);
+  await expect(page.locator('[data-start] ~ div [class*="ring"]').first()).toHaveCSS("opacity", "0");
+});
