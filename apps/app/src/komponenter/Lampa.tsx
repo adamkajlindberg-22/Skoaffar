@@ -1,5 +1,4 @@
 import { farger, rorelse } from "@kardua/design";
-import { Image } from "expo-image";
 import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
@@ -7,6 +6,8 @@ import Animated, { cancelAnimation, Easing, useAnimatedReaction, useAnimatedStyl
 import { scheduleOnRN } from "react-native-worklets";
 import { iFoten, type Fotkant } from "@/lib/foten";
 import { kannLampa } from "@/lib/kann";
+import { kurva } from "@/lib/rorelse";
+import { Bild } from "./Bild";
 
 interface Props {
   bredd: number;
@@ -27,7 +28,6 @@ interface Props {
   children?: ReactNode;
 }
 
-const kurva = Easing.bezier(...rorelse.kurva);
 const glid = Easing.inOut(Easing.cubic);
 const RINGBREDD = 3;
 
@@ -42,6 +42,7 @@ const RULLNING = "pan-y";
 /**
  * Lampan över skon. Allt sker på gränssnittstråden, så den följer fingret även när resten av appen arbetar.
  * Den runda gluggen flyttas åt ett håll och röntgenbilden inuti lika långt åt det andra, så bilden ligger stilla.
+ * När hela skon lyses upp växer gluggen, och bilden inuti krymper lika mycket.
  */
 export function Lampa({ bredd, hojd, dag, rontgen, hel, vila, granser, storlek = 0.36, fot, altRontgen, style, children }: Props) {
   const lugnt = useReducedMotion();
@@ -129,15 +130,10 @@ export function Lampa({ bredd, hojd, dag, rontgen, hel, vila, granser, storlek =
     },
   );
 
-  const d = useDerivedValue(() => D + (FULL - D) * helt.get());
-  const glugg = useAnimatedStyle(() => {
-    const r = d.get() / 2;
-    return { width: r * 2, height: r * 2, borderRadius: r, transform: [{ translateX: mx.get() + ox.get() - r }, { translateY: my.get() + oy.get() - r }] };
-  });
-  const motvikt = useAnimatedStyle(() => {
-    const r = d.get() / 2;
-    return { transform: [{ translateX: r - mx.get() - ox.get() }, { translateY: r - my.get() - oy.get() }] };
-  });
+  /* Bara förflyttning och skala, aldrig bredd och höjd. Då räknas ingen layout om medan lampan rör sig eller växer. */
+  const s = useDerivedValue(() => 1 + (FULL / D - 1) * helt.get());
+  const glugg = useAnimatedStyle(() => ({ transform: [{ translateX: mx.get() + ox.get() - D / 2 }, { translateY: my.get() + oy.get() - D / 2 }, { scale: s.get() }] }));
+  const motvikt = useAnimatedStyle(() => ({ transform: [{ translateX: D / 2 - (mx.get() + ox.get()) / s.get() }, { translateY: D / 2 - (my.get() + oy.get()) / s.get() }, { scale: 1 / s.get() }] }));
   const ring = useAnimatedStyle(() => ({
     opacity: 1 - helt.get(),
     transform: [{ translateX: mx.get() + ox.get() - D / 2 - RINGBREDD }, { translateY: my.get() + oy.get() - D / 2 - RINGBREDD }],
@@ -149,13 +145,13 @@ export function Lampa({ bredd, hojd, dag, rontgen, hel, vila, granser, storlek =
         <View style={StyleSheet.absoluteFill}>{dag}</View>
         {lugnt ? (
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: hel ? 1 : 0, transitionProperty: "opacity", transitionDuration: 200 }]} pointerEvents="none">
-            <Image source={rontgen} contentFit="cover" style={StyleSheet.absoluteFill} accessible={hel} accessibilityLabel={hel ? altRontgen : undefined} />
+            <Bild source={rontgen} style={StyleSheet.absoluteFill} accessible={hel} accessibilityLabel={hel ? altRontgen : undefined} />
           </Animated.View>
         ) : (
           <>
-            <Animated.View style={[stil.glugg, glugg]} pointerEvents="none">
-              <Animated.View style={[{ position: "absolute", width: bredd, height: hojd }, motvikt]}>
-                <Image source={rontgen} contentFit="cover" style={{ width: bredd, height: hojd }} accessible={hel} accessibilityLabel={hel ? altRontgen : undefined} />
+            <Animated.View style={[stil.glugg, { width: D, height: D, borderRadius: D / 2 }, glugg]} pointerEvents="none">
+              <Animated.View style={[{ position: "absolute", width: bredd, height: hojd, transformOrigin: [0, 0, 0] }, motvikt]}>
+                <Bild source={rontgen} style={{ width: bredd, height: hojd }} accessible={hel} accessibilityLabel={hel ? altRontgen : undefined} />
               </Animated.View>
             </Animated.View>
             <Animated.View style={[stil.ring, { width: D + RINGBREDD * 2, height: D + RINGBREDD * 2, borderRadius: D }, ring]} pointerEvents="none" />

@@ -1,8 +1,8 @@
 import type { Sko } from "@kardua/shopify";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -59,7 +59,7 @@ function UrButiken() {
     };
     return (
       <>
-        <Image source={bild(vald.bilder.kort)} style={{ width, height: width * 0.8, marginHorizontal: -SIDA }} contentFit="cover" accessible={false} />
+        <Bild source={bild(vald.bilder.kort, width)} style={{ width, height: width * 0.8, marginHorizontal: -SIDA }} accessible={false} />
         <View style={{ gap: 6 }}>
           <Text sort="mellan">{vald.namn}</Text>
           <Text>{t("app.hyllan.storlek")}</Text>
@@ -75,7 +75,7 @@ function UrButiken() {
     <View style={stil.rutnat}>
       {skor.map((s) => (
         <Tryck key={s.handle} ner={0.985} accessibilityLabel={s.namn} onPress={() => valj(s)} style={{ width: b, gap: 8 }}>
-          <Image source={bild(s.bilder.kort)} style={{ width: b, height: b }} contentFit="cover" accessible={false} />
+          <Bild source={bild(s.bilder.kort, b)} style={{ width: b, height: b }} accessible={false} />
           <Text sort="stark">{s.namn}</Text>
         </Tryck>
       ))}
@@ -128,7 +128,7 @@ function Egen() {
       <Falt etikett={t("hyllan.namn")} hjalp={t("hyllan.namnExempel")} value={namn} onChangeText={sattNamn} maxLength={40} fel={provat && !namn.trim() ? t("hyllan.namnFel") : null} />
       <View style={stil.grupp}>
         <Text sort="stark">{t("hyllan.foto")}</Text>
-        {foto && <Image source={foto.uri} style={{ width, height: width * 0.75, marginHorizontal: -SIDA, backgroundColor: ljus.yta }} contentFit="cover" accessibilityLabel={t("hyllan.foto")} />}
+        {foto && <Bild source={foto.uri} style={{ width, height: width * 0.75, marginHorizontal: -SIDA, backgroundColor: ljus.yta }} accessibilityLabel={t("hyllan.foto")} />}
         <View style={stil.knappar}>
           <Knapp sort="ram" onPress={() => void ta(valjFoto)}>{foto ? t("hyllan.bytFoto") : t("hyllan.fotoVal")}</Knapp>
           <Knapp sort="ram" onPress={() => void ta(taFoto)}>{t("app.studion.taFoto")}</Knapp>

@@ -4,4 +4,5 @@
 .steg button:hover { border-color: var(--text); }
 .steg i { width: 0; height: 0; border-block: 6px solid transparent; border-left: 9px solid var(--patio); }
 .steg [data-spelar] i { animation: steg 540ms steps(2, jump-none) infinite; }
+@media (max-width: 47.49875em) { .steg > span { flex-basis: 100%; } }
 @keyframes steg { from { transform: translateX(-2px); } to { transform: translateX(3px); } }

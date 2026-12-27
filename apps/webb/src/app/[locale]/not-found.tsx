@@ -9,7 +9,7 @@ export default async function Finnsinte() {
     <Miljo bild="borta" hel uppe forst={false}>
       <h1 className="hero-rubrik">{t("rubrik")}</h1>
       <p className="ingress">{t("ingress")}</p>
-      <div className={css.vidare}><Link className="knapp" href="/">{t("start")}</Link><Link className="textknapp" href="/skor">{t("skor")}</Link></div>
+      <div className={css.vidare}><Link className="knapp" href="/">{t("start")}</Link><Link className={`knapp knapp-ram ${css.fylld}`} href="/skor">{t("skor")}</Link></div>
     </Miljo>
   );
 }

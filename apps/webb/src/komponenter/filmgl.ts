@@ -31,12 +31,24 @@ void main(){
 }`;
 
 const NAMN = ["f0", "f1", "fa", "fz", "da", "dz"] as const;
-type Plats = (typeof NAMN)[number];
+type Detalj = "da" | "dz";
 
 export interface Filmduk {
-  ruta: (plats: "f0" | "f1" | "fa" | "fz", bild: ImageBitmap) => void;
-  detalj: (plats: "da" | "dz", bild: ImageBitmap | null) => void;
-  rita: (mellan: number, utsnitt: [number, number, number, number]) => void;
+  /** Sant när bildrutan redan ligger på grafikkortet. */
+  har: (i: number) => boolean;
+  /** Lägger en bildruta på grafikkortet. Görs en i taget mellan bilderna, så att skrollen aldrig väntar. */
+  lagg: (i: number, bild: ImageBitmap) => void;
+  /** Släpper rutorna som inte behövs. Platsen används igen till nästa ruta. */
+  gallra: (behovs: (i: number) => boolean) => void;
+  /** Den ruta på grafikkortet som ligger närmast, eller -1. */
+  narmast: (lage: number) => number;
+  detalj: (plats: Detalj, bild: ImageBitmap | null) => void;
+  /** Ritar ruta a, tonad mot ruta b. Första och sista rutan är jämförelsen för detaljerna. */
+  rita: (a: number, b: number, mellan: number, sista: number, utsnitt: [number, number, number, number]) => void;
+  /** Glömmer allt, när filmen byter format. */
+  tom: () => void;
+  /** Falskt när grafikkortet inte klarade av programmet. */
+  gar: () => boolean;
   stang: () => void;
 }
 
@@ -51,58 +63,104 @@ export function skapaFilmduk(c: HTMLCanvasElement): Filmduk | null {
     gl.attachShader(prog, s);
   }
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 2, 0, 0, 2]), gl.STATIC_DRAW);
-  const p = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(p);
-  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-
-  const u = (n: string) => gl.getUniformLocation(prog, n);
-  const uMellan = u("mellan"), uUtsnitt = u("utsnitt"), uHar = u("har"), uMatt = u("matt");
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   const skarpa = gl.getExtension("EXT_texture_filter_anisotropic");
-  const texturer = {} as Record<Plats, WebGLTexture>;
-  NAMN.forEach((n, i) => {
-    texturer[n] = gl.createTexture()!;
-    gl.uniform1i(u(n), i);
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, texturer[n]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-    const detalj = n[0] === "d";
+
+  /* Programmet byggs i bakgrunden medan bildrutorna hämtas. Vi frågar efter det först när den första ska ritas. */
+  let plats: Record<"mellan" | "utsnitt" | "har" | "matt", WebGLUniformLocation | null> | null = null;
+  let trasig = false;
+  const gar = () => {
+    if (plats || trasig) return !trasig;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { trasig = true; return false; }
+    gl.useProgram(prog);
+    const p = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(p);
+    gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    NAMN.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(prog, n), i));
+    const u = (n: string) => gl.getUniformLocation(prog, n);
+    plats = { mellan: u("mellan"), utsnitt: u("utsnitt"), har: u("har"), matt: u("matt") };
+    return true;
+  };
+
+  const nyTextur = (detalj: boolean) => {
+    const t = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, detalj ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (detalj && skarpa) gl.texParameterf(gl.TEXTURE_2D, skarpa.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-  });
-  const lagg = (n: Plats, bild: ImageBitmap) => {
-    gl.activeTexture(gl.TEXTURE0 + NAMN.indexOf(n));
-    gl.bindTexture(gl.TEXTURE_2D, texturer[n]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bild);
+    return t;
   };
-  const har = { da: 0, dz: 0, fa: 0, fz: 0 };
+  /* En svart punkt står in för det som inte har kommit. */
+  gl.activeTexture(gl.TEXTURE0);
+  const svart = nyTextur(false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+
+  const rutor = new Map<number, WebGLTexture>();
+  let lediga: WebGLTexture[] = [];
+  let matt: [number, number] = [1, 1];
+  const detaljer: Record<Detalj, WebGLTexture | null> = { da: null, dz: null };
+
+  const tom = () => {
+    for (const t of [...rutor.values(), ...lediga]) gl.deleteTexture(t);
+    rutor.clear();
+    lediga = [];
+  };
 
   return {
-    ruta: (n, bild) => { if (n === "fa" || n === "fz") har[n] = 1; lagg(n, bild); gl.uniform2f(uMatt, bild.width, bild.height); },
+    gar,
+    har: (i) => rutor.has(i),
+    lagg: (i, bild) => {
+      if (rutor.has(i)) return;
+      gl.activeTexture(gl.TEXTURE0);
+      const ledig = lediga.pop();
+      const t = ledig ?? nyTextur(false);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      if (!ledig) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, bild.width, bild.height);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+      matt = [bild.width, bild.height];
+      rutor.set(i, t);
+    },
+    gallra: (behovs) => {
+      for (const [i, t] of rutor) if (!behovs(i)) { rutor.delete(i); lediga.push(t); }
+    },
+    narmast: (lage) => {
+      let bast = -1;
+      for (const k of rutor.keys()) if (bast < 0 || Math.abs(k - lage) < Math.abs(bast - lage)) bast = k;
+      return bast;
+    },
     detalj: (n, bild) => {
-      har[n] = bild ? 1 : 0;
-      if (!bild) { har[n === "da" ? "fa" : "fz"] = 0; return; }
-      lagg(n, bild);
+      if (detaljer[n]) gl.deleteTexture(detaljer[n]);
+      detaljer[n] = null;
+      if (!bild) return;
+      gl.activeTexture(gl.TEXTURE0);
+      detaljer[n] = nyTextur(true);
+      gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(bild.width, bild.height))) + 1, gl.RGBA8, bild.width, bild.height);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bild);
       gl.generateMipmap(gl.TEXTURE_2D);
     },
-    rita: (mellan, utsnitt) => {
+    rita: (a, b, mellan, sista, utsnitt) => {
+      if (!gar()) return;
+      const fa = rutor.get(0), fz = rutor.get(sista);
+      [rutor.get(a), rutor.get(b), fa, fz, detaljer.da, detaljer.dz].forEach((t, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, t ?? svart);
+      });
       gl.viewport(0, 0, c.width, c.height);
-      gl.uniform1f(uMellan, mellan);
-      gl.uniform4f(uUtsnitt, ...utsnitt);
+      gl.uniform1f(plats!.mellan, mellan);
+      gl.uniform2f(plats!.matt, ...matt);
+      gl.uniform4f(plats!.utsnitt, ...utsnitt);
       /* Detaljen är skillnaden mellan fotot och filmens egen ruta. Båda måste finnas. */
-      gl.uniform2f(uHar, har.da * har.fa, har.dz * har.fz);
+      gl.uniform2f(plats!.har, detaljer.da && fa ? 1 : 0, detaljer.dz && fz ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
+    tom,
     stang: () => {
-      NAMN.forEach((n) => gl.deleteTexture(texturer[n]));
+      tom();
+      for (const t of [svart, detaljer.da, detaljer.dz]) if (t) gl.deleteTexture(t);
       gl.deleteProgram(prog);
     },
   };

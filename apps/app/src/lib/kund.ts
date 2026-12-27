@@ -45,8 +45,16 @@ export interface Kund {
 
 const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false, svep: [] };
 export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
-export const useKund = () => useForrad(kundforrad);
-export const useFotpass = (): Person | null => useKund().fotpass;
+/* Varje skärm läser bara sin del, så att ett svep inte ritar om skorna och en burna dag inte ritar om butiken. */
+const useKund = <D,>(del: (k: Kund) => D): D => useForrad(kundforrad, del);
+export const useFotpass = () => useKund((k) => k.fotpass);
+export const useHylla = () => useKund((k) => k.hylla);
+export const useHyllsko = (id: string | undefined) => useKund((k) => k.hylla.find((s) => s.id === id));
+export const useStad = () => useKund((k) => k.stad);
+export const useEgetVader = () => useKund((k) => k.egetVader);
+export const useAvisering = () => useKund((k) => k.avisering);
+export const useSvep = () => useKund((k) => k.svep);
+export const useArGillad = (handle: string) => useKund((k) => k.svep.some((s) => s.ja && s.handle === handle));
 
 export const nyttId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -62,17 +70,22 @@ export function laggPaHyllan(sko: Partial<Hyllsko> & Pick<Hyllsko, "namn">): str
   return id;
 }
 
-export const andraHyllsko = (id: string, andra: (s: Hyllsko) => Partial<Hyllsko>) =>
-  kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.map((s) => (s.id === id ? { ...s, ...andra(s) } : s)) }));
+/** null betyder att inget behöver ändras. Då skrivs och ritas heller inget. */
+export const andraHyllsko = (id: string, andra: (s: Hyllsko) => Partial<Hyllsko> | null) =>
+  kundforrad.skriv((k) => {
+    const sko = k.hylla.find((s) => s.id === id);
+    const nytt = sko && andra(sko);
+    return nytt ? { ...k, hylla: k.hylla.map((s) => (s === sko ? { ...s, ...nytt } : s)) } : k;
+  });
 export const taBortHyllsko = (id: string) => kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.filter((s) => s.id !== id) }));
 
 /** Ett par om dagen: trycker man två gånger räknas det ändå som en. */
-export const taPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => (s.burna.includes(dag) ? {} : { burna: [...s.burna, dag].sort() }));
-export const angraTaPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => ({ burna: s.burna.filter((d) => d !== dag) }));
+export const taPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => (s.burna.includes(dag) ? null : { burna: [...s.burna, dag].sort() }));
+export const angraTaPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => (s.burna.includes(dag) ? { burna: s.burna.filter((d) => d !== dag) } : null));
 
 /** Senaste svaret gäller och hamnar sist. null tar bort svaret, så att kortet kommer tillbaka i högen. */
 export const svaraSvep = (handle: string, ja: boolean | null) =>
   kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== handle), ...(ja === null ? [] : [{ handle, ja }])] }));
 export const gilla = (handle: string, ja: boolean) => svaraSvep(handle, ja || null);
 /** Senast gillad först. */
-export const useGillade = (): string[] => useKund().svep.filter((s) => s.ja).map((s) => s.handle).reverse();
+export const useGillade = (): string[] => useSvep().filter((s) => s.ja).map((s) => s.handle).reverse();

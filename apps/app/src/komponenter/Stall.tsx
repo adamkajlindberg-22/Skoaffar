@@ -77,13 +77,13 @@ export function Stall({ skor, vald, valj, children }: Props) {
         <Skovaljare skor={skor} vald={sko.handle} valj={valj} />
         <View style={stil.del}>
           {children}
+          {!eget && <Text sort="mellan">{t("app.stall.rubrik")}</Text>}
           {eget && delbar ? <Knapp av={jobbar} onPress={() => void dela()}>{t(jobbar ? "studion.stall.sparar" : "app.stall.dela")}</Knapp> : null}
           <View style={stil.rad}>
             <Knapp style={stil.vaxer} sort={eget ? "ram" : "huvud"} onPress={() => void ta(valjFoto)}>{t(foto ? "studion.stall.bytDitt" : "app.studion.valjFoto")}</Knapp>
             <Knapp style={stil.vaxer} sort="ram" onPress={() => void ta(taFoto)}>{t("app.studion.taFoto")}</Knapp>
           </View>
           {fel && <Text farg="fel" accessibilityRole="alert">{fel}</Text>}
-          <Text sort="rubrik">{t("app.stall.rubrik")}</Text>
           <Text>{t("studion.stall.dra")}</Text>
           <Text sort="liten" farg="tyst">{t("app.stall.stannar")}</Text>
 

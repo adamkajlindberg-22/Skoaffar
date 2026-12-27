@@ -61,27 +61,38 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
     let format: Format = "bred";
     let karta: Filmkarta | null = null;
     let blobbar: (Blob | undefined)[] = [];
+    /* Avkodade rutor som väntar på att läggas på grafikkortet, en per bild. */
     let avkodade = new Map<number, ImageBitmap>();
-    let lagda = { f0: -1, f1: -1, fa: false, fz: false };
     const pagar = new Set<number>();
     let avbryt = new AbortController();
     let mal = 0;
     let nu = -1;
     let id = 0;
-    let smutsig = true;
+    let senast = 0;
+    let visad = "";
     let nara = false;
+    let syns = true;
     let borta = false;
+    let framme = "";
     const bilder = { da: el.querySelector<HTMLImageElement>("[data-start] img"), dz: el.querySelector<HTMLImageElement>("[data-slut] img") };
 
     const mat = () => {
       const r = el.getBoundingClientRect();
       const vag = r.height - innerHeight;
       const p = vag > 0 ? Math.min(1, Math.max(0, -r.top / vag)) : 0;
-      el.style.setProperty("--p", p.toFixed(4));
+      const nytt = p.toFixed(4);
+      if (nytt !== framme) { framme = nytt; el.style.setProperty("--p", nytt); }
       mal = Math.min(1, Math.max(0, (p - start) / (slut - start)));
-      el.toggleAttribute("data-sen", mal > 0.5);
+      if (el.hasAttribute("data-sen") !== mal > 0.5) el.toggleAttribute("data-sen", mal > 0.5);
     };
 
+    /* Fotot i 4K läggs in när sidan har en lugn stund, aldrig mitt i en skroll. */
+    let skrollad = 0;
+    const lugnt = async () => {
+      const borjan = performance.now();
+      while (!borta && performance.now() - skrollad < 140 && performance.now() - borjan < 1600) await new Promise((r) => setTimeout(r, 60));
+      if ("requestIdleCallback" in window) await new Promise<void>((r) => requestIdleCallback(() => r(), { timeout: 400 }));
+    };
     /** Stillbilden i den storlek som webbläsaren redan har valt för skärmen. Inget hämtas två gånger. */
     const laggDetalj = async (plats: "da" | "dz") => {
       const img = bilder[plats];
@@ -90,8 +101,9 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       try {
         await img.decode();
         const vald = img.currentSrc;
+        await lugnt();
         const bild = await createImageBitmap(img);
-        if (!borta && gl && vald === img.currentSrc) { gl.detalj(plats, bild); smutsig = true; begar(); }
+        if (!borta && gl && vald === img.currentSrc) { gl.detalj(plats, bild); visad = ""; begar(); }
         bild.close();
       } catch { /* Utan stillbild visas bildrutan som den är. */ }
     };
@@ -101,7 +113,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
 
     const avkoda = async (i: number) => {
       const blob = blobbar[i];
-      if (!blob || avkodade.has(i) || pagar.has(i)) return;
+      if (!blob || !gl || gl.har(i) || avkodade.has(i) || pagar.has(i)) return;
       pagar.add(i);
       const karna = avkodade;
       try {
@@ -115,50 +127,52 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
     const rita = (lage: number) => {
       if (!gl || !karta) return;
       const sista = karta.antal - 1;
-      for (const [plats, i] of [["fa", 0], ["fz", sista]] as const) {
-        const b = !lagda[plats] && avkodade.get(i);
-        if (b) { gl.ruta(plats, b); lagda[plats] = true; smutsig = true; }
-      }
       let i = karta.tona ? Math.min(sista, Math.floor(lage)) : Math.round(lage);
       let mellan = karta.tona ? lage - i : 0;
-      if (!avkodade.has(i) || (mellan > 0 && !avkodade.has(Math.min(sista, i + 1)))) {
-        let bast = -1;
-        for (const k of avkodade.keys()) if (bast < 0 || Math.abs(k - lage) < Math.abs(bast - lage)) bast = k;
-        if (bast < 0) return;
-        i = bast;
+      if (!gl.har(i) || (mellan > 0 && !gl.har(Math.min(sista, i + 1)))) {
+        i = gl.narmast(lage);
+        if (i < 0) return;
         mellan = 0;
       }
-      const tva = mellan > 0 ? Math.min(sista, i + 1) : i;
-      if (lagda.f0 !== i) { gl.ruta("f0", avkodade.get(i)!); lagda.f0 = i; smutsig = true; }
-      if (lagda.f1 !== tva) { gl.ruta("f1", avkodade.get(tva)!); lagda.f1 = tva; smutsig = true; }
-      if (!smutsig && !karta.tona) return;
+      const nasta = mellan > 0 ? Math.min(sista, i + 1) : i;
+      const nytt = `${i} ${mellan.toFixed(3)} ${gl.har(0)} ${gl.har(sista)} ${c.width} ${c.height} ${hojd}`;
+      if (nytt === visad) return;
+      visad = nytt;
       const { b, h } = karta[format];
       const s = Math.max(c.width / b, c.height / h);
       const ub = c.width / (b * s);
       const uh = c.height / (h * s);
-      gl.rita(mellan, [ub, uh, (1 - ub) / 2, (1 - uh) * hojd]);
-      smutsig = false;
-      el.dataset.film = "";
+      gl.rita(i, nasta, mellan, sista, [ub, uh, (1 - ub) / 2, (1 - uh) * hojd]);
+      if (el.dataset.film === undefined) el.dataset.film = "";
     };
 
-    const steg = () => {
+    const steg = (tid: number) => {
       id = 0;
-      if (!karta) return;
+      if (!karta || !gl) return;
       const sista = karta.antal - 1;
       if (nu < 0) nu = mal * sista;
+      /* Lika mjukt på 60 som på 120 bilder i sekunden. */
+      const dt = Math.min(50, Math.max(4, tid - senast));
+      senast = tid;
       const avstand = mal * sista - nu;
-      nu += Math.abs(avstand) < 0.02 ? avstand : avstand * 0.18;
+      nu += Math.abs(avstand) < 0.02 ? avstand : avstand * (1 - Math.exp(-dt / 84));
       const i = Math.round(nu);
       const fonster = karta[format].b > 1000 ? 4 : 8;
-      /* Första och sista rutan behövs som jämförelse och får ligga kvar tills de är uppladdade. */
-      const behovs = (k: number) => Math.abs(k - i) <= fonster + 2 || (k === 0 && !lagda.fa) || (k === sista && !lagda.fz);
+      /* Första och sista rutan är jämförelsen för detaljerna och ligger alltid kvar. */
+      const behovs = (k: number) => k === 0 || k === sista || Math.abs(k - i) <= fonster + 2;
+      gl.gallra(behovs);
       for (const [k, b] of avkodade) if (!behovs(k)) { b.close(); avkodade.delete(k); }
-      if (!lagda.fa) void avkoda(0);
-      if (!lagda.fz) void avkoda(sista);
+      /* En ruta per bild läggs på grafikkortet, den som ligger närmast. Då hinner skärmen alltid med. */
+      let bast = -1;
+      for (const k of avkodade.keys()) if (bast < 0 || Math.abs(k - nu) < Math.abs(bast - nu)) bast = k;
+      if (bast >= 0) { const b = avkodade.get(bast)!; gl.lagg(bast, b); b.close(); avkodade.delete(bast); }
       for (let d = 0; d <= fonster; d++) { void avkoda(i + d); if (d) void avkoda(i - d); }
+      void avkoda(0);
+      void avkoda(sista);
       rita(nu);
-      el.dataset.vila = nu < 0.02 ? "start" : nu > sista - 0.02 ? "slut" : "";
-      if (Math.abs(mal * sista - nu) > 0.001) begar();
+      const vila = nu < 0.02 ? "start" : nu > sista - 0.02 ? "slut" : "";
+      if (el.dataset.vila !== vila) el.dataset.vila = vila;
+      if (avkodade.size || Math.abs(mal * sista - nu) > 0.001) begar();
     };
     const begar = () => { id ||= requestAnimationFrame(steg); };
 
@@ -169,6 +183,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
         const svar = await fetch(`${bas}/manifest.json`, { signal });
         if (!svar.ok) return;
         karta = (await svar.json()) as Filmkarta;
+        if (!gl?.gar()) { el.dataset.lugn = ""; return; }
         const antal = karta.antal;
         el.dispatchEvent(new CustomEvent("kardua:film", { detail: { karta, format } }));
         blobbar = new Array(antal);
@@ -196,8 +211,9 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       avbryt = new AbortController();
       avkodade.forEach((x) => x.close());
       avkodade = new Map();
-      lagda = { f0: -1, f1: -1, fa: false, fz: false };
+      visad = "";
       pagar.clear();
+      gl?.tom();
       gl?.detalj("da", null);
       gl?.detalj("dz", null);
       delete el.dataset.film;
@@ -209,7 +225,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       const tathet = Math.min(devicePixelRatio || 1, Math.sqrt(MEST / (r.width * r.height)));
       const b = Math.round(r.width * tathet);
       const h = Math.round(r.height * tathet);
-      if (c.width !== b || c.height !== h) { c.width = b; c.height = h; smutsig = true; }
+      if (c.width !== b || c.height !== h) { c.width = b; c.height = h; }
       const nytt: Format = r.width / r.height <= 1 ? "hog" : "bred";
       if (nytt !== format) {
         format = nytt;
@@ -220,9 +236,22 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       begar();
     };
 
-    const skroll = () => { mat(); begar(); };
-    const tappad = (e: Event) => { e.preventDefault(); borta = true; delete el.dataset.film; };
+    const skroll = () => { skrollad = performance.now(); if (syns) { mat(); begar(); } };
+    /* Telefonen kan ta tillbaka grafikkortet när man byter app. Då visas stillbilden tills vi får det igen. */
+    const tappad = (e: Event) => { e.preventDefault(); gl = null; delete el.dataset.film; };
+    const tillbaka = () => {
+      gl = skapaFilmduk(c);
+      if (!gl?.gar()) { gl = null; return; }
+      avkodade.forEach((x) => x.close());
+      avkodade = new Map();
+      pagar.clear();
+      visad = "";
+      nyDetalj.da();
+      nyDetalj.dz();
+      begar();
+    };
     c.addEventListener("webglcontextlost", tappad);
+    c.addEventListener("webglcontextrestored", tillbaka);
     const ro = new ResizeObserver(storlek);
     ro.observe(c);
     const io = new IntersectionObserver(([e]) => {
@@ -242,6 +271,9 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       else setTimeout(kor, 300);
     }, { rootMargin: "120% 0px" });
     const avbrytVantan = narLaddad(() => io.observe(el));
+    /* Utanför skärmen räknas ingenting, så att bara en film i taget tar kraft. */
+    const synlig = new IntersectionObserver(([e]) => { syns = !!e?.isIntersecting; mat(); begar(); });
+    synlig.observe(el);
     addEventListener("scroll", skroll, { passive: true });
     mat();
 
@@ -249,11 +281,13 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       borta = true;
       removeEventListener("scroll", skroll);
       c.removeEventListener("webglcontextlost", tappad);
+      c.removeEventListener("webglcontextrestored", tillbaka);
       bilder.da?.removeEventListener("load", nyDetalj.da);
       bilder.dz?.removeEventListener("load", nyDetalj.dz);
       ro.disconnect();
       avbrytVantan();
       io.disconnect();
+      synlig.disconnect();
       cancelAnimationFrame(id);
       avbryt.abort();
       avkodade.forEach((x) => x.close());

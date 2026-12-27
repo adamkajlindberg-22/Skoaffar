@@ -3,12 +3,12 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
+import { kurva } from "@/lib/rorelse";
 import { useLjus } from "./Ljus";
 import { Text } from "./Text";
 
 /* Snöret syns en gång per skärm och betyder alltid något: vald storlek, hämtar, måttband eller klart. */
 const Bana = Animated.createAnimatedComponent(Path);
-const kurva = Easing.bezier(...rorelse.kurva);
 const mjuk = Easing.bezier(0.45, 0.05, 0.15, 1);
 
 /* Banornas längder, mätta en gång i en webbläsare. Telefonen kan inte räkna ut dem själv. */
@@ -17,14 +17,14 @@ const OGLOR = 492;
 const ANDAR = 78;
 const LED = 806;
 
-/** Snöret som slår en ögla runt den valda siffran. */
-export function Ogla({ synlig, bredd, hojd }: { synlig: boolean; bredd: number; hojd: number }) {
+/** Snöret som slår en ögla runt den valda siffran. Finns bara där det syns, så tio storlekar kostar inte tio snören. */
+export function Ogla({ slas, bredd, hojd }: { slas: boolean; bredd: number; hojd: number }) {
   const { snore } = useLjus();
   const lugnt = useReducedMotion();
-  const kvar = useSharedValue(synlig ? 0 : RING);
+  const kvar = useSharedValue(slas && !lugnt ? RING : 0);
   useEffect(() => {
-    kvar.set(withTiming(synlig ? 0 : RING, { duration: lugnt ? 0 : synlig ? rorelse.rontgen : 90, easing: kurva }));
-  }, [synlig, lugnt, kvar]);
+    kvar.set(withTiming(0, { duration: lugnt ? 0 : rorelse.rontgen, easing: kurva }));
+  }, [lugnt, kvar]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: kvar.get(), strokeOpacity: kvar.get() >= RING - 1 ? 0 : 1 }));
   return (
     <Svg width={bredd} height={hojd} style={StyleSheet.absoluteFill} viewBox="-6 -9 112 75" preserveAspectRatio="none" pointerEvents="none">

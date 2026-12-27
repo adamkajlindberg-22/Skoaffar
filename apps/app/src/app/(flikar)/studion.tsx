@@ -1,8 +1,8 @@
 import type { Sko } from "@kardua/shopify";
-import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Kryss } from "@/komponenter/Kryss";
 import { useLjus } from "@/komponenter/Ljus";
@@ -49,7 +49,7 @@ function Stangd() {
   return (
     <Skarm>
       <View style={stil.del}><Text sort="rubrik">{t("app.studion.stangd")}</Text></View>
-      <Image source={scener.studio} style={{ width, height: width * 0.86, marginVertical: 20 }} contentFit="cover" accessible={false} />
+      <Bild source={scener.studio} style={{ width, height: width * 0.86, marginVertical: 20 }} accessible={false} />
       <View style={stil.del}>
         <Text>{t("app.studion.stangdText")}</Text>
         <Text>{t("app.studion.under")}</Text>
@@ -95,7 +95,7 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
         {children}
         {!foto && <Text>{t("app.studion.ingress")}</Text>}
       </View>
-      <Image
+      <Bild
         source={svar ? svar.bild : foto ? foto.uri : scener.studio}
         style={{ width, height: width * (foto ? Math.min(1.35, Math.max(0.7, foto.hojd / foto.bredd)) : 1.1), marginTop: 20, backgroundColor: ljus.yta }}
         contentFit={foto ? "contain" : "cover"}

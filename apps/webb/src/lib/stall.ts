@@ -6,6 +6,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Fotoljus } from "./ljus";
+import { varm } from "./varm";
 
 /** Var skon står i fotot. x och y är delar av bilden, storlek är skons längd som del av bildens bredd. */
 export interface Lage {
@@ -111,7 +112,7 @@ export function skapaStall(duk: HTMLCanvasElement): Stallvy {
   let skor: THREE.Object3D[] = [];
   let bredd = 0.7;
   let nu: Lage = { x: 0.5, y: 0.6, storlek: 0.4, vrid: 0, luta: 0.2, sol: -0.6, par: true };
-  let id = 0, slut = false, senast = 0;
+  let id = 0, slut = false, redo = false, senast = 0;
 
   const slang = (o: THREE.Object3D) => o.traverse((d) => {
     if (!(d instanceof THREE.Mesh)) return;
@@ -146,7 +147,7 @@ export function skapaStall(duk: HTMLCanvasElement): Stallvy {
   };
   const rita = () => {
     id = 0;
-    if (slut || !duk.clientWidth || !duk.clientHeight) return;
+    if (slut || !redo || !duk.clientWidth || !duk.clientHeight) return;
     rikta(duk.clientWidth, duk.clientHeight);
     renderare.render(scen, kamera);
   };
@@ -186,11 +187,17 @@ export function skapaStall(duk: HTMLCanvasElement): Stallvy {
       const vanster = new THREE.Group();
       vanster.add(scene.clone());
       vanster.scale.set(skala, skala, -skala);
+      /* Den nya skon görs klar vid sidan av, så att den gamla står kvar tills bytet går på en bild. */
+      hoger.visible = vanster.visible = false;
+      plats.add(hoger, vanster);
+      await varm(renderare, scen, kamera, () => slut || min !== senast);
+      if (slut) return;
+      if (min !== senast) { plats.remove(hoger, vanster); slang(hoger); return; }
       for (const s of skor) plats.remove(s);
       if (skor[0]) slang(skor[0]);
       skor = [hoger, vanster];
-      plats.add(hoger, vanster);
-      begar();
+      redo = true;
+      rita();
     },
     stall: (l) => { nu = l; begar(); },
     ljus: ({ rgb, ljus }) => {

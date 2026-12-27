@@ -12,7 +12,7 @@ import css from "./Text.module.css";
 type Params = { params: Promise<{ locale: string }> };
 
 /** Bygger en textsida: lugn topp eller ett foto, avsnitten, och vem man handlar av. */
-export function textsida(namn: Sidnamn, vag: EnkelVag, { bild, bolag = false }: { bild?: Miljonamn; bolag?: boolean } = {}) {
+export function textsida(namn: Sidnamn, vag: EnkelVag, { bild, bolag = false, block = false }: { bild?: Miljonamn; bolag?: boolean; /** Texten på det blå blocket i fotot. */ block?: boolean } = {}) {
   async function Sida({ params }: Params) {
     const locale = (await params).locale as "sv" | "en";
     setRequestLocale(locale);
@@ -21,7 +21,7 @@ export function textsida(namn: Sidnamn, vag: EnkelVag, { bild, bolag = false }: 
     const inne = <><Avsnitt delar={s.delar} etikett={t("paSidan")} />{bolag && <Bolag />}</>;
     if (bild) return (
       <>
-        <Miljo bild={bild} hel><h1 className="hero-rubrik">{s.rubrik}</h1><p className="ingress">{s.ingress}</p></Miljo>
+        <Miljo bild={bild} hel block={block}><h1 className="hero-rubrik">{s.rubrik}</h1><p className="ingress">{s.ingress}</p></Miljo>
         <div className={`innehall ${css.under}`}>{inne}</div>
       </>
     );

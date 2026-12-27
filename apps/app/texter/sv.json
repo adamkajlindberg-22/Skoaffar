@@ -11,7 +11,9 @@
       "svepText": "Dra bland skorna, själv eller två tillsammans. Sedan säger vi vad du har för smak.",
       "lista": "Vilka skor vill du se?",
       "gillade": "Gillade{antal, plural, =0 {} other {, #}}",
-      "ingetSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel."
+      "ingetSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel.",
+      "visaIgen": "Visa alla skor",
+      "rensa": "Rensa"
     },
     "sko": {
       "exempel": "Skon är ett exempel och går inte att köpa. Lägg den gärna i korgen och se hur det fungerar.",
@@ -42,12 +44,14 @@
       "breddVarfor": "Frivilligt. Då ser du även om skon är för smal.",
       "breddVanster": "Vänster fots bredd i millimeter",
       "breddHoger": "Höger fots bredd i millimeter",
-      "gorBredd": "Mät tvärs över foten där den är som bredast."
+      "gorBredd": "Mät tvärs över foten där den är som bredast.",
+      "tillSkon": "Se hur skon sitter"
     },
     "rontgen": {
       "luft": "{mm} mm luft",
       "langre": "{mm} mm för kort",
-      "saknas": "{antal, plural, one {# sko visas inte här. Innermåttet saknas.} other {# skor visas inte här. Innermåtten saknas.}}"
+      "saknas": "{antal, plural, one {# sko visas inte här. Innermåttet saknas.} other {# skor visas inte här. Innermåtten saknas.}}",
+      "inga": "Ingen av skorna har ett innermått just nu. Utan det kan vi inte räkna ut hur de sitter."
     },
     "studion": {
       "rubrik": "Se skon på dig.",
@@ -86,7 +90,8 @@
       "gangerHjalp": "Frivilligt. Ett ungefär räcker.",
       "forutHjalp": "{antal, plural, =0 {Ett ungefär räcker.} one {Ett ungefär räcker. Dagen du har noterat här läggs till.} other {Ett ungefär räcker. De # dagarna du har noterat här läggs till.}}",
       "gangerFel": "Skriv antalet med siffror, högst 9999.",
-      "saSkoter": "Så sköter du dem"
+      "saSkoter": "Så sköter du dem",
+      "finnsInte": "Den skon står inte på hyllan längre."
     },
     "dagens": {
       "sjalv": "Du har valt vädret själv. Det gäller i dag.",

@@ -1,9 +1,9 @@
 import type { Sko } from "@kardua/shopify";
-import { Image } from "expo-image";
 import { ScrollView, StyleSheet } from "react-native";
 import { bild } from "@/lib/bilder";
 import { kannVal } from "@/lib/kann";
 import { t } from "@/lib/texter";
+import { Bild } from "./Bild";
 import { useLjus } from "./Ljus";
 import { SIDA } from "./Skarm";
 import { Text } from "./Text";
@@ -18,8 +18,8 @@ export function Skovaljare({ skor, vald, valj, av = false }: { skor: readonly Sk
         const ar = s.handle === vald;
         return (
           <Tryck key={s.handle} disabled={av} accessibilityRole="radio" accessibilityState={{ checked: ar, disabled: av }} aria-checked={ar} accessibilityLabel={s.namn} onPress={() => { if (!ar) kannVal(); valj(s.handle); }} style={[stil.sko, { borderColor: ar ? ljus.lank : "transparent" }]}>
-            <Image source={bild(s.bilder.kort)} style={stil.bild} contentFit="cover" accessible={false} />
-            <Text sort={ar ? "knapp" : "liten"} numberOfLines={1}>{s.namn}</Text>
+            <Bild source={bild(s.bilder.kort, 80)} style={stil.bild} accessible={false} />
+            <Text sort={ar ? "knapp" : "liten"} numberOfLines={1} maxFontSizeMultiplier={1.3}>{s.namn}</Text>
           </Tryck>
         );
       })}

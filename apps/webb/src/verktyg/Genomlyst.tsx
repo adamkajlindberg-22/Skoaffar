@@ -4,6 +4,7 @@ import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Tradning } from "@/komponenter/Snore";
+import { narDetArDags } from "@/lib/dags";
 import { fotfil } from "@/lib/fotfil";
 import type { Skovy } from "@/lib/tre";
 import egen from "./Rontgen.module.css";
@@ -18,11 +19,13 @@ export function Genomlyst({ sko, fot, inre, hel }: { sko: Pick<Sko, "namn" | "mo
     let borta = false;
     const c = duk.current!;
     sattStatus("vantar");
-    import("@/lib/tre")
-      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "rontgen", { fotfil: fotfil(sko.typ) }))
-      .then((v) => { if (borta) v.stang(); else { vy.current = v; sattStatus("klar"); } })
-      .catch(() => { if (!borta) sattStatus("fel"); });
-    return () => { borta = true; vy.current?.stang(); vy.current = null; };
+    const avbryt = narDetArDags(c, () => {
+      import("@/lib/tre")
+        .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "rontgen", { fotfil: fotfil(sko.typ) }))
+        .then((v) => { if (borta) v.stang(); else { vy.current = v; sattStatus("klar"); } })
+        .catch(() => { if (!borta) sattStatus("fel"); });
+    });
+    return () => { borta = true; avbryt(); vy.current?.stang(); vy.current = null; };
   }, [sko.modell, sko.typ]);
   useEffect(() => vy.current?.fot(fot / inre), [fot, inre, status]);
   useEffect(() => vy.current?.lage(hel ? "dag" : "rontgen"), [hel, status]);

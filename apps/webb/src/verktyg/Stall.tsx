@@ -12,6 +12,7 @@ import { piltangent } from "@/lib/rorelse";
 import { lasLjus } from "@/lib/ljus";
 import { sparaFil } from "@/lib/sparafil";
 import type { Lage, Stallvy } from "@/lib/stall";
+import { narDetArDags } from "@/lib/dags";
 import css from "./Stall.module.css";
 import studio from "./Studio.module.css";
 import v from "./Verktyg.module.css";
@@ -65,8 +66,10 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
   useEffect(() => {
     let borta = false;
     const c = duk.current!;
-    import("@/lib/stall").then(({ skapaStall }) => { if (!borta) { vy.current = skapaStall(c); sattStatus((s) => (s === "fel" ? "vantar" : s)); sattRedo(true); } }).catch(() => { if (!borta) sattStatus("fel"); });
-    return () => { borta = true; vy.current?.stang(); vy.current = null; sattRedo(false); };
+    const avbryt = narDetArDags(c, () => {
+      import("@/lib/stall").then(({ skapaStall }) => { if (!borta) { vy.current = skapaStall(c); sattStatus((s) => (s === "fel" ? "vantar" : s)); sattRedo(true); } }).catch(() => { if (!borta) sattStatus("fel"); });
+    });
+    return () => { borta = true; avbryt(); vy.current?.stang(); vy.current = null; sattRedo(false); };
   }, []);
   const [redo, sattRedo] = useState(false);
   useEffect(() => {
@@ -94,6 +97,8 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
     if (!f) return;
     try { sattFoto(await krympFoto(f, 2600)); sattPlats("ditt"); sattLage((l) => ({ ...EGET, par: l.par })); sattFotofel(false); } catch { sattFotofel(true); }
   };
+  /* På en långsam telefon hinner man välja ett foto innan sidan har vaknat. Då ligger det redan i fältet. */
+  useEffect(() => { const f = fil.current; if (f?.files?.length) { void oppna(f.files[0]); f.value = ""; } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const andra = (a: Partial<Lage> | ((l: Lage) => Partial<Lage>)) => sattLage((l) => {
     const n = { ...l, ...(typeof a === "function" ? a(l) : a) };
     return { ...n, x: mellan(n.x, 0.02, 0.98), y: mellan(n.y, 0.05, 0.98), storlek: mellan(n.storlek, 0.08, 0.9), luta: mellan(n.luta, 0.03, 1.4) };

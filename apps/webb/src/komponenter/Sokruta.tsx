@@ -4,18 +4,11 @@ import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { katalog } from "@/lib/katalog";
 import { Ruta } from "./Ruta";
 import { Skokort } from "./Skokort";
 import css from "./Sokruta.module.css";
 import { Tradning } from "./Snore";
-
-let hamtade: Promise<Sko[]> | null = null;
-/** Sökningen räknas i webbläsaren, så träffarna kommer medan man skriver. Katalogen hämtas först när rutan öppnas. */
-export const katalog = () =>
-  (hamtade ??= fetch("/api/skor").then(async (r) => {
-    if (!r.ok) throw new Error(String(r.status));
-    return ((await r.json()) as { skor: Sko[] }).skor;
-  }).catch((e) => { hamtade = null; throw e; }));
 
 export function Sokruta() {
   const t = useTranslations("sokning");
@@ -47,13 +40,19 @@ export function Sokruta() {
     <Ruta oppen={oppen} stang={() => satt(false)} rubrik={t("rubrik")} form="hel">
       <form role="search" className={css.form} onSubmit={(e) => { e.preventDefault(); if (text.trim()) { satt(false); router.push({ pathname: "/skor", query: { q: text.trim() } }); } }}>
         <label htmlFor="sok" className="dold">{t("etikett")}</label>
-        {/* Rutan öppnas för att skriva i, så markören ska stå här. */}
-        <input id="sok" type="search" autoFocus autoComplete="off" enterKeyHint="search" maxLength={300} placeholder={t("platshallare")} value={text} onChange={(e) => sattText(e.target.value)} />
+        {/* Rutan öppnas för att skriva i, så markören ska stå här. Se Ruta. */}
+        <input id="sok" type="search" data-fokus="" autoComplete="off" enterKeyHint="search" maxLength={300} placeholder={t("platshallare")} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); satt(false); } }} />
       </form>
       {!text.trim() && (
         <div className={css.forslag}>
           <p className="tyst">{t("tipsa")}</p>
           <ul>{forslag.map((f) => <li key={f}><button type="button" onClick={() => sattText(f)}>{f}</button></li>)}</ul>
+          <nav className={css.genvagar} aria-label={t("genvagar")}>
+            <p className="tyst">{t("genvagar")}</p>
+            <ul>
+              {([["/skor", "allaSkor"], ["/fotpasset", "mat"], ["/verktyg", "verktyg"], ["/konto", "konto"], ["/kundservice", "hjalp"]] as const).map(([vagen, n]) => <li key={n}><Link href={vagen} onClick={() => satt(false)}>{t(n)}</Link></li>)}
+            </ul>
+          </nav>
         </div>
       )}
       {fel && <p className="fel" role="alert">{t("fel")}</p>}

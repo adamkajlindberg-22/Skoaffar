@@ -14,3 +14,16 @@
 .summa { margin-top: auto; padding-top: 18px; border-top: 2px solid var(--text); display: grid; gap: 10px; }
 .summa p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; }
 .summa b { font-weight: 640; font-stretch: 108%; }
+.passar { font-size: 1rem; font-weight: 540; line-height: 1.4; }
+.passar[data-sitter] { color: var(--lank); }
+.gillat { display: grid; gap: 14px; width: 100%; margin-top: 12px; padding-top: 22px; border-top: 1px solid var(--kant); }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+.forslag { display: grid; gap: 22px; }
+.rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(12px, 1.4vw, 24px); }
+@media (max-width: 47.49875em) { .rutnat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* På varukorgssidan står summan bredvid skorna. */
+@media (min-width: 64em) {
+  .korg[data-sida] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 22px clamp(48px, 7vw, 140px); align-items: start; }
+  .korg[data-sida] > * { grid-column: 1; }
+  .korg[data-sida] > .summa { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; position: sticky; top: 112px; }
+}

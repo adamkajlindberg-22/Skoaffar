@@ -22,15 +22,29 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
   const lyssnare = new Set<() => void>();
   let varde = start;
   let laddat: Promise<void> | null = null;
-  let ko: Promise<unknown> = Promise.resolve();
+  let sparat: T = start;
+  let sparas = false;
+
+  /* En skrivning i taget, annars kan en äldre hinna landa sist. Det som ändras under tiden kommer med i nästa, så tio snabba tryck blir två skrivningar. */
+  async function spara() {
+    if (sparas) return;
+    sparas = true;
+    await null;
+    while (sparat !== varde) {
+      sparat = varde;
+      /* Fullt minne ska inte fälla appen. */
+      await AsyncStorage.setItem(full, JSON.stringify(varde)).catch(() => {});
+    }
+    sparas = false;
+  }
 
   const forrad: Forrad<T> = {
     las: () => varde,
     skriv(andra) {
-      varde = typeof andra === "function" ? (andra as (nu: T) => T)(varde) : andra;
-      const text = JSON.stringify(varde);
-      /* En skrivning i taget, annars kan en äldre hinna landa sist. Fullt minne ska inte fälla appen. */
-      ko = ko.then(() => AsyncStorage.setItem(full, text)).catch(() => {});
+      const nytt = typeof andra === "function" ? (andra as (nu: T) => T)(varde) : andra;
+      if (nytt === varde) return;
+      varde = nytt;
+      void spara();
       lyssnare.forEach((f) => f());
     },
     lyssna(f) {
@@ -41,7 +55,8 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
       (laddat ??= AsyncStorage.getItem(full)
         .then((text) => {
           const last = text ? (JSON.parse(text) as Partial<T>) : null;
-          if (last && typeof last === "object") varde = { ...start, ...last };
+          if (!last || typeof last !== "object") return;
+          varde = sparat = { ...start, ...last };
           lyssnare.forEach((f) => f());
         })
         .catch(() => {})),
@@ -52,4 +67,10 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
   return forrad;
 }
 
-export const useForrad = <T,>(f: Forrad<T>): T => useSyncExternalStore(f.lyssna, f.las, f.las);
+/** Hela förrådet, eller bara en del av det. Med en del ritas skärmen om först när just den delen har bytts ut. */
+export function useForrad<T>(f: Forrad<T>): T;
+export function useForrad<T, D>(f: Forrad<T>, del: (v: T) => D): D;
+export function useForrad<T, D>(f: Forrad<T>, del?: (v: T) => D): T | D {
+  const las = () => (del ? del(f.las()) : f.las());
+  return useSyncExternalStore(f.lyssna, las, las);
+}

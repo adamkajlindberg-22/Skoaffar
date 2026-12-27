@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { visaPris } from "@/lib/form";
+import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
 import { useOppet } from "@/lib/oppet";
 import { iLager } from "@/lib/rad";
@@ -121,11 +122,13 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
   const [foto, sattFoto] = useState<string | null>(null);
   const [fel, sattFel] = useState(false);
   const kanFota = useOppet()?.ai;
+  const falt = useRef<HTMLTextAreaElement>(null);
+  useTidigText(falt, sattText);
   const gor = () => { if (!text.trim() && !foto) return; void skicka(text, foto); sattText(""); sattFoto(null); };
   return (
     <form className={css.form} onSubmit={(e) => { e.preventDefault(); gor(); }}>
       <label className="dold" htmlFor={`f-${etikett}`}>{etikett}</label>
-      <textarea id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gor(); } }} />
+      <textarea ref={falt} id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gor(); } }} />
       <div className={css.knappar}>
         {kanFota ? <label className={css.fota}>
           {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}

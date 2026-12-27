@@ -50,6 +50,8 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
   useEffect(() => vy.current?.lage(genom ? "rontgen" : "dag"), [genom, status]);
   useEffect(() => vy.current?.isar(isar / 100), [isar, status]);
 
+  /* Hämtningen börjar redan när fingret eller musen når knappen. */
+  const forbered = () => { if (!sko.modell) return; void import("@/lib/tre").catch(() => {}); void fetch(sko.modell, { priority: "low" }).catch(() => {}); };
   const mork = lage === "rontgen" || (tre && genom);
   const bild = (src: string, alt: string, forst = false) => <Image src={src} alt={alt} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} preload={forst} />;
 
@@ -83,7 +85,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
         <div role="group" aria-label={t("vy")} className={css.knappar}>
           <button type="button" className="knapp knapp-ram" aria-pressed={lage === "lampa"} onClick={() => satt("lampa")}>{t("dagsljus")}</button>
           {sko.bilder.rontgen && <button type="button" className="knapp knapp-ram" aria-pressed={lage === "rontgen"} onClick={() => satt("rontgen")}>{t("rontgen")}</button>}
-          {sko.modell && <button type="button" className="knapp knapp-ram" aria-pressed={tre} onClick={() => satt("snurra")}>{t("snurra")}</button>}
+          {sko.modell && <button type="button" className="knapp knapp-ram" aria-pressed={tre} onPointerEnter={forbered} onFocus={forbered} onClick={() => satt("snurra")}>{t("snurra")}</button>}
         </div>
         {tre && status === "klar" ? (
           <div className={css.treval}>

@@ -1,13 +1,18 @@
 import type { ImageSource } from "expo-image";
+import { PixelRatio } from "react-native";
+import { iBredd } from "./bildbredd";
 import { adress } from "./server";
 
 /* Metro packar bara bilder som står utskrivna här. Vägarna är desamma som på sajten. */
 const inbyggda: Record<string, number> = {
   "omvag": require("../../assets/bilder/omvag.webp"), "kvarter": require("../../assets/bilder/kvarter.webp"), "backe": require("../../assets/bilder/backe.webp"), "torg": require("../../assets/bilder/torg.webp"),
   "sent": require("../../assets/bilder/sent.webp"), "trapp": require("../../assets/bilder/trapp.webp"), "vals": require("../../assets/bilder/vals.webp"), "kaj": require("../../assets/bilder/kaj.webp"),
+  "omvag-liten": require("../../assets/bilder/omvag-liten.webp"), "kvarter-liten": require("../../assets/bilder/kvarter-liten.webp"), "backe-liten": require("../../assets/bilder/backe-liten.webp"), "torg-liten": require("../../assets/bilder/torg-liten.webp"),
+  "sent-liten": require("../../assets/bilder/sent-liten.webp"), "trapp-liten": require("../../assets/bilder/trapp-liten.webp"), "vals-liten": require("../../assets/bilder/vals-liten.webp"), "kaj-liten": require("../../assets/bilder/kaj-liten.webp"),
   "omvag-dag": require("../../assets/bilder/omvag-dag.webp"), "kvarter-dag": require("../../assets/bilder/kvarter-dag.webp"), "sent-dag": require("../../assets/bilder/sent-dag.webp"), "kaj-dag": require("../../assets/bilder/kaj-dag.webp"),
   "omvag-rontgen": require("../../assets/bilder/omvag-rontgen.webp"),
   "omvag-fri": require("../../assets/bilder/omvag-fri.webp"), "kvarter-fri": require("../../assets/bilder/kvarter-fri.webp"), "backe-fri": require("../../assets/bilder/backe-fri.webp"), "torg-fri": require("../../assets/bilder/torg-fri.webp"),
+  "kartong-fri": require("../../assets/bilder/kartong-fri.webp"),
   "sent-fri": require("../../assets/bilder/sent-fri.webp"), "trapp-fri": require("../../assets/bilder/trapp-fri.webp"), "vals-fri": require("../../assets/bilder/vals-fri.webp"), "kaj-fri": require("../../assets/bilder/kaj-fri.webp"),
 };
 
@@ -18,6 +23,9 @@ export const scener = {
   ovanFot: require("../../assets/bilder/ovan-fot.webp"),
   regn: require("../../assets/bilder/regn.webp"),
   hyllan: require("../../assets/bilder/hyllan.webp"),
+  hyllvagg: require("../../assets/bilder/hyllvagg.webp"),
+  hyllplan: require("../../assets/bilder/hyllplan.webp"),
+  paket: require("../../assets/bilder/paket.webp"),
   studio: require("../../assets/bilder/studio.webp"),
   fotpass: require("../../assets/bilder/fotpass.webp"),
   gata: require("../../assets/bilder/svep-gata.webp"),
@@ -28,13 +36,15 @@ export const scener = {
   trappa: require("../../assets/bilder/plats-trappa.webp"),
 } as const satisfies Record<string, number>;
 
-/** Bilden för en väg ur skodatan: inbyggd om den finns i appen, annars från sajten eller Shopify. */
-export function bild(vag: string): number | ImageSource | null {
+/** Upp till den här bredden på skärmen räcker den lilla bilden. */
+const LITEN = 200;
+
+/** Bilden för en väg ur skodatan: inbyggd om den finns i appen, annars från sajten eller Shopify. Bredden är rutans, i punkter. */
+export function bild(vag: string, bredd?: number): number | ImageSource | null {
   if (!vag) return null;
-  const inbyggd = inbyggda[vag.replace(/^\/bilder\//, "").replace(/\.webp$/, "")];
+  const namn = vag.replace(/^\/bilder\//, "").replace(/\.webp$/, "");
+  const inbyggd = (bredd !== undefined && bredd <= LITEN ? inbyggda[`${namn}-liten`] : undefined) ?? inbyggda[namn];
   if (inbyggd !== undefined) return inbyggd;
-  if (/^https:\/\//.test(vag)) return { uri: vag };
+  if (/^https:\/\//.test(vag)) return { uri: bredd === undefined ? vag : iBredd(vag, bredd * PixelRatio.get()) };
   return adress ? { uri: `${adress}${vag}` } : null;
 }
-
-

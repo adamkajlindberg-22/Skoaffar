@@ -1,8 +1,8 @@
 import { antalGanger, type Vaderlage } from "@kardua/passform";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -13,6 +13,7 @@ import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
+import { Ensam, KARTONG } from "@/komponenter/Vagg";
 import { Val } from "@/komponenter/Val";
 import { avbokaAviseringar, beOmLov } from "@/lib/avisering";
 import { scener } from "@/lib/bilder";
@@ -20,18 +21,23 @@ import { valjDagens, type Dagsvader } from "@/lib/dagens";
 import { parrad, vaderrad, vardrad } from "@/lib/dagenstext";
 import { visaKortDag } from "@/lib/form";
 import { kannKlart } from "@/lib/kann";
-import { angraTaPa, kundforrad, taPa, useKund } from "@/lib/kund";
+import { angraTaPa, kundforrad, taPa, useAvisering, useHylla, useStad } from "@/lib/kund";
+import { finnSko } from "@/lib/skor";
 import { stader, stadlista } from "@/lib/stader";
-import { t } from "@/lib/texter";
+import { sprak, t } from "@/lib/texter";
 import { useDagensVader, valjStad, valjVader } from "@/lib/vader";
 
 const lagen: readonly Vaderlage[] = ["torrt", "varme", "regn", "slask", "minusgrader"];
 
 export default function Dagens() {
   const vader = useDagensVader();
-  const { stad, hylla } = useKund();
+  const stad = useStad();
+  const tom = !useHylla().length;
+  const { width } = useWindowDimensions();
   const [byterStad, sattByter] = useState(false);
 
+  /* Utan skor finns inget att välja bland. Då är det onödigt att först fråga om vädret. */
+  if (tom) return <TomHylla />;
   if (vader.lage === "stad" || byterStad) return <Stadval klar={() => sattByter(false)} />;
   if (vader.lage === "hamtar") return <Skarm><Topprad /><View style={stil.del}><Text sort="rubrik">{t("dagens.rubrik")}</Text><Tradning text={t("gemensamt.laddar")} /></View></Skarm>;
   if (vader.lage === "valj") {
@@ -43,21 +49,23 @@ export default function Dagens() {
           <Text>{vader.fel ? t("dagens.vaderFel") : t("app.dagens.vilketText")}</Text>
           <Val etikett={t("dagens.valjVader")} val={lagen.map((l) => [l, t(`vader.${l}`)] as const)} valda={[]} valj={valjVader} />
         </View>
+        <Bild source={scener.regn} contentPosition="bottom" style={[stil.nederst, { width, minHeight: width * 0.9 }]} accessible={false} />
       </Skarm>
     );
   }
-  return <Paret vader={vader.vader} dag={vader.dag} stad={stad && vader.vader.timmar ? stader[stad] : null} tom={!hylla.length} bytStad={() => sattByter(true)} />;
+  return <Paret vader={vader.vader} dag={vader.dag} stad={stad && vader.vader.timmar ? stader[stad] : null} bytStad={() => sattByter(true)} />;
 }
 
-function Paret({ vader, dag, stad, tom, bytStad }: { vader: Dagsvader; dag: string; stad: string | null; tom: boolean; bytStad: () => void }) {
+function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; stad: string | null; bytStad: () => void }) {
   const router = useRouter();
   const ljus = useLjus();
   const { width } = useWindowDimensions();
-  const { hylla } = useKund();
+  const hylla = useHylla();
   const [hoppade, hoppa] = useState<string[]>([]);
   const val = valjDagens(hylla, vader.lage, dag, hoppade);
   const { sko } = val;
-  const rubrik = tom ? vaderrad(vader) : `${vaderrad(vader)} ${sko ? parrad(val) : ""}`.trim();
+  const ur = finnSko(sko?.handle);
+  const rubrik = `${vaderrad(vader)} ${sko ? parrad(val) : ""}`.trim();
   const vat = vader.lage === "regn" || vader.lage === "slask";
 
   return (
@@ -68,13 +76,13 @@ function Paret({ vader, dag, stad, tom, bytStad }: { vader: Dagsvader; dag: stri
         <Text sort="rubrik" style={stil.stor}>{rubrik}</Text>
       </View>
       {sko && (sko.handle === "backe" && vat
-        ? <Image source={scener.regn} style={{ width, height: width * 0.84 }} contentFit="cover" accessible={false} />
-        : <View><Hyllbild sko={sko} bredd={width} hojd={width * (sko.foto || !sko.handle ? 0.8 : 0.66)} />{!sko.foto && <View style={{ height: 3, backgroundColor: ljus.text }} />}</View>)}
+        ? <Bild source={scener.regn} style={{ width, height: width * 0.84 }} accessible={false} />
+        : !sko.foto && (!ur || ur.bilder.fri)
+          ? <Ensam fri={ur?.bilder.fri ?? KARTONG} kategori={ur?.kategori ?? "kartong"} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
+          : <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} />)}
       <View style={[stil.panel, { backgroundColor: ljus.botten }]}>
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}
-        {tom ? (
-          <><Text>{t("dagens.tomHylla")}</Text><Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("dagens.laggTill")}</Knapp></>
-        ) : !sko ? (
+        {!sko ? (
           /* Enda gången appen föreslår ett köp: när hyllan inte har något som klarar vädret. */
           <><Text>{t("dagens.ingetPar")}</Text><Knapp sort="ram" onPress={() => router.navigate("/")}>{t("dagens.seSkor", { vader: t(`vader.${vader.lage}`).toLowerCase() })}</Knapp></>
         ) : (
@@ -105,7 +113,7 @@ function Paret({ vader, dag, stad, tom, bytStad }: { vader: Dagsvader; dag: stri
 
 /** Aviseringen är av från början. Telefonen frågar om lov först när kunden slår på den. */
 function Paminnelse() {
-  const { avisering } = useKund();
+  const avisering = useAvisering();
   const ljus = useLjus();
   const [nekad, sattNekad] = useState(false);
   const satt = async (pa: boolean) => {
@@ -123,8 +131,24 @@ function Paminnelse() {
   );
 }
 
+function TomHylla() {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  return (
+    <Skarm>
+      <Topprad />
+      <View style={[stil.del, { gap: 16 }]}>
+        <Text sort="rubrik">{t("dagens.rubrik")}</Text>
+        <Text>{t("dagens.tomHylla")}</Text>
+        <Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("dagens.laggTill")}</Knapp>
+      </View>
+      <Bild source={scener.hyllvagg} contentPosition="top" style={[stil.nederst, { width, minHeight: width }]} accessible={false} />
+    </Skarm>
+  );
+}
+
 function Stadval({ klar }: { klar: () => void }) {
-  const { stad } = useKund();
+  const stad = useStad();
   const ljus = useLjus();
   return (
     <Skarm>
@@ -146,6 +170,8 @@ function Stadval({ klar }: { klar: () => void }) {
 
 const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 12 },
+  /* Fotot fyller det som är kvar av skärmen, ända ner till flikarna. */
+  nederst: { flexGrow: 1, marginTop: 28, marginBottom: -32 },
   stor: { fontSize: 40, lineHeight: 43 },
   panel: { flexGrow: 1, paddingHorizontal: SIDA, paddingTop: 22, paddingBottom: 32, marginBottom: -32, gap: 18 },
   knappar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

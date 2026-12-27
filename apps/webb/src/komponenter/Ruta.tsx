@@ -22,11 +22,15 @@ export function Ruta({ oppen, stang, rubrik, form = "hoger", children }: Props) 
     if (!d) return;
     if (oppen && !d.open) {
       d.showModal();
+      /* Webbläsaren ställer sig på den första knappen. Finns det ett fält att skriva i ska markören stå där. */
+      d.querySelector<HTMLElement>("[data-fokus]")?.focus();
+      /* Rullningslisten får behålla sin plats, annars hoppar sidan i sidled när den försvinner. */
+      if (innerWidth > document.documentElement.clientWidth) document.documentElement.style.scrollbarGutter = "stable";
       document.documentElement.style.overflow = "hidden";
     }
     if (!oppen && d.open) d.close();
-    if (!oppen) document.documentElement.style.overflow = "";
-    return () => { document.documentElement.style.overflow = ""; };
+    if (!oppen) return;
+    return () => { document.documentElement.style.overflow = ""; document.documentElement.style.scrollbarGutter = ""; };
   }, [oppen]);
   return (
     <dialog ref={ref} className={css.ruta} data-form={form} aria-label={rubrik} onClose={stang} onCancel={(e) => { e.preventDefault(); stang(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) stang(); }}>

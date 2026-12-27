@@ -1,11 +1,12 @@
 import type { Korg, Korgrad } from "@kardua/shopify";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
+import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -14,7 +15,10 @@ import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { oppnaKassa } from "@/lib/kassa";
 import { andraAntal, hamtaKorg, kopKlart, useKorg } from "@/lib/korg";
+import { useFotpass, useGillade } from "@/lib/kund";
+import { doma } from "@/lib/passa";
 import { adress } from "@/lib/server";
+import { finnSko, useSkor } from "@/lib/skor";
 import { skrivTal, sprak, t } from "@/lib/texter";
 
 export default function Varukorg() {
@@ -39,21 +43,48 @@ export default function Varukorg() {
         {korg?.rader.map((r) => <Rad key={r.id} rad={r} exempel={korg.exempel} jobbar={jobbar} />)}
         {korg?.exempel && !korg.kassa && !tom && <Text sort="liten" farg="tyst">{t("korg.exempel")}</Text>}
       </View>
+      {tom && !jobbar && <Forslag />}
     </Skarm>
   );
 }
 
+/** Under en tom korg: det kunden har gillat, annars våra egna val. */
+function Forslag() {
+  const { width } = useWindowDimensions();
+  const skor = useSkor();
+  const gillade = useGillade();
+  const mina = gillade.flatMap((h) => skor.find((s) => s.handle === h) ?? []);
+  const visa = (mina.length ? mina : skor).slice(0, 4);
+  return (
+    <View style={stil.forslag}>
+      <Text sort="mellan" style={{ paddingHorizontal: SIDA }}>{t(mina.length ? "korg.gillat" : "korg.valt")}</Text>
+      <View style={stil.par}>{visa.map((s, i) => <Skokort key={s.handle} sko={s} bredd={(width - 2) / 2} plats={i % 2 ? "hoger" : "vanster"} />)}</View>
+    </View>
+  );
+}
+
+/** Hur storleken i korgen sitter. Sägs bara när både foten och skon är uppmätta. */
+function useSitter(rad: Korgrad): string | null {
+  const pass = useFotpass();
+  const sko = finnSko(rad.handle);
+  const storlek = sko?.storlekar.find((s) => s.eu === rad.eu);
+  if (!pass || !sko || !storlek?.matt) return null;
+  return t(`passning.${doma(sko, storlek, pass.par).passning}`, { storlek: skrivTal(storlek.eu) });
+}
+
 function Rad({ rad, exempel, jobbar }: { rad: Korgrad; exempel: boolean; jobbar: boolean }) {
   const ljus = useLjus();
+  const sitter = useSitter(rad);
   return (
     <View style={[stil.rad, { borderTopColor: ljus.kant }]}>
-      <Image source={rad.bild ? bild(rad.bild) : null} style={stil.bild} contentFit="cover" accessible={false} />
+      <Bild source={rad.bild ? bild(rad.bild, 104) : null} style={stil.bild} accessible={false} />
       <View style={stil.text}>
         <View style={stil.namn}>
           <Text sort="stark">{rad.namn}</Text>
           <Text sort="stark">{visaPris({ ...rad.pris, belopp: rad.pris.belopp * rad.antal })}</Text>
         </View>
         <Text sort="liten" farg="tyst">{rad.eu !== null ? t("app.korg.storlek", { storlek: skrivTal(rad.eu) }) : rad.detalj[sprak]}</Text>
+        {sitter && <Text sort="knapp">{sitter}</Text>}
         {!exempel && rad.leveransdagar && <Text sort="liten" farg="tyst">{t("korg.hosDig", { dag: visaDag(leveransdag(rad.leveransdagar[1])) })}</Text>}
         <View style={stil.andra}>
           <View style={stil.antal}>
@@ -95,6 +126,8 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
 
 const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 20, paddingTop: 8 },
+  forslag: { gap: 18, paddingTop: 40 },
+  par: { flexDirection: "row", flexWrap: "wrap", gap: 2 },
   rad: { flexDirection: "row", gap: 16, paddingTop: 20, borderTopWidth: 1 },
   bild: { width: 104, height: 104 },
   text: { flex: 1, minWidth: 0, gap: 2 },

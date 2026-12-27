@@ -3,7 +3,7 @@
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
@@ -12,6 +12,7 @@ import { visaPris } from "@/lib/form";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { skrivFraga } from "@/lib/skrivfraga";
+import { useTidigText } from "@/lib/tidigt";
 import css from "./Butiken.module.css";
 
 const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | "farg" | "lastord"> = { kategori: "kategori", underlag: "underlag", vader: "vader", material: "material", farg: "farg", last: "lastord" };
@@ -33,6 +34,9 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const [forraQ, sattForra] = useState(filter.q);
   if (forraQ !== filter.q) { sattForra(filter.q); sattText(filter.q); }
 
+  const falt = useRef<HTMLInputElement>(null);
+  useTidigText(falt, sattText);
+
   const andra = (f: Partial<Filter>) => {
     skrivFraga(skrivFilter({ ...filter, ...f }));
   };
@@ -51,7 +55,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         {rubrik && <h1 className="rubrik">{rubrik}</h1>}
         <form role="search" className={css.sok} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
           <label htmlFor="butiksok" className="dold">{t("sokning.etikett")}</label>
-          <input id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
+          <input ref={falt} id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
           <button type="submit" className="knapp knapp-ram">{t("meny.sok")}</button>
         </form>
       </header>
@@ -61,14 +65,16 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         {kategorier.map((k) => <Link key={k} href={{ pathname: "/skor/[kategori]", params: { kategori: k } }} aria-current={k === kategori ? "page" : undefined}>{t(`kategori.${k}`)}</Link>)}
       </nav>
 
+      <div className={css.vanster}>
+        {pass
+          ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter")}</button>
+          : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
+        {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
+        <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
+      </div>
+
       <div className={css.rad}>
-        <div className={css.vanster}>
-          {pass
-            ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter")}</button>
-            : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
-          {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
-          <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
-        </div>
+        <p className={css.antal} role="status">{t("butik.antal", { antal: visa.length })}</p>
         <label className={css.sort}>
           <span className="dold">{t("butik.sortera")}</span>
           <select value={filter.sort} onChange={(e) => andra({ sort: e.target.value as Filter["sort"] })}>
@@ -77,10 +83,9 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         </label>
       </div>
 
-      <p className={css.antal} role="status">
-        {t("butik.antal", { antal: visa.length })}
-        {sitterPa && dolda > 0 && <> {t("butik.dolda", { antal: dolda })}{utanMatt > 0 && ` ${t("butik.utanMatt", { antal: utanMatt })}`} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></>}
-      </p>
+      {sitterPa && dolda > 0 && (
+        <p className={`${css.antal} ${css.dolda}`}>{t("butik.dolda", { antal: dolda })}{utanMatt > 0 && ` ${t("butik.utanMatt", { antal: utanMatt })}`} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></p>
+      )}
 
       {visa.length > 0 ? (
         <div className={css.rutnat}>

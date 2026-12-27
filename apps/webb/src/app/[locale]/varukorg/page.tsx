@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Korginnehall } from "@/komponenter/Korglada";
+import { Korgforslag, Korginnehall } from "@/komponenter/Korglada";
 import { Texter } from "@/komponenter/Texter";
+import { allaSkor } from "@/lib/butik";
+import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import css from "@/verktyg/Verktyg.module.css";
+
+export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/varukorg">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "varukorg" });
@@ -11,13 +15,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/varukorg
 }
 
 export default async function Varukorg({ params }: PageProps<"/[locale]/varukorg">) {
-  setRequestLocale((await params).locale as "sv");
-  const t = await getTranslations("varukorg");
+  const locale = (await params).locale as "sv" | "en";
+  setRequestLocale(locale);
+  const [t, skor] = await Promise.all([getTranslations("varukorg"), allaSkor(locale)]);
   return (
     <Texter>
       <div className={`innehall ${css.sida}`}>
         <h1 className="rubrik">{t("titel")}</h1>
-        <div className={css.smal}><Korginnehall /></div>
+        <Korginnehall />
+        <Korgforslag skor={skor.map(kort)} />
       </div>
     </Texter>
   );

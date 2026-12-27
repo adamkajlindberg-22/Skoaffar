@@ -67,4 +67,6 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 
 Bilderna är skapade med AI. Det står på sidan Om oss. När riktiga skor finns i lager ska produktbilderna bytas mot foton av de skorna.
 
+`kartong-fri.webp` är skokartongen ur `paket.webp`, frilagd med `kartong.py`. Den står på hyllan för skor som saknar foto.
+
 `studion-trappan.webp` och `hyllan-fylld.webp` är inte skapade med AI-verktyget. De är sparade ur sajtens egna verktyg: Backe ställd på trappan i Studion, och exempelhyllan fotad från sidan Skohyllan.

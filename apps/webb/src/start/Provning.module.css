@@ -15,6 +15,8 @@
 /* Stående skärm: filmen slutar ovanför knapparna så att skon syns hel. */
 @media (max-aspect-ratio: 1/1) {
   .golv { bottom: 15%; }
-  .text { background: linear-gradient(to top, var(--natt) 15.2%, rgba(5, 15, 51, .62) 38%, rgba(5, 15, 51, 0) 78%); padding-top: 260px; }
+  /* Mörkret hör till filmen, så att det alltid är helt mörkt just där den slutar. */
+  .golv::after { content: ""; position: absolute; inset: auto 0 0; height: 56%; background: linear-gradient(to top, var(--natt), rgba(5, 15, 51, .76) 30%, rgba(5, 15, 51, .54) 60%, rgba(5, 15, 51, 0)); pointer-events: none; }
+  .text { background: none; padding-top: 260px; }
 }
 @media (max-width: 56.1875em) { .text { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }

@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { dampaSnore } from "./stall";
+import { varm } from "./varm";
 
 export type Lage = "dag" | "rontgen";
 export interface Skovy {
@@ -121,7 +122,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   });
   fot?.scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = /hud|mjuk|skin/i.test(o.name) ? mjuk : ben; });
 
-  let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, fotNu = 1, fotMal = 1, id = 0, slut = false;
+  let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, fotNu = 1, fotMal = 1, id = 0, slut = false, redo = false;
 
   const vagg = new THREE.Vector3();
   const stall = () => {
@@ -145,7 +146,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   };
   const rita = () => {
     id = 0;
-    if (slut) return;
+    if (slut || !redo) return;
     malVinkel += fart;
     fart *= 0.94;
     vinkel += (malVinkel - vinkel) * 0.16;
@@ -197,6 +198,14 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     renderare.toneMapping = r ? THREE.NoToneMapping : THREE.NeutralToneMapping;
     begar();
   };
+  lage(borja);
+  await varm(renderare, scen, kamera, () => slut);
+  redo = true;
+  rita();
+  /* Det andra läget byggs klart i bakgrunden, så att bytet går direkt. */
+  const annat = borja === "dag" ? "rontgen" : "dag";
+  lage(annat);
+  renderare.compile(scen, kamera);
   lage(borja);
 
   return {

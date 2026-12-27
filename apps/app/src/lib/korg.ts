@@ -24,14 +24,25 @@ export function byggExempelkorg(rader: readonly Lokalrad[], skor = allaSkor()): 
 interface Lage { korg: Korg | null; jobbar: boolean; fel: boolean }
 let lage: Lage = { korg: null, jobbar: false, fel: false };
 const lyssnare = new Set<() => void>();
-const satt = (ny: Partial<Lage>) => { lage = { ...lage, ...ny }; lyssnare.forEach((f) => f()); };
+const satt = (ny: Partial<Lage>) => {
+  /* Korgen läses varje gång appen tas fram. Är den likadan som förut ska inget ritas om. */
+  const korg = ny.korg && JSON.stringify(ny.korg) === JSON.stringify(lage.korg) ? lage.korg : ny.korg;
+  const nytt = { ...lage, ...ny, ...(korg !== undefined && { korg }) };
+  if (nytt.korg === lage.korg && nytt.jobbar === lage.jobbar && nytt.fel === lage.fel) return;
+  lage = nytt;
+  lyssnare.forEach((f) => f());
+};
 const lyssna = (f: () => void) => { lyssnare.add(f); return () => void lyssnare.delete(f); };
 
 export const useKorg = () => useSyncExternalStore(lyssna, () => lage, () => lage);
 export const antalVaror = (korg: Korg | null) => korg?.rader.reduce((s, r) => s + r.antal, 0) ?? 0;
+/** För skärmar som bara visar hur många varor som ligger i korgen. */
+export const useAntalVaror = () => useSyncExternalStore(lyssna, () => antalVaror(lage.korg), () => antalVaror(lage.korg));
+export const useKorgenJobbar = () => useSyncExternalStore(lyssna, () => lage.jobbar, () => lage.jobbar);
 
 async function anropa(init?: RequestInit): Promise<boolean> {
-  satt({ jobbar: true, fel: false });
+  /* Att läsa en korg som redan visas ska inte låsa köpknappen. */
+  satt({ jobbar: init !== undefined || !lage.korg, fel: false });
   try {
     const { korg } = await hamta<{ korg: Korg | null }>("/api/korg", init && { ...init, headers: { "Content-Type": "application/json" } });
     satt({ korg, jobbar: false });
@@ -47,6 +58,8 @@ const lokalt = (andra: (rader: Lokalrad[]) => Lokalrad[]) => {
   return true;
 };
 
+/** Utan server ligger korgen i telefonen. Då syns den direkt, i stället för att dyka upp en stund efter starten. */
+export const visaSparadKorg = () => { if (!adress) void hamtaKorg(); };
 export const hamtaKorg = async (): Promise<boolean> => (adress ? anropa() : lokalt((r) => r));
 
 export const laggIKorgen = async (variantId: string): Promise<boolean> =>

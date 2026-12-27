@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
-import { useIsFocused } from "expo-router";
-import type { ReactNode, Ref } from "react";
+import { useIsFocused, useScrollToTop } from "expo-router";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type ScrollViewInstance, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLjus } from "./Ljus";
@@ -24,17 +24,21 @@ interface Props {
   ljusStatus?: boolean;
   botten?: "botten" | "yta";
   style?: StyleProp<ViewStyle>;
-  ref?: Ref<ScrollViewInstance>;
+  ref?: RefObject<ScrollViewInstance | null>;
 }
 
 export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, ljusStatus = false, botten = "botten", style, ref }: Props) {
   const ljus = useLjus();
   const kant = useSafeAreaInsets();
+  const egen = useRef<ScrollViewInstance>(null);
+  const rulle = ref ?? egen;
+  /* Ett tryck på fliken man redan står i rullar till toppen, som i telefonens egna appar. */
+  useScrollToTop(rulle);
   return (
     <View style={[stil.full, { backgroundColor: ljus[botten] }]}>
       <Statusrad ljus={ljusStatus} />
       <ScrollView
-        ref={ref}
+        ref={rulle}
         style={stil.full}
         contentContainerStyle={[{ paddingTop: utanTopp ? 0 : kant.top + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
         contentInsetAdjustmentBehavior="never"

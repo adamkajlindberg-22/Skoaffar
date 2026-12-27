@@ -1,13 +1,19 @@
 "use client";
 
-import type { Korgrad } from "@kardua/shopify";
+import type { Korgrad, Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
+import { katalog } from "@/lib/katalog";
 import { andraAntal, kopforrad, korgforrad, useKorg } from "@/lib/korg";
+import type { Kortsko } from "@/lib/kort";
+import { useFotpass, useGillade } from "@/lib/kund";
+import { doma } from "@/lib/passa";
 import css from "./Korglada.module.css";
 import { Ruta } from "./Ruta";
+import { Skokort } from "./Skokort";
 import { Tradning } from "./Snore";
 
 const stang = () => korgforrad.skriv((k) => ({ ...k, oppen: false }));
@@ -18,6 +24,48 @@ export function Korglada() {
   return <Ruta oppen={oppen} stang={stang} rubrik={t("rubrik")}><Korginnehall vidLank={stang} /></Ruta>;
 }
 
+/** Katalogen, men bara när den behövs. null tills den har kommit. */
+function useKatalog(behovs: boolean) {
+  const [skor, satt] = useState<Sko[] | null>(null);
+  useEffect(() => {
+    if (!behovs) return;
+    let borta = false;
+    katalog().then((s) => { if (!borta) satt(s); }, () => { /* Utan katalog visas raden utan dom. */ });
+    return () => { borta = true; };
+  }, [behovs]);
+  return skor;
+}
+
+/** Hur storleken i korgen sitter på kunden. Sägs bara när både foten och skon är uppmätta. */
+function Passar({ rad, skor }: { rad: Korgrad; skor: Sko[] | null }) {
+  const t = useTranslations("passning");
+  const pass = useFotpass();
+  const sko = skor?.find((s) => s.handle === rad.handle);
+  const storlek = sko?.storlekar.find((s) => s.eu === rad.eu);
+  if (!pass || !sko || !storlek?.matt) return null;
+  const { passning, luft, sida } = doma(sko, storlek, pass.par);
+  return (
+    <p className={css.passar} data-sitter={passning === "sitter" || undefined}>
+      {t(passning, { storlek: String(rad.eu).replace(".", ",") })}. {luft < 0 ? t("ingenLuft", { mm: -luft }) : t(sida === "hoger" ? "luftHoger" : sida === "vanster" ? "luftVanster" : "luftLika", { mm: luft })}
+    </p>
+  );
+}
+
+/** Under en tom korg: det kunden har gillat, annars våra egna val. */
+export function Korgforslag({ skor }: { skor: Kortsko[] }) {
+  const t = useTranslations("korg");
+  const { korg, hamtad } = useKorg();
+  const gillade = useGillade();
+  if (!hamtad || korg?.rader.length) return null;
+  const mina = skor.filter((s) => gillade.includes(s.handle));
+  return (
+    <section className={css.forslag} aria-labelledby="korgforslag">
+      <h2 className="mellan" id="korgforslag">{t(mina.length ? "gillat" : "valt")}</h2>
+      <div className={css.rutnat}>{(mina.length ? mina : skor).slice(0, 4).map((s) => <Skokort key={s.handle} sko={s} />)}</div>
+    </section>
+  );
+}
+
 /** Samma sko i två storlekar? Då är kunden osäker, och vi hjälper hellre än att skicka två par. */
 const dubbel = (rader: Korgrad[]) => rader.find((r) => r.eu && rader.some((x) => x !== r && x.handle === r.handle && x.eu !== r.eu));
 
@@ -26,6 +74,9 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const sprak = useLocale() as "sv" | "en";
   const { korg, jobbar, fel, hamtad } = useKorg();
   const rader = korg?.rader ?? [];
+  const pass = useFotpass();
+  const gillade = useGillade();
+  const skor = useKatalog(rader.length ? !!pass : !!vidLank && gillade.length > 0);
   if (!hamtad && !korg) return <Tradning text={t("hamtar")} />;
   if (!rader.length) {
     return (
@@ -33,13 +84,19 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
         {fel && <p className="fel" role="alert">{t("fel")}</p>}
         <p className="ingress">{t("tom")}</p>
         <Link href="/skor" className="knapp" onClick={vidLank}>{t("seSkor")}</Link>
+        {vidLank && gillade.length > 0 && skor && (
+          <div className={css.gillat} onClick={vidLank}>
+            <h3 className="stark">{t("gillat")}</h3>
+            <div className={css.par}>{skor.filter((s) => gillade.includes(s.handle)).slice(0, 4).map((s) => <Skokort key={s.handle} sko={s} sizes="220px" />)}</div>
+          </div>
+        )}
       </div>
     );
   }
   const osaker = dubbel(rader);
   const leverantorer = new Set(rader.map((r) => r.leverantor)).size;
   return (
-    <div className={css.korg} aria-busy={jobbar}>
+    <div className={css.korg} data-sida={vidLank ? undefined : ""} aria-busy={jobbar}>
       <ul className={css.rader}>
         {rader.map((r) => (
           <li key={r.id}>
@@ -47,6 +104,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
             <div className={css.om}>
               <p className="stark">{r.namn}{r.eu && `, ${String(r.eu).replace(".", ",")}`}</p>
               <p className="liten tyst">{r.detalj[sprak]}</p>
+              <Passar rad={r} skor={skor} />
               {r.leveransdagar && <p className="liten">{t("hosDig", { dag: visaDag(leveransdag(r.leveransdagar[1]), sprak) })}</p>}
               <div className={css.antal}>
                 <button type="button" onClick={() => andraAntal(r.id, r.antal - 1)} disabled={jobbar} aria-label={r.antal > 1 ? t("farre", { namn: r.namn }) : t("taBort", { namn: r.namn })}>−</button>

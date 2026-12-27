@@ -1,5 +1,6 @@
 import type { Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
+import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
@@ -24,7 +25,7 @@ export function useSittrad(sko: Sko): { text: string; sitter: boolean; smal?: st
 }
 
 /** Kortet visar bild, namn, pris och vilken storlek som sitter. Inget annat. */
-export function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number; plats?: "hel" | "vanster" | "hoger" }) {
+export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number; plats?: "hel" | "vanster" | "hoger" }) {
   const router = useRouter();
   const rad = useSittrad(sko);
   const pris = visaPris(sko.pris);
@@ -36,7 +37,7 @@ export function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={{ width: bredd }}
     >
-      <DeladBild handle={sko.handle} source={bild(sko.bilder.kort)} style={{ width: bredd, height: bredd }} accessible={false} />
+      <DeladBild handle={sko.handle} source={bild(sko.bilder.kort, bredd)} style={{ width: bredd, height: bredd }} accessible={false} />
       <View style={[stil.text, plats === "vanster" && { paddingRight: 8 }, plats === "hoger" && { paddingLeft: 12 }]}>
         <View style={stil.rad}>
           <Text sort="stark">{sko.namn}</Text>
@@ -50,7 +51,7 @@ export function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number
       </View>
     </Tryck>
   );
-}
+});
 
 const stil = StyleSheet.create({
   text: { paddingHorizontal: SIDA, paddingTop: 12, paddingBottom: 28, gap: 3 },

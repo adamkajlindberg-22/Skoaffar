@@ -1,14 +1,13 @@
-import { rorelse } from "@kardua/design";
 import type { Sko } from "@kardua/shopify";
 import type { Ref } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType, type ViewInstance } from "react-native";
 import { GestureDetector, usePanGesture, usePinchGesture, useRotationGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { fjader, kurva } from "@/lib/rorelse";
 import { mellan, MINST, STORST, type Skolage } from "@/lib/stall";
 import { t } from "@/lib/texter";
 
 const STEG = 0.06;
-const kurva = Easing.bezier(...rorelse.kurva);
 
 /** Var skon står. Ligger på gränssnittstråden, så att den följer fingrarna. Knapparna och fingrarna ändrar samma värden. */
 export function useSkolage(start: Skolage) {
@@ -60,7 +59,6 @@ export function Stallyta({ bakgrund, sko, skobild, bredd, hojd, lage, ref }: Pro
     onFinalize: () => {
       "worklet";
       const [mx, my] = [mellan(x.get(), 0, 1), mellan(y.get(), 0, 1)];
-      const fjader = { duration: 400, dampingRatio: 0.8 };
       if (mx !== x.get()) x.set(lugnt ? mx : withSpring(mx, fjader));
       if (my !== y.get()) y.set(lugnt ? my : withSpring(my, fjader));
     },

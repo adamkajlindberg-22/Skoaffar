@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { klass, visaPris } from "@/lib/form";
 import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
-import { basta, exempelfot, harMatt } from "@/lib/passa";
+import { basta, harMatt } from "@/lib/passa";
 import css from "./Skokort.module.css";
 
 /** Var skorna står i det breda fotot. Där beskärs bilden i en hög ruta. */
@@ -18,18 +18,16 @@ interface Props {
   sko: Kortsko;
   stor?: boolean;
   forst?: boolean;
-  /** Visar domen för exempelfoten innan kunden har mätt sig. */
-  medExempel?: boolean;
   sizes?: string;
   className?: string;
 }
 
 /** Kortet visar bild, namn, pris och vilken storlek som sitter. Inget annat. */
-export function Skokort({ sko, stor = false, forst = false, medExempel = false, sizes = "(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw", className }: Props) {
+export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw", className }: Props) {
   const t = useTranslations("passning");
   const sprak = useLocale() as "sv" | "en";
   const pass = useFotpass();
-  const par = pass?.par ?? (medExempel ? exempelfot : null);
+  const par = pass?.par ?? null;
   const b = par ? basta(sko as Sko, par) : null;
   const eu = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   const dom = !par ? null : !harMatt(sko as Sko) ? t("saknas") : b && b.passning === "sitter" ? t("sitter", { storlek: eu(b.storlek.eu) }) : t("ingenSitter");

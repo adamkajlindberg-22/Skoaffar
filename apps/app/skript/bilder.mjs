@@ -12,6 +12,8 @@ const sneakers = ["omvag", "kvarter", "sent", "kaj"];
 /** [namn, bredd, kvalitet, utsnitt ur originalet i andelar, originalets namn om det är ett annat] */
 const jobb = [
   ...kort.map((n) => [n, 1080, 80]),
+  /* Samma bild till rader och halva kort. Telefonen slipper packa upp fyra gånger fler bildpunkter än som får plats. */
+  ...kort.map((n) => [`${n}-liten`, 600, 80, undefined, n]),
   ...kort.map((n) => [`${n}-fri`, 700, 84]),
   /* Paret dag och röntgen måste ha exakt samma storlek, annars glider bilderna isär under lampan. */
   ...sneakers.map((n) => [`${n}-dag`, 1290, 80]),
@@ -20,8 +22,15 @@ const jobb = [
   ["hero-rontgen-mobil", 1290, 80, { x: 0, y: 0.18, b: 1, h: 0.82 }],
   ["ovan-sko", 1400, 84],
   ["ovan-fot", 1400, 84],
-  ["regn", 1290, 78],
+  ["regn", 1290, 78, { x: 0.21875, y: 0, b: 0.5625, h: 1 }],
   ["hyllan", 1440, 78, { x: 0.05, y: 0, b: 0.9, h: 1 }],
+  /* Tre hyllplan med två skor på varje, som väggen ser ut i en stående telefon. Måtten står i komponenter/Vagg.tsx. */
+  ["hyllvagg", 1290, 80, { x: 0.2208, y: 0.075, b: 0.4332, h: 0.883 }, "hyllan"],
+  /* Ett av planen, för den enda skon i Dagens skor. */
+  ["hyllplan", 1200, 80, { x: 0.2229, y: 0.075, b: 0.2342, h: 0.289 }, "hyllan"],
+  /* Skor utan foto får stå i sin kartong. */
+  ["kartong-fri", 700, 84],
+  ["paket", 1290, 80, { x: 0.33, y: 0.2, b: 0.56, h: 0.797 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
   ["fotpass", 1440, 78, { x: 0.4, y: 0, b: 0.6, h: 1 }],
   /* Gatan bredvid skorna, där korten ligger, och de två paren som möts. */

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { useFotpass, useGillade, useKund } from "@/lib/kund";
+import { useFotpass, useGillade, useSvep } from "@/lib/kund";
 import { useSkor } from "@/lib/skor";
 import { smak } from "@/lib/smak";
 import { badaGillade, type Omgang } from "@/lib/svep";
@@ -16,7 +16,7 @@ export function Svepsvar({ omgang, borja, angra }: { omgang: Omgang; borja: (tva
   const router = useRouter();
   const skor = useSkor();
   const pass = useFotpass();
-  const { svep } = useKund();
+  const svep = useSvep();
   const handles = useGillade();
   const gillade = handles.flatMap((h) => skor.find((s) => s.handle === h) ?? []);
   const bort = skor.filter((s) => svep.some((x) => x.handle === s.handle && !x.ja));

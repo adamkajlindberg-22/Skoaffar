@@ -5,6 +5,7 @@ import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
+import { Borja } from "@/verktyg/Borja";
 import { Fotpass } from "@/verktyg/Fotpass";
 import css from "@/verktyg/Verktyg.module.css";
 
@@ -24,7 +25,7 @@ export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpass
       <Miljo bild="fotpass">
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
-        <a href="#mat" className="knapp knapp-kalk">{t("borja")}</a>
+        <Borja />
       </Miljo>
       <div id="mat" className={`innehall ${css.under}`}>
         <Fotpass skor={skor.map(kort)} />

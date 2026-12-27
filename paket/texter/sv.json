@@ -37,9 +37,10 @@
     "sok": "Sök",
     "hyllan": "Skohyllan",
     "varukorg": "Varukorg",
-    "varukorgAntal": "Varukorg, {antal, plural, =0 {tom} one {# vara} other {# varor}}",
     "konto": "Konto",
-    "verktyg": "Verktyg"
+    "verktyg": "Verktyg",
+    "korg": "Korg",
+    "korgAntal": "{antal, plural, =0 {är tom} one {har # vara} other {har # varor}}"
   },
   "flikar": {
     "namn": "Flikar",
@@ -139,7 +140,7 @@
       "sitter": "Sitter på mig, {antal} av {alla}",
       "mat": "Mät och se vad som sitter",
       "fraga": "Beskriv skon du letar efter.",
-      "fragaExempel": "”Något vitt till ett bröllop på gräs, under 1 500 kronor.”",
+      "fragaExempel": "”Något vitt till ett bröllop på gräs, under 1 500 kronor.”",
       "fragaKnapp": "Fråga oss"
     },
     "dagens": {
@@ -149,7 +150,7 @@
       "valjStad": "Hur är det hos dig?"
     },
     "provning": {
-      "rubrik": "Samma sko. Tre golv.",
+      "rubrik": "Samma sko. Tre golv.",
       "text": "Välj var du ska gå och lyssna på steget.",
       "kullersten": "Kullersten",
       "sno": "Snö",
@@ -296,21 +297,29 @@
     "moms": "Moms ingår. Frakten räknas ut i kassan.",
     "tillKassan": "Till kassan",
     "exempel": "Det här är en exempelbutik. Kassan öppnar när de riktiga skorna finns på plats.",
-    "oppetKop": "Öppet köp i 30 dagar."
+    "oppetKop": "Öppet köp i 30 dagar.",
+    "gillat": "Du har gillat",
+    "valt": "Skor vi själva hade valt"
   },
   "sokning": {
     "rubrik": "Sök",
     "etikett": "Beskriv skon du letar efter",
     "platshallare": "Beskriv skon du letar efter",
     "tipsa": "Skriv som du pratar. Till exempel:",
-    "forslag1": "Något vitt till ett bröllop på gräs, under 1 500 kronor",
+    "forslag1": "Något vitt till ett bröllop på gräs, under 1 500 kronor",
     "forslag2": "Kängor som klarar slask",
     "forslag3": "Svarta sneakers i 42",
     "letar": "Letar på hyllorna",
     "antal": "{antal, plural, =0 {Inga skor passar} one {# sko passar} other {# skor passar}}",
     "inga": "Vi har ingen sko som stämmer på allt.",
     "fragaOss": "Fråga oss i stället",
-    "fel": "Skorna går inte att hämta just nu. Försök igen om en stund."
+    "fel": "Skorna går inte att hämta just nu. Försök igen om en stund.",
+    "genvagar": "Eller gå direkt till",
+    "allaSkor": "Alla skor",
+    "mat": "Fotpasset",
+    "verktyg": "Verktygen",
+    "konto": "Ditt konto",
+    "hjalp": "Kundservice"
   },
   "butik": {
     "rubrik": "Skor",
@@ -518,7 +527,8 @@
       "nej": "Nej tack"
     },
     "delaFel": "Det gick inte att kopiera. Prova att spara som bild.",
-    "bildRad": "V {v}  H {h}"
+    "bildRad": "V {v}  H {h}",
+    "dina": "Se dina mått"
   },
   "rontgen": {
     "titel": "Skoröntgen",
@@ -905,7 +915,7 @@
     "bytFoto": "Byt foto",
     "dittFoto": "Ditt foto",
     "baraFoto": "En sko som liknar den här",
-    "exempel1": "Bröllop på gräs i juni. Jag står inte ut i klack. Under 1 500 kronor.",
+    "exempel1": "Bröllop på gräs i juni. Jag står inte ut i klack. Under 1 500 kronor.",
     "exempel2": "Jag går till jobbet i regn och slask varje dag.",
     "exempel3": "Något mörkt som fungerar både på kontoret och på middag.",
     "letar": "Tittar på hyllorna",
@@ -999,7 +1009,9 @@
       "avbruten": "Inloggningen blev inte klar. Försök igen.",
       "stangt": "Kontot öppnar med butiken."
     },
-    "gillade": "{antal, plural, one {# gillad sko} other {# gillade skor}}"
+    "gillade": "{antal, plural, one {# gillad sko} other {# gillade skor}}",
+    "mat": "Mät fötterna",
+    "hyllan": "Till Skohyllan"
   },
   "textsidor": {
     "paSidan": "På den här sidan",

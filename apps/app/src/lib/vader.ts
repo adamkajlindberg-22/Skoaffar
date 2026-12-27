@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { egetVader, franMet, type Dagsvader } from "./dagens";
 import { idag } from "./datum";
 import { skapaForrad, useForrad } from "./forrad";
-import { kundforrad, useKund } from "./kund";
+import { kundforrad, useEgetVader, useStad } from "./kund";
 import { adress, hamta } from "./server";
 import type { Stad } from "./stader";
 
@@ -36,7 +36,8 @@ export type Vaderval = { lage: "stad" } | { lage: "hamtar" } | { lage: "valj"; f
 
 /** Vädret för Dagens skor. Med server hämtas det för staden, annars väljer kunden själv. */
 export function useDagensVader(): Vaderval {
-  const { stad, egetVader: eget } = useKund();
+  const stad = useStad();
+  const eget = useEgetVader();
   const s = useForrad(vaderforrad);
   const [fel, sattFel] = useState<Stad | null>(null);
   const dag = idag();

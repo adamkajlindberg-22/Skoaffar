@@ -1,8 +1,8 @@
 import { langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useRef, useState } from "react";
+import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DeladBild } from "@/komponenter/DeladBild";
@@ -20,8 +20,8 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { skons } from "@/lib/foten";
-import { laggIKorgen, useKorg } from "@/lib/korg";
-import { gilla, useFotpass, useGillade } from "@/lib/kund";
+import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
+import { gilla, useArGillad, useFotpass } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, mattFor } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
@@ -49,37 +49,48 @@ function Skon({ sko }: { sko: Sko }) {
   const { width } = useWindowDimensions();
   const lugnt = useReducedMotion();
   const pass = useFotpass();
-  const { jobbar, fel } = useKorg();
+  const jobbar = useKorgenJobbar();
+  const rulle = useRef<ScrollViewInstance>(null);
+  const storlekarna = useRef(0);
   const [hel, sattHel] = useState(false);
-  const [vald, valj] = useState<number | null>(null);
-  const [klar, sattKlar] = useState(false);
+  /* Valet gäller fötterna det gjordes för. Mäter kunden sig efteråt är det förslaget efter de riktiga måtten som visas. */
+  const [val, sattVal] = useState<{ eu: number; pass: typeof pass; korgen: "klar" | "fel" | null } | null>(null);
+  const giltigt = val?.pass === pass ? val : null;
+  const korgen = giltigt?.korgen ?? null;
 
   const par = pass?.par ?? exempelfot;
   const forslag = pass ? basta(sko, pass.par) : null;
-  const eu = vald ?? forslag?.storlek.eu ?? null;
+  const eu = giltigt?.eu ?? forslag?.storlek.eu ?? null;
   const storlek = sko.storlekar.find((s) => s.eu === eu) ?? null;
   /* Utan vald storlek visas den som passar foten, så att bilden aldrig är tom. */
   const visad = storlek ?? sko.storlekar.find((s) => s.eu === basta(sko, par, { raknade: true, slut: true })?.storlek.eu) ?? sko.storlekar[0]!;
-  const rontgen = bild(sko.bilder.rontgen);
+  const rontgen = bild(sko.bilder.rontgen, width);
   const slut = storlek !== null && !storlek.iLager;
   const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skrivTal(storlek.eu) }) : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
-  const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
+  const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
 
   const lagg = async () => {
-    if (!storlek) return;
+    /* Knappen är aldrig död. Saknas storleken visar den var man väljer. */
+    if (!storlek) return rulle.current?.scrollTo({ y: Math.max(0, storlekarna.current - kant.top - 12), animated: !lugnt });
     const ok = await laggIKorgen(storlek.variantId);
-    sattKlar(ok);
+    sattVal({ eu: storlek.eu, pass, korgen: ok ? "klar" : "fel" });
     if (ok) kannKlart();
   };
 
   return (
     <Skarm
+      ref={rulle}
       utanTopp
       utanFlikar
       fot={
-        klar
+        korgen === "klar"
           ? <View style={stil.knappar}><Text sort="stark" accessibilityLiveRegion="polite" style={stil.vaxer}>{t("produkt.iKorgen")}</Text><Knapp onPress={() => router.push("/korg")}>{t("app.sko.oppnaKorg")}</Knapp></View>
-          : <Knapp av={!storlek || slut || jobbar} onPress={lagg}>{koptext}</Knapp>
+          : (
+            <View style={{ gap: 10 }}>
+              {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
+              <Knapp av={slut || jobbar} onPress={lagg}>{koptext}</Knapp>
+            </View>
+          )
       }
     >
       <View>
@@ -96,7 +107,7 @@ function Skon({ sko }: { sko: Sko }) {
         </View>
       )}
 
-      <View style={[stil.del, !rontgen && { paddingTop: 24 }]}>
+      <View style={[stil.del, !rontgen && { paddingTop: 24 }]} onLayout={(e) => { storlekarna.current = e.nativeEvent.layout.y; }}>
         <View style={{ gap: 4 }}>
           <View style={stil.namn}>
             <Text sort="rubrik">{sko.namn}</Text>
@@ -109,11 +120,8 @@ function Skon({ sko }: { sko: Sko }) {
           {sko.lagstaPris30 && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}</Text>}
         </View>
         <View style={{ gap: 4 }}>
-          <View style={stil.namn}>
-            <Text sort="stark" accessibilityRole="header">{t("passning.storlek")}</Text>
-            <Text sort="liten" farg="tyst">{t(`passning.last_${sko.last ?? "saknas"}`)}</Text>
-          </View>
-          <Storlekar sko={sko} eu={eu} sitter={forslag?.passning === "sitter" ? forslag.storlek.eu : null} valj={(n) => { valj(n); sattKlar(false); }} />
+          <Text sort="stark" accessibilityRole="header">{t("passning.storlek")}</Text>
+          <Storlekar sko={sko} eu={eu} sitter={forslag?.passning === "sitter" ? forslag.storlek.eu : null} valj={(n) => sattVal({ eu: n, pass, korgen: null })} />
         </View>
       </View>
 
@@ -122,7 +130,7 @@ function Skon({ sko }: { sko: Sko }) {
           {visad.matt && <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(visad).inreLangd} storlek={visad.eu} langd={width} ritad={sko.typ !== "sneaker"} />}
           <View style={stil.dom}>
             <Domtext sko={sko} storlek={visad} par={par} exempel={!pass} />
-            {!pass && <Knapp sort="ram" onPress={() => router.push("/fotpass")}>{t("produkt.matDig")}</Knapp>}
+            {!pass && <Knapp sort="ram" onPress={() => router.push({ pathname: "/fotpass", params: { fran: "skon" } })}>{t("produkt.matDig")}</Knapp>}
           </View>
         </Panel>
       </Ljus>
@@ -134,7 +142,6 @@ function Skon({ sko }: { sko: Sko }) {
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}
         </Text>
-        {fel && <Text farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
       </View>
     </Skarm>
   );
@@ -154,7 +161,7 @@ function Tillbaka({ topp }: { topp: number }) {
 /** Samma lista som i Svep. De gillade finns i fliken Skor. */
 function Gilla({ sko, topp }: { sko: Sko; topp: number }) {
   const ljus = useLjus();
-  const ja = useGillade().includes(sko.handle);
+  const ja = useArGillad(sko.handle);
   return (
     <Tryck
       accessibilityLabel={t("app.sko.gilla", { namn: sko.namn })}
@@ -174,12 +181,15 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 function Fakta({ sko }: { sko: Sko }) {
   const m = (k: string | null) => tfri(`material.${k ?? "saknas"}`);
+  /* Raden under namnet brukar redan säga vilken läst det är. En gång räcker. */
+  const last = sko.last ? t(`passning.last_${sko.last}`) : t("jamfor.saknas");
   return (
     <Uppgifter
       rader={[
         [t("produkt.gjordFor"), versal(rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].map((s) => s.toLowerCase())))],
         [t("produkt.ovandel"), m(sko.material.ovandel)],
         [t("jamfor.sula"), m(sko.material.yttersula)],
+        ...(sko.rubrik[sprak].toLowerCase().includes(last.toLowerCase()) ? [] : [[t("butik.falt.last"), last] as const]),
         [t("jamfor.klack"), sko.klackMm === null ? t("jamfor.saknas") : t("gemensamt.mm", { tal: sko.klackMm })],
       ]}
     />

@@ -37,9 +37,10 @@
     "sok": "Search",
     "hyllan": "The shelf",
     "varukorg": "Cart",
-    "varukorgAntal": "Cart, {antal, plural, =0 {empty} one {# item} other {# items}}",
     "konto": "Account",
-    "verktyg": "Tools"
+    "verktyg": "Tools",
+    "korg": "Cart",
+    "korgAntal": "{antal, plural, =0 {is empty} one {has # item} other {has # items}}"
   },
   "flikar": {
     "namn": "Tabs",
@@ -96,7 +97,7 @@
     "bredd_lagom": "The width matches.",
     "bredd_bred": "The shoe is wider than your foot.",
     "exempelfot": "This is how it looks for a foot of 267 mm.",
-    "ingenRontgen": "The picture is calculated from measurements. No X-rays are used.",
+    "ingenRontgen": "The picture is calculated from measurements. No X⁠-⁠rays are used.",
     "storlek": "Size",
     "slut": "{storlek}, sold out",
     "last_smal": "Narrow last",
@@ -149,7 +150,7 @@
       "valjStad": "What is it like where you are?"
     },
     "provning": {
-      "rubrik": "Same shoe. Three floors.",
+      "rubrik": "Same shoe. Three floors.",
       "text": "Pick where you are going and listen to the step.",
       "kullersten": "Cobblestone",
       "sno": "Snow",
@@ -296,7 +297,9 @@
     "moms": "VAT included. Shipping is worked out at checkout.",
     "tillKassan": "To checkout",
     "exempel": "This is an example shop. Checkout opens when the real shoes are in place.",
-    "oppetKop": "30 days to return."
+    "oppetKop": "30 days to return.",
+    "gillat": "You liked",
+    "valt": "Shoes we would have picked ourselves"
   },
   "sokning": {
     "rubrik": "Search",
@@ -310,7 +313,13 @@
     "antal": "{antal, plural, =0 {No shoes match} one {# shoe matches} other {# shoes match}}",
     "inga": "We have no shoe that matches everything.",
     "fragaOss": "Ask us instead",
-    "fel": "We cannot fetch the shoes right now. Try again in a moment."
+    "fel": "We cannot fetch the shoes right now. Try again in a moment.",
+    "genvagar": "Or go straight to",
+    "allaSkor": "All shoes",
+    "mat": "Foot passport",
+    "verktyg": "The tools",
+    "konto": "Your account",
+    "hjalp": "Customer service"
   },
   "butik": {
     "rubrik": "Shoes",
@@ -518,7 +527,8 @@
       "nej": "No thanks"
     },
     "delaFel": "Copying didn’t work. Try saving it as a picture.",
-    "bildRad": "L {v}  R {h}"
+    "bildRad": "L {v}  R {h}",
+    "dina": "See your measurements"
   },
   "rontgen": {
     "titel": "Shoe X-ray",
@@ -999,7 +1009,9 @@
       "avbruten": "The sign-in did not finish. Try again.",
       "stangt": "Accounts open with the shop."
     },
-    "gillade": "{antal, plural, one {# liked shoe} other {# liked shoes}}"
+    "gillade": "{antal, plural, one {# liked shoe} other {# liked shoes}}",
+    "mat": "Measure your feet",
+    "hyllan": "Go to the shelf"
   },
   "textsidor": {
     "paSidan": "On this page",

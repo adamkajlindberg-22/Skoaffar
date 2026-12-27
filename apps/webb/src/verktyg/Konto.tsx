@@ -112,7 +112,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
   return (
     <section className={v.hog} aria-labelledby="sparat">
       <h2 className="mellan" id="sparat">{t(inloggad ? "sparatKonto" : "sparatHar")}</h2>
-      {klient && (tomt ? <p>{t("inget")}</p> : (
+      {klient && (tomt ? <><p>{t("inget")}</p><div className={v.rad}><Link className="knapp knapp-ram" href="/fotpasset">{t("mat")}</Link><Link className="textknapp" href="/skohyllan">{t("hyllan")}</Link></div></> : (
         <ul className={v.lista}>
           {kund.personer.map((p) => <li key={p.id}><span>{t("pass", { namn: p.namn })}</span><Link className="textknapp" href="/fotpasset">{t("visa")}</Link></li>)}
           {kund.hylla.length > 0 && <li><span>{t("skor", { antal: kund.hylla.length })}</span><Link className="textknapp" href="/skohyllan">{t("visa")}</Link></li>}

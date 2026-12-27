@@ -19,6 +19,12 @@
   .uppe .text { padding-block: clamp(110px, 16vh, 210px) 160px; }
   .miljo.uppe[data-miljo="ljus"] .text { background: radial-gradient(90% 120% at 0 30%, rgba(246, 247, 245, .7), rgba(246, 247, 245, .3) 40%, rgba(246, 247, 245, 0) 62%); }
 }
+/* Texten på det blå blocket, som täcker nedre högra delen av fotot. */
+@media (min-aspect-ratio: 1/1) {
+  .miljo.block[data-miljo] .text { background: none; color: #FFFFFF; padding-block: 0 clamp(28px, 6vh, 72px); }
+  .block .text > div { padding-left: 37vw; gap: 12px; }
+  .block .text h1 { max-width: 13em; font-size: clamp(2.25rem, min(4.3vw, 7.4vh), 6.5rem); }
+}
 /* Smal rubrik när det viktiga i fotot står nära texten. */
 @media (min-aspect-ratio: 1/1) { .smal h1 { max-width: 4.4em; } .smal .text > div > p { max-width: 21rem; } }
 /* Stående skärm: fotot får vara ifred och texten står under det. */

@@ -1,10 +1,11 @@
 import { ovanifran, rorelse } from "@kardua/design";
-import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useDerivedValue, useReducedMotion, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { scener } from "@/lib/bilder";
+import { kurva } from "@/lib/rorelse";
 import { skrivTal, t } from "@/lib/texter";
+import { Bild } from "./Bild";
 import { useLjus } from "./Ljus";
 import { Text } from "./Text";
 
@@ -28,7 +29,6 @@ const HOJD = 140;
 /** Fotens längd i röntgenbilden, i mm. */
 const FOTLANGD = 267;
 const HAL = 20; // mm från bildens kant till hälen
-const kurva = Easing.bezier(...rorelse.kurva);
 
 /** Foten i skon, sedd uppifrån och i rätt skala mot varandra. Bilderna är måttsatta: hela längden är 350 mm. */
 export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = false, matt = false }: Props) {
@@ -56,16 +56,16 @@ export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = fa
               <Path d={ovanifran.yttre} fill={ljus.yta} stroke={ljus.tyst} strokeWidth={2} />
               <Path d={ovanifran.inre} fill="none" stroke={ljus.tyst} strokeWidth={1} strokeOpacity={0.6} />
             </Svg>
-          ) : <Image source={scener.ovanSko} style={StyleSheet.absoluteFill} contentFit="fill" />}
+          ) : <Bild source={scener.ovanSko} style={StyleSheet.absoluteFill} contentFit="fill" />}
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [(HAL + 3) * u, h / 2, 0] }, fotlager]}>
-          <Image source={scener.ovanFot} style={StyleSheet.absoluteFill} contentFit="fill" />
+          <Bild source={scener.ovanFot} style={StyleSheet.absoluteFill} contentFit="fill" />
         </Animated.View>
         {matt && [tan, front].map((s, i) => <Animated.View key={i} style={[stil.streck, { height: h * 1.1, top: h * 0.05, backgroundColor: ljus.text }, s]} />)}
       </View>
       {matt && staende && (
         <View style={[stil.matt, { left: h * 1.17, top: mitten - 40 }]} pointerEvents="none">
-          <Text sort="mellan" accessibilityRole="none" maxFontSizeMultiplier={1.2}>{t("gemensamt.mm", { tal: skrivTal(luft) })}</Text>
+          <Text sort="mellan" accessibilityRole="none" maxFontSizeMultiplier={1.2} numberOfLines={1} style={luft <= -10 && stil.lang}>{t("gemensamt.mm", { tal: skrivTal(luft) }).replace(" ", "\u00a0")}</Text>
         </View>
       )}
     </View>
@@ -74,5 +74,7 @@ export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = fa
 
 const stil = StyleSheet.create({
   streck: { position: "absolute", left: -1, width: 2 },
-  matt: { position: "absolute", height: 80, width: 92, justifyContent: "center" },
+  matt: { position: "absolute", height: 80, width: 120, justifyContent: "center" },
+  /* Minus och två siffror är bredare än platsen bredvid skon på en smal telefon. */
+  lang: { fontSize: 20 },
 });

@@ -12,5 +12,5 @@
 @media (max-aspect-ratio: 1/1) {
   .rulla { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .rulla::-webkit-scrollbar { display: none; }
-  .vagg { flex: none; width: auto; height: 66vh; height: 66svh; }
+  .vagg { flex: none; width: auto; height: 60vh; height: 60svh; }
 }

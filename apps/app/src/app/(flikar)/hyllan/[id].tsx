@@ -1,11 +1,13 @@
 import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
 import { exempelvard } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Dagar } from "@/komponenter/Dagar";
 import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
+import { Saknas } from "@/komponenter/Saknas";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -14,7 +16,7 @@ import { idag, somDatum } from "@/lib/datum";
 import { visaKortDag, visaPris } from "@/lib/form";
 import { taBortFoto } from "@/lib/foto";
 import { kannKlart } from "@/lib/kann";
-import { andraHyllsko, angraTaPa, taBortHyllsko, taPa, useKund } from "@/lib/kund";
+import { andraHyllsko, angraTaPa, taBortHyllsko, taPa, useHyllsko } from "@/lib/kund";
 import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
@@ -26,8 +28,11 @@ export default function Hyllskon() {
   const router = useRouter();
   const ljus = useLjus();
   const { width } = useWindowDimensions();
-  const sko = useKund().hylla.find((s) => s.id === id);
-  if (!sko) return <Skarm><Topprad /></Skarm>;
+  const nu = useHyllsko(id);
+  /* Tas skon bort visas den ändå tills skärmen har glidit undan. */
+  const [forst] = useState(nu);
+  const sko = nu ?? forst;
+  if (!sko) return <Saknas />;
 
   const dag = idag();
   const vard = behover(sko, dag);

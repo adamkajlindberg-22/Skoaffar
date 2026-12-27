@@ -33,4 +33,3 @@
 .hyllhuvud > :last-child { gap: 10px; justify-items: start; }
 .hyllhuvud > :last-child > * { width: auto; }
 .hyllrad { padding: 14px 0; border-bottom: 1px solid var(--kant); }
-.smal { max-width: 720px; min-height: 42vh; }

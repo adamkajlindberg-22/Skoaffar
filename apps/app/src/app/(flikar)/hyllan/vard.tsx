@@ -13,7 +13,7 @@ import { Vardklar } from "@/komponenter/Vardklar";
 import { avbokaKlocka } from "@/lib/avisering";
 import { idag } from "@/lib/datum";
 import { kannVal } from "@/lib/kann";
-import { useKund } from "@/lib/kund";
+import { useHyllsko } from "@/lib/kund";
 import { t } from "@/lib/texter";
 import { andraPagaende, arVardmaterial, harKlocka, syslor, usePagaende, vardmaterial, type Syssla, type Vardmaterial } from "@/lib/vard";
 
@@ -22,7 +22,7 @@ type Vag = { id?: string; gor?: string; material?: string };
 /** Skovård i tre steg, för en sko på hyllan eller för vilken sko som helst. */
 export default function Vard() {
   const vag = useLocalSearchParams<Vag>();
-  const sko = useKund().hylla.find((s) => s.id === vag.id) ?? null;
+  const sko = useHyllsko(vag.id) ?? null;
   const kant = [sko?.material, vag.material].find((m): m is Vardmaterial => !!m && arVardmaterial(m));
   const [valt, sattMaterial] = useState<Vardmaterial>(kant ?? (vag.gor === "borste" ? "mocka" : "lader"));
   /* Är skon på hyllan av läder, mocka eller textil vet vi det redan och frågar inte. */

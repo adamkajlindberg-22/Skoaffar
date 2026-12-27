@@ -1,0 +1,126 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/* Småsakerna som gör att det går lätt: markören står rätt, inget är tomt och inget ligger utanför bild. */
+const med = (page: Page, k: object) => page.addInitScript((v) => { if (!localStorage.getItem("kardua.kund.v1")) localStorage.setItem("kardua.kund.v1", JSON.stringify(v)); }, { personer: [], aktiv: null, hylla: [], svep: [], stad: null, ...k });
+const fotter = { personer: [{ id: "p", namn: "Maja", par: { vanster: { langd: 264, fel: 2 }, hoger: { langd: 267, fel: 2 }, metod: "linjal" }, uppdaterad: "2026-12-20T10:00:00Z" }], aktiv: "p" };
+
+test("sökrutan går att skriva i direkt och stängs med Escape", async ({ page }) => {
+  await page.goto("/sv/skor");
+  await page.getByRole("button", { name: "Sök", exact: true }).first().click();
+  const falt = page.locator("#sok");
+  await expect(falt).toBeFocused();
+  await page.keyboard.type("kängor för regn");
+  await expect(falt).toHaveValue("kängor för regn");
+  await expect(page.getByRole("dialog").getByRole("article").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(falt).toHaveCount(0);
+});
+
+test("sökrutan leder till kontot, som annars bara finns i sidfoten på telefon", async ({ page }) => {
+  await page.goto("/sv");
+  await page.keyboard.press("/");
+  await page.getByRole("dialog").getByRole("link", { name: "Ditt konto" }).click();
+  await expect(page).toHaveURL(/\/sv\/konto$/);
+  await expect(page.locator("main").getByRole("link", { name: "Mät fötterna" })).toBeVisible();
+});
+
+test("en tom varukorg visar skor, helst dem man har gillat", async ({ page }) => {
+  await page.goto("/sv/varukorg");
+  await expect(page.getByRole("heading", { name: "Skor vi själva hade valt" })).toBeVisible();
+  await expect(page.locator("main").getByRole("article")).toHaveCount(4);
+  await page.evaluate(() => localStorage.setItem("kardua.kund.v1", JSON.stringify({ personer: [], aktiv: null, hylla: [], svep: [{ handle: "torg", ja: true }, { handle: "omvag", ja: false }], stad: null })));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Du har gillat" })).toBeVisible();
+  await expect(page.locator("main").getByRole("article")).toHaveCount(1);
+});
+
+test("varukorgen säger hur skon sitter, men bara på den som har mätt", async ({ page }) => {
+  const lagg = async () => {
+    await page.goto("/sv/skor/sneakers/omvag");
+    await page.getByRole("radio", { name: /^42/ }).first().click();
+    await page.getByRole("button", { name: /Lägg 42/ }).first().click();
+    await expect(page.getByRole("dialog").getByText("Omväg, 42")).toBeVisible();
+  };
+  await lagg();
+  await expect(page.getByRole("dialog").getByText(/mm framför tån/)).toHaveCount(0);
+  await page.evaluate((k) => localStorage.setItem("kardua.kund.v1", JSON.stringify({ hylla: [], svep: [], stad: null, ...k })), fotter);
+  await page.goto("/sv/varukorg");
+  await expect(page.locator("main").getByText("42 sitter. 13 mm framför tån på höger fot.")).toBeVisible();
+});
+
+test("startsidan säger ingen storlek på korten förrän man har mätt", async ({ page }) => {
+  await page.goto("/sv");
+  const kort = page.locator("main").getByRole("article").filter({ hasText: "Kvarter" });
+  await kort.scrollIntoViewIfNeeded();
+  await expect(kort).not.toContainText("sitter");
+  await page.evaluate((k) => localStorage.setItem("kardua.kund.v1", JSON.stringify({ hylla: [], svep: [], stad: null, ...k })), fotter);
+  await page.reload();
+  await expect(kort).toContainText("42 sitter");
+});
+
+test("skorna på hyllan står i bild från början", async ({ page }) => {
+  await page.goto("/sv/skohyllan");
+  const vidd = page.viewportSize()!.width;
+  for (const namn of ["Omväg", "Kvarter", "Backe"]) {
+    await expect(async () => {
+      const b = (await page.getByRole("button", { name: namn, exact: true }).boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(vidd);
+    }).toPass({ timeout: 4000 });
+  }
+});
+
+test("den som har mätt får se sina mått i stället för att börja om", async ({ page }) => {
+  await med(page, fotter);
+  await page.goto("/sv/fotpasset");
+  await expect(page.locator("main").getByRole("link", { name: "Se dina mått" })).toBeVisible();
+});
+
+/* En långsam telefon: sidan syns, men skripten har inte hunnit fram än. */
+const langsam = async (page: Page, vag: string, gor: () => Promise<void>) => {
+  let slapp!: () => void;
+  const vanta = new Promise<void>((r) => { slapp = r; });
+  await page.route("**/_next/static/**/*.js*", async (r) => { await vanta; await r.continue(); });
+  await page.goto(vag, { waitUntil: "commit" });
+  await gor();
+  slapp();
+};
+
+test("ett foto som väljs innan sidan har vaknat kommer med", async ({ page }) => {
+  await langsam(page, "/sv/studion", async () => {
+    await expect(page.locator("#stall canvas")).toBeVisible();
+    await page.locator('#stall input[type="file"]').first().setInputFiles("../../docs/bilder/" + (await import("node:fs")).readdirSync("../../docs/bilder").find((f) => /\.(png|jpe?g|webp)$/.test(f))!);
+  });
+  await expect(page.locator("#stall img").first()).toHaveAttribute("src", /^(blob|data):/, { timeout: 12_000 });
+});
+
+test("en fråga som skrivs innan sidan har vaknat går att skicka", async ({ page }) => {
+  const falt = page.locator("main textarea").first();
+  await langsam(page, "/sv/fraga", async () => { await falt.fill("kängor som klarar slask"); });
+  const knapp = page.locator("main").getByRole("button", { name: "Fråga", exact: true }).first();
+  await expect(knapp).toBeEnabled({ timeout: 12_000 });
+  await expect(falt).toHaveValue("kängor som klarar slask");
+  await knapp.click();
+  await expect(page.locator("main").getByRole("article").first()).toBeVisible();
+});
+
+test("det som står i adressen gäller både vid omladdning och när man klickar sig fram", async ({ page }) => {
+  await page.goto("/sv/skor?kategori=kangor");
+  await expect(page.locator("main").getByRole("article")).toHaveCount(2);
+  await page.goto("/sv");
+  await page.keyboard.press("/");
+  await page.keyboard.type("svarta sneakers");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/sv\/skor\?q=/);
+  await expect(page.locator("#butiksok")).toHaveValue("svarta sneakers");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sv$/);
+});
+
+test("en sko utan foto står i sin kartong på hyllan", async ({ page }) => {
+  await med(page, { hylla: [{ id: "a", handle: null, namn: "Gamla löparskor", bild: null, form: null, eu: 42, pris: null, material: "textil", vader: ["torrt"], underlag: ["gata"], burna: [], forut: 9, vardad: null, paVag: false, tillagd: "2026-10-01", svar: null }] });
+  await page.goto("/sv/skohyllan");
+  const bild = page.getByRole("button", { name: "Gamla löparskor" }).locator("img");
+  await expect(bild).toHaveAttribute("src", /kartong-fri/);
+  await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(200);
+});

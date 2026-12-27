@@ -3,21 +3,23 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
+import { Saknas } from "@/komponenter/Saknas";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { tolkaGanger, tolkaPris } from "@/lib/form";
 import { kannKlart } from "@/lib/kann";
-import { andraHyllsko, useKund, type Hyllsko } from "@/lib/kund";
+import { andraHyllsko, useHyllsko, type Hyllsko } from "@/lib/kund";
 import { t } from "@/lib/texter";
 
 export default function Andra() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const sko = useKund().hylla.find((s) => s.id === id);
+  const sko = useHyllsko(id);
+  if (!sko) return <Saknas />;
   return (
     <Skarm>
       <Topprad />
-      {sko && <Uppgifterna key={sko.id} sko={sko} />}
+      <Uppgifterna key={sko.id} sko={sko} />
     </Skarm>
   );
 }

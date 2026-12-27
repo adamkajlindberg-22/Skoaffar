@@ -11,7 +11,9 @@
       "svepText": "Go through the shoes, alone or together. Then we tell you what your taste is.",
       "lista": "Which shoes do you want to see?",
       "gillade": "Liked{antal, plural, =0 {} other {, #}}",
-      "ingetSitter": "No shoe in the shop fits your feet. We would rather say so than sell you the wrong one."
+      "ingetSitter": "No shoe in the shop fits your feet. We would rather say so than sell you the wrong one.",
+      "visaIgen": "Show all shoes",
+      "rensa": "Clear"
     },
     "sko": {
       "exempel": "This shoe is an example and cannot be bought. Feel free to put it in the cart and see how it works.",
@@ -42,12 +44,14 @@
       "breddVarfor": "Optional. Then you also see if a shoe is too narrow.",
       "breddVanster": "Width of the left foot in millimetres",
       "breddHoger": "Width of the right foot in millimetres",
-      "gorBredd": "Measure across the foot where it is widest."
+      "gorBredd": "Measure across the foot where it is widest.",
+      "tillSkon": "See how the shoe fits"
     },
     "rontgen": {
       "luft": "{mm} mm of room",
       "langre": "{mm} mm too short",
-      "saknas": "{antal, plural, one {# shoe is not shown here. Its inside measurement is missing.} other {# shoes are not shown here. Their inside measurements are missing.}}"
+      "saknas": "{antal, plural, one {# shoe is not shown here. Its inside measurement is missing.} other {# shoes are not shown here. Their inside measurements are missing.}}",
+      "inga": "None of the shoes has an inner measurement right now. Without it we cannot work out how they fit."
     },
     "studion": {
       "rubrik": "See the shoe on you.",
@@ -86,7 +90,8 @@
       "gangerHjalp": "Optional. A rough number is fine.",
       "forutHjalp": "{antal, plural, =0 {A rough number is fine.} one {A rough number is fine. The day you have noted here is added.} other {A rough number is fine. The # days you have noted here are added.}}",
       "gangerFel": "Write the number in digits, 9999 at most.",
-      "saSkoter": "How to care for them"
+      "saSkoter": "How to care for them",
+      "finnsInte": "That shoe is no longer on the shelf."
     },
     "dagens": {
       "sjalv": "You chose the weather yourself. It applies today.",

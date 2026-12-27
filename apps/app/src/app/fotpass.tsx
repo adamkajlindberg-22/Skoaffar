@@ -1,8 +1,8 @@
 import { langstaFoten, matfel } from "@kardua/passform";
-import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
 import { Matning } from "@/komponenter/Matning";
@@ -22,22 +22,24 @@ type Steg = 1 | 2 | 3;
 export default function Fotpass() {
   const router = useRouter();
   const pass = useFotpass();
+  /* Den som kom från en sko vill tillbaka till just den. */
+  const { fran } = useLocalSearchParams<{ fran?: "skon" }>();
   const rulle = useRef<ScrollViewInstance>(null);
   const [steg, sattSteg] = useState<Steg>(1);
   const ga = (s: Steg) => { sattSteg(s); rulle.current?.scrollTo({ y: 0, animated: false }); };
   const klart = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
-    <Skarm ref={rulle} utanFlikar key={steg}>
+    <Skarm ref={rulle} utanFlikar key={steg} fot={steg === 1 ? <Knapp onPress={() => ga(2)}>{t("fotpasset.borja")}</Knapp> : undefined}>
       <Topprad tillbaka={steg === 2 ? () => ga(1) : undefined}><Text sort="liten" farg="tyst">{t("fotpasset.steg", { nu: steg })}</Text></Topprad>
-      {steg === 1 && <Forbered vidare={() => ga(2)} />}
+      {steg === 1 && <Forbered />}
       {steg === 2 && <Matning klart={() => { kannKlart(); ga(3); }} />}
-      {steg === 3 && pass && <Resultat klart={klart} om={() => ga(2)} />}
+      {steg === 3 && pass && <Resultat klart={klart} text={t(fran ? "app.fotpass.tillSkon" : "fotpasset.seSkor")} om={() => ga(2)} />}
     </Skarm>
   );
 }
 
-function Forbered({ vidare }: { vidare: () => void }) {
+function Forbered() {
   const pass = useFotpass();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -53,7 +55,7 @@ function Forbered({ vidare }: { vidare: () => void }) {
         <Text sort="rubrik">{t("fotpasset.rubrik")}</Text>
         <Text sort="ingress">{t("fotpasset.ingress")}</Text>
       </View>
-      <Image source={scener.fotpass} style={{ width, height: width * 0.72, marginVertical: 24 }} contentFit="cover" accessible={false} />
+      <Bild source={scener.fotpass} style={{ width, height: width * 0.72, marginVertical: 24 }} accessible={false} />
       <View style={[stil.del, { gap: 0 }]}>
         {(["papper", "streck", "linjal"] as const).map((g, i) => (
           <View key={g} accessible style={[stil.gor, { borderTopColor: ljus.kant }]}>
@@ -62,15 +64,12 @@ function Forbered({ vidare }: { vidare: () => void }) {
           </View>
         ))}
       </View>
-      <View style={[stil.del, stil.slut]}>
-        <Knapp onPress={vidare}>{t("fotpasset.borja")}</Knapp>
-        {pass && <Knapp sort="text" farg="fel" onPress={taBort}>{t("app.fotpass.taBort")}</Knapp>}
-      </View>
+      {pass && <View style={stil.del}><Knapp sort="text" farg="fel" onPress={taBort}>{t("app.fotpass.taBort")}</Knapp></View>}
     </>
   );
 }
 
-function Resultat({ klart, om }: { klart: () => void; om: () => void }) {
+function Resultat({ klart, text, om }: { klart: () => void; text: string; om: () => void }) {
   const pass = useFotpass()!;
   const skor = useSkor();
   const ljus = useLjus();
@@ -94,7 +93,7 @@ function Resultat({ klart, om }: { klart: () => void; om: () => void }) {
         {inlagg && sida !== "lika" && <Text>{t(`fotpasset.inlagg.${sida === "vanster" ? "hoger" : "vanster"}`)}</Text>}
         <Text sort="stark">{t("app.fotpass.antal", { antal, alla: skor.length })}</Text>
       </View>
-      <Knapp onPress={klart}>{t("fotpasset.seSkor")}</Knapp>
+      <Knapp onPress={klart}>{text}</Knapp>
       <Knapp sort="text" onPress={om}>{t("fotpasset.matOm")}</Knapp>
       <Text sort="liten" farg="tyst">{t("app.fotpass.sparas")}</Text>
     </View>
@@ -103,7 +102,6 @@ function Resultat({ klart, om }: { klart: () => void; om: () => void }) {
 
 const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 18, paddingTop: 8 },
-  slut: { marginTop: "auto", paddingTop: 24 },
   gor: { flexDirection: "row", gap: 16, paddingVertical: 14, borderTopWidth: 1 },
   siffra: { width: 26 },
   vaxer: { flex: 1 },

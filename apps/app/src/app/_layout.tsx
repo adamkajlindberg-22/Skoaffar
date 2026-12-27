@@ -1,36 +1,24 @@
 import { appsnitt, farger } from "@kardua/design";
 import { useFonts } from "expo-font";
 import { DefaultTheme, Stack, ThemeProvider, useRouter } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { lyssnaPaTryck } from "@/lib/avisering";
-import { stallInBakgrund } from "@/lib/bakgrund";
 import { laddaForraden } from "@/lib/forrad";
-import { hamtaKorg } from "@/lib/korg";
+import { visaSparadKorg } from "@/lib/korg";
 import { kundforrad } from "@/lib/kund";
 import { uppdateraMorgonen } from "@/lib/morgon";
-import { uppdateraSkor } from "@/lib/skor";
-import { hamtaVader } from "@/lib/vader";
+import { visaAppen } from "@/lib/start";
+import { rorMorgonen, vakna } from "@/lib/vakna";
 
-export { ErrorBoundary } from "expo-router";
+export { Felsida as ErrorBoundary } from "@/komponenter/Felsida";
 /* Öppnas en länk rakt in i appen ligger flikarna ändå under, så att det finns något att gå tillbaka till. */
 export const unstable_settings = { anchor: "(flikar)" };
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
-
 const tema = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: farger.kalk, card: farger.kalk, text: farger.natt, border: farger.linje, primary: farger.patio } };
-
-/** Allt som ska vara färskt när appen tas fram. Går inget nät finns det gamla kvar. */
-async function vakna() {
-  const { stad } = kundforrad.las();
-  await Promise.all([uppdateraSkor(), hamtaKorg(), stad ? hamtaVader(stad) : null]);
-  await uppdateraMorgonen();
-  await stallInBakgrund();
-}
 
 export default function Rot() {
   const router = useRouter();
@@ -50,26 +38,42 @@ export default function Rot() {
   const klar = laddat && (typsnitt || !!typsnittsfel);
 
   useEffect(() => {
-    laddaForraden().then(() => {
-      sattLaddat(true);
-      vakna().catch(() => {});
-    });
-    const lyssnare = AppState.addEventListener("change", (l) => { if (l === "active") vakna().catch(() => {}); });
-    return () => lyssnare.remove();
+    void laddaForraden().then(() => { visaSparadKorg(); sattLaddat(true); });
   }, []);
 
   /* Ändras hyllan, vädret eller valet av avisering ska morgonen räknas om. Väntar en stund så att flera ändringar blir en. */
   useEffect(() => {
+    if (!laddat) return;
     let klocka: ReturnType<typeof setTimeout>;
+    let forut = kundforrad.las();
     return kundforrad.lyssna(() => {
+      const nu = kundforrad.las();
+      const ror = rorMorgonen(forut, nu);
+      forut = nu;
+      if (!ror) return;
       clearTimeout(klocka);
       klocka = setTimeout(() => void uppdateraMorgonen().catch(() => {}), 400);
     });
-  }, []);
+  }, [laddat]);
 
   useEffect(() => {
     if (!klar) return;
-    SplashScreen.hideAsync().catch(() => {});
+    /* Skärmen säger till själv när bilden är ritad. Det här är för sidor utan bild, och om bilden dröjer. */
+    const startbild = setTimeout(visaAppen, 350);
+    return () => clearTimeout(startbild);
+  }, [klar]);
+
+  /* Nätet, widgeten och aviseringarna får vänta tills första skärmen står still. */
+  useEffect(() => {
+    if (!klar) return;
+    const hamta = () => void vakna().catch(() => {});
+    const klocka = setTimeout(hamta, 900);
+    const lyssnare = AppState.addEventListener("change", (l) => { if (l === "active") hamta(); });
+    return () => { clearTimeout(klocka); lyssnare.remove(); };
+  }, [klar]);
+
+  useEffect(() => {
+    if (!klar) return;
     /* navigate, så att guiden inte läggs en gång till ovanpå sig själv när klockan ringer. */
     return lyssnaPaTryck((vag) => router.navigate(vag));
   }, [klar, router]);

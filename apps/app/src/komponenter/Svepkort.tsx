@@ -1,15 +1,16 @@
-import { farger, rorelse } from "@kardua/design";
+import { farger } from "@kardua/design";
 import type { Sko } from "@kardua/shopify";
-import { Image } from "expo-image";
 import { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
+import { fjader, kurva } from "@/lib/rorelse";
 import { sveptAt } from "@/lib/smak";
 import { sprak, t } from "@/lib/texter";
+import { Bild } from "./Bild";
 import { Text } from "./Text";
 
 interface Props {
@@ -25,8 +26,6 @@ interface Props {
 }
 
 const KANT = 10;
-const kurva = Easing.bezier(...rorelse.kurva);
-const fjader = { duration: 400, dampingRatio: 0.8 } as const;
 
 /** En papperskopia på gatan. Den följer fingret, och ett drag eller en knyck åt sidan är ett svar. */
 export function Svepkort({ sko, sida, bredd, lage, ja, svara }: Props) {
@@ -92,7 +91,7 @@ export function Svepkort({ sko, sida, bredd, lage, ja, svara }: Props) {
             accessibilityActions={[{ name: "ja", label: t("svep.gilla") }, { name: "nej", label: t("svep.nasta") }]}
             onAccessibilityAction={(e) => svara(e.nativeEvent.actionName === "ja")}
           >
-            <Image source={bild(sko.bilder.kort)} style={{ width: sida - KANT * 2, height: sida - KANT * 2 }} contentFit="cover" accessible={false} draggable={false} />
+            <Bild source={bild(sko.bilder.kort, sida)} style={{ width: sida - KANT * 2, height: sida - KANT * 2 }} accessible={false} draggable={false} />
             <View style={stil.text}>
               <Text sort="stark" style={stil.black}>{sko.namn}</Text>
               <Text style={stil.black}>{visaPris(sko.pris)}</Text>

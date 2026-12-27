@@ -1,8 +1,8 @@
 import { farger } from "@kardua/design";
-import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Ljus } from "@/komponenter/Ljus";
 import { SIDA, Statusrad } from "@/komponenter/Skarm";
@@ -12,7 +12,7 @@ import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { scener } from "@/lib/bilder";
 import { kannSvep } from "@/lib/kann";
-import { svaraSvep, useKund } from "@/lib/kund";
+import { svaraSvep, useSvep } from "@/lib/kund";
 import { useSkor } from "@/lib/skor";
 import { allaKort, angra, fas, lamnaOver, mina, nyaKort, svara, type Omgang } from "@/lib/svep";
 import { t } from "@/lib/texter";
@@ -20,7 +20,7 @@ import { t } from "@/lib/texter";
 /** Svep. Korten ligger på gatan. Höger för gilla, vänster för nästa, själv eller två tillsammans. */
 export default function Svep() {
   const skor = useSkor();
-  const { svep } = useKund();
+  const svep = useSvep();
   /* Svaren som fanns innan omgången började, så att ångra kan lägga tillbaka dem. */
   const [fore, sattFore] = useState(svep);
   const [omgang, satt] = useState<Omgang>(() => nyaKort(skor, svep));
@@ -47,7 +47,7 @@ export default function Svep() {
     <Ljus namn="rontgen">
       <View style={stil.gata}>
         <Statusrad ljus />
-        <Image source={scener.gata} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+        <Bild source={scener.gata} style={StyleSheet.absoluteFill} accessible={false} />
         <View style={[StyleSheet.absoluteFill, stil.dampat]} />
         {fas(omgang) === "byt"
           ? <Byt vidare={() => satt(lamnaOver(omgang))} angra={tillbaka} />

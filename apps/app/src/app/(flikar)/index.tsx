@@ -1,9 +1,9 @@
 import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
-import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useDeferredValue, useState } from "react";
-import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Bild } from "@/komponenter/Bild";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { Lampa } from "@/komponenter/Lampa";
@@ -15,10 +15,11 @@ import { Text } from "@/komponenter/Text";
 import { Val } from "@/komponenter/Val";
 import { scener } from "@/lib/bilder";
 import { sockelns } from "@/lib/foten";
-import { antalVaror, useKorg } from "@/lib/korg";
+import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
+import { visaAppen } from "@/lib/start";
 import { t } from "@/lib/texter";
 
 /** En stor bild, sedan två bredvid varandra. Med stor text står korten under varandra. */
@@ -36,10 +37,12 @@ function rader(skor: readonly Sko[], enspalt: boolean): Sko[][] {
 export default function Skor() {
   const skor = useSkor();
   const pass = useFotpass();
-  const { korg } = useKorg();
+  const antal = useAntalVaror();
   const { width, fontScale } = useWindowDimensions();
   const kant = useSafeAreaInsets();
   const router = useRouter();
+  const lista = useRef<FlatListInstance>(null);
+  useScrollToTop(lista);
   const { visa } = useLocalSearchParams<{ visa?: string }>();
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
@@ -48,21 +51,28 @@ export default function Skor() {
   const traffar = fraga ? sok(skor, tolkaFraga(fraga)).map((r) => r.sko) : skor;
   /* De gillade visas alltid, även de som inte sitter. Det står på varje sko. */
   const bara = visa === "gillade";
-  const gillade = useGillade().flatMap((h) => traffar.find((s) => s.handle === h) ?? []);
-  const { visas, dolda, utanMatt } = bara ? { visas: gillade, dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter);
-  const antal = antalVaror(korg);
-  const lista = rader(visas, fontScale > 1.4 || width < 340);
-  const antalRader = lista.length;
+  const gillade = useGillade();
+  const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter);
+  const data = rader(visas, fontScale > 1.4 || width < 340);
+  const svepEfter = bara || fraga ? -1 : Math.min(1, data.length - 1);
+  const rad = [pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
+  const rensa = () => sattText("");
+  useEffect(() => { if (pass) visaAppen(); }, [pass]);
 
   return (
     <View style={stil.full}>
       <Statusrad ljus={false} />
-      <FlatList
-        data={lista}
+      <FlatList<Sko[]>
+        ref={lista}
+        data={data}
         keyExtractor={(r) => r.map((s) => s.handle).join()}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        /* Tre skärmar åt varje håll räcker. Fler än så är bara stora bilder i minnet. */
+        initialNumToRender={2}
+        maxToRenderPerBatch={3}
+        windowSize={7}
         ListHeaderComponent={
           <View style={{ paddingTop: pass ? kant.top + 12 : 0 }}>
             {!pass && <Hero bredd={width} mat={() => router.push("/fotpass")} />}
@@ -71,49 +81,54 @@ export default function Skor() {
                 <Text sort={pass ? "rubrik" : "mellan"}>{t("butik.rubrik")}</Text>
                 {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
               </View>
-              <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} clearButtonMode="while-editing" enterKeyHint="search" />
-              <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v })} />
-              {pass && !bara && <Filter sitter={sitter} satt={sattSitter} dolda={dolda} utanMatt={utanMatt} />}
-              {fraga !== "" && <Text sort="liten" farg="tyst" accessibilityLiveRegion="polite">{visas.length ? t("sokning.antal", { antal: visas.length }) : t("sokning.inga")}</Text>}
-              {skor[0]?.exempel && <Text sort="liten" farg="tyst">{t("gemensamt.exempel")}</Text>}
+              <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
+              {fraga !== "" && traffar.length > 0 && (
+                <View style={stil.svar}>
+                  <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{t("sokning.antal", { antal: visas.length })}</Text>
+                  <Knapp sort="text" etikett={t("app.skor.visaIgen")} onPress={rensa}>{t("app.skor.rensa")}</Knapp>
+                </View>
+              )}
+              {/* Valet kommer när det finns något att välja mellan. */}
+              {(bara || gillade.length > 0) && <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v })} />}
+              {pass && !bara && traffar.length > 0 && <Reglage pa={sitter} satt={sattSitter} etikett={t("butik.sitter")} hjalp={t("app.skor.sitterHjalp")} />}
+              {rad !== "" && <Text sort="liten" farg="tyst" accessibilityLiveRegion="polite">{rad}</Text>}
             </View>
           </View>
         }
-        ListEmptyComponent={fraga ? undefined : <Tomt gillade={bara} visaAlla={() => sattSitter(false)} />}
+        ListEmptyComponent={
+          fraga && !traffar.length ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
+          : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
+          : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
+        }
         ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}><Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : undefined}
-        renderItem={({ item, index }) => (
-          <>
-            <View style={stil.par}>
-              {item.map((s, i) => <Skokort key={s.handle} sko={s} bredd={item.length === 2 ? (width - 2) / 2 : width} plats={item.length === 1 ? "hel" : i ? "hoger" : "vanster"} />)}
-            </View>
-            {!bara && !fraga && index === Math.min(1, antalRader - 1) && <Svepbild bredd={width} />}
-          </>
-        )}
+        renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
     </View>
   );
 }
 
-/** Hur många skor som är dolda, och varför. */
-function Filter({ sitter, satt, dolda, utanMatt }: { sitter: boolean; satt: (v: boolean) => void; dolda: number; utanMatt: number }) {
-  const text = !sitter ? t("app.skor.visarAlla") : dolda === 0 && utanMatt > 0 ? t("app.skor.doldaUtanMatt", { antal: utanMatt }) : [dolda > 0 && t("app.skor.dolda", { antal: dolda }), utanMatt > 0 && t("butik.utanMatt", { antal: utanMatt })].filter(Boolean).join(" ");
+/** En eller två skor på rad, och efter de första vägen till Svep. */
+function Rad({ skor, bredd, svep }: { skor: readonly Sko[]; bredd: number; svep: boolean }) {
   return (
-    <View>
-      <Reglage pa={sitter} satt={satt} etikett={t("butik.sitter")} hjalp={t("app.skor.sitterHjalp")} />
-      {text !== "" && <Text sort="liten" farg="tyst" accessibilityLiveRegion="polite">{text}</Text>}
-    </View>
+    <>
+      <View style={stil.par}>
+        {skor.map((s, i) => <Skokort key={s.handle} sko={s} bredd={skor.length === 2 ? (bredd - 2) / 2 : bredd} plats={skor.length === 1 ? "hel" : i ? "hoger" : "vanster"} />)}
+      </View>
+      {svep && <Svepbild bredd={bredd} />}
+    </>
   );
 }
 
-/** Listan är tom för att inget sitter, eller för att man inte har gillat något än. Båda har en väg vidare. */
-function Tomt({ gillade, visaAlla }: { gillade: boolean; visaAlla: () => void }) {
-  const router = useRouter();
-  return (
-    <View style={stil.huvud}>
-      <Text>{t(gillade ? "butik.ingaGillade" : "app.skor.ingetSitter")}</Text>
-      {gillade ? <Knapp onPress={() => router.push("/svep")}>{t("butik.tillSvep")}</Knapp> : <Knapp onPress={visaAlla}>{t("butik.visaAlla")}</Knapp>}
-    </View>
-  );
+/** Hur många skor som är dolda, och varför. */
+function doltext(sitter: boolean, dolda: number, utanMatt: number): string {
+  if (!sitter) return t("app.skor.visarAlla");
+  if (dolda === 0 && utanMatt > 0) return t("app.skor.doldaUtanMatt", { antal: utanMatt });
+  return [dolda > 0 && t("app.skor.dolda", { antal: dolda }), utanMatt > 0 && t("butik.utanMatt", { antal: utanMatt })].filter(Boolean).join(" ");
+}
+
+/** Listan är tom. Det står varför, och det finns en väg vidare. */
+function Tomt({ text, knapp, gor }: { text?: string; knapp: string; gor: () => void }) {
+  return <View style={stil.huvud}>{text && <Text accessibilityLiveRegion="polite">{text}</Text>}<Knapp onPress={gor}>{knapp}</Knapp></View>;
 }
 
 /** Vägen till Svep, mellan skorna: två som möts på gatan. */
@@ -121,7 +136,7 @@ function Svepbild({ bredd }: { bredd: number }) {
   const router = useRouter();
   return (
     <View style={stil.svep}>
-      <Image source={scener.motas} style={{ width: bredd, height: bredd * 0.86 }} contentFit="cover" accessible={false} />
+      <Bild source={scener.motas} style={{ width: bredd, height: bredd * 0.86 }} accessible={false} />
       <View style={[stil.huvud, stil.svepord]}>
         <Text sort="mellan">{t("svep.rubrik")}</Text>
         <Text>{t("app.skor.svepText")}</Text>
@@ -161,7 +176,7 @@ function Hero({ bredd, mat }: { bredd: number; mat: () => void }) {
           granser={{ x: [14, 82], y: [18, 47] }}
           storlek={0.38}
           fot={sockelns}
-          dag={<Image source={scener.heroDag} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={t("start.hero.alt")} />}
+          dag={<Bild source={scener.heroDag} style={StyleSheet.absoluteFill} priority="high" onDisplay={visaAppen} accessibilityLabel={t("start.hero.alt")} />}
           rontgen={scener.heroRontgen}
           altRontgen={t("start.hero.altRontgen")}
         />
@@ -176,6 +191,8 @@ const stil = StyleSheet.create({
   full: { flex: 1 },
   huvud: { paddingHorizontal: SIDA, paddingBottom: 24, gap: 12 },
   rubrikrad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, minHeight: 48 },
+  svar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 },
+  vaxer: { flex: 1 },
   svep: { paddingBottom: 12 },
   svepord: { paddingTop: 20 },
   par: { flexDirection: "row", gap: 2 },

@@ -1,6 +1,6 @@
 .meny {
   position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; gap: 16px 40px;
-  height: 88px; padding-inline: var(--sida); color: var(--text); background: var(--menybotten, var(--botten));
+  height: 88px; padding-inline: max(var(--sida), calc((100% - var(--bredd)) / 2)); color: var(--text); background: var(--menybotten, var(--botten));
   transition: transform 260ms var(--kurva), background 200ms ease-out, color var(--rorelse-rontgen) var(--kurva);
 }
 .meny[data-gomd] { transform: translateY(-101%); }

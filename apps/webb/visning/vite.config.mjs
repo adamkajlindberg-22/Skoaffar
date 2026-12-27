@@ -50,7 +50,7 @@ export default defineConfig(async () => {
       cssCodeSplit: false,
       assetsInlineLimit: 0,
       modulePreload: { polyfill: false },
-      rolldownOptions: { output: { entryFileNames: `${namn}.js`, chunkFileNames: `${namn}.js`, assetFileNames: `${namn}[extname]`, manualChunks: (id) => (/three|lib\/(tre|stall)\.ts/.test(id) ? "tre" : /src\/(app|butik|verktyg|text|innehall)\//.test(id) && !/locale\]\/page\.tsx/.test(id) ? "sidor" : undefined) } },
+      rolldownOptions: { output: { entryFileNames: `${namn}.js`, chunkFileNames: `${namn}.js`, assetFileNames: `${namn}[extname]`, manualChunks: (id) => (/three|lib\/(tre|stall|varm)\.ts/.test(id) ? "tre" : /src\/(app|butik|verktyg|text|innehall)\//.test(id) && !/locale\]\/page\.tsx/.test(id) ? "sidor" : undefined) } },
     },
   };
 });

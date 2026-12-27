@@ -32,19 +32,26 @@ function Rontgenskarm() {
   const [vald, valjStorlek] = useState<number | null>(null);
   const par = pass?.par ?? exempelfot;
   const sko = skor.find((s) => s.handle === handle) ?? skor[0];
-  if (!sko) return <Skarm ljusStatus><Text style={{ paddingHorizontal: SIDA }}>{t("sokning.fel")}</Text></Skarm>;
+  if (!sko) {
+    return (
+      <Skarm ljusStatus style={stil.del}>
+        <Text sort="mellan">{t("rontgen.rubrik")}</Text>
+        <Text>{t("app.rontgen.inga")}</Text>
+        <Knapp onPress={() => router.navigate("/")}>{t("app.sidan.hem")}</Knapp>
+      </Skarm>
+    );
+  }
   const forslag = basta(sko, par, { slut: true });
   const storlek = sko.storlekar.find((s) => s.eu === (vald ?? forslag?.storlek.eu)) ?? sko.storlekar[0]!;
   /* Måttet står till höger om skon och ska få plats där, även på en smal telefon. */
   const plats = ((width / 2 - 16 - 84 * Math.min(fontScale, 1.2)) / 0.67) * 2.5;
   const saknas = alla.length - skor.length;
+  const tillSkon = () => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } });
+  const mat = () => router.push({ pathname: "/fotpass", params: { fran: "skon" } });
 
   return (
     <Skarm ljusStatus>
-      <View style={stil.topp}>
-        <Text sort="mellan" style={stil.vaxer}>{t("rontgen.rubrik")}</Text>
-        <Knapp sort="text" lank etikett={`${t("produkt.dagsljus")}. ${t("rontgen.tillSkon", { namn: sko.namn })}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}>{t("produkt.dagsljus")}</Knapp>
-      </View>
+      <View style={stil.topp}><Text sort="mellan">{t("rontgen.rubrik")}</Text></View>
       <Skoval skor={skor} vald={sko.handle} valj={(h) => { valjSko(h); valjStorlek(null); }} />
       <View style={stil.bild}>
         <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(storlek).inreLangd} storlek={storlek.eu} langd={Math.min(470, plats, Math.max(320, height * 0.4))} staende matt ritad={sko.typ !== "sneaker"} />
@@ -54,14 +61,19 @@ function Rontgenskarm() {
         <Domtext sko={sko} storlek={storlek} par={par} exempel={!pass} />
         {pass ? (
           <>
-            <Knapp onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}>{t("rontgen.tillSkon", { namn: sko.namn })}</Knapp>
+            <Knapp onPress={tillSkon}>{t("rontgen.tillSkon", { namn: sko.namn })}</Knapp>
             <View>
               <Text>{t("fotpasset.vh", { v: pass.par.vanster.langd, h: pass.par.hoger.langd })}</Text>
               <Text sort="liten" farg="tyst">{t("fotpasset.sakert.linjal", { mm: matfel.linjal })}</Text>
-              <Knapp sort="text" onPress={() => router.push("/fotpass")}>{t("fotpasset.matOm")}</Knapp>
+              <Knapp sort="text" onPress={mat}>{t("fotpasset.matOm")}</Knapp>
             </View>
           </>
-        ) : <Knapp onPress={() => router.push("/fotpass")}>{t("rontgen.mat")}</Knapp>}
+        ) : (
+          <View style={{ gap: 4 }}>
+            <Knapp onPress={mat}>{t("rontgen.mat")}</Knapp>
+            <Knapp sort="text" lank onPress={tillSkon}>{t("rontgen.tillSkon", { namn: sko.namn })}</Knapp>
+          </View>
+        )}
         {saknas > 0 && <Text sort="liten" farg="tyst">{t("app.rontgen.saknas", { antal: saknas })}</Text>}
         <Text sort="liten" farg="tyst">{t("rontgen.ansvar")}</Text>
       </View>
@@ -86,8 +98,7 @@ function Skoval({ skor, vald, valj }: { skor: readonly Sko[]; vald: string; valj
 }
 
 const stil = StyleSheet.create({
-  topp: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 16, paddingHorizontal: SIDA },
-  vaxer: { flexShrink: 1 },
+  topp: { minHeight: 44, justifyContent: "center", paddingHorizontal: SIDA },
   skoval: { paddingHorizontal: SIDA, gap: 24 },
   sko: { minHeight: 48, justifyContent: "center", borderBottomWidth: 3 },
   bild: { alignItems: "center", paddingVertical: 12 },

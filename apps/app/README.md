@@ -29,7 +29,14 @@ npx expo export --platform ios       # packar utan att bygga
 npx expo export --platform android
 ```
 
-`npm run bilder` gör om bilderna i `assets/bilder` från sajtens bilder. `npm run ikoner` ritar ikonerna ur logotypen i `@kardua/design`.
+`npm run bilder` gör om bilderna i `assets/bilder` från sajtens bilder. Skobilderna görs i två storlekar, den lilla heter `-liten`. Starta om Metro efteråt. `npm run ikoner` ritar ikonerna ur logotypen i `@kardua/design`.
+
+## Så hålls den jämn
+
+- Bilder visas med `src/komponenter/Bild.tsx`, och `bild(väg, bredd)` väljer den lilla kopian eller ber Shopify om rätt bredd. Ange alltid rutans bredd.
+- Skärmar läser bara sin del av kunddatan (`useHylla`, `useSvep`, `useArGillad`). Läs inte hela förrådet, då ritas skärmen om vid varje ändring.
+- Det som följer fingret ligger på gränssnittstråden och ändrar bara `transform` och `opacity`. Fjäder och kurva finns i `src/lib/rorelse.ts`.
+- Startbilden ligger kvar tills första bilden är ritad (`src/lib/start.ts`). Nätet, widgeten och aviseringarna väntar tills skärmen står still (`src/lib/vakna.ts`).
 
 ## Miljövariabler
 
@@ -87,3 +94,4 @@ Appen är byggd utan tillgång till telefon eller simulator. Skärmarna är gran
 - Shopifys kassa, som också kräver riktiga produkter
 - övergången från listan till skosidan
 - VoiceOver och TalkBack, och telefonens egen inställning för stor text
+- att startbilden går över i första skärmen utan blink, och att bilder från Shopify kommer i rätt storlek

@@ -1,8 +1,9 @@
 import { appsnitt } from "@kardua/design";
 import { sifferbredd } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { kannVal } from "@/lib/kann";
 import { skrivTal, t } from "@/lib/texter";
 import { useLjus } from "./Ljus";
@@ -28,14 +29,17 @@ interface Props {
 export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) {
   const ljus = useLjus();
   const { fontScale, width } = useWindowDimensions();
+  const lugnt = useReducedMotion();
   const lista = useRef<ScrollViewInstance>(null);
+  /* Storleken som är vald från början har redan sin ögla. Den slås först när kunden väljer själv. */
+  const [rord, sattRord] = useState(false);
   const b = Math.round(RUTA * Math.min(Math.max(1, fontScale), 1.8));
   const h = Math.max(62, b * 0.86);
   const plats = sko.storlekar.findIndex((s) => s.eu === eu);
   /* Den valda storleken rullas in mitt på raden, annars kan den ligga utanför skärmen. */
   useEffect(() => {
-    if (rad && plats >= 0) lista.current?.scrollTo({ x: Math.max(0, SIDA - 12 + plats * b + b / 2 - width / 2), animated: true });
-  }, [rad, plats, b, width]);
+    if (rad && plats >= 0) lista.current?.scrollTo({ x: Math.max(0, SIDA - 12 + plats * b + b / 2 - width / 2), animated: rord && !lugnt });
+  }, [rad, plats, b, width, rord, lugnt]);
   const rutor: ReactNode = sko.storlekar.map((s) => {
     const vald = s.eu === eu;
     const siffra = skrivTal(s.eu);
@@ -46,10 +50,10 @@ export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) 
         accessibilityState={{ checked: vald, disabled: !s.iLager }}
         aria-checked={vald}
         accessibilityLabel={[s.iLager ? siffra : t("passning.slut", { storlek: siffra }), s.eu === sitter && t("app.sko.sitterPaDig")].filter(Boolean).join(", ")}
-        onPress={() => { if (!vald) kannVal(); valj(s.eu); }}
+        onPress={() => { if (!vald) kannVal(); sattRord(true); valj(s.eu); }}
         style={[stil.ruta, { width: b, height: h }]}
       >
-        <Ogla synlig={vald} bredd={b} hojd={h} />
+        {vald && <Ogla slas={rord} bredd={b} hojd={h} />}
         <Text maxFontSizeMultiplier={1.8} style={[stil.siffra, { fontFamily: snitt[sifferbredd(sko.last ?? "normal")] }, !s.iLager && { color: ljus.tyst, textDecorationLine: "line-through" }]}>{siffra}</Text>
       </Tryck>
     );

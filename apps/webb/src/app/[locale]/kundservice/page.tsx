@@ -20,7 +20,7 @@ export default async function Kundservice({ params }: PageProps<"/[locale]/kunds
   return (
     <>
       <Miljo bild="disk" hel uppe><h1 className="hero-rubrik">{t("service.rubrik")}</h1><p className="ingress">{t("service.ingress")}</p></Miljo>
-      <div className={`innehall ${css.under}`}>
+      <div className={`innehall ${css.under} ${css.service}`}>
         <section className={css.fragor} aria-label={t("service.vanliga")}>
           {innehall(locale).fragor.map((f) => <details key={f.fraga} name="fraga"><summary>{f.fraga}</summary><p>{medLankar(f.svar)}</p></details>)}
         </section>

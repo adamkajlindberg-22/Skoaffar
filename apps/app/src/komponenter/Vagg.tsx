@@ -1,0 +1,89 @@
+import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { bild, scener } from "@/lib/bilder";
+import { fotoUri } from "@/lib/foto";
+import type { Hyllsko } from "@/lib/kund";
+import { finnSko } from "@/lib/skor";
+import { platsPa, rader } from "@/lib/vagg";
+import { Bild } from "./Bild";
+import { Text } from "./Text";
+import { Tryck } from "./Tryck";
+
+/* Bilden visar tre plan. Måtten är andelar av skärmens bredd, uträknade ur samma foto som på sajten. */
+const PLANHOJD = 0.3753;
+/** Framkanten under det nedersta planet, där namnen står. */
+const KANT = 0.0208;
+/** Var skon står, räknat från planets överkant. */
+const GOLV = 0.835;
+const MITT = [0.275, 0.7253] as const;
+/** b: skons bredd. h: bildens höjd mot bredden. fot: luften under sulan i den frilagda bilden, där skuggan ligger. */
+const former = {
+  kangor: { b: 0.337, h: 0.6962, fot: 0.084 },
+  ballerinor: { b: 0.397, h: 0.4714, fot: 0.174 },
+  kartong: { b: 0.381, h: 0.5386, fot: 0.174 },
+  lag: { b: 0.4525, h: 0.4032, fot: 0.2 },
+};
+
+/** Skor utan foto står i sin kartong, så att platsen aldrig gapar tom. */
+export const KARTONG = "/bilder/kartong-fri.webp";
+
+/** Hyllan i väggen, fotograferad. Skärmläsaren får samma skor som en lista under bilden, med dagar och vård. */
+export function Vagg({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
+  const plan = bredd * PLANHOJD;
+  const kant = bredd * KANT;
+  const hel = { width: bredd, height: plan * 3 + kant };
+  const antal = rader(skor.length);
+  /* Fler än sex skor: de två nedersta planen upprepas. Skarven ligger i hyllans framkant. */
+  const extra = Array.from({ length: Math.ceil((antal - 3) / 2) }, (_, i) => Math.min(2, antal - 3 - i * 2));
+  return (
+    <View style={{ height: plan * antal + kant, overflow: "hidden" }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[3, ...extra].map((n, i) => (
+        <View key={i} style={{ position: "absolute", top: plan * (i ? 3 + (i - 1) * 2 : 0), width: bredd, height: plan * n + kant, overflow: "hidden" }}>
+          <Bild source={scener.hyllvagg} style={{ ...hel, marginTop: -plan * (3 - n) }} accessible={false} />
+        </View>
+      ))}
+      {skor.map((s, i) => <Star key={s.id} sko={s} bredd={bredd} plan={plan} {...platsPa(i)} />)}
+    </View>
+  );
+}
+
+/** Dagens sko, ensam på ett plan. Eget foto och skor utan bild visas som i Hyllbild. */
+export function Ensam({ fri, kategori, bredd, alt }: { fri: string; kategori: string; bredd: number; alt: string }) {
+  const zoom = 1.8497;
+  const hojd = bredd * zoom * PLANHOJD;
+  const m = former[kategori as keyof typeof former] ?? former.lag;
+  const b = m.b * zoom * bredd;
+  const h = b * m.h;
+  return (
+    <View style={{ width: bredd, height: hojd, overflow: "hidden" }}>
+      <Bild source={scener.hyllplan} style={StyleSheet.absoluteFill} accessible={false} />
+      <Bild source={bild(fri, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: (bredd - b) / 2, top: hojd * GOLV - h + m.fot * h, width: b, height: h }} accessible accessibilityLabel={alt} />
+    </View>
+  );
+}
+
+function Star({ sko, bredd, plan, rad, kol }: { sko: Hyllsko; bredd: number; plan: number; rad: number; kol: 0 | 1 }) {
+  const router = useRouter();
+  const ur = finnSko(sko.handle);
+  const foto = sko.foto ? { uri: fotoUri(sko.foto) } : ur && !ur.bilder.fri ? bild(ur.bilder.kort, 84) : null;
+  const m = ur ? former[ur.kategori as keyof typeof former] ?? former.lag : former.kartong;
+  const b = m.b * bredd;
+  const h = b * m.h;
+  const x = MITT[kol] * bredd - (kol * bredd) / 2;
+  const golv = plan * GOLV;
+  return (
+    <Tryck ner={0.985} accessible={false} onPress={() => router.push({ pathname: "/hyllan/[id]", params: { id: sko.id } })} style={{ position: "absolute", left: (kol * bredd) / 2, top: rad * plan, width: bredd / 2, height: plan * 1.02 }}>
+      {foto
+        ? <Bild source={foto} style={[stil.tavla, { left: x - bredd * 0.104, bottom: plan * 1.02 - golv, width: bredd * 0.208, height: bredd * 0.26 }]} accessible={false} />
+        : <Bild source={bild(ur?.bilder.fri ?? KARTONG, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: x - b / 2, top: golv - h + m.fot * h, width: b, height: h }} accessible={false} />}
+      <Text sort="knapp" numberOfLines={1} maxFontSizeMultiplier={1.15} style={[stil.namn, { top: golv + plan * 0.055, left: x - bredd * 0.22, width: bredd * 0.44 }]}>{sko.namn}</Text>
+    </Tryck>
+  );
+}
+
+const stil = StyleSheet.create({
+  /* Väggen är ljus även när telefonen är i mörkt läge, så namnet är alltid mörkt. */
+  namn: { position: "absolute", textAlign: "center", color: "#0B1330", fontSize: 15, lineHeight: 19 },
+  /* Ett eget foto står lutat mot väggen som en tavla. */
+  tavla: { position: "absolute", borderWidth: 5, borderColor: "#FBFAF7", boxShadow: "4px 3px 9px rgba(20, 24, 46, 0.38)" },
+});

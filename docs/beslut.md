@@ -25,3 +25,6 @@
 | Telefoner får egna utsnitt av miljöerna | Lika skarpt men en tredjedel så tungt. |
 | Startsidans film visar exempelskon Omväg | Byts när den första riktiga skon är fotad. |
 | Visningen på GitHub Pages byggs ur samma kod, utan server | Sajten går att öppna med en länk. `apps/webb/visning` byter bara ut det som kräver Next eller en server. Samma bygge utan `KARDUA_PAGES=1` ryms på claude.ai. |
+| Skor utan foto står i en fotograferad kartong | En tom plats eller en tecknad ruta ser ofärdig ut. Kartongen kommer ur `paket.webp`, se `bildverkstad/kartong.py`. |
+| Appens hylla är samma fotograferade vägg som sajtens | Tre plan i en bild. Fler skor än sex upprepar de två nedersta planen, se `apps/app/src/lib/vagg.ts`. |
+| Skokorten säger inget om storlek förrän kunden har mätt | Ett omdöme om någon annans fot hjälper ingen. |

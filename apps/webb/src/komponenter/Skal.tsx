@@ -80,8 +80,8 @@ export function Skal() {
           <button type="button" className={klass(css.val, css.dator)} onClick={oppnaSok}>{t("meny.sok")}</button>
           <Link href="/skohyllan" className={klass(css.val, css.dator)} aria-current={hor(vag, "/skohyllan") ? "page" : undefined}>{t("meny.hyllan")}</Link>
           <Link href="/konto" className={klass(css.val, css.dator)} aria-current={hor(vag, "/konto") ? "page" : undefined}>{t("meny.konto")}</Link>
-          <button type="button" className={css.val} onClick={oppnaKorg} aria-label={t("meny.varukorgAntal", { antal })}>
-            {t("meny.varukorg")}{antal > 0 && <span className={css.antal}>{antal}</span>}
+          <button type="button" className={css.val} onClick={oppnaKorg}>
+            <span className={css.dator}>{t("meny.varukorg")}</span><span className={css.mobil}>{t("meny.korg")}</span>{antal > 0 && <span className={css.antal} aria-hidden="true">{antal}</span>}<span className="dold">{t("meny.korgAntal", { antal })}</span>
           </button>
         </div>
       </header>

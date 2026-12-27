@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { idag } from "@/lib/datum";
 import { kannKlart } from "@/lib/kann";
-import { andraHyllsko, useKund, type Hyllsko } from "@/lib/kund";
+import { andraHyllsko, useHylla, type Hyllsko } from "@/lib/kund";
 import { t } from "@/lib/texter";
 import { borjaOm, raknasSomVard, type Syssla, type Vardmaterial } from "@/lib/vard";
 import { Knapp } from "./Knapp";
@@ -16,7 +16,7 @@ interface Props { sko: Hyllsko | null; material: Vardmaterial; syssla: Syssla; b
 /** Alla tre stegen är gjorda. Skötseln noteras på skon, så att hyllan vet när det är dags nästa gång. */
 export function Vardklar({ sko, material, syssla, byt }: Props) {
   const router = useRouter();
-  const { hylla } = useKund();
+  const hylla = useHylla();
   /* Det som stod förut, om man tryckte på fel skor. */
   const [noterad, sattNoterad] = useState<{ id: string; namn: string; forut: string | null } | null>(null);
   const dag = idag();
