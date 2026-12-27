@@ -135,3 +135,15 @@ test("främmande sidor kan inte använda våra verktyg", async ({ request }) => 
   const svar = await request.post("/api/angra", { headers: { origin: "https://ont.example" }, data: { ordernummer: "1", epost: "a@b.se" } });
   expect(svar.status()).toBe(403);
 });
+
+test("lampan tänds först när röntgenbilden har laddats", async ({ page }) => {
+  let slapp = () => {};
+  const vanta = new Promise<void>((k) => { slapp = k; });
+  await page.route(/hero-rontgen/, async (r) => { await vanta; await r.continue(); });
+  await page.goto("/sv", { waitUntil: "domcontentloaded" });
+  const ring = page.locator('[class*="ring"]').first();
+  await page.waitForTimeout(800);
+  await expect(ring).toHaveCSS("opacity", "0");
+  slapp();
+  await expect(ring).toHaveCSS("opacity", "1");
+});

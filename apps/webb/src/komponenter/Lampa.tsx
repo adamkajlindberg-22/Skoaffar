@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { klass } from "@/lib/form";
 import css from "./Lampa.module.css";
 
@@ -27,6 +27,7 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
   const ref = useRef<HTMLDivElement>(null);
   const rord = useRef(false);
   const ruta = useRef(0);
+  const [tand, satt] = useState(false);
   const { x: vx, y: vy } = vila;
   const [x0, x1] = granser.x;
 
@@ -37,8 +38,17 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
     el.style.setProperty("--y", `${y}%`);
   };
 
+  /* Lampan tänds när röntgenbilden finns. Annars vore det en tom ring på långsamma nät. */
   useEffect(() => {
-    if (!visa || hel || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bild = ref.current?.querySelector<HTMLImageElement>("[data-slut] img");
+    const klar = () => satt(true);
+    if (!bild || (bild.complete && bild.naturalWidth > 0)) { klar(); return; }
+    bild.addEventListener("load", klar);
+    return () => bild.removeEventListener("load", klar);
+  }, []);
+
+  useEffect(() => {
+    if (!tand || !visa || hel || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = ref.current;
     if (!el) return;
     let id = 0;
@@ -61,7 +71,7 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
     }, { threshold: 0.5 });
     const vanta = setTimeout(() => o.observe(el), 700);
     return () => { clearTimeout(vanta); o.disconnect(); cancelAnimationFrame(id); };
-  }, [visa, hel, vx, vy, x0, x1]);
+  }, [tand, visa, hel, vx, vy, x0, x1]);
 
   const flytta = (e: PointerEvent<HTMLDivElement>) => {
     if (hel || (e.target as Element).closest("a, button")) return;
@@ -83,6 +93,7 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
       ref={ref}
       className={klass(css.lampa, className)}
       data-hel={hel || undefined}
+      data-slackt={!tand || undefined}
       style={{ "--x": `${vx}%`, "--y": `${vy}%`, "--d": `${storlek * 100}%`, "--r": `${storlek * 50}cqw` } as CSSProperties}
       onPointerDown={flytta}
       onPointerMove={flytta}
