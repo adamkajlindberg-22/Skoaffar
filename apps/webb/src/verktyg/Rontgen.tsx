@@ -1,6 +1,6 @@
 "use client";
 
-import { bedomBredd, langstaFoten } from "@kardua/passform";
+import { bedomBredd, bredasteFoten, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -37,7 +37,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const fot = langstaFoten(par);
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   const luft = dom.luft < 0 ? p("ingenLuft", { mm: -dom.luft }) : p(dom.sida === "hoger" ? "luftHoger" : dom.sida === "vanster" ? "luftVanster" : "luftLika", { mm: dom.luft });
-  const bredd = storlek.matt ? bedomBredd(fot.fot, storlek.matt, sko.typ) : null;
+  const bredd = storlek.matt ? bedomBredd(bredasteFoten(par), storlek.matt, sko.typ) : null;
   const byt = (h: string) => {
     sattHandle(h);
     valj(null);

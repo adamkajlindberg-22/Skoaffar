@@ -13,6 +13,7 @@ import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
 import { Val } from "@/komponenter/Val";
 import { bild } from "@/lib/bilder";
+import { tolkaGanger, tolkaPris } from "@/lib/form";
 import { sparaFoto, taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
 import { laggPaHyllan, useFotpass } from "@/lib/kund";
 import { kannKlart } from "@/lib/kann";
@@ -45,11 +46,14 @@ function UrButiken() {
   const { width, fontScale } = useWindowDimensions();
   const [vald, valj] = useState<Sko | null>(null);
   const [eu, sattEu] = useState<number | null>(null);
+  const [forut, sattForut] = useState("");
+  const ganger = tolkaGanger(forut);
   const enspalt = fontScale > 1.4;
   const b = enspalt ? width - 2 * SIDA : (width - 2 * SIDA - 12) / 2;
   if (vald) {
     const spara = () => {
-      laggPaHyllan({ namn: vald.namn, handle: vald.handle, eu, pris: vald.pris.belopp, material: vald.material.ovandel ?? "annat", vader: [...vald.vader] });
+      if (!ganger.ok) return;
+      laggPaHyllan({ forut: ganger.antal, namn: vald.namn, handle: vald.handle, eu, pris: vald.pris.belopp, material: vald.material.ovandel ?? "annat", vader: [...vald.vader] });
       kannKlart();
       router.back();
     };
@@ -61,8 +65,9 @@ function UrButiken() {
           <Text>{t("app.hyllan.storlek")}</Text>
           <Storlekar sko={{ ...vald, storlekar: vald.storlekar.map((s) => ({ ...s, iLager: true })) }} eu={eu} valj={sattEu} sitter={pass ? (basta(vald, pass.par)?.storlek.eu ?? null) : null} />
         </View>
+        <Ganger value={forut} satt={sattForut} fel={!ganger.ok} />
         <Knapp av={eu === null} onPress={spara}>{t("hyllan.staller")}</Knapp>
-        <Knapp sort="text" onPress={() => { valj(null); sattEu(null); }}>{t("gemensamt.visaAlla")}</Knapp>
+        <Knapp sort="text" onPress={() => { valj(null); sattEu(null); sattForut(""); }}>{t("gemensamt.visaAlla")}</Knapp>
       </>
     );
   }
@@ -79,6 +84,11 @@ function UrButiken() {
   );
 }
 
+/** Skor man redan äger är sällan nya. Med ett ungefär stämmer priset per gång från början. */
+function Ganger({ value, satt, fel }: { value: string; satt: (v: string) => void; fel: boolean }) {
+  return <Falt etikett={t("hyllan.ganger")} hjalp={t("app.hyllan.gangerHjalp")} keyboardType="number-pad" inputMode="numeric" value={value} onChangeText={satt} maxLength={4} fel={fel ? t("app.hyllan.gangerFel") : null} />;
+}
+
 function Egen() {
   const router = useRouter();
   const ljus = useLjus();
@@ -88,10 +98,11 @@ function Egen() {
   const [mat, sattMat] = useState<(typeof material)[number]>("lader");
   const [klarar, sattKlarar] = useState<(typeof vader)[number][]>([]);
   const [pris, sattPris] = useState("");
+  const [forut, sattForut] = useState("");
   const [provat, sattProvat] = useState(false);
   const [fotofel, sattFotofel] = useState<string | null>(null);
-  const kronor = pris.replace(/[\s\u00a0]|kr/g, "");
-  const prisOk = kronor === "" || (/^\d{1,6}$/.test(kronor) && Number(kronor) > 0);
+  const kronor = tolkaPris(pris);
+  const ganger = tolkaGanger(forut);
 
   const ta = async (hur: () => Promise<Valtfoto | null | "nekad">) => {
     try {
@@ -104,10 +115,10 @@ function Egen() {
   };
   const spara = async () => {
     sattProvat(true);
-    if (!namn.trim() || !klarar.length || !prisOk) return;
+    if (!namn.trim() || !klarar.length || !kronor.ok || !ganger.ok) return;
     /* Går fotot inte att spara kommer skon ändå med. Namnet räcker för att räkna. */
     const fil = foto ? await sparaFoto(foto).catch(() => null) : null;
-    laggPaHyllan({ namn: namn.trim(), foto: fil, material: mat, vader: klarar, pris: kronor ? Number(kronor) : null });
+    laggPaHyllan({ namn: namn.trim(), foto: fil, material: mat, vader: klarar, pris: kronor.kronor, forut: ganger.antal });
     kannKlart();
     router.back();
   };
@@ -133,7 +144,8 @@ function Egen() {
         <Val flera etikett={t("app.hyllan.klarar")} val={vader.map((v) => [v, t(`vader.${v}`)] as const)} valda={klarar} valj={(v) => sattKlarar((k) => (k.includes(v) ? k.filter((x) => x !== v) : [...k, v]))} />
         {provat && !klarar.length ? <Text sort="liten" farg="fel" accessibilityRole="alert">{t("app.hyllan.klararFel")}</Text> : <Text sort="liten" farg="tyst">{t("app.hyllan.klararHjalp")}</Text>}
       </View>
-      <Falt etikett={t("hyllan.pris")} hjalp={t("hyllan.prisHjalp")} enhet="kr" keyboardType="number-pad" inputMode="numeric" value={pris} onChangeText={sattPris} maxLength={9} fel={provat && !prisOk ? t("app.hyllan.prisFel") : null} />
+      <Falt etikett={t("hyllan.pris")} hjalp={t("hyllan.prisHjalp")} enhet="kr" keyboardType="number-pad" inputMode="numeric" value={pris} onChangeText={sattPris} maxLength={9} fel={provat && !kronor.ok ? t("app.hyllan.prisFel") : null} />
+      <Ganger value={forut} satt={sattForut} fel={provat && !ganger.ok} />
       <Knapp onPress={() => void spara()}>{t("hyllan.staller")}</Knapp>
     </>
   );

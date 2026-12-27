@@ -1,7 +1,7 @@
-import { bedomBredd, langstaFoten, type Fotpar } from "@kardua/passform";
+import type { Fotpar } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 import { View } from "react-native";
-import { basta, doma } from "@/lib/passa";
+import { basta, doma, domaBredd } from "@/lib/passa";
 import { skrivTal, t } from "@/lib/texter";
 import { Text } from "./Text";
 
@@ -14,7 +14,7 @@ export function luftrad(luft: number, sida: "vanster" | "hoger" | "lika"): strin
 export function Domtext({ sko, storlek, par, exempel }: { sko: Sko; storlek: Storlek; par: Fotpar; exempel: boolean }) {
   if (!storlek.matt) return <Text sort="stark" accessibilityLiveRegion="polite">{t("produkt.saknasMatt")}</Text>;
   const dom = doma(sko, storlek, par);
-  const bredd = bedomBredd(langstaFoten(par).fot, storlek.matt, sko.typ);
+  const bredd = domaBredd(sko, storlek.matt, par);
   const forslag = basta(sko, par);
   const kalla = { uppmatt: "passning.uppmatt", tabell: "passning.tabell", leverantor: "passning.leverantor", raknad: "passning.raknad" } as const;
   return (

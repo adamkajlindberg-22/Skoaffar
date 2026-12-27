@@ -20,6 +20,12 @@ export const scener = {
   hyllan: require("../../assets/bilder/hyllan.webp"),
   studio: require("../../assets/bilder/studio.webp"),
   fotpass: require("../../assets/bilder/fotpass.webp"),
+  gata: require("../../assets/bilder/svep-gata.webp"),
+  motas: require("../../assets/bilder/svep-tva.webp"),
+  kullersten: require("../../assets/bilder/plats-kullersten.webp"),
+  sno: require("../../assets/bilder/plats-sno.webp"),
+  tra: require("../../assets/bilder/plats-tra.webp"),
+  trappa: require("../../assets/bilder/plats-trappa.webp"),
 } as const satisfies Record<string, number>;
 
 /** Bilden för en väg ur skodatan: inbyggd om den finns i appen, annars från sajten eller Shopify. */

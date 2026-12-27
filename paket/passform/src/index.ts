@@ -132,6 +132,9 @@ export function bastaStorlek(par: Fotpar, storlekar: readonly Skostorlek[], typ:
   return { storlek, passning: basta.passning, luft: luftFramforTan(fot, storlek), sida, alternativ, osaker: alternativ !== null };
 }
 
+/** Foten som bredden ska dömas på. Skon måste rymma den bredaste, som inte alltid är den längsta. */
+export const bredasteFoten = ({ vanster, hoger }: Fotpar): Fot => ((hoger.bredd ?? 0) > (vanster.bredd ?? 0) ? hoger : vanster);
+
 /** Bredden döms bara när både foten och skon är uppmätta. Annars säger vi inget. */
 export function bedomBredd(fot: Fot, sko: Skostorlek, typ: Skotyp): Breddpassning | null {
   if (fot.bredd == null || sko.inreBredd == null || sko.kalla === "raknad" || sko.kalla === "tabell") return null;

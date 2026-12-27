@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
-import { basta, harMatt } from "@/lib/passa";
+import { basta, domaBredd, harMatt } from "@/lib/passa";
 import { skrivTal, sprak, t } from "@/lib/texter";
 import { DeladBild } from "./DeladBild";
 import { SIDA } from "./Skarm";
@@ -12,12 +12,15 @@ import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
 /** Vilken storlek som sitter, i text. Utan fotpass finns inget att säga, mer än när måtten saknas. */
-export function useSittrad(sko: Sko): { text: string; sitter: boolean } | null {
+export function useSittrad(sko: Sko): { text: string; sitter: boolean; smal?: string } | null {
   const pass = useFotpass();
   if (!harMatt(sko)) return { text: t("passning.saknas"), sitter: false };
   if (!pass) return null;
   const b = basta(sko, pass.par);
-  return b?.passning === "sitter" ? { text: t("passning.sitter", { storlek: skrivTal(b.storlek.eu) }), sitter: true } : { text: t("passning.ingenSitter"), sitter: false };
+  if (b?.passning !== "sitter") return { text: t("passning.ingenSitter"), sitter: false };
+  /* Längden avgör storleken. En för smal sko ska ändå synas redan i listan, och inte först när den är köpt. */
+  const smal = domaBredd(sko, b.storlek, pass.par) === "smal" ? t("passning.bredd_smal") : undefined;
+  return { text: t("passning.sitter", { storlek: skrivTal(b.storlek.eu) }), sitter: true, smal };
 }
 
 /** Kortet visar bild, namn, pris och vilken storlek som sitter. Inget annat. */
@@ -29,7 +32,7 @@ export function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number
     <Tryck
       ner={0.985}
       accessibilityRole="link"
-      accessibilityLabel={[sko.namn, pris, sko.forePris && visaPris(sko.forePris), rad?.text, sko.alt[sprak]].filter(Boolean).join(". ")}
+      accessibilityLabel={[sko.namn, pris, sko.forePris && visaPris(sko.forePris), rad?.text, rad?.smal, sko.alt[sprak]].filter(Boolean).join(". ")}
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={{ width: bredd }}
     >
@@ -43,6 +46,7 @@ export function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number
           </View>
         </View>
         {rad && <Text sort={rad.sitter ? "knapp" : "liten"} farg={rad.sitter ? "lank" : "tyst"}>{rad.text}</Text>}
+        {rad?.smal && <Text sort="liten">{rad.smal}</Text>}
       </View>
     </Tryck>
   );

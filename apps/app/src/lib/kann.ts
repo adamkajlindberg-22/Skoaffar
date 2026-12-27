@@ -9,5 +9,7 @@ const tyst = (gor: () => Promise<void>) => {
 export const kannLampa = () => tyst(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 /** Storleken hoppar till nästa. */
 export const kannVal = () => tyst(() => Haptics.selectionAsync());
+/** Kortet i Svep släpps iväg, eller hoppar tillbaka. */
+export const kannSvep = () => tyst(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 /** Något är klart: fotpasset sparat, paret noterat. */
 export const kannKlart = () => tyst(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));

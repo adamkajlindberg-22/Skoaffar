@@ -21,8 +21,8 @@ import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { skons } from "@/lib/foten";
 import { laggIKorgen, useKorg } from "@/lib/korg";
-import { useFotpass } from "@/lib/kund";
-import { kannKlart } from "@/lib/kann";
+import { gilla, useFotpass, useGillade } from "@/lib/kund";
+import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, mattFor } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
@@ -87,6 +87,7 @@ function Skon({ sko }: { sko: Sko }) {
           <Lampa bredd={width} hojd={width} hel={hel} vila={{ x: 65, y: 50 }} granser={{ x: [14, 86], y: [24, 60] }} fot={skons} dag={dagbild} rontgen={rontgen} altRontgen={t("produkt.altRontgen", { namn: sko.namn })} />
         ) : dagbild}
         <Tillbaka topp={kant.top} />
+        <Gilla sko={sko} topp={kant.top} />
       </View>
       {rontgen && (
         <View style={stil.under}>
@@ -128,6 +129,7 @@ function Skon({ sko }: { sko: Sko }) {
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         <Text>{sko.beskrivning[sprak]}</Text>
+        {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
         <Fakta sko={sko} />
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}
@@ -143,8 +145,25 @@ function Tillbaka({ topp }: { topp: number }) {
   const router = useRouter();
   const ljus = useLjus();
   return (
-    <Tryck onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={[stil.tillbaka, { top: topp + 8, backgroundColor: ljus.botten }]}>
+    <Tryck onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={[stil.platta, { left: SIDA, top: topp + 8, backgroundColor: ljus.botten }]}>
       <Text sort="knapp">{t("gemensamt.tillbaka")}</Text>
+    </Tryck>
+  );
+}
+
+/** Samma lista som i Svep. De gillade finns i fliken Skor. */
+function Gilla({ sko, topp }: { sko: Sko; topp: number }) {
+  const ljus = useLjus();
+  const ja = useGillade().includes(sko.handle);
+  return (
+    <Tryck
+      accessibilityLabel={t("app.sko.gilla", { namn: sko.namn })}
+      accessibilityState={{ selected: ja }}
+      aria-pressed={ja}
+      onPress={() => { kannVal(); gilla(sko.handle, !ja); }}
+      style={[stil.platta, { right: SIDA, top: topp + 8, backgroundColor: ja ? ljus.text : ljus.botten }]}
+    >
+      <Text sort="knapp" style={ja && { color: ljus.botten }}>{t(ja ? "produkt.gillad" : "produkt.gilla")}</Text>
     </Tryck>
   );
 }
@@ -175,5 +194,5 @@ const stil = StyleSheet.create({
   namn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 16 },
   pris: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   dom: { paddingHorizontal: SIDA, gap: 16 },
-  tillbaka: { position: "absolute", left: SIDA, minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: 6 },
+  platta: { position: "absolute", minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: 6 },
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { bedomBredd, langstaFoten } from "@kardua/passform";
+import { bedomBredd, bredasteFoten, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +38,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
   const dom = doma(sko, visad, par);
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   const luft = dom.luft < 0 ? t("passning.ingenLuft", { mm: -dom.luft }) : t(dom.sida === "hoger" ? "passning.luftHoger" : dom.sida === "vanster" ? "passning.luftVanster" : "passning.luftLika", { mm: dom.luft });
-  const breddom = visad.matt ? bedomBredd(langstaFoten(par).fot, visad.matt, sko.typ) : null;
+  const breddom = visad.matt ? bedomBredd(bredasteFoten(par), visad.matt, sko.typ) : null;
 
   useEffect(() => {
     const el = kopknapp.current;

@@ -27,4 +27,19 @@ export function leveransdag(dagar: number, nu = new Date()): Date {
 
 export const visaDag = (d: Date) => d.toLocaleDateString(bcp, { weekday: "long", day: "numeric", month: "long" });
 export const visaVeckodag = (d: Date) => d.toLocaleDateString(bcp, { weekday: "long" });
+/** "mån", till de små dagarna på hyllan. */
+export const visaDagnamn = (d: Date) => d.toLocaleDateString(bcp, { weekday: "short" }).replace(".", "");
 export const visaKortDag = (d: Date) => d.toLocaleDateString(bcp, { day: "numeric", month: "long" });
+
+const siffror = (text: string) => text.replace(/[\s\u00a0]|kr|sek/gi, "");
+/** Ett pris i hela kronor. Tomt är ett svar, noll är det inte. */
+export function tolkaPris(text: string): { ok: true; kronor: number | null } | { ok: false } {
+  const s = siffror(text);
+  if (!s) return { ok: true, kronor: null };
+  return /^\d{1,6}$/.test(s) && Number(s) > 0 ? { ok: true, kronor: Number(s) } : { ok: false };
+}
+/** Ungefär hur många gånger en sko har burits. Tomt är noll. */
+export function tolkaGanger(text: string): { ok: true; antal: number } | { ok: false } {
+  const s = siffror(text);
+  return /^\d{0,4}$/.test(s) ? { ok: true, antal: Number(s) } : { ok: false };
+}

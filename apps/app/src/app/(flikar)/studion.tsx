@@ -1,33 +1,48 @@
 import type { Sko } from "@kardua/shopify";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Knapp } from "@/komponenter/Knapp";
 import { Kryss } from "@/komponenter/Kryss";
 import { useLjus } from "@/komponenter/Ljus";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
+import { Skovaljare } from "@/komponenter/Skovaljare";
 import { Tradning } from "@/komponenter/Snore";
+import { friSko, Stall } from "@/komponenter/Stall";
 import { Text } from "@/komponenter/Text";
-import { Tryck } from "@/komponenter/Tryck";
-import { bild, scener } from "@/lib/bilder";
+import { Val } from "@/komponenter/Val";
+import { scener } from "@/lib/bilder";
 import { taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
-import { kannKlart, kannVal } from "@/lib/kann";
+import { kannKlart } from "@/lib/kann";
 import { adress } from "@/lib/server";
 import { useSkor } from "@/lib/skor";
 import { hamtaStatus, provaIStudion, type Studiofel } from "@/lib/studion";
 import { t } from "@/lib/texter";
 
+/** Två sätt: ställa dit skon själv, som alltid går, och få den på fötterna med AI, som kräver en server som är igång. */
 export default function Studion() {
+  const router = useRouter();
+  const skor = useSkor();
+  const { sko: vald } = useLocalSearchParams<{ sko?: string }>();
   /* Tills servern svarat antas Studion vara öppen. Är nätet borta säger felet det när man provar. */
   const [status, sattStatus] = useState({ oppen: true, kvar: null as number | null });
+  const [lage, sattLage] = useState<"stall" | "prova">("stall");
   useEffect(() => {
     if (adress) hamtaStatus().then(sattStatus, () => {});
   }, []);
-  return adress && status.oppen ? <Oppen kvar={status.kvar} sattKvar={(kvar) => sattStatus({ oppen: true, kvar })} /> : <Stangd />;
+  const valj = (handle: string) => router.setParams({ sko: handle });
+  const oppen = !!adress && status.oppen;
+  const fria = skor.filter(friSko);
+  const val = oppen && fria.length > 0 && (
+    <Val etikett={t("studion.lage")} val={[["stall", t("studion.lagen.stall")], ["prova", t("studion.lagen.prova")]]} valda={[lage]} valj={sattLage} />
+  );
+  if (fria.length && !(oppen && lage === "prova")) return <Stall skor={fria} vald={vald} valj={valj}>{val}</Stall>;
+  if (oppen) return <Oppen kvar={status.kvar} sattKvar={(kvar) => sattStatus({ oppen: true, kvar })} vald={vald} valj={valj}>{val}</Oppen>;
+  return <Stangd />;
 }
 
-/** Utan server finns ingen studio. Då säger sidan det rakt ut. */
+/** Varken server eller friställda skor. Då säger sidan det rakt ut. */
 function Stangd() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -44,17 +59,18 @@ function Stangd() {
   );
 }
 
-function Oppen({ kvar, sattKvar }: { kvar: number | null; sattKvar: (kvar: number) => void }) {
+interface Props { kvar: number | null; sattKvar: (kvar: number) => void; vald: string | undefined; valj: (handle: string) => void; children: ReactNode }
+
+function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
   const skor = useSkor();
   const ljus = useLjus();
   const { width } = useWindowDimensions();
   const [foto, sattFoto] = useState<Valtfoto | null>(null);
-  const [handle, valj] = useState<string | null>(null);
   const [samtycke, sattSamtycke] = useState(false);
   const [jobbar, sattJobbar] = useState(false);
   const [svar, sattSvar] = useState<{ bild: string; sko: Sko } | null>(null);
   const [fel, sattFel] = useState<Studiofel | "kamera" | "samtycke" | null>(null);
-  const sko = skor.find((s) => s.handle === handle) ?? skor[0]!;
+  const sko = skor.find((s) => s.handle === vald) ?? skor[0]!;
 
   const ta = async (hur: () => Promise<Valtfoto | null | "nekad">) => {
     const nytt = await hur().catch(() => "trasig" as const);
@@ -76,6 +92,7 @@ function Oppen({ kvar, sattKvar }: { kvar: number | null; sattKvar: (kvar: numbe
     <Skarm>
       <View style={stil.del}>
         <Text sort="rubrik">{t("app.studion.rubrik")}</Text>
+        {children}
         {!foto && <Text>{t("app.studion.ingress")}</Text>}
       </View>
       <Image
@@ -88,19 +105,7 @@ function Oppen({ kvar, sattKvar }: { kvar: number | null; sattKvar: (kvar: numbe
       {/* Ligger direkt under bilden, så att ingen missar vad den är och inte är. */}
       {svar && <View style={[stil.ai, { backgroundColor: ljus.yta }]}><Text sort="stark">{t("app.studion.ai", { sko: svar.sko.namn })}</Text></View>}
 
-      {foto && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={stil.val} accessibilityRole="radiogroup" accessibilityLabel={t("app.studion.vilkenSko")}>
-          {skor.map((s) => {
-            const vald = s.handle === sko.handle;
-            return (
-              <Tryck key={s.handle} disabled={jobbar} accessibilityRole="radio" accessibilityState={{ checked: vald, disabled: jobbar }} aria-checked={vald} accessibilityLabel={s.namn} onPress={() => { if (!vald) kannVal(); valj(s.handle); }} style={[stil.sko, { borderColor: vald ? ljus.lank : "transparent" }]}>
-                <Image source={bild(s.bilder.kort)} style={stil.tumme} contentFit="cover" accessible={false} />
-                <Text sort={vald ? "knapp" : "liten"} numberOfLines={1}>{s.namn}</Text>
-              </Tryck>
-            );
-          })}
-        </ScrollView>
-      )}
+      {foto && <Skovaljare skor={skor} vald={sko.handle} valj={valj} av={jobbar} />}
 
       <View style={[stil.del, { paddingTop: foto ? 8 : 24 }]}>
         {fel && <Text farg="fel" accessibilityRole="alert">{fel === "kamera" ? t("app.studion.nekad") : fel === "prova" ? t("app.studion.provatKlart") : t(`studion.fel.${fel}`)}</Text>}
@@ -126,9 +131,6 @@ function Oppen({ kvar, sattKvar }: { kvar: number | null; sattKvar: (kvar: numbe
 const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 16 },
   ai: { paddingHorizontal: SIDA, paddingVertical: 14 },
-  val: { paddingHorizontal: SIDA - 3, paddingVertical: 14, gap: 6 },
-  sko: { borderWidth: 3, padding: 3, gap: 4, width: 92 },
-  tumme: { width: 80, height: 80 },
   knappar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   vaxer: { flexGrow: 1 },
 });

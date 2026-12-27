@@ -70,7 +70,8 @@ export default function Rot() {
   useEffect(() => {
     if (!klar) return;
     SplashScreen.hideAsync().catch(() => {});
-    return lyssnaPaTryck((vag) => router.push(vag));
+    /* navigate, så att guiden inte läggs en gång till ovanpå sig själv när klockan ringer. */
+    return lyssnaPaTryck((vag) => router.navigate(vag));
   }, [klar, router]);
 
   if (!klar) return null;
@@ -83,6 +84,7 @@ export default function Rot() {
             {/* Lampan dras åt sidan över hela bilden. Därför går man bara tillbaka från skärmens kant här. */}
             <Stack.Screen name="sko/[handle]" options={{ fullScreenGestureEnabled: false }} />
             <Stack.Screen name="fotpass" />
+            <Stack.Screen name="svep" options={{ fullScreenGestureEnabled: false }} />
             <Stack.Screen name="korg" options={{ presentation: "modal" }} />
           </Stack>
         </ThemeProvider>

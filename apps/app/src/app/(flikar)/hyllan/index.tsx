@@ -1,4 +1,4 @@
-import { behover, kostnadPerGang } from "@kardua/passform";
+import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -45,7 +45,7 @@ function Hyllplan({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
       <View style={{ flexDirection: "row" }}>
         {skor.map((s) => {
           const vard = behover(s, dag);
-          const ganger = s.paVag ? t("hyllan.paVag") : t("app.hyllan.ganger", { antal: s.burna.length });
+          const ganger = s.paVag ? t("hyllan.paVag") : t("app.hyllan.ganger", { antal: antalGanger(s) });
           const rad = vard ? t(`hyllan.vard.${vard}`) : null;
           return (
             <Tryck key={s.id} ner={0.985} accessibilityRole="link" accessibilityLabel={[s.namn, ganger, rad].filter(Boolean).join(". ")} onPress={() => router.push({ pathname: "/hyllan/[id]", params: { id: s.id } })} style={{ width: bredd }}>
@@ -73,6 +73,7 @@ function Sammanfattning({ hylla }: { hylla: Hyllsko[] }) {
     <View style={[stil.panel, { backgroundColor: ljus.botten }]}>
       {basta && <Text>{t("app.hyllan.summa", { namn: basta.s.namn, pris: visaPris({ belopp: basta.k, valuta: "SEK" }) })} {basta.v ? t(vardnyckel[basta.v]) : ""}</Text>}
       <Knapp onPress={() => router.push("/hyllan/dagens")}>{t("hyllan.dagens")}</Knapp>
+      <Knapp sort="text" onPress={() => router.push("/hyllan/vard")}>{t("skovard.titel")}</Knapp>
       <Text sort="liten" farg="tyst">{t("app.hyllan.sparas")}</Text>
     </View>
   );
@@ -82,16 +83,15 @@ function Tom() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   return (
-
-      <Skarm>
-        <View style={stil.tom}><Text sort="rubrik">{t("app.hyllan.tom")}</Text></View>
-        <Image source={scener.hyllan} style={{ width, height: width * 0.86, marginVertical: 20 }} contentFit="cover" accessible={false} />
-        <View style={stil.tom}>
-          <Text>{t("app.hyllan.tomText")}</Text>
-          <Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("hyllan.laggTill")}</Knapp>
-        </View>
-      </Skarm>
-
+    <Skarm>
+      <View style={stil.tom}><Text sort="rubrik">{t("app.hyllan.tom")}</Text></View>
+      <Image source={scener.hyllan} style={{ width, height: width * 0.86, marginVertical: 20 }} contentFit="cover" accessible={false} />
+      <View style={stil.tom}>
+        <Text>{t("app.hyllan.tomText")}</Text>
+        <Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("hyllan.laggTill")}</Knapp>
+        <Knapp sort="text" onPress={() => router.push("/hyllan/vard")}>{t("skovard.titel")}</Knapp>
+      </View>
+    </Skarm>
   );
 }
 

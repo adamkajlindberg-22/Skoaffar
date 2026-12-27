@@ -22,11 +22,16 @@ export interface Hyllsko {
   vader: string[];
   /** Datum (ÅÅÅÅ-MM-DD) för varje dag skon burits. */
   burna: string[];
+  /** Gånger skon burits innan den ställdes på hyllan. Saknas på skor som lades till innan fältet fanns. */
+  forut?: number;
   /** Senaste gången skon sköttes om. */
   vardad: string | null;
   paVag: boolean;
   tillagd: string;
 }
+
+/** Ett svar i Svep, eller Gilla på skons sida. Samma form som på sajten. */
+export interface Svepsvar { handle: string; ja: boolean }
 
 export interface Kund {
   fotpass: Person | null;
@@ -35,9 +40,10 @@ export interface Kund {
   /** Vädret kunden valt själv. Gäller bara den dag det valdes. */
   egetVader: { dag: string; lage: Vaderlage } | null;
   avisering: boolean;
+  svep: Svepsvar[];
 }
 
-const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false };
+const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false, svep: [] };
 export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
 export const useKund = () => useForrad(kundforrad);
 export const useFotpass = (): Person | null => useKund().fotpass;
@@ -63,3 +69,10 @@ export const taBortHyllsko = (id: string) => kundforrad.skriv((k) => ({ ...k, hy
 /** Ett par om dagen: trycker man två gånger räknas det ändå som en. */
 export const taPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => (s.burna.includes(dag) ? {} : { burna: [...s.burna, dag].sort() }));
 export const angraTaPa = (id: string, dag = idag()) => andraHyllsko(id, (s) => ({ burna: s.burna.filter((d) => d !== dag) }));
+
+/** Senaste svaret gäller och hamnar sist. null tar bort svaret, så att kortet kommer tillbaka i högen. */
+export const svaraSvep = (handle: string, ja: boolean | null) =>
+  kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== handle), ...(ja === null ? [] : [{ handle, ja }])] }));
+export const gilla = (handle: string, ja: boolean) => svaraSvep(handle, ja || null);
+/** Senast gillad först. */
+export const useGillade = (): string[] => useKund().svep.filter((s) => s.ja).map((s) => s.handle).reverse();

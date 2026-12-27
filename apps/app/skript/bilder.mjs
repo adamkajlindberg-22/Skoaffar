@@ -9,7 +9,7 @@ const till = fileURLToPath(new URL("../assets/bilder/", import.meta.url));
 const kort = ["omvag", "kvarter", "backe", "torg", "sent", "trapp", "vals", "kaj"];
 const sneakers = ["omvag", "kvarter", "sent", "kaj"];
 
-/** [namn, bredd, kvalitet, utsnitt ur originalet i andelar] */
+/** [namn, bredd, kvalitet, utsnitt ur originalet i andelar, originalets namn om det är ett annat] */
 const jobb = [
   ...kort.map((n) => [n, 1080, 80]),
   ...kort.map((n) => [`${n}-fri`, 700, 84]),
@@ -24,12 +24,17 @@ const jobb = [
   ["hyllan", 1440, 78, { x: 0.05, y: 0, b: 0.9, h: 1 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
   ["fotpass", 1440, 78, { x: 0.4, y: 0, b: 0.6, h: 1 }],
+  /* Gatan bredvid skorna, där korten ligger, och de två paren som möts. */
+  ["svep-gata", 1000, 72, { x: 0.24, y: 0, b: 0.28, h: 1 }, "svep"],
+  /* Fyra platser att ställa skon på i Studion, i en kvadrat runt det ställe där den får plats. */
+  ...Object.entries({ kullersten: 0.21875, sno: 0.17875, tra: 0.21875, trappa: 0.15875 }).map(([n, x]) => [`plats-${n}`, 1290, 74, { x, y: 0, b: 0.5625, h: 1 }]),
+  ["svep-tva", 1290, 78, { x: 0.45, y: 0.08, b: 0.44, h: 0.74 }, "svep"],
 ];
 
 await rm(till, { recursive: true, force: true });
 await mkdir(till, { recursive: true });
-for (const [namn, bredd, quality, ut] of jobb) {
-  let bild = sharp(`${fran}${namn}.webp`);
+for (const [namn, bredd, quality, ut, kalla = namn] of jobb) {
+  let bild = sharp(`${fran}${kalla}.webp`);
   if (ut) {
     const { width, height } = await bild.metadata();
     bild = bild.extract({ left: Math.round(ut.x * width), top: Math.round(ut.y * height), width: Math.round(ut.b * width), height: Math.round(ut.h * height) });

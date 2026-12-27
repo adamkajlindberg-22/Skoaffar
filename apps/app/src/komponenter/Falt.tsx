@@ -45,6 +45,6 @@ export function Falt({ etikett, doldEtikett = false, hjalp, fel, enhet, style, r
 const stil = StyleSheet.create({
   falt: { gap: 6 },
   ram: { minHeight: 52, borderRadius: 6, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
-  text: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 10, fontFamily: appsnitt.brod, fontSize: 17, outlineWidth: 0 },
+  text: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 10, fontFamily: appsnitt.brod, fontSize: 17, outlineWidth: 0, outlineStyle: "none" as "solid" },
   flera: { minHeight: 104, textAlignVertical: "top" },
 });

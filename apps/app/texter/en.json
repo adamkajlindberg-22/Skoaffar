@@ -5,7 +5,13 @@
       "korg": "{antal, plural, one {# item in the cart} other {# items in the cart}}",
       "sitterHjalp": "Shows only shoes that fit your feet",
       "visarAlla": "You are seeing every shoe, including the ones that do not fit.",
-      "doldaUtanMatt": "{antal, plural, one {# shoe is hidden. Its inside measurement is missing.} other {# shoes are hidden. Their inside measurements are missing.}}"
+      "doldaUtanMatt": "{antal, plural, one {# shoe is hidden. Its inside measurement is missing.} other {# shoes are hidden. Their inside measurements are missing.}}",
+      "dolda": "{antal, plural, one {# shoe is hidden. It does not fit you.} other {# shoes are hidden. They do not fit you.}}",
+      "svep": "Swipe through the shoes",
+      "svepText": "Go through the shoes, alone or together. Then we tell you what your taste is.",
+      "lista": "Which shoes do you want to see?",
+      "gillade": "Liked{antal, plural, =0 {} other {, #}}",
+      "ingetSitter": "No shoe in the shop fits your feet. We would rather say so than sell you the wrong one."
     },
     "sko": {
       "exempel": "This shoe is an example and cannot be bought. Feel free to put it in the cart and see how it works.",
@@ -13,7 +19,8 @@
       "storleksrad": "Sizes for {namn}",
       "sitterPaDig": "fits you",
       "finnsInte": "That shoe is no longer in the shop.",
-      "lampa": "Press See through to see the foot inside the shoe."
+      "lampa": "Press See through to see the foot inside the shoe.",
+      "gilla": "Like {namn}"
     },
     "korg": {
       "exempelknapp": "Example shoes cannot be bought",
@@ -30,7 +37,12 @@
       "antal": "{antal} of {alla} shoes in the shop fit you.",
       "taBort": "Delete the foot passport",
       "taBortFraga": "Delete the foot passport? The measurements will disappear from the phone.",
-      "gorSa": "Draw a line in front of the longest toe and measure from the wall."
+      "gorSa": "Draw a line in front of the longest toe and measure from the wall.",
+      "matBredd": "Measure the width too",
+      "breddVarfor": "Optional. Then you also see if a shoe is too narrow.",
+      "breddVanster": "Width of the left foot in millimetres",
+      "breddHoger": "Width of the right foot in millimetres",
+      "gorBredd": "Measure across the foot where it is widest."
     },
     "rontgen": {
       "luft": "{mm} mm of room",
@@ -70,7 +82,11 @@
       "klararHjalp": "Today's shoes are chosen from this.",
       "klararFel": "Choose at least one kind of weather.",
       "prisFel": "Write the price in whole kronor.",
-      "storlek": "Which size do you have?"
+      "storlek": "Which size do you have?",
+      "gangerHjalp": "Optional. A rough number is fine.",
+      "forutHjalp": "{antal, plural, =0 {A rough number is fine.} one {A rough number is fine. The day you have noted here is added.} other {A rough number is fine. The # days you have noted here are added.}}",
+      "gangerFel": "Write the number in digits, 9999 at most.",
+      "saSkoter": "How to care for them"
     },
     "dagens": {
       "sjalv": "You chose the weather yourself. It applies today.",
@@ -88,7 +104,6 @@
       "rubrik": "Describe the shoe you are looking for.",
       "ingress": "Write what you will be doing, where, and for how much. You get three suggestions at most.",
       "knapp": "Show suggestions",
-      "ny": "Ask something new",
       "gjordFor": "made for {vad}",
       "klack": "{mm} mm heel",
       "sa": "The answer is worked out on the phone from what we know about the shoes. No AI is used.",
@@ -96,7 +111,11 @@
       "ingetTips": "Try fewer demands, for example only weather and colour.",
       "vard": "Pain, wounds and diabetes are questions for a doctor.",
       "vardText": "Talk to your clinic or a podiatrist before you buy shoes. We can show the measurements, but not say what is right for a foot that hurts.",
-      "din": "You wrote"
+      "din": "You wrote",
+      "inteFor": "Not made for {vad}.",
+      "kvar": "Your next question builds on the last one that found something.",
+      "samtal": "What you have asked",
+      "merExempel": "For example: they should handle rain"
     },
     "avisering": {
       "text": "See which shoes suit today."
@@ -108,6 +127,36 @@
     "sidan": {
       "finnsInte": "That page does not exist.",
       "hem": "To the shoes"
+    },
+    "svep": {
+      "kvar": "They stay under Liked in the Shoes tab."
+    },
+    "vard": {
+      "sagerTill": "You get a notification when the time is up.",
+      "haOppen": "Keep this page open and you will see when the time is up.",
+      "notera": "Note it on {namn}",
+      "kvar": "Well done. This is still left to do: {vad}.",
+      "rena": "Clean shoes. Once they are dry you can waterproof them.",
+      "nasta": "Show me how",
+      "noterad": "Noted on {namn} today.",
+      "angra": "Undo"
+    },
+    "stall": {
+      "rubrik": "Put the shoe in your photo.",
+      "stannar": "The photo stays on your phone. You see how the shoe looks, not how it fits or how big it is. X-ray shows you that.",
+      "yta": "{sko} in the picture",
+      "andra": "Change the shoe",
+      "mindre": "Smaller",
+      "storre": "Bigger",
+      "vridV": "Turn left",
+      "vridH": "Turn right",
+      "vand": "Flip",
+      "vanster": "Move left",
+      "hoger": "Move right",
+      "upp": "Move up",
+      "ner": "Move down",
+      "dela": "Save or share the picture",
+      "delaFel": "The picture could not be made. Take a screenshot instead."
     }
   }
 }

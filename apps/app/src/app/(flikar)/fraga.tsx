@@ -1,4 +1,4 @@
-import { sok, tolkaFraga } from "@kardua/shopify";
+import type { Sko } from "@kardua/shopify";
 import { useRef, useState } from "react";
 import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { Falt } from "@/komponenter/Falt";
@@ -8,9 +8,10 @@ import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skorad } from "@/komponenter/Skorad";
 import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
-import { arVardfraga, varfor } from "@/lib/skal";
+import { saknar, varfor } from "@/lib/skal";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
+import { snabbval, svara } from "@/lib/vidare";
 
 const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forslag3")];
 
@@ -19,50 +20,67 @@ export default function Fraga() {
   const ljus = useLjus();
   const rulle = useRef<ScrollViewInstance>(null);
   const [text, sattText] = useState("");
-  const [stalld, stall] = useState("");
-  const visa = (s: string) => {
+  const [samtal, sattSamtal] = useState<string[]>([]);
+  const fraga = (s: string) => {
     if (!s.trim()) return;
-    sattText(s);
-    stall(s.trim());
+    sattSamtal((f) => [...f, s.trim()]);
+    sattText("");
     rulle.current?.scrollTo({ y: 0, animated: false });
   };
 
-  if (!stalld) {
-    return (
-      <Skarm ref={rulle} style={stil.del}>
-        <Text sort="rubrik">{t("app.fraga.rubrik")}</Text>
-        <Text>{t("app.fraga.ingress")}</Text>
-        <Falt etikett={t("sokning.etikett")} doldEtikett multiline value={text} onChangeText={sattText} maxLength={300} submitBehavior="blurAndSubmit" returnKeyType="search" onSubmitEditing={() => visa(text)} />
-        <Knapp av={!text.trim()} onPress={() => visa(text)}>{t("app.fraga.knapp")}</Knapp>
-        <View style={{ gap: 4 }}>
-          <Text sort="liten" farg="tyst">{t("sokning.tipsa")}</Text>
-          {forslag.map((f) => (
-            <Tryck key={f} ner={0.985} onPress={() => visa(f)} style={[stil.forslag, { borderTopColor: ljus.kant }]}><Text>{f}</Text></Tryck>
-          ))}
-        </View>
-      </Skarm>
-    );
-  }
-
-  const vard = arVardfraga(stalld);
-  const svar = vard ? [] : sok(skor, tolkaFraga(stalld)).slice(0, 3);
+  if (samtal.length) return <Skarm ref={rulle} style={stil.del}><Svaret skor={skor} samtal={samtal} fraga={fraga} borjaOm={() => sattSamtal([])} /></Skarm>;
   return (
     <Skarm ref={rulle} style={stil.del}>
-      <View accessible accessibilityLabel={`${t("app.fraga.din")}: ${stalld}`} style={[stil.fraga, { backgroundColor: ljus.yta }]}><Text sort="stark">{stalld}</Text></View>
-      {vard ? (
-        <><Text sort="rubrik">{t("app.fraga.vard")}</Text><Text>{t("app.fraga.vardText")}</Text></>
-      ) : svar.length ? (
-        <View style={{ gap: 24 }} accessibilityLiveRegion="polite">
-          {svar.map(({ sko, skal }) => <Skorad key={sko.handle} sko={sko} varfor={varfor(sko, skal)} />)}
-        </View>
-      ) : (
-        <><Text sort="rubrik">{t("app.fraga.inget")}</Text><Text>{t("app.fraga.ingetTips")}</Text></>
-      )}
-      <View style={{ gap: 14 }}>
-        {!vard && <Text sort="liten" farg="tyst">{t("app.fraga.sa")} {svar[0]?.sko.exempel ? t("gemensamt.exempel") : ""}</Text>}
-        <Knapp onPress={() => stall("")}>{t("app.fraga.ny")}</Knapp>
+      <Text sort="rubrik">{t("app.fraga.rubrik")}</Text>
+      <Text>{t("app.fraga.ingress")}</Text>
+      <Falt etikett={t("sokning.etikett")} doldEtikett multiline value={text} onChangeText={sattText} maxLength={300} submitBehavior="blurAndSubmit" returnKeyType="search" onSubmitEditing={() => fraga(text)} />
+      <Knapp av={!text.trim()} onPress={() => fraga(text)}>{t("app.fraga.knapp")}</Knapp>
+      <View style={{ gap: 4 }}>
+        <Text sort="liten" farg="tyst">{t("sokning.tipsa")}</Text>
+        {forslag.map((f) => (
+          <Tryck key={f} ner={0.985} onPress={() => fraga(f)} style={[stil.forslag, { borderTopColor: ljus.kant }]}><Text>{f}</Text></Tryck>
+        ))}
       </View>
     </Skarm>
+  );
+}
+
+/** Svaret på den senaste frågan, med det som sagts tidigare i minnet. */
+function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[]; fraga: (s: string) => void; borjaOm: () => void }) {
+  const ljus = useLjus();
+  const [mer, sattMer] = useState("");
+  const svar = svara(skor, samtal);
+  const { vard, traffar, minns } = svar;
+  const val = snabbval(skor, svar);
+  const senast = samtal.at(-1)!;
+  const forut = samtal.slice(0, -1);
+  const skicka = () => { fraga(mer); sattMer(""); };
+  return (
+    <>
+      <View style={{ gap: 8 }}>
+        {forut.length > 0 && <Text sort="liten" farg="tyst" accessibilityLabel={`${t("app.fraga.samtal")}: ${forut.join(". ")}`}>{forut.join("\n")}</Text>}
+        <View accessible accessibilityLabel={`${t("app.fraga.din")}: ${senast}`} style={[stil.fraga, { backgroundColor: ljus.yta }]}><Text sort="stark">{senast}</Text></View>
+      </View>
+      {traffar.length ? (
+        <View style={{ gap: 24 }}>
+          <Text sort="mellan" accessibilityLiveRegion="polite">{t("fraga.utanAi", { antal: traffar.length })}</Text>
+          {traffar.map(({ sko, skal }) => <Skorad key={sko.handle} sko={sko} varfor={varfor(sko, skal)} saknar={saknar(sko, svar.fraga)} />)}
+        </View>
+      ) : (
+        <View style={{ gap: 12 }}>
+          <Text sort="rubrik" accessibilityLiveRegion="polite">{t(vard ? "app.fraga.vard" : "app.fraga.inget")}</Text>
+          <Text>{t(vard ? "app.fraga.vardText" : "app.fraga.ingetTips")}{!vard && minns.length > 0 ? ` ${t("app.fraga.kvar")}` : ""}</Text>
+        </View>
+      )}
+      <View style={{ gap: 12, paddingTop: 8 }}>
+        <Text sort="stark" accessibilityRole="header">{t("fraga.vidare")}</Text>
+        {val.length > 0 && <View style={stil.val}>{val.map((v) => <Knapp key={v} sort="ram" onPress={() => fraga(v)}>{v}</Knapp>)}</View>}
+        <Falt etikett={t("fraga.merEtikett")} doldEtikett placeholder={t("app.fraga.merExempel")} value={mer} onChangeText={sattMer} maxLength={300} returnKeyType="search" enterKeyHint="search" onSubmitEditing={skicka} />
+        <Knapp av={!mer.trim()} onPress={skicka}>{t("fraga.knapp")}</Knapp>
+        <Knapp sort="text" onPress={borjaOm}>{t("fraga.borjaOm")}</Knapp>
+      </View>
+      {!vard && <Text sort="liten" farg="tyst">{t("app.fraga.sa")} {traffar[0]?.sko.exempel ? t("gemensamt.exempel") : ""}</Text>}
+    </>
   );
 }
 
@@ -70,4 +88,5 @@ const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 20 },
   forslag: { minHeight: 52, justifyContent: "center", borderTopWidth: 1, paddingVertical: 12 },
   fraga: { padding: 16 },
+  val: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

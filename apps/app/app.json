@@ -20,7 +20,8 @@
         "CFBundleDevelopmentRegion": "sv",
         "CFBundleAllowMixedLocalizations": true,
         "CADisableMinimumFrameDurationOnPhone": true,
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "Används bara när du själv väljer att spara en bild från Studion."
       }
     },
     "android": {
@@ -81,7 +82,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Kardua läser bara bilden du väljer.",
-          "cameraPermission": "Kameran används när du fotar en sko till hyllan eller dig själv till Studion.",
+          "cameraPermission": "Kameran används när du tar ett foto till hyllan eller Studion.",
           "microphonePermission": false
         }
       ],

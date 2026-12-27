@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_MATT, MIN_MATT, bastaStorlek, bedom, bedomBredd, fotFranSko, granser, inreMatt, jamforSkor,
+  MAX_MATT, MIN_MATT, bastaStorlek, bedom, bedomBredd, bredasteFoten, fotFranSko, granser, inreMatt, jamforSkor,
   luftFramforTan, langstaFoten, raknadLangd, sifferbredd, tolkaBredd, tolkaMatt, utrymme,
   type Fot, type Fotpar, type Skostorlek,
 } from "../src/index";
@@ -108,6 +108,13 @@ describe("bastaStorlek", () => {
 
 describe("bredd", () => {
   it("döms inte utan uppmätt fotbredd", () => expect(bedomBredd(fot(267), sko(42, 280, "leverantor", 102), "sneaker")).toBeNull());
+  it("döms på den bredaste foten, även när den är kortare", () => {
+    const par = (v?: number, h?: number) => ({ vanster: fot(264, 2, v), hoger: fot(267, 2, h), metod: "linjal" as const });
+    expect(bredasteFoten(par(104, 98)).bredd).toBe(104);
+    expect(bredasteFoten(par(98, 104)).bredd).toBe(104);
+    expect(bredasteFoten(par(undefined, 98)).bredd).toBe(98);
+    expect(bredasteFoten(par(98, undefined)).bredd).toBe(98);
+  });
   it("döms inte utan skons bredd", () => expect(bedomBredd(fot(267, 2, 100), sko(42), "sneaker")).toBeNull());
   it("döms inte när skons mått bara är uträknade", () => expect(bedomBredd(fot(267, 2, 100), sko(42, 280, "raknad", 102), "sneaker")).toBeNull());
   it("smal sko mot bred fot blir smal", () => expect(bedomBredd(fot(267, 2, 108), sko(42, 280, "leverantor", 98), "sneaker")).toBe("smal"));

@@ -4,6 +4,8 @@ const { bokade, lov } = vi.hoisted(() => ({ bokade: new Map<string, { title: str
 const vanta = () => new Promise((f) => setTimeout(f, 0));
 vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => {},
+  setNotificationChannelAsync: async () => null,
+  AndroidImportance: { DEFAULT: 3 },
   IosAuthorizationStatus: { PROVISIONAL: 3 },
   SchedulableTriggerInputTypes: { DATE: "date" },
   getPermissionsAsync: async () => ({ granted: lov.granted, canAskAgain: false }),
@@ -11,7 +13,7 @@ vi.mock("expo-notifications", () => ({
   cancelScheduledNotificationAsync: async (id: string) => { await vanta(); bokade.delete(id); },
   scheduleNotificationAsync: async (n: { identifier: string; content: { title: string; body: string } }) => { await vanta(); bokade.set(n.identifier, n.content); },
 }));
-import { avbokaAviseringar, planeraAviseringar } from "@/lib/avisering";
+import { avbokaAviseringar, avbokaKlocka, bokaKlocka, planeraAviseringar } from "@/lib/avisering";
 
 const NU = new Date(2026, 11, 27, 5, 0);
 beforeEach(() => { bokade.clear(); lov.granted = true; });
@@ -37,5 +39,17 @@ it("är tyst även om man stänger av mitt i en bokning", async () => {
   await vanta();
   const av = avbokaAviseringar();
   await Promise.all([bokning, av]);
+  expect(bokade.size).toBe(0);
+});
+
+it("bokar äggklockan bara med lov, och morgonens aviseringar rör den inte", async () => {
+  lov.granted = false;
+  expect(await bokaKlocka(NU.getTime() + 600_000, { titel: "Klart", text: "Borsta" }, "id=a&gor=kram")).toBe(false);
+  expect(bokade.size).toBe(0);
+  lov.granted = true;
+  expect(await bokaKlocka(NU.getTime() + 600_000, { titel: "Klart", text: "Borsta" }, "id=a&gor=kram")).toBe(true);
+  await avbokaAviseringar();
+  expect([...bokade.keys()]).toEqual(["vard-klocka"]);
+  await avbokaKlocka();
   expect(bokade.size).toBe(0);
 });

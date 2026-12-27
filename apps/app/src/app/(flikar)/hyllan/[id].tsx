@@ -1,7 +1,8 @@
-import { behover, kostnadPerGang } from "@kardua/passform";
+import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
 import { exempelvard } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Dagar } from "@/komponenter/Dagar";
 import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -9,7 +10,7 @@ import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Uppgifter } from "@/komponenter/Uppgifter";
-import { idag } from "@/lib/datum";
+import { idag, somDatum } from "@/lib/datum";
 import { visaKortDag, visaPris } from "@/lib/form";
 import { taBortFoto } from "@/lib/foto";
 import { kannKlart } from "@/lib/kann";
@@ -18,7 +19,7 @@ import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
 const kr = (belopp: number) => visaPris({ belopp, valuta: "SEK" });
-const dagtext = (d: string) => visaKortDag(new Date(`${d}T12:00:00`));
+const dagtext = (d: string) => visaKortDag(somDatum(d));
 
 export default function Hyllskon() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,6 +34,7 @@ export default function Hyllskon() {
   const perGang = kostnadPerGang(sko);
   const iDag = sko.burna.includes(dag);
   const ur = finnSko(sko.handle);
+  const visaHur = () => router.push({ pathname: "/hyllan/vard", params: { id: sko.id } });
   const taBort = () => {
     const bort = () => { taBortFoto(sko.foto); router.back(); taBortHyllsko(sko.id); };
     if (process.env.EXPO_OS === "web") return bort();
@@ -55,21 +57,25 @@ export default function Hyllskon() {
         ) : (
           <>
             <View style={{ gap: 4 }}>
-              <Text sort="ingress">{t("hyllan.burna", { antal: sko.burna.length })}.{perGang !== null ? ` ${versal(t("hyllan.perGang", { pris: kr(perGang) }))}.` : ""}</Text>
+              <Text sort="ingress">{t("hyllan.burna", { antal: antalGanger(sko) })}.{perGang !== null ? ` ${versal(t("hyllan.perGang", { pris: kr(perGang) }))}.` : ""}</Text>
               <Text farg="tyst">{[sko.pris !== null && `${t("app.hyllan.kop", { pris: kr(sko.pris) })}.`, sko.burna.length > 0 && !iDag && `${t("app.hyllan.senast", { dag: dagtext(sko.burna.at(-1)!) })}.`].filter(Boolean).join(" ")}</Text>
             </View>
             {iDag ? (
               <View style={stil.klart}><Text sort="stark" accessibilityLiveRegion="polite">{t("hyllan.idagKlar")}</Text><Knapp sort="text" onPress={() => angraTaPa(sko.id)}>{t("hyllan.angraIdag")}</Knapp></View>
             ) : <Knapp onPress={() => { taPa(sko.id); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>}
+            <Dagar sko={sko} />
             <View style={[stil.vard, { backgroundColor: ljus.yta }]}>
               <Text sort="stark">{vard ? t(`hyllan.vard.${vard}`) : t("hyllan.bra")}</Text>
               {vard && <Text sort="liten">{exempelvard.find((v) => v.handle === vard)?.varfor[sprak]}</Text>}
-              {vard && <Knapp sort="ram" onPress={() => andraHyllsko(sko.id, () => ({ vardad: dag }))}>{t("hyllan.skott")}</Knapp>}
+              {vard && <Knapp sort="ram" onPress={visaHur}>{t("hyllan.seHur")}</Knapp>}
+              {vard && <Knapp sort="text" onPress={() => { andraHyllsko(sko.id, () => ({ vardad: dag })); kannKlart(); }}>{t("hyllan.skott")}</Knapp>}
+              {!vard && <Knapp sort="text" onPress={visaHur}>{t("app.hyllan.saSkoter")}</Knapp>}
               {sko.vardad && <Text sort="liten" farg="tyst">{t("app.hyllan.vard")}: {dagtext(sko.vardad)}.</Text>}
             </View>
           </>
         )}
         <Uppgifter rader={rader} />
+        <Knapp sort="text" etikett={t("hyllan.andraRubrik", { namn: sko.namn })} onPress={() => router.push({ pathname: "/hyllan/andra", params: { id: sko.id } })}>{t("hyllan.andra")}</Knapp>
         {ur && <Knapp sort="text" lank onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: ur.handle } })}>{t("hyllan.tillSkon")}</Knapp>}
         <Knapp sort="text" farg="fel" onPress={taBort}>{t("hyllan.taBort")}</Knapp>
       </View>

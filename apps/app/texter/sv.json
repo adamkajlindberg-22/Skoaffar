@@ -5,7 +5,13 @@
       "korg": "{antal, plural, one {# vara i korgen} other {# varor i korgen}}",
       "sitterHjalp": "Visar bara skor som sitter på dina fötter",
       "visarAlla": "Du ser alla skor, även de som inte sitter.",
-      "doldaUtanMatt": "{antal, plural, one {# sko är dold. Den saknar innermått.} other {# skor är dolda. De saknar innermått.}}"
+      "doldaUtanMatt": "{antal, plural, one {# sko är dold. Den saknar innermått.} other {# skor är dolda. De saknar innermått.}}",
+      "dolda": "{antal, plural, one {# sko är dold. Den sitter inte på dig.} other {# skor är dolda. De sitter inte på dig.}}",
+      "svep": "Svep bland skorna",
+      "svepText": "Dra bland skorna, själv eller två tillsammans. Sedan säger vi vad du har för smak.",
+      "lista": "Vilka skor vill du se?",
+      "gillade": "Gillade{antal, plural, =0 {} other {, #}}",
+      "ingetSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel."
     },
     "sko": {
       "exempel": "Skon är ett exempel och går inte att köpa. Lägg den gärna i korgen och se hur det fungerar.",
@@ -13,7 +19,8 @@
       "storleksrad": "Storlekar för {namn}",
       "sitterPaDig": "sitter på dig",
       "finnsInte": "Den skon finns inte i butiken längre.",
-      "lampa": "Tryck på Genomlys för att se foten inuti skon."
+      "lampa": "Tryck på Genomlys för att se foten inuti skon.",
+      "gilla": "Gilla {namn}"
     },
     "korg": {
       "exempelknapp": "Exempelskor går inte att köpa",
@@ -30,7 +37,12 @@
       "antal": "{antal} av {alla} skor i butiken sitter på dig.",
       "taBort": "Ta bort fotpasset",
       "taBortFraga": "Vill du ta bort fotpasset? Då försvinner måtten från telefonen.",
-      "gorSa": "Dra ett streck framför längsta tån och mät från väggen."
+      "gorSa": "Dra ett streck framför längsta tån och mät från väggen.",
+      "matBredd": "Mät bredden också",
+      "breddVarfor": "Frivilligt. Då ser du även om skon är för smal.",
+      "breddVanster": "Vänster fots bredd i millimeter",
+      "breddHoger": "Höger fots bredd i millimeter",
+      "gorBredd": "Mät tvärs över foten där den är som bredast."
     },
     "rontgen": {
       "luft": "{mm} mm luft",
@@ -70,7 +82,11 @@
       "klararHjalp": "Dagens skor väljer efter det här.",
       "klararFel": "Välj minst ett väder.",
       "prisFel": "Skriv priset i hela kronor.",
-      "storlek": "Vilken storlek har du?"
+      "storlek": "Vilken storlek har du?",
+      "gangerHjalp": "Frivilligt. Ett ungefär räcker.",
+      "forutHjalp": "{antal, plural, =0 {Ett ungefär räcker.} one {Ett ungefär räcker. Dagen du har noterat här läggs till.} other {Ett ungefär räcker. De # dagarna du har noterat här läggs till.}}",
+      "gangerFel": "Skriv antalet med siffror, högst 9999.",
+      "saSkoter": "Så sköter du dem"
     },
     "dagens": {
       "sjalv": "Du har valt vädret själv. Det gäller i dag.",
@@ -88,7 +104,6 @@
       "rubrik": "Beskriv skon du letar efter.",
       "ingress": "Skriv vad du ska göra, var och för hur mycket. Du får högst tre förslag.",
       "knapp": "Visa förslag",
-      "ny": "Ställ en ny fråga",
       "gjordFor": "gjord för {vad}",
       "klack": "{mm} mm klack",
       "sa": "Svaret räknas ut i telefonen från skornas uppgifter. Ingen AI används.",
@@ -96,7 +111,11 @@
       "ingetTips": "Prova med färre krav, till exempel bara väder och färg.",
       "vard": "Ont, sår och diabetes är frågor för vården.",
       "vardText": "Prata med din vårdcentral eller en fotterapeut innan du köper skor. Vi kan visa måtten, men inte säga vad som är rätt för en fot som gör ont.",
-      "din": "Du skrev"
+      "din": "Du skrev",
+      "inteFor": "Inte gjord för {vad}.",
+      "kvar": "Nästa fråga bygger på den förra som gav träff.",
+      "samtal": "Det du har frågat",
+      "merExempel": "Till exempel: de ska klara regn"
     },
     "avisering": {
       "text": "Titta vilka skor som passar i dag."
@@ -108,6 +127,36 @@
     "sidan": {
       "finnsInte": "Den sidan finns inte.",
       "hem": "Till skorna"
+    },
+    "svep": {
+      "kvar": "De ligger kvar under Gillade i fliken Skor."
+    },
+    "vard": {
+      "sagerTill": "Du får en avisering när tiden är ute.",
+      "haOppen": "Ha den här sidan öppen, så ser du när tiden är ute.",
+      "notera": "Notera på {namn}",
+      "kvar": "Bra jobbat. Det här är kvar att göra: {vad}.",
+      "rena": "Rena skor. När de har torkat kan du impregnera dem.",
+      "nasta": "Visa hur",
+      "noterad": "Noterat på {namn} i dag.",
+      "angra": "Ångra"
+    },
+    "stall": {
+      "rubrik": "Ställ skon i ditt foto.",
+      "stannar": "Fotot stannar i telefonen. Du ser hur skon ser ut, inte hur den sitter eller hur stor den är. Det visar Röntgen.",
+      "yta": "{sko} i bilden",
+      "andra": "Ändra skon",
+      "mindre": "Mindre",
+      "storre": "Större",
+      "vridV": "Vrid åt vänster",
+      "vridH": "Vrid åt höger",
+      "vand": "Vänd",
+      "vanster": "Flytta åt vänster",
+      "hoger": "Flytta åt höger",
+      "upp": "Flytta uppåt",
+      "ner": "Flytta nedåt",
+      "dela": "Spara eller dela bilden",
+      "delaFel": "Bilden gick inte att göra. Ta en skärmbild i stället."
     }
   }
 }

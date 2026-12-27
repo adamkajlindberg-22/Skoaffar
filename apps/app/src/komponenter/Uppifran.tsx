@@ -65,7 +65,7 @@ export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = fa
       </View>
       {matt && staende && (
         <View style={[stil.matt, { left: h * 1.17, top: mitten - 40 }]} pointerEvents="none">
-          <Text sort="mellan" accessibilityRole="none" maxFontSizeMultiplier={1.2}>{t("gemensamt.mm", { tal: luft })}</Text>
+          <Text sort="mellan" accessibilityRole="none" maxFontSizeMultiplier={1.2}>{t("gemensamt.mm", { tal: skrivTal(luft) })}</Text>
         </View>
       )}
     </View>
@@ -74,5 +74,5 @@ export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = fa
 
 const stil = StyleSheet.create({
   streck: { position: "absolute", left: -1, width: 2 },
-  matt: { position: "absolute", height: 80, width: 110, justifyContent: "center" },
+  matt: { position: "absolute", height: 80, width: 92, justifyContent: "center" },
 });

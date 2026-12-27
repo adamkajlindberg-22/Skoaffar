@@ -10,8 +10,12 @@ export interface Forrad<T> {
 }
 
 const forraden: { ladda: () => Promise<void> }[] = [];
+let igang = false;
 /** Läser allt sparat innan första skärmen visas, så att hyllan aldrig blinkar till som tom. */
-export const laddaForraden = () => Promise.all(forraden.map((f) => f.ladda()));
+export function laddaForraden() {
+  igang = true;
+  return Promise.all(forraden.map((f) => f.ladda()));
+}
 
 export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<T> {
   const full = `kardua.${nyckel}`;
@@ -43,6 +47,8 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
         .catch(() => {})),
   };
   forraden.push(forrad);
+  /* Skärmarna läses in först när de behövs. Ett förråd som bara en av dem använder kan komma till efter starten. */
+  if (igang) void forrad.ladda();
   return forrad;
 }
 

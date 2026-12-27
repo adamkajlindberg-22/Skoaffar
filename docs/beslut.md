@@ -16,7 +16,7 @@
 | Mått skickas i länken, efter # | Den delen av en adress skickas aldrig till någon server. Den som får länken väljer själv om måtten ska sparas. |
 | Fråga minns samtalet även utan AI | `tolkaSamtal` i `paket/shopify`: en ny färg eller ett nytt pris ersätter det gamla, väder läggs till. Snabbvalen visas bara när de ger träff. |
 | Väder är ett krav, inte ett önskemål | Den som skriver ”regn och slask” ska inte få en sko som bara tål torrt väder. |
-| Bredden får lämnas tom | Den ändrar bara rådet om lästen, aldrig storleken. |
+| Bredden får lämnas tom, och döms på den bredaste foten | Den ändrar bara rådet om lästen, aldrig storleken. Skon måste rymma båda fötterna. |
 | Vädret väljs för hand tills vädertjänsten är igång | MET Norway kräver att en ansvarig person läser och godkänner villkoren först. |
 | Filmerna går runt i 4K som AV1 och HEVC, annars HD | Telefonen eller datorn väljer den skarpaste fil den spelar utan att hacka. |
 | Miljöfotona visas i upp till 5120 punkter | Mastrarna räcker till det, och en 5K-skärm visar skillnaden. Telefonen får ett eget utsnitt på 2160. |

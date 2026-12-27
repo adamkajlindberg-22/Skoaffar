@@ -328,7 +328,7 @@
       "snabbast": "Snabbast hem först"
     },
     "antal": "{antal, plural, =0 {Inga skor} one {# sko} other {# skor}}.",
-    "dolda": "{antal, plural, one {# sko är dold} other {# skor är dolda}} för att den inte sitter på dig.",
+    "dolda": "{antal, plural, one {# sko är dold för att den} other {# skor är dolda för att de}} inte sitter på dig.",
     "utanMatt": "{antal, plural, one {# saknar} other {# saknar}} innermått.",
     "visaAlla": "Visa dem också",
     "inga": "Inget i butiken stämmer på allt du valt.",

@@ -1,4 +1,4 @@
-import { bastaStorlek, bedom, inreMatt, langstaFoten, luftFramforTan, type Fotpar, type Passning, type Skostorlek } from "@kardua/passform";
+import { bastaStorlek, bedom, bedomBredd, bredasteFoten, inreMatt, langstaFoten, luftFramforTan, type Breddpassning, type Fotpar, type Passning, type Skostorlek } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 
 /* Samma regler som sajtens src/lib/passa.ts. Själva räkningen ligger i @kardua/passform. */
@@ -20,6 +20,11 @@ export function doma(sko: Sko, storlek: Storlek, par: Fotpar): Dom {
   const { fot, sida } = langstaFoten(par);
   const matt = mattFor(storlek);
   return { storlek: matt, passning: bedom(fot, matt, sko.typ, sko.granser ?? undefined), luft: luftFramforTan(fot, matt), sida };
+}
+
+/** Bredden döms på den bredaste foten, som inte alltid är den längsta. null när bredden på foten eller skon saknas. */
+export function domaBredd(sko: Sko, storlek: Skostorlek, par: Fotpar): Breddpassning | null {
+  return bedomBredd(bredasteFoten(par), storlek, sko.typ);
 }
 
 /** Bästa storleken som går att få. Räknar bara med riktiga innermått om inte räknade tillåts. */

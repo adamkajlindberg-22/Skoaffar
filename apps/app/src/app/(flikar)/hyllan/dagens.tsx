@@ -1,4 +1,4 @@
-import type { Vaderlage } from "@kardua/passform";
+import { antalGanger, type Vaderlage } from "@kardua/passform";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -80,9 +80,10 @@ function Paret({ vader, dag, stad, tom, bytStad }: { vader: Dagsvader; dag: stri
         ) : (
           <>
             <Text>{t(`dagens.varfor.${vader.lage}`)} {vardrad(val)}</Text>
+            {val.vard && <Knapp sort="text" onPress={() => router.push({ pathname: "/hyllan/vard", params: { id: sko.id, gor: val.vard } })}>{t("hyllan.seHur")}</Knapp>}
             {val.tagen ? (
               <View style={stil.klart}>
-                <Text sort="stark" style={stil.vaxer} accessibilityLiveRegion="polite">{t("dagens.tagna", { sko: sko.namn, antal: sko.burna.length })}</Text>
+                <Text sort="stark" style={stil.vaxer} accessibilityLiveRegion="polite">{t("dagens.tagna", { sko: sko.namn, antal: antalGanger(sko) })}</Text>
                 <Knapp sort="text" onPress={() => angraTaPa(sko.id, dag)}>{t("hyllan.angraIdag")}</Knapp>
               </View>
             ) : (

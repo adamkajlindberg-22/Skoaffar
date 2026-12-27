@@ -328,7 +328,7 @@
       "snabbast": "Fastest delivery first"
     },
     "antal": "{antal, plural, =0 {No shoes} one {# shoe} other {# shoes}}.",
-    "dolda": "{antal, plural, one {# shoe is hidden} other {# shoes are hidden}} because it does not fit you.",
+    "dolda": "{antal, plural, one {# shoe is hidden because it does} other {# shoes are hidden because they do}} not fit you.",
     "utanMatt": "{antal, plural, one {# has} other {# have}} no inner measurement.",
     "visaAlla": "Show those too",
     "inga": "Nothing in the shop matches everything you chose.",

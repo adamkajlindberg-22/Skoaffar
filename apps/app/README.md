@@ -2,6 +2,15 @@
 
 Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och Fråga. Dagens skor nås från Hyllan, från aviseringen och från widgeten.
 
+| Verktyg | Var | Vad kunden gör |
+| --- | --- | --- |
+| Fotpasset | `src/app/fotpass.tsx` | Mäter längden på båda fötterna, och bredden om man vill. Bredden döms på den bredaste foten. |
+| Svep | `src/app/svep.tsx` | Sveper själv eller två tillsammans. De gillade skorna finns under Gillade i Skor. |
+| Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
+| Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt och ändrar namn, pris och antal gånger. |
+| Skovård | `src/app/(flikar)/hyllan/vard.tsx` | Bockar av tre steg. Krämen har en äggklocka på tio minuter. På slutet noteras vården på skon. |
+| Fråga | `src/app/(flikar)/fraga.tsx` | Frågar vidare med det förra i minnet. Ett snabbval visas bara om det ger minst en sko. |
+
 Appen ligger med flit utanför rotens npm-arbetsyta, eftersom sajten har en annan version av React. Den har eget `package.json` och eget lås. Den delade koden läses direkt ur `../../paket` (se `metro.config.js`), så kopiera den aldrig hit.
 
 ## Kör igång
@@ -28,7 +37,7 @@ npx expo export --platform android
 | --- | --- |
 | `EXPO_PUBLIC_KARDUA_ADRESS` | Sajtens adress. Behövs för skor ur Shopify, väder, Studion och kassan. |
 
-Utan den arbetar appen helt i telefonen: exempelskorna visas, man väljer vädret själv och Studion säger att den inte har öppnat.
+Utan den arbetar appen helt i telefonen: exempelskorna visas, man väljer vädret själv och i Studion ställer man skon i fotot själv. AI-provningen syns först när servern säger att den är öppen.
 
 Allt som heter `EXPO_PUBLIC_` går att läsa i den färdiga appen. Lägg aldrig en nyckel där. Nycklarna till Shopify och bildtjänsten finns bara på servern.
 
@@ -54,16 +63,25 @@ Kör `npx expo run:ios` eller `npx expo run:android` på en dator med Xcode elle
 - Android kan visa den några minuter sent. Exakta larm kräver ett särskilt tillstånd som appen inte ber om.
 - På iOS byter widgeten till en neutral text vid midnatt. Android saknar tidslinje, så där står gårdagens text kvar tills appen eller bakgrundsjobbet har körts. Därför står veckodagen alltid med när widgeten föreslår ett par.
 
+## Äggklockan i skovården
+
+- Klockan räknar mot ett klockslag, så den stämmer även om appen stängs under tiden. En påbörjad guide glöms nästa dag.
+- När den startar frågar telefonen om lov att skicka en avisering, om kunden inte redan har svarat. Utan lov säger sidan att man ska ha den öppen.
+- Vården noteras bara när den gäller det skon väntar på, för `vardad` är ett enda datum för både kräm och impregnering.
+
 ## Vad som sparas i telefonen
 
-Fotpass, hylla, vald stad, eget väder och varukorgens exempelskor ligger i AsyncStorage. Egna skofoton ligger i appens mapp. Måtten, hyllan och skofotona skickas aldrig till servern. Staden skickas när vädret hämtas, och ett foto till Studion bara när kunden trycker på knappen.
+Fotpass, hylla, svepta skor, påbörjad skovård, vald stad, eget väder och varukorgens exempelskor ligger i AsyncStorage. Egna skofoton ligger i appens mapp. Måtten, hyllan, svepen och skofotona skickas aldrig till servern. Ett foto man ställer skon i stannar i telefonen, och delas bara om kunden själv trycker på ”Spara eller dela bilden”. Staden skickas när vädret hämtas, och ett foto till AI-provningen bara när kunden trycker på knappen.
 
 ## Inte provat på en riktig telefon
 
 Appen är byggd utan tillgång till telefon eller simulator. Skärmarna är granskade i webbläsaren, och paketen för iOS och Android går att packa. Det här återstår att prova:
 
 - att lampan följer fingret i 60 bilder per sekund, helst på en äldre Android
-- vibrationerna när lampan går in i foten och när en storlek väljs
+- vibrationerna när lampan går in i foten, när en storlek väljs och när ett kort sveps
+- att svepa ett kort, och att flytta, dra isär och vrida skon i Studion med riktiga fingrar
+- att dela bilden från Studion (`react-native-view-shot` och `expo-sharing`). Knappen finns inte i webbläsaren.
+- aviseringen när äggklockan är klar
 - widgeten på hemskärmen, aviseringen klockan sju och bakgrundsjobbet
 - kameran, bildväljaren och uppladdningen till Studion
 - Shopifys kassa, som också kräver riktiga produkter

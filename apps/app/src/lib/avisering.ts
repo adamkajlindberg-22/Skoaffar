@@ -5,6 +5,9 @@ import { t } from "./texter";
 
 const KANAL = "dagens-skor";
 const VAG = "/hyllan/dagens";
+const KLOCKA = "vard-klocka";
+const VARD = "/hyllan/vard?";
+export type Vag = typeof VAG | `${typeof VARD}${string}`;
 const id = (d: Date) => `dagens-${idag(d)}`;
 
 Notifications.setNotificationHandler({
@@ -59,12 +62,27 @@ async function planera(dagens: { titel: string; text: string } | null, nu: Date)
   }
 }
 
-/** Trycket på aviseringen öppnar Dagens skor, även när appen var helt stängd. */
-export function lyssnaPaTryck(oppna: (vag: typeof VAG) => void): () => void {
+/** Äggklockan i skovården. Svarar om aviseringen är bokad, så att sidan aldrig lovar mer än den håller. */
+export async function bokaKlocka(slutar: number, text: { titel: string; text: string }, sok: string): Promise<boolean> {
+  if ((await beOmLov()) !== "ja") return false;
+  await Notifications.scheduleNotificationAsync({
+    identifier: KLOCKA,
+    content: { title: text.titel, body: text.text, data: { vag: `${VARD}${sok}` } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: slutar, channelId: KANAL },
+  });
+  return true;
+}
+export const avbokaKlocka = () => Notifications.cancelScheduledNotificationAsync(KLOCKA);
+
+const arVag = (v: unknown): v is Vag => typeof v === "string" && (v === VAG || v.startsWith(VARD));
+
+/** Trycket på aviseringen öppnar Dagens skor eller guiden med klockan, även när appen var helt stängd. */
+export function lyssnaPaTryck(oppna: (vag: Vag) => void): () => void {
   const ta = (svar: Notifications.NotificationResponse | null) => {
-    if (svar?.notification.request.content.data?.vag !== VAG) return;
+    const vag = svar?.notification.request.content.data?.vag;
+    if (!arVag(vag)) return;
     Notifications.clearLastNotificationResponse();
-    oppna(VAG);
+    oppna(vag);
   };
   ta(Notifications.getLastNotificationResponse());
   const lyssnare = Notifications.addNotificationResponseReceivedListener(ta);

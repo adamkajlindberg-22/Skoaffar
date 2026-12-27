@@ -31,7 +31,7 @@ export const t = (nyckel: Nyckel, varden?: Varden): string => formatera(platt.ge
 export const tfri = (nyckel: string, varden?: Varden): string => t(nyckel as Nyckel, varden);
 
 /** Halva storlekar skrivs 42,5 på svenska och 42.5 på engelska. */
-export const skrivTal = (n: number): string => String(n).replace(".", sprak === "sv" ? "," : ".");
+export const skrivTal = (n: number): string => String(n).replace("-", "\u2212").replace(".", sprak === "sv" ? "," : ".");
 
 /** "nyfiken på gräs, klack och färg" */
 export function rada(delar: readonly string[]): string {
