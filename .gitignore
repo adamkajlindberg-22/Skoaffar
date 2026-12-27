@@ -14,3 +14,7 @@ next-env.d.ts
 __pycache__
 
 3d/__pycache__/
+
+__pycache__/
+bildverkstad/.venv/
+3d/node_modules/

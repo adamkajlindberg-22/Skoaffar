@@ -6,6 +6,9 @@
 .meny[data-gomd] { transform: translateY(-101%); }
 .meny:focus-within { transform: none; }
 .over[data-topp] { background: transparent; color: var(--menyfarg, var(--natt)); }
+/* Över en fotograferad miljö är menyn genomskinlig tills man skrollar. */
+:global(body:has([data-miljo])) .meny[data-topp] { background: transparent; color: var(--natt); }
+:global(body:has([data-miljo="mork"])) .meny[data-topp] { color: var(--kalk); }
 .logga { color: inherit; display: block; }
 .huvud { display: flex; gap: 26px; flex: 1 1 auto; }
 .hoger { display: flex; gap: 26px; }

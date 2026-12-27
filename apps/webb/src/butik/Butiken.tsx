@@ -15,7 +15,7 @@ import css from "./Butiken.module.css";
 const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | "farg" | "lastord"> = { kategori: "kategori", underlag: "underlag", vader: "vader", material: "material", farg: "farg", last: "lastord" };
 
 /** Listan. Kategorin kommer ur adressen, resten ur filtren. */
-export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: string; rubrik: string }) {
+export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: string; rubrik?: string }) {
   const t = useTranslations();
   const sprak = useLocale();
   const params = useSearchParams();
@@ -42,9 +42,9 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const prissteg = [1000, 1200, 1500, 2000].filter((p) => p < dyrast + 300);
 
   return (
-    <div className={`innehall ${css.sida}`}>
+    <div className={`innehall ${css.sida}`} data-under={rubrik ? undefined : ""}>
       <header className={css.topp}>
-        <h1 className="rubrik">{rubrik}</h1>
+        {rubrik && <h1 className="rubrik">{rubrik}</h1>}
         <form role="search" className={css.sok} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
           <label htmlFor="butiksok" className="dold">{t("sokning.etikett")}</label>
           <input id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
@@ -79,7 +79,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
 
       {visa.length > 0 ? (
         <div className={css.rutnat}>
-          {visa.map((s, i) => <Skokort key={s.handle} sko={s} forst={i < 3} stor={i % 9 === 0 && visa.length > 3} className={i % 9 === 0 && visa.length > 3 ? css.stor : undefined} sizes={i % 9 === 0 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
+          {visa.map((s, i) => <Skokort key={s.handle} sko={s} forst={i < 3} stor={i % 9 === 0 && visa.length > 4} className={i % 9 === 0 && visa.length > 4 ? css.stor : undefined} sizes={i % 9 === 0 && visa.length > 4 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
         </div>
       ) : (
         <div className={css.tom}>

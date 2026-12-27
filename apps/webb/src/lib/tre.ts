@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export type Lage = "dag" | "rontgen";
@@ -27,8 +28,8 @@ const genomlyst = (farg: number, styrka: number, kant: number) =>
 /** Skon i 3D. Ritas bara om när något ändras, så den kostar inget batteri när den står still. */
 export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: Lage): Promise<Skovy> {
   const renderare = new THREE.WebGLRenderer({ canvas: duk, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderare.toneMapping = THREE.AgXToneMapping;
-  renderare.toneMappingExposure = 1.25;
+  renderare.toneMapping = THREE.NeutralToneMapping;
+  renderare.toneMappingExposure = 1;
   renderare.shadowMap.enabled = true;
   renderare.shadowMap.type = THREE.PCFShadowMap;
 
@@ -48,7 +49,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   scen.add(sol);
 
   const kamera = new THREE.PerspectiveCamera(24, 1, 0.1, 30);
-  const ladda = new GLTFLoader();
+  const ladda = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [sko, fot] = await Promise.all([ladda.loadAsync(adress), ladda.loadAsync("/3d/fot.glb").catch(() => null)]);
 
   /* Alla modeller görs lika stora: skon är 2 enheter lång och står på golvet i mitten. */
@@ -148,11 +149,11 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     const r = l === "rontgen";
     for (const [del, mat] of original) {
       const n = `${namnAv(del)} ${del.name}`.toLowerCase();
-      del.material = !r ? mat : /snor|metall|oljett|ogla/.test(n) ? metall : /sula/.test(n) ? sulglas : skoglas;
+      del.material = !r ? mat : /\bhal|snor|metall|oljett|ogla/.test(n) ? metall : /sula/.test(n) ? sulglas : skoglas;
     }
     if (fot) fot.scene.visible = r;
     golv.visible = !r;
-    renderare.toneMapping = r ? THREE.NoToneMapping : THREE.AgXToneMapping;
+    renderare.toneMapping = r ? THREE.NoToneMapping : THREE.NeutralToneMapping;
     begar();
   };
   lage(borja);

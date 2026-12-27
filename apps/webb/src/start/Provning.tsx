@@ -3,12 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { Slinga } from "@/komponenter/Slinga";
 import { spelaSteg, type Golv } from "@/lib/steg";
 import css from "./Provning.module.css";
 
 const golv: Golv[] = ["kullersten", "sno", "tra"];
 
-/** Scen 6. Samma sko på tre golv, med ljudet av steget. */
+/** Scen 6. Samma sko på tre golv, filmad i gång. Ljudet kommer från filmen och är av tills man ber om det. */
 export function Provning({ bilder }: { bilder: Record<Golv, ReactNode> }) {
   const t = useTranslations("start.provning");
   const [pa, satt] = useState<Golv>("kullersten");
@@ -24,16 +25,15 @@ export function Provning({ bilder }: { bilder: Record<Golv, ReactNode> }) {
     (flikar.current?.children[n] as HTMLElement | undefined)?.focus();
   };
   const lyssna = async () => {
-    if (gar) return;
-    sattGar(true);
-    const tid = await spelaSteg(pa).catch(() => 0);
-    setTimeout(() => sattGar(false), tid);
+    /* Utan rörelse finns ingen film. Då görs ljudet av fyra steg i webbläsaren. */
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void spelaSteg(pa).catch(() => 0);
+    sattGar((g) => !g);
   };
 
   return (
     <section className={css.scen}>
       {golv.map((g) => (
-        <div key={g} id={`golv-${g}`} role="tabpanel" aria-labelledby={`flik-${g}`} className={css.golv} data-vald={g === pa || undefined} aria-hidden={g !== pa} data-gar={(gar && g === pa) || undefined}>{bilder[g]}</div>
+        <div key={g} id={`golv-${g}`} role="tabpanel" aria-labelledby={`flik-${g}`} className={css.golv} data-vald={g === pa || undefined} aria-hidden={g !== pa}><Slinga namn={`steg-${g}`} mobil bild={bilder[g]} aktiv={g === pa} ljud={gar} /></div>
       ))}
       <div className={css.text}>
         <h2 className="rubrik">{t("rubrik")}</h2>
@@ -43,7 +43,7 @@ export function Provning({ bilder }: { bilder: Record<Golv, ReactNode> }) {
             {golv.map((g) => <button key={g} type="button" role="tab" id={`flik-${g}`} aria-selected={g === pa} aria-controls={`golv-${g}`} tabIndex={g === pa ? 0 : -1} onClick={() => satt(g)}>{t(g)}</button>)}
           </div>
           <div className={css.knappar}>
-            <button type="button" className="knapp" onClick={lyssna} aria-disabled={gar}>{t("lyssna")}</button>
+            <button type="button" className="knapp" onClick={lyssna} aria-pressed={gar}>{t(gar ? "tyst" : "lyssna")}</button>
             <Link href="/studion" className={`textknapp ${css.lank}`}>{t("knapp")}</Link>
           </div>
         </div>

@@ -41,7 +41,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
   const bild = (src: string, alt: string, forst = false) => <Image src={src} alt={alt} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} preload={forst} />;
 
   return (
-    <div className={css.yta} data-mork={mork || undefined}>
+    <div className={css.yta} data-mork={mork || undefined} data-tre={tre || undefined}>
       <div className={css.scen}>
         {/* Bilden följer med hit från listan. */}
         <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
@@ -51,9 +51,9 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
               dag={bild(sko.bilder.dag, sko.alt[sprak], true)}
               rontgen={sko.bilder.rontgen ? bild(sko.bilder.rontgen, t("altRontgen", { namn: sko.namn })) : null}
               hel={lage === "rontgen"}
-              vila={{ x: 66, y: 60 }}
-              granser={{ x: [12, 90], y: [26, 80] }}
-              storlek={0.27}
+              vila={{ x: 65, y: 51 }}
+              granser={{ x: [14, 86], y: [30, 58] }}
+              storlek={0.36}
             />
           </div>
         </ViewTransition>
@@ -76,7 +76,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
             <label className={css.isar}><span>{t("isar")}</span><input type="range" min={0} max={100} value={isar} onChange={(e) => sattIsar(+e.target.value)} /></label>
             <button type="button" className="textknapp" aria-pressed={genom} onClick={() => sattGenom((v) => !v)}>{genom ? t("dagsljus") : t("genomlys")}</button>
           </div>
-        ) : lage === "lampa" && <p className="liten">{t("draLampan")}</p>}
+        ) : lage === "lampa" && sko.bilder.rontgen && <p className="stark">{t("draLampan")}</p>}
       </div>
     </div>
   );

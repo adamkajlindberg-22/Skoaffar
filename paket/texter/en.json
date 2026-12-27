@@ -21,7 +21,9 @@
     "nagotGickFel": "That did not work. Try again in a moment.",
     "mm": "{tal} mm",
     "visaAlla": "Show all",
-    "lasMer": "Read more"
+    "lasMer": "Read more",
+    "pausaFilm": "Pause the film",
+    "spelaFilm": "Play the film"
   },
   "meny": {
     "namn": "Main menu",
@@ -148,9 +150,10 @@
       "kullersten": "Cobblestone",
       "sno": "Snow",
       "tra": "Wooden floor",
-      "lyssna": "Hear the step",
+      "lyssna": "Hear the steps",
       "knapp": "Try them on your own picture",
-      "alt": "Omväg on {underlag}"
+      "alt": "Omväg on {underlag}",
+      "tyst": "Turn the sound off"
     },
     "rosett": {
       "rubrik": "Tie. Go."
@@ -315,6 +318,11 @@
       "material": "Material",
       "farg": "Colour",
       "last": "Last"
+    },
+    "kategoritext": {
+      "sneakers": "For town, work and everything in between. See how they fit your feet before you buy.",
+      "kangor": "For rain, mud and frost. A thick sole and room for a warm sock.",
+      "ballerinor": "Low, light and soft. They should sit closer to the foot than a sneaker, so the measurement matters even more."
     }
   },
   "lastord": {

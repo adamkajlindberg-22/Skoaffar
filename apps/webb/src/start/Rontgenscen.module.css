@@ -1,7 +1,7 @@
 .scen { padding-block: var(--luft); overflow: hidden; overflow: clip; }
-.rutnat { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 48px clamp(40px, 6vw, 112px); align-items: center; }
-.bild { display: grid; gap: 28px; }
-.bild figcaption { max-width: 40em; }
+.rutnat { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 48px clamp(24px, 3vw, 64px); align-items: center; }
+.bild { display: grid; gap: 28px; margin-left: calc(var(--sida) * -.5); }
+.bild figcaption { max-width: 40em; padding-left: calc(var(--sida) * .5); }
 .text { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 .text p { max-width: 30em; }
 .val { display: flex; gap: 6px; margin-left: -18px; }

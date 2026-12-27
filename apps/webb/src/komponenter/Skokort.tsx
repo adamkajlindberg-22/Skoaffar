@@ -10,6 +10,9 @@ import { useFotpass } from "@/lib/kund";
 import { basta, exempelfot, harMatt } from "@/lib/passa";
 import css from "./Skokort.module.css";
 
+/** Var skorna står i det breda fotot. Där beskärs bilden i en hög ruta. */
+export const parfokus: Record<Sko["kategori"], string> = { sneakers: "64% 72%", kangor: "66% 54%", ballerinor: "68% 66%", loafers: "50% 60%", pumps: "50% 60%", lopskor: "50% 60%" };
+
 /** Det kortet behöver veta. Resten av skon stannar på servern. */
 export type Kortsko = Pick<Sko, "handle" | "namn" | "kategori" | "typ" | "alt" | "pris" | "forePris" | "storlekar" | "granser" | "bilder" | "exempel">;
 
@@ -37,7 +40,7 @@ export function Skokort({ sko, stor = false, forst = false, medExempel = false, 
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }}>
         <span className={css.bild}>
           <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
-            <Image src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} />
+            <Image src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: parfokus[sko.kategori] } : undefined} />
           </ViewTransition>
         </span>
         <span className={css.rad}>

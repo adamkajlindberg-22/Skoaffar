@@ -1,7 +1,7 @@
 .vagg { background: var(--natt); color: var(--natt); }
 /* Lampans yta är alltid hela bilden, även den del som ligger utanför skärmen. Då stämmer lampan med skon på varje format. */
 .lampa { position: absolute; bottom: 0; left: 50%; width: max(100vw, 177.78vh); width: max(100vw, 177.78svh); aspect-ratio: 16 / 9; margin-left: calc(max(100vw, 177.78vh) / -2); margin-left: calc(max(100vw, 177.78svh) / -2); }
-.forsta { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; min-height: 480px; color: #FFFFFF; }
+.forsta { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; min-height: 480px; color: #FFFFFF; opacity: clamp(0, calc(1 - var(--p, 0) * 6.5), 1); }
 .lamptext { position: absolute; left: 81%; right: var(--sida); top: 19.5%; min-width: 178px; color: var(--natt); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: color var(--rorelse-rontgen) var(--kurva); }
 .forsta[data-hel] .lamptext { color: var(--kalk); }
 .text { position: absolute; left: 37.4%; right: var(--sida); bottom: clamp(28px, 6.2vh, 72px); }
@@ -11,13 +11,17 @@
 .ramknapp { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
 .ramknapp:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--natt); }
 
-.mitt, .slut { position: absolute; left: var(--sida); max-width: 8.4em; font-weight: 600; font-stretch: 118%; line-height: 1.06; letter-spacing: -.01em; text-wrap: balance; }
-.mitt { top: 136vh; top: 136svh; color: var(--natt); }
-.slut { top: 238vh; top: 238svh; color: var(--kalk); }
+/* De två raderna hör till filmen och följer den, inte sidan. */
+.repliker { position: absolute; inset: 0; pointer-events: none; }
+.mitt, .slut { position: absolute; left: var(--sida); bottom: 12%; max-width: 6.4em; font-weight: 600; font-stretch: 118%; line-height: 1.06; letter-spacing: -.01em; text-wrap: balance; }
+.mitt { color: var(--natt); opacity: clamp(0, min(calc((var(--p, 0) - .14) * 14), calc((.46 - var(--p, 0)) * 14)), 1); }
+.slut { color: var(--kalk); opacity: clamp(0, calc((var(--p, 0) - .74) * 14), 1); }
 
 @media (max-aspect-ratio: 1/1) {
   .lampa { width: max(100vw, 50vh); width: max(100vw, 50svh); aspect-ratio: 1 / 2; margin-left: calc(max(100vw, 50vh) / -2); margin-left: calc(max(100vw, 50svh) / -2); }
-  .lamptext { left: var(--sida); right: auto; top: calc(80px + env(safe-area-inset-top)); max-width: 15em; }
+  .lamptext button { white-space: nowrap; }
+  .lamptext { left: 56%; right: var(--sida); min-width: 0; top: calc(88px + env(safe-area-inset-top)); }
+  .mitt, .slut { color: var(--kalk); right: var(--sida); bottom: auto; top: 67%; max-width: 9em; }
   .text { left: var(--sida); right: var(--sida); bottom: calc(92px + env(safe-area-inset-bottom)); }
   .text h1 { font-size: clamp(38px, 11.6vw, 104px); }
   .rad { margin-top: 10px; }
@@ -31,5 +35,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .forsta { position: absolute; }
-  .mitt, .slut { display: none; }
+  .repliker { display: none; }
 }

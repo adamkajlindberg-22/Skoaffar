@@ -8,10 +8,10 @@ export interface Skodel { nyckel: string; namn: string; material: string }
 
 /** Var delarna sitter i stillbilden, om filmen inte har hämtats. */
 const reserv: Record<string, { bred: [number, number]; hog: [number, number] }> = {
-  snoren: { bred: [52, 21], hog: [52, 24] },
-  ovandel: { bred: [56, 42], hog: [56, 41] },
-  innersula: { bred: [57, 62], hog: [56, 58] },
-  yttersula: { bred: [57, 79], hog: [56, 73] },
+  snoren: { bred: [59, 24], hog: [66, 36] },
+  ovandel: { bred: [66, 48.5], hog: [70, 48] },
+  innersula: { bred: [69, 67], hog: [70, 59.5] },
+  yttersula: { bred: [70, 82], hog: [70, 69] },
 };
 
 /** Scen 3. Skon lyfts isär lager för lager medan man skrollar. */
@@ -29,10 +29,10 @@ export function Isar({ stilla, rubrik, alt, delar }: { stilla: ReactNode; rubrik
       const { width, height } = yta.getBoundingClientRect();
       if (!width) return;
       format = width / height <= 1 ? "hog" : "bred";
-      const bild = karta?.[format] ?? (format === "hog" ? { b: 900, h: 1600 } : { b: 1500, h: 1000 });
+      const bild = karta?.[format] ?? (format === "hog" ? { b: 900, h: 1600 } : { b: 1600, h: 900 });
       const s = Math.max(width / bild.b, height / bild.h);
       satt(delar.map(({ nyckel }) => {
-        const [x, y] = (karta?.delar?.[nyckel] ?? karta?.delar?.[nyckel === "innersula" ? "foder" : nyckel] ?? reserv[nyckel] ?? reserv.ovandel)![format];
+        const [x, y] = (karta?.delar?.[nyckel] ?? reserv[nyckel] ?? reserv.ovandel)![format];
         return { x: ((x / 100) * bild.b * s - (bild.b * s - width) / 2) / width * 100, y: ((y / 100) * bild.h * s - (bild.h * s - height) / 2) / height * 100 };
       }));
     };
@@ -58,7 +58,8 @@ export function Isar({ stilla, rubrik, alt, delar }: { stilla: ReactNode; rubrik
           <dl className={css.delar}>
             {delar.map((d, i) => (
               <div key={d.nyckel} className={css.del} style={{ "--x": `${lagen[i]?.x ?? 60}%`, "--y": `${lagen[i]?.y ?? 20 + i * 20}%`, "--fran": 0.44 + i * 0.09 } as React.CSSProperties}>
-                <dt>{d.namn}</dt>
+                <span className={css.punkt} aria-hidden="true">{i + 1}</span>
+                <dt><span className={css.nr} aria-hidden="true">{i + 1}</span>{d.namn}</dt>
                 <dd>{d.material}</dd>
               </div>
             ))}

@@ -4,6 +4,9 @@
 .stilla :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .duk { opacity: 0; }
 .film[data-film] .duk { opacity: 1; }
+/* Innan filmen har hämtats visas den stillbild som ligger närmast i skrollen. */
+.film:not([data-lugn]) .stilla > [data-slut] { opacity: 0; }
+.film[data-sen] .stilla > [data-slut] { opacity: 1; }
 /* I början ligger stillbilden överst så att lampan och skärpan finns kvar. */
 .film[data-film][data-vila="start"] .duk { opacity: 0; }
 .over { position: absolute; inset: 0; pointer-events: none; }
@@ -13,6 +16,7 @@
 .film[data-lugn] .duk { display: none; }
 .film[data-lugn] .over { position: static; }
 @media (prefers-reduced-motion: reduce) {
+  .film .stilla > [data-slut] { opacity: 1 !important; }
   .film { height: auto; }
   .fast { position: relative; }
   .duk { display: none; }

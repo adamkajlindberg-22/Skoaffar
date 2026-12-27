@@ -1,10 +1,6 @@
 .scen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--natt); color: #FFFFFF; }
-.golv { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms var(--kurva-mjuk); }
-.golv[data-vald] { opacity: 1; }
-.golv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Bilden gungar lätt i takt med stegen. */
-.golv[data-gar] img { animation: gunga 540ms ease-in-out 4; }
-@keyframes gunga { 0%, 100% { transform: scale(1.012) translateY(0); } 12% { transform: scale(1.012) translateY(.5%); } 40% { transform: scale(1.012) translateY(-.15%); } }
+.golv { --knapp-topp: 88px; position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--kurva-mjuk), visibility 0s 700ms; }
+.golv[data-vald] { opacity: 1; visibility: visible; transition-delay: 0s; }
 .text { position: relative; width: 100%; padding: 220px max(var(--sida), calc((100vw - var(--bredd)) / 2)) clamp(36px, 6vh, 72px); display: grid; gap: 14px; background: linear-gradient(to top, rgba(5, 15, 51, .84), rgba(5, 15, 51, .56) 45%, rgba(5, 15, 51, 0)); }
 .reglage { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; margin-top: 10px; }
 .flikar { display: flex; gap: clamp(18px, 2.4vw, 36px); flex-wrap: wrap; }
@@ -14,4 +10,9 @@
 .flikar button[aria-selected="true"]::after { transform: scaleX(1); }
 .flikar button:focus-visible, .lank:focus-visible { outline-color: var(--sken); }
 .knappar { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+/* Stående skärm: filmen slutar ovanför knapparna så att skon syns hel. */
+@media (max-aspect-ratio: 1/1) {
+  .golv { bottom: 15%; }
+  .text { background: linear-gradient(to top, var(--natt) 15.2%, rgba(5, 15, 51, .62) 38%, rgba(5, 15, 51, 0) 78%); padding-top: 260px; }
+}
 @media (max-width: 899px) { .text { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }

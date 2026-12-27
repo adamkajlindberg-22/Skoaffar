@@ -11,7 +11,7 @@
 .farger a[data-farg="marin"] { --f: #14244F; } .farger a[data-farg="brun"] { --f: #3B2418; } .farger a[data-farg="vinrod"] { --f: #6A1626; }
 .storleksrad { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
 .storleksrad h2 { font-size: 16px; font-stretch: 105%; font-weight: 560; letter-spacing: 0; }
-.storlekar { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px 2px; margin-inline: -14px; }
+.storlekar { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 4px 2px; margin-inline: -14px; }
 .storlekar button { position: relative; height: 62px; font-size: 29px; font-weight: 440; line-height: 1; font-stretch: inherit; }
 .storlekar button:hover { color: var(--lank); }
 .storlekar button[aria-checked="true"] { font-weight: 640; }

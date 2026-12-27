@@ -8,7 +8,7 @@ import { Kopruta } from "@/butik/Kopruta";
 import { Liknande, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import type { Kortsko } from "@/komponenter/Skokort";
+import { parfokus, type Kortsko } from "@/komponenter/Skokort";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, allVard, enSko } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
@@ -76,7 +76,7 @@ export default async function Produkt({ params }: Props) {
         </div>
       </article>
       <section className={css.prova}>
-        <Image src={sko.bilder.par} alt="" fill sizes="100vw" quality={86} />
+        <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: parfokus[sko.kategori] }} />
         <div className="innehall">
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
           <p className="ingress">{t("produkt.provaText")}</p>

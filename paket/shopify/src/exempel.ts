@@ -142,7 +142,8 @@ export const exempelskor: Sko[] = rader.map((r) => ({
   ansvarigEu: null,
   skovard: r.skovard,
   syskon: r.syskon,
-  bilder: { kort: `/bilder/${r.handle}.webp`, dag: `/bilder/${r.handle}-dag.webp`, rontgen: `/bilder/${r.handle}-rontgen.webp`, par: `/bilder/${r.handle}-par.webp` },
+  /* Sneakersen är samma modell i fyra färger och delar röntgenbild. Övriga har bara foton. */
+  bilder: { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp` },
   modell: `/3d/${r.handle}.glb`,
   granser: null,
   omdomen: null,

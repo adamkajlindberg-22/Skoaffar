@@ -21,7 +21,9 @@
     "nagotGickFel": "Det gick inte. Försök igen om en stund.",
     "mm": "{tal} mm",
     "visaAlla": "Visa alla",
-    "lasMer": "Läs mer"
+    "lasMer": "Läs mer",
+    "pausaFilm": "Pausa filmen",
+    "spelaFilm": "Spela filmen"
   },
   "meny": {
     "namn": "Huvudmeny",
@@ -148,9 +150,10 @@
       "kullersten": "Kullersten",
       "sno": "Snö",
       "tra": "Trägolv",
-      "lyssna": "Hör steget",
+      "lyssna": "Hör stegen",
       "knapp": "Prova på din egen bild",
-      "alt": "Omväg på {underlag}"
+      "alt": "Omväg på {underlag}",
+      "tyst": "Stäng av ljudet"
     },
     "rosett": {
       "rubrik": "Knyt. Gå."
@@ -315,6 +318,11 @@
       "material": "Material",
       "farg": "Färg",
       "last": "Läst"
+    },
+    "kategoritext": {
+      "sneakers": "För stan, jobbet och allt däremellan. Se hur de sitter på dina fötter innan du köper.",
+      "kangor": "För regn, lera och minusgrader. Grov sula och plats för en tjock strumpa.",
+      "ballerinor": "Låga, lätta och mjuka. De ska sitta närmare foten än en sneaker, så måttet är extra viktigt."
     }
   },
   "lastord": {

@@ -4,6 +4,7 @@ import { valjPar } from "@kardua/passform";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { Slinga } from "@/komponenter/Slinga";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
 import { useKund } from "@/lib/kund";
 import { arStad } from "@/lib/stader";
@@ -23,7 +24,7 @@ export function Dagens({ bild }: { bild: ReactNode }) {
   const rad = par ? t("dagens.ta", { sko: par.namn }) : t(`dagens.tips.${lage}`);
   return (
     <section className={css.scen}>
-      <div className={css.bild}>{bild}</div>
+      <Slinga namn="regn" bild={bild} className={css.bild} />
       <div className={css.text}>
         <h2 className="rubrik">{dagen} {rad}</h2>
         <p className="ingress">{t("start.dagens.text")}</p>

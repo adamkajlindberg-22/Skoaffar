@@ -50,10 +50,16 @@ export function Vaggen({ dag, rontgen }: { dag: ReactNode; rontgen: ReactNode })
           dag={dag}
           rontgen={rontgen}
           hel={hel}
-          vila={mobil ? { x: 70, y: 60.7 } : { x: 75.6, y: 53.5 }}
-          granser={mobil ? { x: [15, 86], y: [50, 61] } : { x: [30, 86], y: [48, 56] }}
+          vila={mobil ? { x: 64, y: 54.6 } : { x: 71, y: 51 }}
+          granser={mobil ? { x: [16, 84], y: [44, 58] } : { x: [42, 83], y: [30, 58] }}
           storlek={mobil ? 0.405 : 0.214}
         />
+      }
+      fast={
+        <div className={css.repliker}>
+          <p className={`${css.mitt} rubrik`}>{t("film.mitt")}</p>
+          <p className={`${css.slut} rubrik`}>{t("film.slut")}</p>
+        </div>
       }
     >
       <div className={css.forsta} data-hel={hel || undefined}>
@@ -72,8 +78,6 @@ export function Vaggen({ dag, rontgen }: { dag: ReactNode; rontgen: ReactNode })
           </div>
         </div>
       </div>
-      <p className={`${css.mitt} rubrik`}>{t("film.mitt")}</p>
-      <p className={`${css.slut} rubrik`}>{t("film.slut")}</p>
     </Film>
   );
 }

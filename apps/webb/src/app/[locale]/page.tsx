@@ -24,19 +24,22 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
   const omvag = skor.find((s) => s.handle === "omvag") ?? skor[0]!;
   const matt = Object.fromEntries(omvag.storlekar.flatMap((s) => (s.matt ? [[s.eu, s.matt.inreLangd]] : [])));
   const golv = (g: "kullersten" | "sno" | "tra") => (
-    <Konstbild bred={{ src: `/bilder/underlag-${g}.webp`, b: 2880, h: 1620 }} hog={{ src: `/bilder/underlag-${g}-hog.webp`, b: 1290, h: 2293 }} alt={t("start.provning.alt", { underlag: t(`start.provning.${g}`).toLowerCase() })} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" />
+    <Konstbild bred={{ src: `/bilder/underlag-${g}.webp`, b: 3840, h: 2160 }} hog={{ src: `/bilder/underlag-${g}-mobil.webp`, b: 2160, h: 3840 }} alt={t("start.provning.alt", { underlag: t(`start.provning.${g}`).toLowerCase() })} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" />
   );
   return (
     <Texter namn={["start", "dagens"]}>
       <Vaggen
-        dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 2880, h: 1620 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 1290, h: 2580 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
-        rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 2880, h: 1620 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 1290, h: 2580 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
+        dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 1800, h: 3600 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
+        rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 1800, h: 3600 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
       />
       <Rontgenscen skor={matt} />
       <Isar
         rubrik={t("start.isar.rubrik")}
         alt={t("start.isar.alt")}
-        stilla={<Image src="/bilder/isar.webp" alt="" fill sizes="100vw" quality={86} />}
+        stilla={<>
+          <div data-start=""><Konstbild bred={{ src: "/bilder/isar-hel.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/isar-hel-mobil.webp", b: 2160, h: 3840 }} alt="" sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" /></div>
+          <div data-slut=""><Konstbild bred={{ src: "/bilder/isar.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/isar-mobil.webp", b: 2160, h: 3840 }} alt="" sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" /></div>
+        </>}
         delar={[
           { nyckel: "snoren", namn: t("start.isar.snoren"), material: omvag.material.snoren ? t(`material.${omvag.material.snoren}`) : "" },
           { nyckel: "ovandel", namn: t("start.isar.ovandel"), material: t(`material.${omvag.material.ovandel}`) },
@@ -45,7 +48,7 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
         ]}
       />
       <Skorna skor={skor.slice(0, 8).map(kort)} />
-      <Dagens bild={<Image src="/bilder/backe-par.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
+      <Dagens bild={<Image src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
       <Provning bilder={{ kullersten: golv("kullersten"), sno: golv("sno"), tra: golv("tra") }} />
     </Texter>
   );
