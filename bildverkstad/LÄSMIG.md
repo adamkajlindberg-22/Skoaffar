@@ -10,6 +10,8 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 |---|---|
 | `bilder.py <mapp>` | Alla stillbilder: färg, beskärning, röntgenton och storlek |
 | `film.py <mapp>` | De två filmerna som följer skrollen (väggen och isär) |
+| `bredda.py <mapp> ut=bred+bred4k+original` | Gör ett kvadratiskt foto brett och behåller originalets skärpa i mitten. Regnet görs så: `regn-fardig=regn-bred+regn-bred-4k+regn` |
+| `skarp.py <mapp> ut=film+foto` | Lägger fotots skärpa i en film där kameran står still. Kör före `loop.py` |
 | `loop.py <mapp> ut=in` | Filmerna som går runt: AV1 och HEVC i 4K, H.264 i HD |
 | `apps/webb/skript/telefon.mjs` | Telefonens utsnitt av miljöerna. Kör om när en miljö eller dess fokus ändras. |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
@@ -20,7 +22,9 @@ Kameran står stilla i de två skrollfilmerna. Bildrutorna skickas därför små
 
 ## Filmerna som går runt
 
-`loop.py` läser hur filmen ska gå runt efter namnet: `@ton` tonar ihop slut och början, `@fram-bak` spelar filmen baklänges tillbaka och `@en` spelar den en gång. Utan tillägg söker skriptet upp två rutor där steget är likadant. Mastern i 4K ska heta `<namn>-4k.mp4` och den med ljud `<namn>.mp4`.
+`loop.py` läser hur filmen ska gå runt efter namnet: `@ton` tonar ihop slut och början, `@fram-bak` spelar filmen baklänges tillbaka och `@en` spelar den en gång. Utan tillägg söker skriptet upp två rutor där steget är likadant. Mastern i 4K ska heta `<namn>-4k.mp4` och den med ljud `<namn>.mp4`. Finns `<namn>-skarp.mp4` används den i stället för 4K-filen.
+
+Uppskalad film blir lite vaxig: läderytan och stygnen suddas ut. `skarp.py` hämtar tillbaka dem ur fotot som filmen gjordes av, på allt som inte rör sig. Gående ben (`steg`) går inte att göra så, eftersom skon rör sig.
 
 ## Byta en bild eller film efter lanseringen
 
@@ -41,7 +45,8 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | steg-kullersten, -sno, -tra | 24458dcb, 6aa0123f, 0b3401c1 |
 | steghog-kullersten, -sno, -tra | d94f4e79, edf3ab7e, c82c7f6c |
 | ovan-a, ovan-sko, ovan-fot | 51574c8c, aa08b010, d7343a50 |
-| regn, skovard, skovardhog | a5194c0c, c36d2264, e3199ea7 |
+| regn (kvadrat), regn-bred, regn-bred-4k | a5194c0c, 1dc71086, eef255e1 |
+| skovard, skovardhog | c36d2264, e3199ea7 |
 | hyllan, studio, fotpass | f548d61a, 547c01a8, 3fe1add4 |
 | kat-sneakers, kat-kangor, kat-ballerinor | 25ba2fdc, bf12321b, 941ce0c2 |
 | verkstad, konto, borta | 1c12a2e1, b49df443, 105901f2 |
@@ -51,11 +56,11 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |
 | Filmer: steghog-kullersten, -sno, -tra | 3c52f28b, 690ff8cf, e138ac58 |
-| Filmer: regn, skovard | 9e75a19a, 33800551 |
+| Filmer: regn-bred, skovard | a25818d0, 33800551 |
 | Filmer: skovardhog, paket | c33edb87, 47259b57 |
 | Filmer: kat-sneakers, -kangor, -ballerinor | 22e5369a, ab6ee22e, 29f1f911 |
 | Filmer: studio, verkstad, konto, borta, disk | c8ab5c3e, 9224c91a, 7e4382d2, d3e5a4c4, ecd2e2da |
-| Samma i 4K: skovardhog, paket | 72ec7b83, 5456b983 |
+| Samma i 4K: regn-bred, skovardhog, paket | 8108d4d9, 72ec7b83, 5456b983 |
 | Samma i 4K: kat-sneakers, -kangor, -ballerinor | 605f6177, f7bf8f07, e694f765 |
 | Samma i 4K: studio, verkstad, konto, borta, disk | 8affa11c, 74a9c774, 090a6b83, d15c0a06, 15e88ee5 |
 

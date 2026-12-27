@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 UT = Path(__file__).resolve().parent.parent / "apps/webb/public/bilder"
+HEL = 5120  # miljöer som fyller skärmen, så att även en 5K-skärm får full skärpa. Skrollfilmernas bilder är mindre, för grafikkortet
 PATIO = np.array([0x23, 0x42, 0xE0], np.float32)
 
 
@@ -99,8 +100,8 @@ def recept(f):
 def hero(m):
     yield "hero-dag", skala(patioblatt(las(m / "hero-a.png")), 3840), 90
     yield "hero-rontgen", skala(natt(las(m / "rontgen-b.png")), 3840), 90
-    yield "hero-dag-mobil", skala(forlang(patioblatt(las(m / "hog-a.png"))), 1800), 90
-    yield "hero-rontgen-mobil", skala(forlang(natt(las(m / "hog-r-b.png"))), 1800), 90
+    yield "hero-dag-mobil", skala(forlang(patioblatt(las(m / "hog-a.png"))), 2048), 90
+    yield "hero-rontgen-mobil", skala(forlang(natt(las(m / "hog-r-b.png"))), 2048), 90
 
 
 @recept
@@ -113,7 +114,7 @@ def isar(m):
 @recept
 def underlag(m):
     for g in ("kullersten", "sno", "tra"):
-        yield f"underlag-{g}", skala(las(m / f"steg-{g}.png"), 3840), 88
+        yield f"underlag-{g}", skala(las(m / f"steg-{g}.png"), HEL), 88
         yield f"underlag-{g}-mobil", skala(las(m / f"steghog-{g}.png"), 2160), 88
 
 
@@ -126,9 +127,9 @@ def ovan(m):
 
 @recept
 def miljo(m):
-    yield "regn", skala(las(m / "regn.png"), 3000), 88
+    yield "regn", las(m / "regn-fardig.png"), 89
     for n in ("skovard", "hyllan", "studio", "fotpass", "kat-sneakers", "kat-kangor", "kat-ballerinor", "verkstad", "konto", "borta", "paket", "svep", "kontor", "dans", "disk", "horn"):
-        yield n, skala(las(m / f"{n}.png"), 3840), 88
+        yield n, skala(las(m / f"{n}.png"), HEL), 88
     yield "skovard-mobil", skala(las(m / "skovardhog.png"), 2160), 88
 
 

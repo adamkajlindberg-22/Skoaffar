@@ -23,6 +23,7 @@ import numpy as np
 
 UT = Path(__file__).resolve().parent.parent / "apps/webb/public/slinga"
 FPS = 24
+BARA_HEVC = "--bara-hevc" in sys.argv  # när bara iPhones fil ska göras om
 TON = 5  # rutor som tonas ihop i skarven
 
 
@@ -83,7 +84,8 @@ def ffmpeg(*a):
 
 def kor(par, mapp, a, b):
     namn, master, satt = par
-    kalla = mapp / f"{master}-4k.mp4"
+    # Finns filmen med fotots skärpa (skarp.py) används den, annars den uppskalade.
+    kalla = next(p for p in (mapp / f"{master}-skarp.mp4", mapp / f"{master}-4k.mp4") if p.exists())
     UT.mkdir(parents=True, exist_ok=True)
     s = lambda i: i / FPS
     ton = 24 if satt == "ton" else TON
@@ -108,11 +110,14 @@ def kor(par, mapp, a, b):
     mellan = mapp / f"{namn}-slinga.mkv"
     ffmpeg("-i", kalla, "-i", mapp / f"{master}.mp4", "-filter_complex", f"{bild};{ljud}", "-map", "[v]", "-map", "[l]",
            "-c:v", "libx264", "-preset", "ultrafast", "-qp", "8", "-c:a", "pcm_s16le", mellan)
+    lang = 4 if satt == "fram-bak" else 0  # dubbelt så lång film, så den packas hårdare
     aac = ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
     farg = ["-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
-    ffmpeg("-i", mellan, "-c:v", "libsvtav1", "-preset", "6", "-crf", "24", "-g", "48", *farg, *aac, UT / f"{namn}-4k-av1.mp4")
-    ffmpeg("-i", mellan, "-c:v", "libx265", "-preset", "fast", "-crf", "22", "-tag:v", "hvc1", "-x265-params", "log-level=error", *farg, *aac, UT / f"{namn}-4k-hevc.mp4")
-    ffmpeg("-i", mellan, "-vf", "scale='if(gt(iw,ih),1920,1080)':-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", *farg, *aac, UT / f"{namn}-hd.mp4")
+    if not BARA_HEVC:
+        ffmpeg("-i", mellan, "-c:v", "libsvtav1", "-preset", "6", "-crf", str(24 + lang), "-g", "48", *farg, *aac, UT / f"{namn}-4k-av1.mp4")
+    ffmpeg("-i", mellan, "-c:v", "libx265", "-preset", "fast", "-crf", str(19.5 + lang / 4), "-tag:v", "hvc1", "-x265-params", "log-level=error:no-sao=1", *farg, *aac, UT / f"{namn}-4k-hevc.mp4")
+    if not BARA_HEVC:
+        ffmpeg("-i", mellan, "-vf", "scale='if(gt(iw,ih),1920,1080)':-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", *farg, *aac, UT / f"{namn}-hd.mp4")
     mellan.unlink()
     return f"{namn}: ruta {a} till {b}, " + ", ".join(f"{p.name.removeprefix(namn + '-')} {p.stat().st_size / 1e6:.1f} MB" for p in sorted(UT.glob(f"{namn}-*")))
 
@@ -120,7 +125,7 @@ def kor(par, mapp, a, b):
 if __name__ == "__main__":
     mapp = Path(sys.argv[1])
     jobb, last = [], {}
-    for x in sys.argv[2:]:
+    for x in (y for y in sys.argv[2:] if not y.startswith("--")):
         ut, _, m = x.partition("=")
         m, _, satt = m.partition("@")
         jobb.append((ut, m, satt))

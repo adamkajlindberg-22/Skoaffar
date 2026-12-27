@@ -1,7 +1,7 @@
 /**
  * Skär ut miljöerna för telefon: node skript/telefon.mjs
  *
- * En telefon på höjden visar bara en del av ett liggande foto. Utsnittet är hela fotots höjd, 2160 punkter,
+ * En telefon på höjden visar bara en del av ett liggande foto. Utsnittet är hela fotots höjd, nedskalat till 2160 punkter,
  * runt samma fokus som sidan använder. Bilden blir lika skarp men väger en tredjedel. Kör om när en miljö byts.
  */
 import sharp from "sharp";
@@ -17,6 +17,6 @@ for (const [namn, m] of Object.entries(miljoer)) {
   const { width, height } = await bild.metadata();
   /* Samma räkning som object-position gör, så att filmen ligger exakt på bilden. */
   const left = Math.round((width - height) * m.fokus[0] / 100);
-  const { size } = await bild.extract({ left, top: 0, width: height, height }).webp({ quality: 92, effort: 6 }).toFile(`${mapp}${fil}-telefon.webp`);
-  console.log(`${fil}-telefon.webp ${height}x${height} ${Math.round(size / 1024)} kB`);
+  const { size } = await bild.extract({ left, top: 0, width: height, height }).resize(2160, 2160).webp({ quality: 92, effort: 6 }).toFile(`${mapp}${fil}-telefon.webp`);
+  console.log(`${fil}-telefon.webp 2160x2160 ${Math.round(size / 1024)} kB`);
 }

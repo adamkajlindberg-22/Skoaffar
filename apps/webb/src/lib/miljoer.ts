@@ -17,7 +17,7 @@ export const miljoer = {
   /* Dagens skor byter miljö efter vädret. */
   torrt: { ljus: "mork", fokus: [50, 60], mobil: true, film: "steg-kullersten", fil: "underlag-kullersten" },
   varme: { ljus: "mork", fokus: [50, 60], mobil: true, film: "steg-tra", fil: "underlag-tra" },
-  regn: { ljus: "mork", fokus: [60, 60], film: "regn" },
+  regn: { ljus: "mork", fokus: [52, 62], film: "regn" },
   slask: { ljus: "mork", fokus: [50, 60], mobil: true, film: "steg-sno", fil: "underlag-sno" },
   minusgrader: { ljus: "mork", fokus: [50, 60], mobil: true, film: "steg-sno", fil: "underlag-sno" },
 } as const satisfies Record<string, Miljobild>;

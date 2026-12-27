@@ -10,6 +10,8 @@
 | Studion sparar varken fotot eller resultatet | Strängare än planens 24 timmar, och enklare att lova. Platsdata tas bort innan fotot skickas vidare. |
 | Fotomätningen är inte byggd | Planen kräver ett test på 30 personer först. Linjalen är huvudvägen. |
 | Filmerna går runt i 4K som AV1 och HEVC, annars HD | Telefonen eller datorn väljer den skarpaste fil den spelar utan att hacka. |
+| Miljöfotona visas i upp till 5120 punkter | Mastrarna räcker till det, och en 5K-skärm visar skillnaden. Telefonen får ett eget utsnitt på 2160. |
+| Filmerna får fotots skärpa där inget rör sig | Uppskalad film blir vaxig. `bildverkstad/skarp.py` hämtar läderytan och stygnen ur fotot. |
 | Skrollfilmerna är stillbilder i 4K plus små bildrutor | Kameran står still, så detaljerna läggs tillbaka på grafikkortet. Se `bildverkstad/LÄSMIG.md`. |
 | Telefoner får egna utsnitt av miljöerna | Lika skarpt men en tredjedel så tungt. |
 | Startsidans film visar exempelskon Omväg | Byts när den första riktiga skon är fotad. |

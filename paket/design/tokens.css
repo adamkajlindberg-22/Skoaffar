@@ -51,6 +51,9 @@
 }
 
 @media (min-width: 120em) { :root { --bredd: 1640px; } }
+/* Stora skärmar utan förstoring, till exempel 2560 och 3840 punkter. Text, knappar och innehåll växer med ytan. */
+@media (min-width: 150em) { :root { font-size: 118%; --bredd: 1960px; --sida: 132px; --mal: 60px; } }
+@media (min-width: 200em) { :root { font-size: 156%; --bredd: 2640px; --sida: 176px; --luft: 208px; --mal: 80px; --radie: 8px; } }
 
 /* Ingen egen mörk version. Den som har mörkt läge får skuggan som botten i stället för kalken. */
 @media (prefers-color-scheme: dark) { :root { --botten: var(--skugga); --yta: #CDD3E1; --kant: #A3ACC3; --dis: #3E4764; } }

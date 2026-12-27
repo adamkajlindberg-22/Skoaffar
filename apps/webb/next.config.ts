@@ -31,7 +31,7 @@ const config: NextConfig = {
     /* AVIF i fyra tusen punkter tar tid att räkna. Under utveckling räcker WebP. */
     formats: utveckling ? ["image/webp"] : ["image/avif", "image/webp"],
     qualities: [75, 86],
-    deviceSizes: [390, 640, 828, 1080, 1290, 1640, 1920, 2560, 3840],
+    deviceSizes: [390, 640, 828, 1080, 1290, 1640, 1920, 2560, 3840, 5120],
     imageSizes: [96, 160, 240, 320],
     minimumCacheTTL: 2678400,
     remotePatterns: [{ protocol: "https", hostname: "cdn.shopify.com" }],

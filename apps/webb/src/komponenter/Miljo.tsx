@@ -24,7 +24,7 @@ export function Miljo({ bild, hel = false, smal = false, uppe = false, forst = t
   const { ljus, fokus: [x, y], mobil, film, fil = bild, engang }: Miljobild = miljoer[bild];
   const src = `/bilder/${fil}.webp`;
   const hog = mobil ? { src: `/bilder/${fil}-mobil.webp`, b: 2160, h: 3840 } : { src: `/bilder/${fil}-telefon.webp`, b: 2160, h: 2160 };
-  const still = <Konstbild forst={forst} telefon={!mobil} bred={{ src, b: 3840, h: 2160 }} hog={hog} alt="" sizes="max(100vw, 120vh)" hogSizes={mobil ? "100vw" : hel ? "max(100vw, 66vh)" : "max(100vw, 58vh)"} />;
+  const still = <Konstbild forst={forst} telefon={!mobil} bred={{ src, b: 5120, h: 2880 }} hog={hog} alt="" sizes="max(100vw, 120vh)" hogSizes={mobil ? "100vw" : hel ? "max(100vw, 66vh)" : "max(100vw, 58vh)"} />;
   return (
     <section className={klass(css.miljo, hel && css.hel, smal && css.smal, uppe && css.uppe, className)} data-miljo={ljus} style={{ "--fokus": `${x}% ${y}%` } as CSSProperties}>
       <div className={css.bild}>{film ? <Slinga namn={film} mobil={mobil} engang={engang} bild={still} /> : still}</div>

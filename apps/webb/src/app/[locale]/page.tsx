@@ -23,13 +23,13 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
   const skor = await allaSkor(locale as "sv" | "en");
   const matt = Object.fromEntries(filmsko.storlekar.flatMap((s) => (s.matt ? [[s.eu, s.matt.inreLangd]] : [])));
   const golv = (g: "kullersten" | "sno" | "tra") => (
-    <Konstbild bred={{ src: `/bilder/underlag-${g}.webp`, b: 3840, h: 2160 }} hog={{ src: `/bilder/underlag-${g}-mobil.webp`, b: 2160, h: 3840 }} alt={t("start.provning.alt", { underlag: t(`start.provning.${g}`).toLowerCase() })} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" />
+    <Konstbild bred={{ src: `/bilder/underlag-${g}.webp`, b: 5120, h: 2880 }} hog={{ src: `/bilder/underlag-${g}-mobil.webp`, b: 2160, h: 3840 }} alt={t("start.provning.alt", { underlag: t(`start.provning.${g}`).toLowerCase() })} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" />
   );
   return (
     <Texter namn={["start", "dagens"]}>
       <Vaggen
-        dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 1800, h: 3600 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
-        rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 1800, h: 3600 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
+        dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
+        rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
       />
       <Rontgenscen skor={matt} />
       <Isar
