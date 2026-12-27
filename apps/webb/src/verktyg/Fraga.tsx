@@ -1,6 +1,6 @@
 "use client";
 
-import type { Skal, Sko } from "@kardua/shopify";
+import { sok, tolkaSamtal, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -9,6 +9,8 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { visaPris } from "@/lib/form";
 import { krympFoto } from "@/lib/hylla";
+import { useOppet } from "@/lib/oppet";
+import { iLager } from "@/lib/rad";
 import css from "./Fraga.module.css";
 
 interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
@@ -22,7 +24,8 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
   const [arbetar, sattArbetar] = useState(false);
   const sista = useRef<HTMLElement>(null);
   const borjat = useRef(false);
-  const sprak = useLocale();
+  const sprak = useLocale() as "sv" | "en";
+  const oppet = useOppet();
 
   const fraga = async (text: string, foto: string | null) => {
     if (arbetar || (!text.trim() && !foto)) return;
@@ -78,13 +81,38 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
         ))}
         {turer.length > 0 && !arbetar && (
           <div className={css.mer}>
+            <Snabbval turer={turer} skor={skor} fraga={(x) => void fraga(x, null)} />
             <Skriv etikett={t("merEtikett")} platshallare={t("merExempel")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
           </div>
         )}
-        <p className={css.manniska}>{t("ai")} <Link href="/kundservice">{t("manniska")}</Link></p>
+        <p className={css.manniska}>{oppet && t(oppet.ai ? "ai" : "sok")} <Link href="/kundservice">{t("manniska")}</Link></p>
       </div>
     </>
   );
+}
+
+/** Följdfrågor med ett tryck. Bara sådana som ger minst en sko i lager visas. */
+function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (text: string) => void }) {
+  const t = useTranslations("fraga");
+  const alla = useTranslations();
+  const sprak = useLocale() as "sv" | "en";
+  const sista = turer.at(-1);
+  const bast = skor.find((s) => s.handle === sista?.rad?.skor[0]?.handle);
+  if (sista?.rad?.typ !== "skor" || !bast) return null;
+  const sagt = turer.filter((x) => x.rad?.typ === "skor" && x.text).map((x) => x.text).slice(-4);
+  const nu = tolkaSamtal(sagt);
+  const finns = skor.filter(iLager);
+  const visade = new Set(sista.rad.skor.map((s) => s.handle));
+  const farger = [...new Set(finns.filter((s) => s.kategori === bast.kategori && s.farg !== bast.farg).flatMap((s) => s.farg ?? []))].filter((f) => !nu.farg.includes(f)).slice(0, 2);
+  const val = [
+    ...farger.map((f) => t("snabb.farg", { farg: alla(`farg.${f}`).toLowerCase() })),
+    t("snabb.billigare", { pris: visaPris(bast.pris, sprak) }),
+    ...(nu.vader.includes("regn") ? [] : [t("snabb.regn")]),
+    ...(nu.fint ? [] : [t("snabb.fint")]),
+    ...(nu.maxKlack === null && bast.klackMm !== null && bast.klackMm > 30 ? [t("snabb.platt")] : []),
+  ].filter((x) => { const nya = sok(finns, tolkaSamtal([...sagt, x])).slice(0, 3); return nya.length > 0 && (nya.length !== visade.size || nya.some((n) => !visade.has(n.sko.handle))); }).slice(0, 4);
+  if (!val.length) return null;
+  return <div className={css.snabb} role="group" aria-label={t("vidare")}>{val.map((x) => <button key={x} type="button" onClick={() => fraga(x)}>{x}</button>)}</div>;
 }
 
 function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: string; platshallare: string; knapp: string; arbetar: boolean; skicka: (text: string, foto: string | null) => Promise<void> }) {
@@ -92,13 +120,14 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
   const [text, sattText] = useState("");
   const [foto, sattFoto] = useState<string | null>(null);
   const [fel, sattFel] = useState(false);
+  const kanFota = useOppet()?.ai;
   const gor = () => { if (!text.trim() && !foto) return; void skicka(text, foto); sattText(""); sattFoto(null); };
   return (
     <form className={css.form} onSubmit={(e) => { e.preventDefault(); gor(); }}>
       <label className="dold" htmlFor={`f-${etikett}`}>{etikett}</label>
       <textarea id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gor(); } }} />
       <div className={css.knappar}>
-        <label className={css.fota}>
+        {kanFota ? <label className={css.fota}>
           {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}
           {foto && <img src={foto} alt="" />}
           <span className="textknapp">{t(foto ? "bytFoto" : "fota")}</span>
@@ -108,7 +137,7 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
             if (!fil) return;
             try { sattFoto(await krympFoto(fil, 1200)); sattFel(false); } catch { sattFel(true); }
           }} />
-        </label>
+        </label> : <span />}
         <button type="submit" className="knapp" disabled={arbetar || (!text.trim() && !foto)}>{knapp}</button>
       </div>
       {fel && <p className="fel" role="alert">{t("fel.bild")}</p>}
@@ -147,7 +176,7 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
           ))}
         </ol>
       )}
-      <p className="liten tyst">{t(rad.ai ? "kallaAi" : "kallaSok")}</p>
+      {rad.ai && <p className="liten tyst">{t("kallaAi")}</p>}
     </>
   );
 }

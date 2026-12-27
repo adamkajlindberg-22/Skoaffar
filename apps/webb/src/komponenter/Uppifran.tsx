@@ -51,7 +51,7 @@ export function Uppifran({ fot, sko, storlek, andra, matt = true, sizes = "(min-
           <g className={css.matt}>
             <g className={css.luft} style={{ transform: `translateX(${Math.min(tan, front)}px)` }}><path d="M0 116 V134" vectorEffect="non-scaling-stroke" /></g>
             <g className={css.luft} style={{ transform: `translateX(${Math.max(tan, front)}px)` }}><path d="M0 116 V134" vectorEffect="non-scaling-stroke" /></g>
-            <text className={css.luft} style={{ transform: `translateX(${Math.min(tan, front) - 4}px)` }} y="130" textAnchor="end">{luft} mm</text>
+            <text className={css.luft} style={{ transform: `translateX(${Math.min(tan, front) - 4}px)` }} y="130" textAnchor="end">{String(luft).replace("-", "−")} mm</text>
           </g>
         )}
       </svg>

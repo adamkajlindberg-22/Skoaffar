@@ -18,7 +18,6 @@
     "exempel": "Skorna, namnen och priserna är exempel.",
     "laddar": "Hämtar",
     "forsokIgen": "Försök igen",
-    "nagotGickFel": "Det gick inte. Försök igen om en stund.",
     "mm": "{tal} mm",
     "visaAlla": "Visa alla",
     "lasMer": "Läs mer",
@@ -39,7 +38,8 @@
     "hyllan": "Skohyllan",
     "varukorg": "Varukorg",
     "varukorgAntal": "Varukorg, {antal, plural, =0 {tom} one {# vara} other {# varor}}",
-    "konto": "Konto"
+    "konto": "Konto",
+    "verktyg": "Verktyg"
   },
   "flikar": {
     "namn": "Flikar",
@@ -47,7 +47,8 @@
     "rontgen": "Röntgen",
     "studion": "Studion",
     "hyllan": "Hyllan",
-    "fraga": "Fråga"
+    "fraga": "Fråga",
+    "verktyg": "Verktyg"
   },
   "sidfot": {
     "namn": "Sidfot",
@@ -70,7 +71,8 @@
     "jamfor": "Jämför två skor",
     "sprak": "Språk",
     "svenska": "Svenska",
-    "engelska": "English"
+    "engelska": "English",
+    "allaVerktyg": "Alla verktyg"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -115,7 +117,6 @@
       "seSkorna": "Se skorna"
     },
     "film": {
-      "vagg": "Skon på väggen övergår i en genomlyst bild där fotens ben syns",
       "mitt": "Alla skor ser bra ut på väggen.",
       "slut": "Det som avgör sitter inuti."
     },
@@ -144,8 +145,8 @@
     "dagens": {
       "text": "Varje morgon väljer Kardua ett par ur din egen hylla efter vädret. Och säger till när de behöver impregneras.",
       "knapp": "Öppna Skohyllan",
-      "exempel": "Exempel för en regnig dag. Välj stad så visar vi vädret där du är.",
-      "valjStad": "Välj stad"
+      "exempel": "Exempel för en regnig dag.",
+      "valjStad": "Hur är det hos dig?"
     },
     "provning": {
       "rubrik": "Samma sko. Tre golv.",
@@ -253,7 +254,6 @@
     "vaderFel": "Vädret går inte att hämta just nu. Välj väder själv så länge.",
     "valjVader": "Vädret i dag",
     "kalla": "Väder från MET Norway, CC BY 4.0. Vi skickar bara stadens läge, aldrig något om dig.",
-    "valtFor": "Ett par ur din egen hylla.",
     "annat": "Visa ett annat par",
     "ingetAnnat": "Det finns inget annat par på hyllan för det här vädret.",
     "varfor": {
@@ -263,11 +263,21 @@
       "minusgrader": "De är gjorda för kyla.",
       "varme": "De är lätta och svala."
     },
-    "senast": "Du skötte om dem senast i {manad}. Gör om det i kväll, det tar fem minuter.",
-    "aldrig": "Du har inte skött om dem än. Gör det i kväll, det tar fem minuter.",
+    "senast": "Du skötte om dem senast i {manad}. Gör om det i kväll, i tre steg.",
+    "aldrig": "Du har inte skött om dem än. Gör det i kväll, i tre steg.",
     "vard": "Så gör du",
     "exempelRad": "Exempel. Lägg in dina egna skor så väljer vi bland dem.",
-    "bytStad": "Byt stad"
+    "bytStad": "Byt stad",
+    "valjRubrik": "Hur är vädret hos dig?",
+    "valjText": "Välj vädret, så tar vi ett par ur din egen hylla.",
+    "valt": {
+      "torrt": "Torrt.",
+      "regn": "Regn.",
+      "slask": "Slask.",
+      "minusgrader": "Minusgrader.",
+      "varme": "Varmt."
+    },
+    "tillHyllan": "Till din hylla"
   },
   "korg": {
     "rubrik": "Varukorg",
@@ -343,7 +353,10 @@
       "sneakers": "För stan, jobbet och allt däremellan. Se hur de sitter på dina fötter innan du köper.",
       "kangor": "För regn, lera och minusgrader. Grov sula och plats för en tjock strumpa.",
       "ballerinor": "Låga, lätta och mjuka. De ska sitta närmare foten än en sneaker, så måttet är extra viktigt."
-    }
+    },
+    "gillade": "Gillade, {antal}",
+    "ingaGillade": "Du har inte gillat någon sko än.",
+    "tillSvep": "Svep och hitta dem"
   },
   "lastord": {
     "smal": "Smal",
@@ -377,9 +390,9 @@
     "skot": "Så håller den längre",
     "laggTill": "Lägg till",
     "tillagd": "Tillagd",
-    "provaRubrik": "Se den på dig.",
-    "provaText": "Ladda upp en bild på dina ben så sätter Studion på dig skon. Fotot sparas inte hos oss.",
-    "prova": "Prova på min bild",
+    "provaRubrik": "Se den hemma hos dig.",
+    "provaText": "Ta ett foto på golvet i hallen och ställ dit skon i 3D. Fotot lämnar aldrig din webbläsare.",
+    "prova": "Ställ den i mitt foto",
     "jamfor": "Jämför med en annan sko",
     "omdomen": "Omdömen",
     "ingaOmdomen": "Inga omdömen än. Bara den som har köpt skon kan skriva ett.",
@@ -395,7 +408,9 @@
       "kullersten": "På gatan",
       "sno": "I snön",
       "tra": "På trägolv"
-    }
+    },
+    "gilla": "Gilla",
+    "gillad": "Gillad"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -431,7 +446,8 @@
       "for_kort": "Det är kortare än 20 centimeter. Mät från väggen till strecket en gång till.",
       "for_langt": "Det är längre än 33 centimeter. Mät en gång till.",
       "storlek": "Det ser ut som en skostorlek. Skriv längden på foten i millimeter.",
-      "olika": "Fötterna skiljer {mm} mm. Så mycket är ovanligt. Mät båda en gång till."
+      "olika": "Fötterna skiljer {mm} mm. Så mycket är ovanligt. Mät båda en gång till.",
+      "bredd": "Bredden brukar ligga mellan 60 och 140 millimeter. Mät en gång till, eller lämna det tomt."
     },
     "bild": "Fot som är {mm} mm lång, med hälen mot väggen och ett snöre som måttband",
     "vems": "Vems fötter är det här?",
@@ -481,7 +497,28 @@
       "harMatt": "Vi har skons innermått, så vi räknar från det.",
       "saknarMatt": "Vi har inte innermåttet på den skon. Då räknar vi från storleken, och svaret blir osäkrare än med linjal."
     },
-    "matIstallet": "Mät med linjal i stället"
+    "matIstallet": "Mät med linjal i stället",
+    "sparasBara": "Fotpasset sparas bara i den här webbläsaren.",
+    "bredd": "Bredd i millimeter, om du vill",
+    "breddHjalp": "Mät tvärs över den bredaste delen. Till exempel 98.",
+    "breddVisad": "Bredd {mm} mm",
+    "sitterRubrik": "De här sitter på dig.",
+    "sitterAlla": "Se alla {antal}",
+    "ingaSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel.",
+    "skicka": "Skicka måtten",
+    "skickaText": "Så här långa är {namn}s fötter. Bra att ha när någon ska köpa skor.",
+    "kopierad": "Länken är kopierad",
+    "sparaBild": "Spara som bild",
+    "present": "Ska någon köpa skor till dig? Skicka måtten, så ser de vilken storlek som sitter.",
+    "mottagen": {
+      "rubrik": "{namn} har skickat sina mått.",
+      "text": "Vänster fot {v} mm, höger fot {h} mm. Spara dem, så ser du vilken storlek som sitter i varje sko.",
+      "utanNamn": "Någon",
+      "spara": "Spara måtten",
+      "nej": "Nej tack"
+    },
+    "delaFel": "Det gick inte att kopiera. Prova att spara som bild.",
+    "bildRad": "V {v}  H {h}"
   },
   "rontgen": {
     "titel": "Skoröntgen",
@@ -500,7 +537,16 @@
     "saText": "Vi tar skons längd inuti och drar bort din längsta fot. Det som blir över är luften framför tån.",
     "behov": "Så mycket luft behövs",
     "fran": "{min} till {max} mm",
-    "ansvar": "Bilden är uträknad från mått. Ingen röntgen används, och det är inte medicinsk rådgivning. Har du ont eller sår på fötterna ska du prata med vården eller en fotterapeut."
+    "ansvar": "Bilden är uträknad från mått. Ingen röntgen används, och det är inte medicinsk rådgivning. Har du ont eller sår på fötterna ska du prata med vården eller en fotterapeut.",
+    "sida": "Från sidan",
+    "tre": "I 3D",
+    "visa": "Visa skon",
+    "tre_hjalp": "Dra för att vrida. Byt storlek så ser du foten växa eller krympa i skon.",
+    "alt3d": "{namn} genomlyst i 3D, med en fot på {fot} mm inuti",
+    "dagsljus3d": "Se skon i dagsljus",
+    "igenom": "Genomlys igen",
+    "hamtar": "Hämtar skon",
+    "fel3d": "Skon går inte att visa i 3D på den här enheten."
   },
   "jamfor": {
     "titel": "Jämför två skor",
@@ -523,7 +569,18 @@
     "vetInte": "Går inte att jämföra",
     "saknas": "Uppgift saknas",
     "raknat": "uträknat",
-    "dinFot": "Din längsta fot, {mm} mm"
+    "dinFot": "Din längsta fot, {mm} mm",
+    "domRubrik": {
+      "bada": "Båda sitter på dig.",
+      "a": "{a} sitter bäst på dig.",
+      "ingen": "Ingen av dem sitter på dig.",
+      "exempel": "Vilken sitter på dig?"
+    },
+    "mat": "Mät dina fötter",
+    "tillSkon": "Till {namn}",
+    "byt": "Byt plats",
+    "luft": "{namn} har {mm} mm framför tån.",
+    "kort": "{namn} är {mm} mm för kort."
   },
   "hyllan": {
     "titel": "Skohyllan",
@@ -558,7 +615,6 @@
       "lite_stor": "Lite stor",
       "for_stor": "För stor"
     },
-    "tackSvar": "Tack. Svaret hjälper nästa person med samma fot.",
     "valj": "Välj en sko på hyllan",
     "fran": "Från Kardua",
     "egen": "En annan sko",
@@ -581,7 +637,17 @@
     "tillKonto": "Till kontot",
     "dagens": "Vilka ska jag ta i dag?",
     "sparas": "Hyllan sparas bara i den här webbläsaren tills du loggar in.",
-    "hylla": "Hylla med {antal, plural, one {# par skor} other {# par skor}}"
+    "hylla": "Hylla med {antal, plural, one {# par skor} other {# par skor}}",
+    "sparasBara": "Hyllan sparas bara i den här webbläsaren.",
+    "dagar": "De senaste två veckorna",
+    "dagarHjalp": "Tryck på en dag du glömt.",
+    "dagBuren": "{dag}, buren",
+    "dagInte": "{dag}, inte buren",
+    "andra": "Ändra",
+    "andraRubrik": "Ändra {namn}",
+    "andraSpara": "Spara",
+    "summa": "{antal, plural, one {# par} other {# par}} på hyllan. Mest går du i {namn}, {ganger} gånger.",
+    "gangerForut": "Gånger innan hyllan"
   },
   "svep": {
     "titel": "Svep",
@@ -623,7 +689,15 @@
       "loafers": "Helst loafers.",
       "pumps": "Helst pumps.",
       "lopskor": "Helst löpskor."
-    }
+    },
+    "tillButiken": "Se dem i butiken",
+    "matSen": "Mät och se vad som sitter",
+    "jamfor": "Jämför {a} och {b}",
+    "sparade": "De ligger kvar under Gillade i butiken.",
+    "tips": "Dra kortet, eller använd knapparna.",
+    "ingaGillade": "Du gillade ingen av dem. Det är också en smak.",
+    "du": "Du gillar {ord}skor.",
+    "duSnorlosa": "Du gillar {ord}skor utan snören."
   },
   "skovard": {
     "titel": "Skovård",
@@ -668,6 +742,26 @@
         "rubrik": "Få dem rena.",
         "nar": "Impregnera när de är torra, så fastnar mindre smuts nästa gång."
       }
+    },
+    "klar": "Klart",
+    "starta": "Starta tio minuter",
+    "stoppa": "Stoppa klockan",
+    "kvar": "{tid} kvar",
+    "tidUte": "Tio minuter har gått. Dags att borsta.",
+    "fardig": "Bra jobbat. Vilka skor var det?",
+    "fardigText": "Då räknar vi om när de behöver det nästa gång.",
+    "noterad": "Noterat i dag",
+    "ingaHyllan": "Ställ skorna på din hylla, så säger vi till nästa gång.",
+    "tillHyllan": "Till hyllan",
+    "borjaOm": "Börja om",
+    "klarSteg": "Klart med steg {nr}",
+    "rena": "Rena skor. När de har torkat kan du impregnera dem.",
+    "braJobbat": "Bra jobbat.",
+    "visaHur": "Visa hur",
+    "aterstar": {
+      "impregnering": "{namn} behöver också impregneras.",
+      "kram": "{namn} behöver också kräm.",
+      "borste": "{namn} behöver också borstas."
     }
   },
   "varukorg": {
@@ -687,21 +781,23 @@
   },
   "studion": {
     "titel": "Studion",
-    "beskrivning": "Se skon på dig själv. Ladda upp ett foto på benen och prova en sko, tre bredvid varandra eller på en helt annan plats.",
-    "rubrik": "Se den på dig.",
-    "ingress": "Ett foto på dina ben räcker. Studion byter skorna och låter resten vara.",
+    "beskrivning": "Ställ skon i ditt eget foto, i 3D och i samma ljus. Hemma i hallen, på kullersten eller i snön.",
+    "rubrik": "Se den hemma hos dig.",
+    "ingress": "Ta ett foto på golvet i hallen, eller låna en av våra platser. Dra dit skon och vrid den som du vill.",
     "lage": "Vad vill du se?",
     "lagen": {
       "prova": "Prova",
       "look": "Hela looken",
       "miljo": "En annan plats",
-      "fritt": "Skapa fritt"
+      "fritt": "Skapa fritt",
+      "stall": "Ställ själv"
     },
     "om": {
       "prova": "Ditt foto, med skon du väljer.",
       "look": "Samma foto med tre olika skor bredvid varandra. Räknas som tre bilder.",
       "miljo": "Du och skon på kullersten, i snö, på kontoret eller på dansgolvet.",
-      "fritt": "Skriv vad du vill ändra. Skon är alltid en av våra."
+      "fritt": "Skriv vad du vill ändra. Skon är alltid en av våra.",
+      "stall": "Skon i 3D, i ditt eget foto. Fotot lämnar aldrig din webbläsare."
     },
     "sko": "Sko",
     "trio": "Visar {a}, {b} och {c}.",
@@ -761,11 +857,46 @@
       "kullersten": "Konjakfärgade sneakers på kullersten i lågt solljus",
       "dansgolv": "Konjakfärgade sneakers på ett dansgolv av trä under ljusslingor"
     },
-    "galleriMarkning": "Platserna är gjorda med AI. Skon är vår exempelsko Omväg."
+    "galleriMarkning": "Platserna är gjorda med AI. Skon är vår exempelsko Omväg.",
+    "borja": "Ställ dit skon",
+    "stall": {
+      "var": "Var ska den stå?",
+      "ditt": "Ditt foto",
+      "bytDitt": "Byt foto",
+      "plats": {
+        "studio": "Studion",
+        "kullersten": "Kullersten",
+        "sno": "Snön",
+        "tra": "Parkett",
+        "trappa": "Trappan"
+      },
+      "antal": "Hur många?",
+      "par": "Ett par",
+      "en": "En sko",
+      "vrid": "Vrid",
+      "luta": "Kamerans höjd",
+      "storlek": "Storlek i bilden",
+      "ljus": "Ljuset",
+      "ljusHjalp": "Från vänster till höger",
+      "stallRatt": "Ställ tillbaka",
+      "dra": "Dra skon dit den ska stå. Nyp för att ändra storlek och vrid med två fingrar.",
+      "draMus": "Dra skon dit den ska stå. Med reglagen ändrar du storlek och vinkel.",
+      "hamtar": "Hämtar skon",
+      "fel": "Skon går inte att visa i 3D på den här enheten.",
+      "etikett": "{sko} i fotot. Flytta med piltangenterna, ändra storlek med plus och minus.",
+      "spara": "Spara bilden",
+      "dela": "Dela",
+      "sparar": "Gör bilden",
+      "tillSkon": "Till {sko}",
+      "markning": "Skon är en 3D-modell. Bilden visar hur den ser ut, inte hur den sitter.",
+      "aiSenare": "Att få skon på dina egna ben, med AI, öppnar när butiken öppnar.",
+      "fotofel": "Bilden gick inte att öppna. Prova en annan."
+    },
+    "galleriStangt": "När butiken öppnar kan du stå här själv, i skon du tittar på."
   },
   "fraga": {
     "titel": "Fråga",
-    "beskrivning": "Beskriv vad skorna ska klara så föreslår vi högst tre, med en mening om varför. Eller fota en sko du har sett.",
+    "beskrivning": "Beskriv vad skorna ska klara så föreslår vi högst tre, med en mening om varför.",
     "rubrik": "Vad ska skorna klara?",
     "etikett": "Beskriv vad skorna ska klara",
     "platshallare": "Skriv som du skulle säga det i en butik",
@@ -783,7 +914,6 @@
     "ai": "Du frågar en AI. Den känner till skorna vi har i lager, men ser inte dina fötter.",
     "manniska": "Prata med en människa",
     "kallaAi": "Skrivet av en AI, utifrån skorna som finns i lager just nu.",
-    "kallaSok": "Just nu svarar vår sökning och inte en AI. Den läser underlag, väder, färg, klack och pris ur din fråga.",
     "utanAi": "{antal, plural, one {Den här stämmer bäst med det du skrev.} other {De här stämmer bäst med det du skrev.}}",
     "inga": "Vi har ingen sko i lager som stämmer på det. Skriv gärna lite annorlunda, eller fråga en människa.",
     "vard": "Det där ska du fråga vården eller en fotterapeut om.",
@@ -803,7 +933,17 @@
       "stangd": "Fota skon öppnar när butiken öppnar. Beskriv den med ord så länge.",
       "bild": "Vi kan inte läsa bilden. Välj en JPG, PNG eller HEIC.",
       "tak": "Du har frågat många gånger i dag. Fortsätt i morgon, eller prata med en människa."
-    }
+    },
+    "sok": "Vår egen sökning svarar. Den läser underlag, väder, färg, klack och pris ur din fråga.",
+    "vidare": "Fråga vidare",
+    "snabb": {
+      "farg": "Samma, men i {farg}",
+      "billigare": "Billigare än {pris}",
+      "platt": "Utan klack",
+      "regn": "De ska klara regn",
+      "fint": "Lite finare"
+    },
+    "borjaOm": "Börja om"
   },
   "konto": {
     "titel": "Konto",
@@ -858,7 +998,8 @@
       "nat": "Kontot går inte att nå just nu. Det du har sparat i webbläsaren finns kvar.",
       "avbruten": "Inloggningen blev inte klar. Försök igen.",
       "stangt": "Kontot öppnar med butiken."
-    }
+    },
+    "gillade": "{antal, plural, one {# gillad sko} other {# gillade skor}}"
   },
   "textsidor": {
     "paSidan": "På den här sidan",
@@ -932,6 +1073,52 @@
       "tak": "För många försök på kort tid. Vänta en timme eller skriv till oss.",
       "nat": "Det gick inte att skicka. Din ångran är inte mottagen. Försök igen.",
       "skriv": "Du kan också mejla:"
+    }
+  },
+  "verktyg": {
+    "titel": "Verktyg",
+    "beskrivning": "Nio verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "rubrik": "Prova dig fram.",
+    "ingress": "Nio verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "fotpasset": {
+      "namn": "Fotpasset",
+      "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
+      "har": "{namn}, {mm} mm"
+    },
+    "rontgen": {
+      "namn": "Skoröntgen",
+      "text": "Se din fot inuti skon, i 3D och i millimeter."
+    },
+    "svep": {
+      "namn": "Svep",
+      "text": "Höger om du gillar den. Efter en minut vet du vad du har för smak.",
+      "har": "{antal, plural, one {# gillad sko} other {# gillade skor}}"
+    },
+    "studion": {
+      "namn": "Studion",
+      "text": "Ställ skon i ditt eget foto, hemma i hallen eller på gatan."
+    },
+    "jamfor": {
+      "namn": "Jämför",
+      "text": "Två skor ovanpå varandra i samma skala."
+    },
+    "fraga": {
+      "namn": "Fråga",
+      "text": "Säg vad skorna ska klara, så får du högst tre förslag."
+    },
+    "dagens": {
+      "namn": "Dagens skor",
+      "text": "Vädret ute och ett par ur din egen hylla."
+    },
+    "hyllan": {
+      "namn": "Skohyllan",
+      "text": "Dina skor på en hylla, med vad de kostar per gång.",
+      "har": "{antal, plural, one {# par på hyllan} other {# par på hyllan}}"
+    },
+    "skovard": {
+      "namn": "Skovård",
+      "text": "Tre steg för läder, mocka och textil. Vi håller klockan.",
+      "har": "{antal, plural, one {# par väntar} other {# par väntar}}"
     }
   }
 }

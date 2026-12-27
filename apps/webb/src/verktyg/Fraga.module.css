@@ -25,15 +25,17 @@
 .skor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(14px, 1.6vw, 28px); }
 .skor > li { display: grid; gap: 10px; align-content: start; }
 .skor > li > p { max-width: 26rem; }
-.mer { display: grid; }
+.mer { display: grid; gap: 20px; }
+.snabb { display: flex; flex-wrap: wrap; gap: 10px; }
+.snabb button { min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 1.0625rem; font-stretch: 103%; font-weight: 520; }
+.snabb button:hover { border-color: var(--text); }
 .mer .form { border: 2px solid var(--ram); box-shadow: none; }
 .manniska { padding-top: 24px; border-top: 1px solid var(--kant); color: var(--text-tyst); }
 @media (max-width: 56.1875em) {
   .skor { grid-template-columns: minmax(0, 1fr); }
-  .exempel li:nth-child(3) { display: none; }
 }
 /* Stående skärm: disken ligger i nederkant och väggen fortsätter uppåt. */
 @media (max-aspect-ratio: 1/1) {
   .bild img, .bild video { object-position: 52% 100%; }
-  .vagg { padding-top: calc(92px + env(safe-area-inset-top)); }
+  .vagg { padding-top: calc(92px + env(safe-area-inset-top)); padding-bottom: 40vh; padding-bottom: 40svh; }
 }

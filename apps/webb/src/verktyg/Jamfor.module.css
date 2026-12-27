@@ -3,6 +3,8 @@
 .bild { position: relative; display: block; aspect-ratio: 1; max-height: 70vh; width: 100%; overflow: hidden; background: var(--yta); }
 .bild img { object-fit: cover; }
 .val { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; }
+.dom { display: grid; gap: 14px; justify-items: start; }
+.till { justify-self: start; }
 .ovan { padding: clamp(24px, 4vw, 64px) var(--sida); margin-inline: calc(var(--sida) * -1); }
 .ritning { max-width: 1000px; margin-inline: auto; }
 .rad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; margin-top: 16px; }
@@ -12,4 +14,5 @@
 @media (max-width: 47.49875em) {
   .par { margin-inline: calc(var(--sida) * -1); gap: 4px; }
   .val { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+  .till { margin-inline: 12px; }
 }

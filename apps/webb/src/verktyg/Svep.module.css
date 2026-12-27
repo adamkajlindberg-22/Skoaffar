@@ -1,4 +1,4 @@
-.gata { position: relative; min-height: max(100vh, 600px); min-height: max(100svh, 600px); overflow: hidden; overflow: clip; background: var(--natt); color: var(--kalk); --text: var(--kalk); --fokus: var(--sken); }
+.gata { position: relative; min-height: max(100vh, 600px); min-height: max(100svh, 600px); overflow: hidden; overflow: clip; background: var(--natt); color: var(--kalk); --text: var(--kalk); --botten: var(--natt); --fokus: var(--sken); }
 .foto { position: absolute; inset: 0; }
 .foto img { object-fit: cover; object-position: 70% 50%; transform-origin: 0 40%; transition: transform 1400ms var(--kurva-mjuk), object-position 1400ms var(--kurva-mjuk); }
 .foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(5, 15, 51, .5), rgba(5, 15, 51, 0) 180px), radial-gradient(120% 140% at 0 100%, rgba(5, 15, 51, .78), rgba(5, 15, 51, .35) 42%, rgba(5, 15, 51, 0) 68%); }
@@ -8,8 +8,6 @@
 .start > div { display: grid; gap: 18px; justify-items: start; }
 .start :global(.ingress) { max-width: 32rem; }
 .start h1 { max-width: 8.2em; }
-.ljusram { border-color: var(--kalk); color: var(--kalk); }
-.ljusram:hover { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
 .bord { position: relative; min-height: inherit; display: grid; place-content: center; justify-items: center; gap: clamp(20px, 3vh, 36px); padding: 100px var(--sida) 32px; animation: in 700ms 500ms var(--kurva) backwards; }
 @keyframes in { from { opacity: 0; transform: translateY(24px); } }
 .hog { position: relative; width: min(460px, 78vw, 54vh); aspect-ratio: 1; }

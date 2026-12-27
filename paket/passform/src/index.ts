@@ -176,6 +176,21 @@ export function tolkaMatt(text: string): TolkatMatt {
   return { ok: true, mm: rundat };
 }
 
+export const MIN_BREDD = 60;
+export const MAX_BREDD = 140;
+export type TolkadBredd = { ok: true; mm: number | null } | { ok: false; fel: "bredd" };
+
+/** Fotens bredd över den bredaste delen. Frivillig: tomt är också ett svar, och då säger vi inget om bredden. */
+export function tolkaBredd(text: string): TolkadBredd {
+  if (!text.trim()) return { ok: true, mm: null };
+  const traff = text.replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(mm|cm)?/i);
+  if (!traff?.[1]) return { ok: false, fel: "bredd" };
+  const tal = Number(traff[1]);
+  const enhet = traff[2]?.toLowerCase();
+  const mm = Math.round(enhet === "cm" || (!enhet && tal < 20) ? tal * 10 : tal);
+  return mm < MIN_BREDD || mm > MAX_BREDD ? { ok: false, fel: "bredd" } : { ok: true, mm };
+}
+
 /** Skillnaden mellan två skor, första minus andra. */
 export function jamforSkor(a: Skostorlek, b: Skostorlek): { langd: number; bredd: number | null } {
   return {

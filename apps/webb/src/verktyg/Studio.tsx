@@ -9,13 +9,15 @@ import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
 import { klass } from "@/lib/form";
 import { krympFoto } from "@/lib/hylla";
+import { useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
 import { Foreefter } from "./Foreefter";
 import { Skoval } from "./Skoval";
+import { Stall } from "./Stall";
 import css from "./Studio.module.css";
 import v from "./Verktyg.module.css";
 
-type Lage = "prova" | "look" | "miljo" | "fritt";
+type Lage = "stall" | "prova" | "look" | "miljo" | "fritt";
 type Plats = "kullersten" | "sno" | "kontor" | "dansgolv";
 type Fel = "prova" | "manad" | "dag" | "tak" | "barn" | "naken" | "ingen_person" | "oklart" | "onskan" | "bild" | "stangd" | "nat" | "samtycke" | "foto" | "text";
 interface Lagesinfo { oppen: boolean; miljoer: boolean; kvar: number; konto?: boolean }
@@ -23,16 +25,16 @@ interface Bild { handle: string; url: string }
 
 export const platsbilder: Record<Plats, string> = { kullersten: "/bilder/underlag-kullersten.webp", sno: "/bilder/underlag-sno.webp", kontor: "/bilder/kontor.webp", dansgolv: "/bilder/dans.webp" };
 const platser = Object.keys(platsbilder) as Plats[];
-const lagen: Lage[] = ["prova", "look", "miljo", "fritt"];
+const lagen: Lage[] = ["stall", "prova", "look", "miljo", "fritt"];
 const kandaFel = new Set<string>(["prova", "manad", "dag", "tak", "barn", "naken", "ingen_person", "oklart", "onskan", "bild", "stangd"]);
 
-/** Studion. Kundens eget foto, med en av våra skor på. children är fotot av papperet man ställer sig framför. Kundens foto lämnar webbläsaren först när man trycker på knappen. */
-export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" | "bilder" | "kategori">[]; children: ReactNode }) {
+/** Studion. Skon i 3D i kundens eget foto, och när AI:n är igång även på kundens ben. children är fotot av papperet man ställer sig framför. Till AI:n skickas fotot först när man trycker på knappen. */
+export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" | "bilder" | "kategori" | "modell">[]; children: ReactNode }) {
   const t = useTranslations("studion");
   const fraga = useAdress();
   const start = fraga.get("sko");
   const [info, sattInfo] = useState<Lagesinfo | null>(null);
-  const [lage, sattLage] = useState<Lage>("prova");
+  const [lage, sattLage] = useState<Lage>("stall");
   const [plats, sattPlats] = useState<Plats>("kullersten");
   const [vald, valj] = useState<string>(skor.find((s) => s.handle === start)?.handle ?? skor[0]?.handle ?? "");
   const [foto, sattFoto] = useState<string | null>(null);
@@ -88,6 +90,26 @@ export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" |
   };
 
   const stangt = info?.oppen === false;
+  const iTre = skor.filter((s) => s.modell);
+  const lagesval = info?.oppen && (
+    <div className="falt">
+      <span className="etikett" id="slage">{t("lage")}</span>
+      <div className={v.val} role="radiogroup" aria-labelledby="slage" onKeyDown={piltangent}>
+        {lagen.map((l) => <button key={l} type="button" role="radio" aria-checked={l === lage} tabIndex={l === lage ? 0 : -1} onClick={() => { sattLage(l); sattFel(null); }}>{t(`lagen.${l}`)}</button>)}
+      </div>
+      <p className="tyst">{t(`om.${lage}`)}</p>
+    </div>
+  );
+  if (lage === "stall" && iTre.length > 0) {
+    const har = iTre.some((s) => s.handle === vald) ? vald : iTre[0]!.handle;
+    return (
+      <>
+        {lagesval}
+        <Stall skor={iTre} vald={har} valjare={<div className="falt"><span className="etikett">{t("sko")}</span><Skoval skor={iTre} vald={har} valj={valj} etikett={t("sko")} /></div>} />
+        {stangt && <p className="tyst">{t("stall.aiSenare")}</p>}
+      </>
+    );
+  }
   const miljoStangd = info?.oppen && !info.miljoer && (lage === "miljo" || lage === "fritt");
   return (
     <div className={css.studio}>
@@ -118,14 +140,7 @@ export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" |
       </div>
 
       <form className={css.val} noValidate onSubmit={(e) => { e.preventDefault(); void gor(); }}>
-        {stangt && <p className={css.stangt}><b>{t("stangtRubrik")}</b> {t("stangtText")}</p>}
-        <div className="falt">
-          <span className="etikett" id="slage">{t("lage")}</span>
-          <div className={v.val} role="radiogroup" aria-labelledby="slage" onKeyDown={piltangent}>
-            {lagen.map((l) => <button key={l} type="button" role="radio" aria-checked={l === lage} tabIndex={l === lage ? 0 : -1} onClick={() => { sattLage(l); sattFel(null); }}>{t(`lagen.${l}`)}</button>)}
-          </div>
-          <p className="tyst">{t(`om.${lage}`)}</p>
-        </div>
+        {lagesval}
         <div className="falt">
           <span className="etikett">{t("sko")}</span>
           <Skoval skor={skor as Sko[]} vald={vald} valj={valj} etikett={t("sko")} />
@@ -179,4 +194,10 @@ function Spara({ url, namn }: { url: string; namn: string }) {
       {kanDela && <button type="button" className="textknapp" onClick={() => void dela()}>{t("dela")}</button>}
     </span>
   );
+}
+
+/** Platserna i galleriet kräver AI. Är den stängd säger texten det. */
+export function Platstext() {
+  const t = useTranslations("studion");
+  return <p className="ingress">{t(useOppet()?.studio ? "galleriText" : "galleriStangt")}</p>;
 }

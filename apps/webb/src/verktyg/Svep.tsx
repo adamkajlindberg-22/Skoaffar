@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
 import { klass, visaPris } from "@/lib/form";
-import { kundforrad } from "@/lib/kund";
+import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
 import { blanda, smak } from "@/lib/smak";
 import css from "./Svep.module.css";
 import v from "./Verktyg.module.css";
@@ -20,6 +20,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
   const t = useTranslations("svep");
   const sprak = useLocale() as "sv" | "en";
   const kort = useMemo(() => blanda(skor), [skor]);
+  const pass = useFotpass();
   const [fas, sattFas] = useState<Fas>("start");
   const [tva, sattTva] = useState(false);
   const [vem, sattVem] = useState<0 | 1>(0);
@@ -40,8 +41,9 @@ export function Svep({ skor }: { skor: Sko[] }) {
       const nytt = { ...mina, [sko.handle]: ja };
       sattSvar((s) => (vem === 0 ? [nytt, s[1]] : [s[0], nytt]));
       sattUt(null);
+      /* Varje svep sparas direkt, så att inget försvinner om man slutar mitt i. */
+      if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== sko.handle), { handle: sko.handle, ja }] }));
       if (index + 1 < kort.length) return;
-      if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: Object.entries(nytt).map(([handle, j]) => ({ handle, ja: j })) }));
       sattFas(tva && vem === 0 ? "byt" : "klart");
     }, lugn ? 0 : 260);
   };
@@ -50,6 +52,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
     if (!sista) return;
     const { [sista.handle]: _, ...kvar } = mina;
     sattSvar((s) => (vem === 0 ? [kvar, s[1]] : [s[0], kvar]));
+    if (vem === 0) sparaGillad(sista.handle, false);
   };
 
   useEffect(() => {
@@ -99,8 +102,9 @@ export function Svep({ skor }: { skor: Sko[] }) {
   const bada = kort.filter((x) => svar[0][x.handle] && svar[1][x.handle]);
   const domen = smak(gillade(svar[0]), kort.filter((x) => svar[0][x.handle] === false));
   const lista = new Intl.ListFormat(sprak === "sv" ? "sv-SE" : "en-GB", { type: "conjunction" });
-  const ord = domen.ord.length ? lista.format(domen.ord.map((o) => t(`ord.${o}`))) : "";
-  const mening = ord ? `${ord[0]!.toUpperCase()}${ord.slice(1)}.` : "";
+  const ord = domen.ord.filter((o) => o !== "snorlosa").map((o) => t(`ord.${o}`));
+  const utanSnore = domen.ord.includes("snorlosa");
+  const mening = domen.ord.length ? t(utanSnore ? "duSnorlosa" : "du", { ord: ord.length ? `${lista.format(ord)} ` : "" }) : "";
 
   if (fas === "klart") {
     const visa = tva ? bada : gillade(svar[0]);
@@ -109,9 +113,17 @@ export function Svep({ skor }: { skor: Sko[] }) {
         <header className={v.topp}>
           <h1 className="rubrik">{tva ? t(bada.length ? "badaRubrik" : "ingaBada") : mening || t("blandat")}</h1>
           <p className="ingress">{tva ? t("badaText", { antal: bada.length, alla: kort.length }) : t("smakText", { antal: visa.length, alla: kort.length })}{!tva && domen.helst && <> {t(`helst.${domen.helst}` as "helst.sneakers")}</>}</p>
-          <div className={v.rad}><button type="button" className="knapp" onClick={() => borja(tva)}>{t("omIgen")}</button><Link href="/skor" className="textknapp">{t("allaSkor")}</Link></div>
+          {!tva && visa.length === 0 && <p>{t("ingaGillade")}</p>}
+          <div className={v.rad}>
+            {visa.length === 0 ? <button type="button" className="knapp" onClick={() => borja(tva)}>{t("omIgen")}</button>
+              : pass ? <Link href={{ pathname: "/skor", query: { gillade: 1, sitter: 0 } }} className="knapp">{t("tillButiken")}</Link>
+                : <Link href="/fotpasset" className="knapp">{t("matSen")}</Link>}
+            {visa.length > 1 && <Link href={{ pathname: "/jamfor", query: { a: visa[0]!.handle, b: visa[1]!.handle } }} className="textknapp">{t("jamfor", { a: visa[0]!.namn, b: visa[1]!.namn })}</Link>}
+            {visa.length === 0 ? <Link href="/skor" className="textknapp">{t("allaSkor")}</Link> : <button type="button" className="textknapp" onClick={() => borja(tva)}>{t("omIgen")}</button>}
+          </div>
         </header>
         <div className={css.lista}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
+        {!tva && visa.length > 0 && <p className="liten tyst">{t("sparade")}</p>}
       </div>
     );
   }
@@ -127,7 +139,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
             <p className="ingress">{t("ingress", { antal: kort.length })}</p>
             <div className={v.rad}>
               <button type="button" className="knapp knapp-kalk" onClick={() => borja(false)}>{t("sjalv")}</button>
-              <button type="button" className={klass("knapp knapp-ram", css.ljusram)} onClick={() => borja(true)}>{t("tva")}</button>
+              <button type="button" className="knapp knapp-ram" onClick={() => borja(true)}>{t("tva")}</button>
             </div>
           </div>
         </div>
@@ -153,9 +165,9 @@ export function Svep({ skor }: { skor: Sko[] }) {
             </div>
           </div>
           <div className={css.fot}>
-            <p aria-live="polite"><b>{sko.namn}</b> {visaPris(sko.pris, sprak)}<br /><span>{tva && `${t(vem ? "person2" : "person1")}, `}{t("raknare", { nu: index + 1, alla: kort.length })}</span></p>
+            <p aria-live="polite"><b>{sko.namn}</b> {visaPris(sko.pris, sprak)}<br /><span>{tva && `${t(vem ? "person2" : "person1")}, `}{t("raknare", { nu: index + 1, alla: kort.length })}</span>{index === 0 && <><br /><span>{t("tips")}</span></>}</p>
             <div className={css.knappar}>
-              <button type="button" className={klass("knapp knapp-ram", css.ljusram)} onClick={() => svara(false)}>{t("nasta")}</button>
+              <button type="button" className="knapp knapp-ram" onClick={() => svara(false)}>{t("nasta")}</button>
               <button type="button" className="knapp knapp-kalk" onClick={() => svara(true)}>{t("gilla")}</button>
             </div>
             {index > 0 && <button type="button" className="textknapp" onClick={angra}>{t("angra")}</button>}

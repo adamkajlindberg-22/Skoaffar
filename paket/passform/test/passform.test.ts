@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_MATT, MIN_MATT, bastaStorlek, bedom, bedomBredd, fotFranSko, granser, inreMatt, jamforSkor,
-  luftFramforTan, langstaFoten, raknadLangd, sifferbredd, tolkaMatt, utrymme,
+  luftFramforTan, langstaFoten, raknadLangd, sifferbredd, tolkaBredd, tolkaMatt, utrymme,
   type Fot, type Fotpar, type Skostorlek,
 } from "../src/index";
 
@@ -169,4 +169,11 @@ describe("jämför och övrigt", () => {
     expect(sifferbredd("normal")).toBe(100);
     expect(sifferbredd("bred")).toBe(125);
   });
+});
+
+describe("tolkaBredd", () => {
+  it.each([["98", 98], ["98 mm", 98], ["9,8", 98], ["9.8 cm", 98], ["60", 60], ["140", 140]])("läser %s", (text, mm) =>
+    expect(tolkaBredd(text)).toEqual({ ok: true, mm }));
+  it.each(["", "   "])("tomt är tillåtet (%j)", (text) => expect(tolkaBredd(text)).toEqual({ ok: true, mm: null }));
+  it.each(["59", "141", "264", "bred", "42"])("säger nej till %s", (text) => expect(tolkaBredd(text)).toEqual({ ok: false, fel: "bredd" }));
 });

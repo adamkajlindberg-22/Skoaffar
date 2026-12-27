@@ -11,6 +11,7 @@ import { Sidfot } from "@/komponenter/Sidfot";
 import { Skal } from "@/komponenter/Skal";
 import { Sokruta } from "@/komponenter/Sokruta";
 import { Synk } from "@/komponenter/Synk";
+import { laddaOm } from "@/lib/nodtext";
 import * as Start from "@/app/[locale]/page";
 import { Finnsinte } from "./next-navigation";
 import { getTranslations, setRequestLocale } from "./next-intl-server";
@@ -26,6 +27,7 @@ const sidor: Record<Vag, () => Promise<Modul>> = {
   "/skor": () => som(import("@/app/[locale]/skor/page")),
   "/skor/[kategori]": () => som(import("@/app/[locale]/skor/[kategori]/page")),
   "/skor/[kategori]/[sko]": () => som(import("@/app/[locale]/skor/[kategori]/[sko]/page")),
+  "/verktyg": () => som(import("@/app/[locale]/verktyg/page")),
   "/skorontgen": () => som(import("@/app/[locale]/skorontgen/page")),
   "/fotpasset": () => som(import("@/app/[locale]/fotpasset/page")),
   "/studion": () => som(import("@/app/[locale]/studion/page")),
@@ -105,6 +107,7 @@ lyssna(async ({ namn, fraga, y }) => {
     sida = await losUpp(await modul.default(p));
     titel = (await modul.generateMetadata?.(p))?.title;
   } catch (e) {
+    if (laddaOm(e)) return;
     if (!(e instanceof Finnsinte)) console.error(e);
     sida = await losUpp(await (await borta()).default(p));
   }

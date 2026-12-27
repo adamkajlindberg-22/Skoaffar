@@ -1,0 +1,29 @@
+.sida { padding-block: calc(88px + clamp(28px, 4vw, 64px)) var(--luft); display: grid; gap: clamp(28px, 4vw, 64px); }
+.sida header { display: grid; gap: 16px; }
+.sida header p { max-width: 34rem; }
+/* Fotona går från kant till kant. Två rader är breda till vänster, två till höger. */
+.lada { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(36px, 4.4vw, 84px) 4px; }
+.lada li { grid-column: span 5; }
+.lada li:is([data-namn="fotpasset"], [data-namn="dagens"], [data-namn="hyllan"]) { grid-column: span 7; }
+.lada li:is([data-namn="rontgen"], [data-namn="svep"], [data-namn="jamfor"]) { grid-column: span 4; }
+.lada a { display: grid; gap: 18px; color: inherit; text-decoration: none; }
+.bild { position: relative; display: flex; gap: 4px; height: clamp(260px, 33vw, 720px); }
+.bild > span { position: relative; flex: 1; overflow: hidden; background: var(--skugga); }
+.bild img { object-fit: cover; transition: transform var(--rorelse-delad) var(--kurva); }
+.lada a:hover .bild img { transform: scale(1.03); }
+.text { display: grid; gap: 6px; padding-inline: clamp(16px, 1.6vw, 28px); }
+.lada li:is([data-namn="fotpasset"], [data-namn="rontgen"], [data-namn="fraga"], [data-namn="hyllan"]) .text { padding-left: var(--sida); }
+.text > span { max-width: 30rem; }
+.text :global(.stark) { color: var(--lank); }
+@media (max-width: 56.1875em) {
+  .sida { padding-top: calc(80px + env(safe-area-inset-top)); }
+  .lada { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 4px; }
+  .lada li[data-namn] { grid-column: span 1; }
+  .lada li[data-namn="fotpasset"] { grid-column: 1 / -1; }
+  .bild { height: auto; aspect-ratio: 1; }
+  .lada li[data-namn="fotpasset"] .bild { aspect-ratio: 16 / 11; }
+  .lada a { gap: 12px; }
+  .lada li[data-namn] .text { padding-inline: 12px; }
+  .lada li:is([data-namn="fotpasset"], [data-namn="studion"], [data-namn="svep"], [data-namn="fraga"], [data-namn="hyllan"]) .text { padding-left: var(--sida); }
+}
+@media (prefers-reduced-motion: reduce) { .lada a:hover .bild img { transform: none; } }

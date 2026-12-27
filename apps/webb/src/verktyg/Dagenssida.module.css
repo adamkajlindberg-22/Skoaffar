@@ -1,1 +1,6 @@
 .sko { width: min(100%, 560px); height: auto; margin-block: clamp(-20px, -1vw, 0px); }
+.valj { display: flex; flex-wrap: wrap; gap: 10px; }
+.valj button { min-height: 48px; padding: 10px 20px; border: 1.5px solid currentColor; border-radius: var(--radie); font-size: 1.0625rem; font-stretch: 105%; font-weight: 560; transition: background-color var(--rorelse-knapp) ease-out, color var(--rorelse-knapp) ease-out; }
+.valj button:is(:hover, [aria-pressed="true"]) { background: var(--kalk); color: var(--natt); }
+/* På stående skärm står knapparna under fotot, mot ljus botten. */
+@media (max-aspect-ratio: 1/1) { .vader.vader > :first-child { height: 46vh; height: 46svh; } .valj button { border-color: var(--ram); } .valj button:is(:hover, [aria-pressed="true"]) { background: var(--text); border-color: var(--text); color: var(--botten); } }

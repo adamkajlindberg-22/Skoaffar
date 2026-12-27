@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { media, pages, ut } from "./media.mjs";
@@ -6,6 +7,9 @@ const har = (fil) => fileURLToPath(new URL(fil, import.meta.url));
 
 export default defineConfig(async () => {
   const bilder = await media();
+  /* På GitHub Pages får koden ett eget namn för varje version, så att en gammal fil i webbläsaren aldrig blandas med en ny. */
+  const namn = pages ? "kod/[name]-[hash]" : "kod/[name]";
+  if (pages) await rm(`${ut}kod`, { recursive: true, force: true });
   return {
     root: har("."),
     base: "./",
@@ -46,7 +50,7 @@ export default defineConfig(async () => {
       cssCodeSplit: false,
       assetsInlineLimit: 0,
       modulePreload: { polyfill: false },
-      rolldownOptions: { output: { entryFileNames: "kod/[name].js", chunkFileNames: "kod/[name].js", assetFileNames: "kod/[name][extname]", manualChunks: (id) => (/three|lib\/tre\.ts/.test(id) ? "tre" : /src\/(app|butik|verktyg|text|innehall)\//.test(id) && !/locale\]\/page\.tsx/.test(id) ? "sidor" : undefined) } },
+      rolldownOptions: { output: { entryFileNames: `${namn}.js`, chunkFileNames: `${namn}.js`, assetFileNames: `${namn}[extname]`, manualChunks: (id) => (/three|lib\/(tre|stall)\.ts/.test(id) ? "tre" : /src\/(app|butik|verktyg|text|innehall)\//.test(id) && !/locale\]\/page\.tsx/.test(id) ? "sidor" : undefined) } },
     },
   };
 });

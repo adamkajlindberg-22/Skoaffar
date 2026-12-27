@@ -1,0 +1,8 @@
+/* Två veckor i två rader, som i en almanacka. */
+.dagar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; margin-top: 12px; }
+.dagar button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; border: 1.5px solid var(--kant); border-radius: var(--radie); font-size: 1.125rem; font-stretch: 105%; font-weight: 560; line-height: 1.15; }
+.dagar span { font-size: 1rem; font-weight: 430; color: var(--text-tyst); }
+.dagar button:hover { border-color: var(--text); }
+.dagar button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--botten); }
+.dagar button[aria-pressed="true"] span { color: inherit; }
+@media (max-width: 24em) { .dagar { gap: 4px; } }

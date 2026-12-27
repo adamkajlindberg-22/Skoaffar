@@ -9,9 +9,10 @@ import { Horsteg } from "@/butik/Horsteg";
 import { Liknande, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { parfokus, type Kortsko } from "@/komponenter/Skokort";
+import { parfokus } from "@/komponenter/Skokort";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, allVard, enSko } from "@/lib/butik";
+import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import css from "./sida.module.css";
 
@@ -27,8 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!sko) return {};
   return sidmeta(`${sko.namn}, ${sko.rubrik[locale as "sv"]}`, sko.beskrivning[locale as "sv"], { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: handle } }, sko.bilder.par);
 }
-
-const kort = ({ handle, namn, kategori, typ, alt, pris, forePris, storlekar, granser, bilder, exempel }: Sko): Kortsko => ({ handle, namn, kategori, typ, alt, pris, forePris, storlekar, granser, bilder, exempel });
 
 /** Uppgifter för sökmotorer. Bara riktiga skor, och bara sådant leverantören har lämnat. */
 function produktdata(sko: Sko, locale: "sv" | "en") {

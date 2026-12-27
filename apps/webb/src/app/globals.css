@@ -49,14 +49,17 @@ p { text-wrap: pretty; }
   transition: background var(--rorelse-knapp) ease-out, border-color var(--rorelse-knapp) ease-out, color var(--rorelse-knapp) ease-out, transform var(--rorelse-knapp) ease-out;
   touch-action: manipulation;
 }
-.knapp:hover { background: var(--natt); border-color: var(--natt); color: #FFFFFF; }
+/* Bara med mus. På en telefon skulle knappen annars se intryckt ut efter ett tryck. */
+@media (hover: hover) { .knapp:hover { background: var(--natt); border-color: var(--natt); color: #FFFFFF; } }
 .knapp:active { transform: translateY(1px); }
 .knapp:disabled, .knapp[aria-disabled="true"] { background: transparent; border-color: var(--kant); color: var(--text-tyst); transform: none; }
 .knapp-ram { background: transparent; border-color: var(--text); color: var(--text); }
-.knapp-ram:hover { background: var(--text); border-color: var(--text); color: var(--botten); }
+@media (hover: hover) { .knapp-ram:hover { background: var(--text); border-color: var(--text); color: var(--botten); } }
 .knapp-ram[aria-pressed="true"], .knapp-ram[aria-checked="true"] { background: var(--text); color: var(--botten); }
-[data-ljus="rontgen"] .knapp:hover { background: var(--sken); border-color: var(--sken); color: var(--natt); }
-[data-ljus="rontgen"] .knapp-ram:hover { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
+@media (hover: hover) {
+  [data-ljus="rontgen"] .knapp:hover { background: var(--sken); border-color: var(--sken); color: var(--natt); }
+  [data-ljus="rontgen"] .knapp-ram:hover { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
+}
 .knapp-kalk { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
 .knapp-full { width: 100%; }
 .textknapp {

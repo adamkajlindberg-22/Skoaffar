@@ -58,6 +58,10 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
     [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
   ];
 
+  const luft = (s: Sko, mm: number) => t(mm < 0 ? "kort" : "luft", { namn: s.namn, mm: Math.abs(mm) });
+  const sitterA = da.passning === "sitter";
+  const sitterB = db.passning === "sitter";
+  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada") : sitterA || sitterB ? t("domRubrik.a", { a: (sitterA ? A : B).namn }) : t("domRubrik.ingen");
   const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
     <div className={egen.sko}>
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Image src={s.bilder.dag} alt={s.alt[sprak]} fill sizes="50vw" quality={86} preload /></Link>
@@ -71,12 +75,21 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
           <select id={`stl-${vilken}`} className="inmatning" value={eu} onChange={(e) => sattStl((x) => ({ ...x, [vilken]: Number(e.target.value) }))}>{s.storlekar.map((x) => <option key={x.eu} value={x.eu}>{skriv(x.eu)}</option>)}</select>
         </div>
       </div>
+      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={`textknapp ${egen.till}`}>{t("tillSkon", { namn: s.namn })}</Link>
     </div>
   );
 
   return (
     <>
       <div className={egen.par}>{Kolumn("a", A, sa.eu)}{Kolumn("b", B, sb.eu)}</div>
+      <section className={egen.dom} aria-live="polite">
+        <h2 className="mellan">{rubrik}</h2>
+        <p className="ingress">{luft(A, da.luft)} {luft(B, db.luft)}{!pass && <> {p("exempelfot")}</>}</p>
+        <div className={css.rad}>
+          {!pass && <Link href="/fotpasset" className="knapp">{t("mat")}</Link>}
+          <button type="button" className="textknapp" onClick={() => { sattA(hb); sattB(ha); sattStl((x) => ({ a: x.b, b: x.a })); skrivFraga(`a=${hb}&b=${ha}`); }}>{t("byt")}</button>
+        </div>
+      </section>
       <div className={egen.ovan} data-ljus="rontgen">
         <div className={egen.ritning}><Uppifran fot={fot} sko={mattFor(sa).inreLangd} andra={mattFor(sb).inreLangd} storlek={sa.eu} matt={false} sizes="(min-width: 1100px) 1000px, 100vw" /></div>
         <div className={egen.rad}>

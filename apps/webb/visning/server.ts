@@ -22,6 +22,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
   const metod = init?.method ?? "GET";
   const kropp = () => JSON.parse(String(init?.body ?? "{}")) as Record<string, never>;
   switch (vag.split("?")[0]) {
+    case "/api/lage": return json({ ai: false, konto: false, studio: false, vader: false });
     case "/api/skor": return json({ skor: exempelskor });
     case "/api/korg": {
       if (metod === "GET") return json({ korg: exempelkorg(las()) });
@@ -34,7 +35,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
       const text = String(form.get("text") ?? "").trim();
       if (omHalsa(text)) return json({ ai: false, typ: "vard", svar: null, skor: [] });
       if (form.has("foto")) return json({ fel: "stangd" }, 503);
-      return json(enkeltRad(exempelskor, [...form.getAll("tidigare"), text].join(". ")));
+      return json(enkeltRad(exempelskor, [...form.getAll("tidigare").map(String), text]));
     }
     case "/api/konto": return json({ oppet: false, inloggad: false });
     case "/api/konto/data": return json({ fel: "utloggad" }, 401);

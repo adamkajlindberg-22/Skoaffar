@@ -26,6 +26,7 @@ export const mattband = "M58 236 H330 C 372 236 384 262 352 270 C 326 276 322 25
 
 /** Flikradens symboler, 24 × 24, streck 1,6 (aktiv 2,2). */
 export const ikoner = {
+  verktyg: "M3 8 h18 v8 h-18 z M6.6 8 v3 M10.2 8 v4.6 M13.8 8 v3 M17.4 8 v4.6",
   sko: "M3 15c0-3 1-6 1-8 2 2 4 2 6 1 2 4 6 4 9 5 2 1 2 2 2 4H3z",
   rontgen: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8",
   studio: "M4 7h4l2-3h4l2 3h4v12H4zM12 16a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7",

@@ -1,15 +1,18 @@
 "use client";
 
-import { bastaStorlek, fotFranSko, inreMatt, langstaFoten, matfel, tolkaMatt, type Fotpar, type Skotyp } from "@kardua/passform";
+import { bastaStorlek, fotFranSko, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, type Fotpar, type Skotyp } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { bcp } from "@/lib/form";
-import { useInloggad } from "@/lib/konto";
 import { GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson } from "@/lib/kund";
+import type { Kortsko } from "@/lib/kort";
 import { useArKlient } from "@/lib/lager";
+import { useFullt, useOppet } from "@/lib/oppet";
+import { DelaMatt, Mottagna } from "./DelaMatt";
 import { Matband } from "./Matband";
+import { Sitter } from "./Sitter";
 import css from "./Verktyg.module.css";
 
 type Fas = "visa" | "vanster" | "hoger" | "namn" | "sko";
@@ -18,36 +21,44 @@ const typer: Skotyp[] = ["sneaker", "kanga", "loafer", "ballerina", "pump", "lop
 const heltal = Array.from({ length: 16 }, (_, i) => inreMatt(34 + i));
 
 /** Fotpasset. Mät med linjal, en fot i taget, eller räkna baklänges från en sko som redan sitter. */
-export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | "storlekar">[] }) {
+export function Fotpass({ skor }: { skor: Kortsko[] }) {
   const t = useTranslations("fotpasset");
   const g = useTranslations("gemensamt");
   const klient = useArKlient();
+  const oppet = useOppet();
   const pass = useFotpass();
   const { personer } = useKund();
   const [fas, sattFas] = useState<Fas | null>(null);
   const [id, sattId] = useState<string | undefined>();
   const [text, sattText] = useState({ vanster: "", hoger: "" });
+  const [bredd, sattBredd] = useState({ vanster: "", hoger: "" });
+  const [breddfel, sattBreddfel] = useState(false);
+  const breddfalt = useRef<HTMLInputElement>(null);
   const [fel, sattFel] = useState<string | null>(null);
   const [namn, sattNamn] = useState("");
   const [par, sattPar] = useState<Fotpar | null>(null);
   const falt = useRef<HTMLInputElement>(null);
   const nu: Fas = fas ?? (klient && pass ? "visa" : "vanster");
 
-  const ga = (f: Fas) => { sattFel(null); sattFas(f); requestAnimationFrame(() => falt.current?.focus({ preventScroll: true })); };
+  const ga = (f: Fas) => { sattFel(null); sattBreddfel(false); sattFas(f); requestAnimationFrame(() => falt.current?.focus({ preventScroll: true })); };
   const borja = (person?: typeof pass) => {
     sattId(person?.id);
     sattNamn(person?.namn ?? "");
     sattText(person ? { vanster: String(person.par.vanster.langd), hoger: String(person.par.hoger.langd) } : { vanster: "", hoger: "" });
+    sattBredd({ vanster: String(person?.par.vanster.bredd ?? ""), hoger: String(person?.par.hoger.bredd ?? "") });
     ga("vanster");
   };
   const matt = (sida: "vanster" | "hoger") => {
     const m = tolkaMatt(text[sida]);
     if (!m.ok) { sattFel(t(`fel.${m.fel}`)); falt.current?.focus(); return; }
+    const b = tolkaBredd(bredd[sida]);
+    if (!b.ok) { sattBreddfel(true); breddfalt.current?.focus(); return; }
     if (sida === "vanster") { sattText((x) => ({ ...x, vanster: String(m.mm) })); ga("hoger"); return; }
     const v = tolkaMatt(text.vanster);
     if (!v.ok) { ga("vanster"); return; }
     if (Math.abs(v.mm - m.mm) > 15) { sattFel(t("fel.olika", { mm: Math.abs(v.mm - m.mm) })); return; }
-    sattPar({ vanster: { langd: v.mm, fel: matfel.linjal }, hoger: { langd: m.mm, fel: matfel.linjal }, metod: "linjal" });
+    const bv = tolkaBredd(bredd.vanster);
+    sattPar({ vanster: { langd: v.mm, fel: matfel.linjal, ...(bv.ok && bv.mm ? { bredd: bv.mm } : {}) }, hoger: { langd: m.mm, fel: matfel.linjal, ...(b.mm ? { bredd: b.mm } : {}) }, metod: "linjal" });
     ga("namn");
   };
   const spara = () => {
@@ -56,7 +67,7 @@ export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | 
     sattFas("visa");
   };
 
-  if (nu === "visa" && pass) return <Klart pass={pass} personer={personer} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(undefined); ga("sko"); }} />;
+  if (nu === "visa" && pass) return <Klart skor={skor} pass={pass} personer={personer} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(undefined); ga("sko"); }} />;
 
   if (nu === "sko") return <FranSko skor={skor} tillbaka={() => ga("vanster")} klar={(p) => { sattPar(p); ga("namn"); }} />;
 
@@ -72,7 +83,7 @@ export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | 
             <input id="fotnamn" ref={falt} className="inmatning" value={namn} maxLength={40} autoComplete="given-name" placeholder={t("du")} onChange={(e) => sattNamn(e.target.value)} />
           </div>
           <button type="submit" className="knapp">{t("spara")}</button>
-          <p className="liten tyst">{t("sparasHar")}</p>
+          <p className="liten tyst">{t(oppet?.konto ? "sparasHar" : "sparasBara")}</p>
         </div>
       </form>
     );
@@ -82,6 +93,8 @@ export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | 
   const tolkat = tolkaMatt(text[sida]);
   const langd = tolkat.ok ? tolkat.mm : 264;
   return (
+    <>
+    <Mottagna klar={() => sattFas("visa")} />
     <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); matt(sida); }}>
       <div className={css.mork} data-ljus="rontgen"><Matband langd={langd} sida={sida} text={t("bild", { mm: langd })} /></div>
       <div className={css.hog}>
@@ -93,6 +106,11 @@ export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | 
           <input key={sida} id="fotmatt" ref={falt} className="inmatning" inputMode="decimal" autoComplete="off" enterKeyHint="next" value={text[sida]} aria-invalid={!!fel} aria-describedby={fel ? "fotfel" : "fothjalp"} onChange={(e) => { sattText((x) => ({ ...x, [sida]: e.target.value })); sattFel(null); }} />
           {fel ? <p id="fotfel" className="fel" role="alert">{fel}</p> : <p id="fothjalp" className="liten tyst">{t("hjalp")}</p>}
         </div>
+        <div className="falt">
+          <label htmlFor="fotbredd">{t("bredd")}</label>
+          <input key={`b${sida}`} id="fotbredd" ref={breddfalt} className="inmatning" inputMode="decimal" autoComplete="off" value={bredd[sida]} aria-invalid={breddfel} aria-describedby="breddtext" onChange={(e) => { sattBredd((x) => ({ ...x, [sida]: e.target.value })); sattBreddfel(false); }} />
+          <p id="breddtext" className={breddfel ? "fel" : "liten tyst"} role={breddfel ? "alert" : undefined}>{t(breddfel ? "fel.bredd" : "breddHjalp")}</p>
+        </div>
         <div className={css.rad}>
           <button type="submit" className="knapp">{g("nasta")}</button>
           {sida === "hoger" ? <button type="button" className="textknapp" onClick={() => ga("vanster")}>{g("tillbaka")}</button>
@@ -101,6 +119,7 @@ export function Fotpass({ skor }: { skor: Pick<Sko, "handle" | "namn" | "typ" | 
         </div>
       </div>
     </form>
+    </>
   );
 }
 
@@ -110,16 +129,18 @@ function Fotbild({ par }: { par: Fotpar }) {
   return <div className={css.mork} data-ljus="rontgen"><Matband langd={fot.langd} sida={sida === "vanster" ? "vanster" : "hoger"} text={t("bild", { mm: fot.langd })} /></div>;
 }
 
-function Klart({ pass, personer, mat, ny, sko }: { pass: NonNullable<ReturnType<typeof useFotpass>>; personer: ReturnType<typeof useKund>["personer"]; mat: () => void; ny: () => void; sko: () => void }) {
+function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: NonNullable<ReturnType<typeof useFotpass>>; personer: ReturnType<typeof useKund>["personer"]; mat: () => void; ny: () => void; sko: () => void }) {
   const t = useTranslations("fotpasset");
   const g = useTranslations("gemensamt");
   const typ = useTranslations("skotyp");
   const sprak = useLocale();
   const { fot, sida, skillnad, inlagg } = langstaFoten(pass.par);
   const storlek = (s: Skotyp) => bastaStorlek(pass.par, heltal, s)?.storlek.eu;
-  const fler = !useInloggad() && personer.length >= GRANS_UTAN_KONTO.personer;
+  const fler = useFullt(personer.length, GRANS_UTAN_KONTO.personer);
+  const kontoOppet = useOppet()?.konto;
   return (
     <>
+      <Mottagna />
       {personer.length > 1 && (
         <div className={css.val} role="radiogroup" aria-label={t("vems")}>
           {personer.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p.id === pass.id} onClick={() => valjPerson(p.id)}>{p.namn}</button>)}
@@ -131,13 +152,16 @@ function Klart({ pass, personer, mat, ny, sko }: { pass: NonNullable<ReturnType<
           <h2 className="mellan">{t("klart", { namn: pass.namn })}</h2>
           <p className={css.siffra}>{fot.langd} <small>mm</small></p>
           <p>{t(`langst.${sida}`, { mm: skillnad })} {t(`sakert.${pass.par.metod}`, { mm: fot.fel })}</p>
+          {fot.bredd && <p>{t("breddVisad", { mm: fot.bredd })}</p>}
           {inlagg && <p className="stark">{t(`inlagg.${inlagg}`)}</p>}
           <div className={css.rad}>
             <Link href="/skor" className="knapp">{t("seSkor")}</Link>
             <button type="button" className="textknapp" onClick={mat}>{t("matOm")}</button>
           </div>
+          <DelaMatt person={pass} />
         </div>
       </div>
+      <Sitter skor={skor} par={pass.par} />
       <div className={css.tva} data-topp="">
         <div className={css.hog}>
           <h2 className="mellan">{t("storlekar")}</h2>
@@ -159,6 +183,7 @@ function Klart({ pass, personer, mat, ny, sko }: { pass: NonNullable<ReturnType<
           </ul>
           {fler ? <p>{t("familjKonto")} <Link href="/konto">{t("tillKonto")}</Link></p> : <button type="button" className="knapp knapp-ram" onClick={ny}>{t("laggTill")}</button>}
           <button type="button" className="textknapp" onClick={sko}>{t("harSko")}</button>
+          {kontoOppet === false && <p className="liten tyst">{t("sparasBara")}</p>}
         </div>
       </div>
     </>

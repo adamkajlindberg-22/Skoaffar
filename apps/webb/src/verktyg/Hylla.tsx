@@ -5,14 +5,16 @@ import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { visaPris } from "@/lib/form";
+import { bcp, visaPris } from "@/lib/form";
 import { exempelhylla, somPar } from "@/lib/hylla";
-import { useInloggad } from "@/lib/konto";
 import { andraHyllsko, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
+import { useFullt, useOppet } from "@/lib/oppet";
+import { AndraSko } from "./AndraSko";
 import { LaggTill } from "./LaggTill";
 import { Vagg } from "./Vagg";
 import css from "./Verktyg.module.css";
+import egen from "./Hylla.module.css";
 
 const svaren: Passvar[] = ["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"];
 
@@ -27,7 +29,10 @@ export function Hylla({ skor }: { skor: Sko[] }) {
   const arExempel = !klient || hylla.length === 0;
   const visa = arExempel ? exempel : hylla;
   const sko = visa.find((s) => s.id === vald) ?? visa[0] ?? null;
-  const full = !useInloggad() && hylla.length >= GRANS_UTAN_KONTO.hylla;
+  const full = useFullt(hylla.length, GRANS_UTAN_KONTO.hylla);
+  const kontoOppet = useOppet()?.konto;
+  const mest = arExempel || hylla.length < 2 ? null : [...hylla].sort((a, b) => antalGanger(somPar(b)) - antalGanger(somPar(a)))[0]!;
+  const mestGanger = mest ? antalGanger(somPar(mest)) : 0;
   const knapp = full
     ? <p>{t("full")} <Link href="/konto">{t("tillKonto")}</Link></p>
     : <button type="button" className="knapp" onClick={() => oppna(true)}>{t("laggTill")}</button>;
@@ -38,14 +43,14 @@ export function Hylla({ skor }: { skor: Sko[] }) {
           <h1 className="rubrik">{t("rubrik")}</h1>
           <p className="ingress">{t("ingress")}</p>
         </header>
-        <div className={css.hog}>{knapp}{arExempel && <p className="liten tyst">{t("exempel")}</p>}</div>
+        <div className={css.hog}>{knapp}{arExempel ? <p className="liten tyst">{t("exempel")}</p> : mest && mestGanger > 0 && <p className="liten tyst">{t("summa", { antal: hylla.length, namn: mest.namn, ganger: mestGanger })}</p>}</div>
       </div>
       <Vagg skor={visa} vald={sko?.id ?? null} valj={valj} />
       <div className={`innehall ${css.under}`}>
         {sko && <Detalj key={sko.id} sko={sko} vara={skor.find((s) => s.handle === sko.handle)} exempel={arExempel} />}
         <div className={css.rad}>
           <Link href="/dagens-skor" className="knapp knapp-ram">{t("dagens")}</Link>
-          <p className="liten tyst">{t("sparas")}</p>
+          <p className="liten tyst">{t(kontoOppet ? "sparas" : "sparasBara")}</p>
         </div>
       </div>
       <LaggTill skor={skor} oppen={oppen} stang={() => oppna(false)} klar={(id) => { valj(id); oppna(false); }} />
@@ -58,6 +63,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
   const g = useTranslations("gemensamt");
   const sprak = useLocale();
   const [fragar, fraga] = useState(false);
+  const [andrar, andra] = useState(false);
   const nu = idag();
   const par = somPar(sko);
   const ganger = antalGanger(par);
@@ -83,6 +89,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
                 <button type="button" className="knapp knapp-ram" aria-pressed={haftIdag} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: haftIdag ? s.burna.filter((d) => d !== nu) : [...s.burna, nu] }))}>{t(haftIdag ? "angraIdag" : "idag")}</button>
                 {vard && <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, { vardad: nu })}>{t("skott")}</button>}
               </div>
+              <Dagarna sko={sko} nu={nu} />
               <div>
                 <p className="stark" id="hursatt">{t("hurSatt")}</p>
                 <div className={css.val} role="group" aria-labelledby="hursatt" style={{ marginTop: 8 }}>{svaren.map((s) => <button key={s} type="button" aria-pressed={sko.svar === s} onClick={() => andraHyllsko(sko.id, { svar: s })}>{t(`svar.${s}`)}</button>)}</div>
@@ -91,8 +98,10 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
           ))}
         <div className={css.rad}>
           {vara && <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: vara.kategori, sko: vara.handle } }} className="textknapp">{t("tillSkon")}</Link>}
+          {!exempel && <button type="button" className="textknapp" onClick={() => andra(true)}>{t("andra")}<span className="dold"> {sko.namn}</span></button>}
           {!exempel && !fragar && <button type="button" className="textknapp" onClick={() => fraga(true)}>{t("taBort")}</button>}
         </div>
+        {!exempel && <AndraSko sko={sko} oppen={andrar} stang={() => andra(false)} />}
         {fragar && (
           <div role="alertdialog" aria-label={t("taBort")} className={css.hog}>
             <p>{t("sakert", { namn: sko.namn })}</p>
@@ -104,6 +113,31 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
         )}
       </div>
     </section>
+  );
+}
+
+/** De senaste fjorton dagarna. Ett tryck på en dag man glömt räcker. */
+function Dagarna({ sko, nu }: { sko: Hyllsko; nu: string }) {
+  const t = useTranslations("hyllan");
+  const sprak = bcp(useLocale());
+  const dagar = Array.from({ length: 14 }, (_, i) => { const d = new Date(`${nu}T12:00:00`); d.setDate(d.getDate() - 13 + i); return d; });
+  return (
+    <div>
+      <p className="stark" id="dagarna">{t("dagar")}</p>
+      <p className="liten tyst">{t("dagarHjalp")}</p>
+      <div className={egen.dagar} role="group" aria-labelledby="dagarna">
+        {dagar.map((d) => {
+          const dag = idag(d);
+          const buren = sko.burna.includes(dag);
+          const namn = d.toLocaleDateString(sprak, { weekday: "long", day: "numeric", month: "long" });
+          return (
+            <button key={dag} type="button" aria-pressed={buren} aria-label={t(buren ? "dagBuren" : "dagInte", { dag: namn })} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: buren ? s.burna.filter((x) => x !== dag) : [...s.burna, dag].sort() }))}>
+              <span>{d.toLocaleDateString(sprak, { weekday: "short" }).replace(".", "")}</span>{d.getDate()}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

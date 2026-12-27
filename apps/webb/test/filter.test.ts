@@ -20,6 +20,14 @@ describe("filter", () => {
     expect(filtrera(exempelskor, f("sitter=0"), exempelfot).skor).toHaveLength(8);
     expect(filtrera(exempelskor, f(""), null).dolda).toBe(0);
   });
+  it("Gillade visar bara dem man gillat, också tillsammans med måtten", () => {
+    expect(skrivFilter(f("gillade=1"))).toBe("gillade=1");
+    const visa = (q: string, par = null as typeof exempelfot | null) => filtrera(exempelskor, f(q), par, ["omvag", "trapp"]).skor.map((s) => s.handle).sort();
+    expect(visa("gillade=1")).toEqual(["omvag", "trapp"]);
+    expect(visa("")).toHaveLength(8);
+    const sitter = filtrera(exempelskor, f("gillade=1"), exempelfot, ["omvag", "trapp"]);
+    expect(sitter.skor.map((s) => s.handle)).toEqual(["omvag"]);
+  });
   it("exempelfoten får storlekarna i designen", () => {
     const eu = Object.fromEntries(exempelskor.map((s) => [s.namn, basta(s, exempelfot)?.storlek.eu ?? null]));
     expect(eu).toEqual({ Omväg: 42, Kvarter: 42, Backe: 43, Torg: 41, Sent: 42, Trapp: null, Vals: 41, Kaj: 42 });

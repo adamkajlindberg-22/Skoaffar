@@ -27,7 +27,7 @@ export function Miljo({ bild, hel = false, smal = false, uppe = false, forst = t
   const still = <Konstbild forst={forst} telefon={!mobil} bred={{ src, b: 5120, h: 2880 }} hog={hog} alt="" sizes="max(100vw, 120vh)" hogSizes={mobil ? "100vw" : hel ? "max(100vw, 66vh)" : "max(100vw, 58vh)"} />;
   return (
     <section className={klass(css.miljo, hel && css.hel, smal && css.smal, uppe && css.uppe, className)} data-miljo={ljus} style={{ "--fokus": `${x}% ${y}%` } as CSSProperties}>
-      <div className={css.bild}>{film ? <Slinga namn={film} mobil={mobil} engang={engang} bild={still} /> : still}</div>
+      <div className={css.bild} key={bild}>{film ? <Slinga namn={film} mobil={mobil} engang={engang} bild={still} /> : still}</div>
       <div className={css.text}><div className="innehall">{children}</div></div>
     </section>
   );

@@ -4,17 +4,23 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { dampaSnore } from "./stall";
 
 export type Lage = "dag" | "rontgen";
 export interface Skovy {
   lage: (l: Lage) => void;
   isar: (v: number) => void;
   snurra: (rad: number) => void;
+  /** Hur lång foten är jämfört med skon inuti. 1 är lika långa. Foten växer från hälen. */
+  fot: (kvot: number) => void;
   stang: () => void;
 }
 
 /** Ordningen lagren lyfts i, nerifrån och upp. */
 const LYFT: Record<string, number> = { yttersula: -0.9, innersula: -0.35, foder: 0.3, ovandel: 0.3, hal: 0.3, plos: 1.1, snoren: 1.75 };
+
+/** Modellerna är gjorda så här: en fot på 267 mm i en sko som är 280 mm inuti. */
+const MODELLKVOT = 267 / 280;
 
 /** Genomlysning i 3D: kanterna lyser där materialet är tjockast sett från kameran, som på en riktig röntgenplåt. */
 const genomlyst = (farg: number, styrka: number, kant: number) =>
@@ -79,6 +85,18 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   }
   scen.add(grupp);
 
+  /* Hälen är den punkt som står still när foten får en annan längd. */
+  const hal = new THREE.Vector3();
+  if (fot) {
+    const f = new THREE.Box3().setFromObject(fot.scene);
+    let ben: THREE.Object3D | undefined;
+    fot.scene.traverse((o) => { if (o.name.toLowerCase().startsWith("halben")) ben ??= o; });
+    const m = ben ? new THREE.Box3().setFromObject(ben).getCenter(new THREE.Vector3()) : f.min;
+    grupp.updateMatrixWorld(true);
+    hal.set(m.x < (f.min.x + f.max.x) / 2 ? f.min.x : f.max.x, f.min.y, (f.min.z + f.max.z) / 2);
+    fot.scene.parent!.worldToLocal(hal).sub(fot.scene.position);
+  }
+
   const golv = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ color: 0x050f33, opacity: 0.26 }));
   golv.rotation.x = -Math.PI / 2;
   golv.receiveShadow = true;
@@ -98,12 +116,12 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     if (o instanceof THREE.Mesh) {
       original.set(o, o.material as THREE.Material);
       o.castShadow = o.receiveShadow = true;
-      for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) if (m.map) m.map.anisotropy = renderare.capabilities.getMaxAnisotropy();
+      for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) { if (m.map) m.map.anisotropy = renderare.capabilities.getMaxAnisotropy(); dampaSnore(m); }
     }
   });
   fot?.scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = /hud|mjuk|skin/i.test(o.name) ? mjuk : ben; });
 
-  let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, id = 0, slut = false;
+  let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, fotNu = 1, fotMal = 1, id = 0, slut = false;
 
   const vagg = new THREE.Vector3();
   const stall = () => {
@@ -120,6 +138,10 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     grupp.rotation.y = -vinkel;
     for (const l of lager) l.del.position.y = l.y + l.lyft * isarNu;
     modell.position.y = -lada.min.y + isarNu * matt.y * 0.62;
+    if (fot) {
+      fot.scene.scale.setScalar(fotNu);
+      fot.scene.position.set(-mitt.x, -lada.min.y, -mitt.z).addScaledVector(hal, 1 - fotNu);
+    }
   };
   const rita = () => {
     id = 0;
@@ -129,9 +151,10 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     vinkel += (malVinkel - vinkel) * 0.16;
     hojd += (malHojd - hojd) * 0.16;
     isarNu += (isarMal - isarNu) * 0.12;
+    fotNu += (fotMal - fotNu) * 0.14;
     stall();
     renderare.render(scen, kamera);
-    if (Math.abs(malVinkel - vinkel) + Math.abs(malHojd - hojd) + Math.abs(isarMal - isarNu) + Math.abs(fart) > 0.0006) begar();
+    if (Math.abs(malVinkel - vinkel) + Math.abs(malHojd - hojd) + Math.abs(isarMal - isarNu) + Math.abs(fotMal - fotNu) * 4 + Math.abs(fart) > 0.0006) begar();
   };
   const begar = () => { id ||= requestAnimationFrame(rita); };
 
@@ -180,6 +203,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     lage,
     isar: (v) => { isarMal = v; begar(); },
     snurra: (rad) => { malVinkel += rad; begar(); },
+    fot: (kvot) => { fotMal = kvot / MODELLKVOT; begar(); },
     stang: () => {
       slut = true;
       cancelAnimationFrame(id);

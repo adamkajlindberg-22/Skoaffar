@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Fotpass } from "@/verktyg/Fotpass";
 import css from "@/verktyg/Verktyg.module.css";
@@ -26,7 +27,7 @@ export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpass
         <a href="#mat" className="knapp knapp-kalk">{t("borja")}</a>
       </Miljo>
       <div id="mat" className={`innehall ${css.under}`}>
-        <Fotpass skor={skor.map(({ handle, namn, typ, storlekar }) => ({ handle, namn, typ, storlekar }))} />
+        <Fotpass skor={skor.map(kort)} />
       </div>
     </Texter>
   );

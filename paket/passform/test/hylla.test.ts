@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { antalGanger, behover, kostnadPerGang, sammanfatta, valjPar, type Hyllpar } from "../src";
+import { antalGanger, behover, kostnadPerGang, raknasSomVard, sammanfatta, valjPar, type Hyllpar } from "../src";
 
 const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
 const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
@@ -23,6 +23,12 @@ describe("Skohyllan", () => {
   it("läder behöver kräm efter 40 gånger", () => expect(behover(sko("a", { burna: burna(41) }), "2026-12-27")).toBe("kram"));
   it("kängor behöver impregneras efter fyra veckor", () => expect(behover(sko("b", { vader: ["regn"], burna: burna(5, "2026-11-20"), tillagd: "2026-11-20" }), "2026-12-27")).toBe("impregnering"));
   it("nyskötta skor behöver inget", () => expect(behover(sko("c", { vader: ["regn"], burna: burna(60), vardad: "2026-12-20" }), "2026-12-27")).toBeNull());
+  it("bara den syssla skon väntar på flyttar vårddagen", () => {
+    expect(raknasSomVard("kram", "impregnering")).toBe(false);
+    expect(raknasSomVard("impregnering", "impregnering")).toBe(true);
+    expect(raknasSomVard("kram", null)).toBe(true);
+    expect(raknasSomVard("rengoring", null)).toBe(false);
+  });
   it("skor på väg behöver inget", () => expect(behover(sko("d", { burna: burna(60), paVag: true }), "2026-12-27")).toBeNull());
 });
 

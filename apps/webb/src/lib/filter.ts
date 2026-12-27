@@ -10,6 +10,8 @@ export type Sortering = (typeof sorteringar)[number];
 export interface Filter {
   q: string;
   sitter: boolean | null;
+  /** Bara skor kunden har gillat. */
+  gillade: boolean;
   listor: Record<Listfalt, string[]>;
   storlek: number | null;
   maxPris: number | null;
@@ -26,6 +28,7 @@ export function lasFilter(p: URLSearchParams): Filter {
   return {
     q: (p.get("q") ?? "").slice(0, 300),
     sitter: p.has("sitter") ? p.get("sitter") === "1" : null,
+    gillade: p.get("gillade") === "1",
     listor: Object.fromEntries(listfalt.map((f) => [f, (p.get(f) ?? "").split(",").filter(Boolean).slice(0, 12)])) as Filter["listor"],
     storlek: tal(p.get("storlek")), maxPris: tal(p.get("pris")), maxKlack: tal(p.get("klack")), maxDagar: tal(p.get("dagar")),
     sort: sorteringar.includes(sort) ? sort : "valda",
@@ -36,6 +39,7 @@ export function skrivFilter(f: Filter): string {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
   if (f.sitter !== null) p.set("sitter", f.sitter ? "1" : "0");
+  if (f.gillade) p.set("gillade", "1");
   for (const l of listfalt) if (f.listor[l].length) p.set(l, f.listor[l].join(","));
   if (f.storlek) p.set("storlek", String(f.storlek));
   if (f.maxPris) p.set("pris", String(f.maxPris));
@@ -56,9 +60,10 @@ const varden: Record<Listfalt, (s: Sko) => string[]> = {
 export interface Urval { skor: Sko[]; dolda: number; utanMatt: number }
 
 /** par är null när kunden inte har mätt sig. Då finns inget "Sitter på mig" att slå på. */
-export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null): Urval {
+export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gillade: readonly string[] = []): Urval {
   const bas = f.q ? sok(alla, tolkaFraga(f.q)).map((t) => t.sko) : [...alla];
   const kvar = bas.filter((s) =>
+    (!f.gillade || gillade.includes(s.handle)) &&
     listfalt.every((l) => !f.listor[l].length || varden[l](s).some((v) => f.listor[l].includes(v))) &&
     (!f.storlek || s.storlekar.some((x) => x.eu === f.storlek && x.iLager)) &&
     (!f.maxPris || s.pris.belopp <= f.maxPris) &&

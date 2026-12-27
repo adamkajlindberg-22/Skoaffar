@@ -7,4 +7,8 @@
 .lampa img { object-fit: cover; }
 .ovan { margin-inline: clamp(-24px, -1vw, 0px); }
 .dom { display: grid; gap: 8px; }
-@media (max-width: 56.1875em) { .lampa { margin-inline: calc(var(--sida) * -1); width: calc(100% + 2 * var(--sida)); max-height: none; } }
+.tre { position: relative; width: 100%; aspect-ratio: 1; max-height: min(76vh, 900px); }
+.tre canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.tre canvas:active { cursor: grabbing; }
+.vantar { position: absolute; inset: auto 0 0; }
+@media (max-width: 56.1875em) { .tre { margin-inline: calc(var(--sida) * -1); width: calc(100% + 2 * var(--sida)); aspect-ratio: 5 / 4; max-height: none; } .lampa { margin-inline: calc(var(--sida) * -1); width: calc(100% + 2 * var(--sida)); max-height: none; } }

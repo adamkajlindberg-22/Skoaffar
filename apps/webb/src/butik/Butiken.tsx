@@ -9,7 +9,8 @@ import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
 import { visaPris } from "@/lib/form";
-import { useFotpass } from "@/lib/kund";
+import { useFotpass, useGillade } from "@/lib/kund";
+import { useArKlient } from "@/lib/lager";
 import { skrivFraga } from "@/lib/skrivfraga";
 import css from "./Butiken.module.css";
 
@@ -21,10 +22,13 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const sprak = useLocale();
   const params = useAdress();
   const pass = useFotpass();
+  const sparade = useGillade();
+  const klient = useArKlient();
+  const gillade = klient ? sparade.filter((h) => skor.some((s) => s.handle === h)) : [];
   const [panel, sattPanel] = useState(false);
   const filter = useMemo(() => lasFilter(new URLSearchParams(params.toString())), [params]);
   const mina = useMemo(() => (kategori ? skor.filter((s) => s.kategori === kategori) : skor), [skor, kategori]);
-  const { skor: visa, dolda, utanMatt } = useMemo(() => filtrera(mina, filter, pass?.par ?? null), [mina, filter, pass]);
+  const { skor: visa, dolda, utanMatt } = useMemo(() => filtrera(mina, filter, pass?.par ?? null, sparade), [mina, filter, pass, sparade]);
   const [text, sattText] = useState(filter.q);
   const [forraQ, sattForra] = useState(filter.q);
   if (forraQ !== filter.q) { sattForra(filter.q); sattText(filter.q); }
@@ -62,6 +66,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
           {pass
             ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter")}</button>
             : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
+          {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
           <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
         </div>
         <label className={css.sort}>
@@ -83,9 +88,10 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         </div>
       ) : (
         <div className={css.tom}>
-          <p className="ingress">{t("butik.inga")}</p>
+          <p className="ingress">{t(filter.gillade && !gillade.length ? "butik.ingaGillade" : "butik.inga")}</p>
           <div className={css.vanster}>
-            {(antal > 0 || filter.q) && <button type="button" className="knapp" onClick={() => { rensa(); skrivFraga(""); }}>{t("butik.rensa")}</button>}
+            {filter.gillade && !gillade.length && <Link href="/svep" className="knapp">{t("butik.tillSvep")}</Link>}
+            {(antal > 0 || filter.q || (filter.gillade && gillade.length > 0)) && <button type="button" className="knapp" onClick={() => { rensa(); skrivFraga(""); }}>{t("butik.rensa")}</button>}
             <Link href={{ pathname: "/fraga", query: filter.q ? { q: filter.q } : {} }} className="knapp knapp-ram">{t("sokning.fragaOss")}</Link>
           </div>
         </div>

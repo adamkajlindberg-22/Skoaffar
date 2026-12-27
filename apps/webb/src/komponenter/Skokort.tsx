@@ -6,15 +6,13 @@ import Image from "next/image";
 import { ViewTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { klass, visaPris } from "@/lib/form";
+import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
 import { basta, exempelfot, harMatt } from "@/lib/passa";
 import css from "./Skokort.module.css";
 
 /** Var skorna står i det breda fotot. Där beskärs bilden i en hög ruta. */
 export const parfokus: Record<Sko["kategori"], string> = { sneakers: "64% 72%", kangor: "66% 54%", ballerinor: "68% 66%", loafers: "50% 60%", pumps: "50% 60%", lopskor: "50% 60%" };
-
-/** Det kortet behöver veta. Resten av skon stannar på servern. */
-export type Kortsko = Pick<Sko, "handle" | "namn" | "kategori" | "typ" | "alt" | "pris" | "forePris" | "storlekar" | "granser" | "bilder" | "exempel">;
 
 interface Props {
   sko: Kortsko;

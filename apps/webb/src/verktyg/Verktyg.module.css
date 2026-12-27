@@ -6,7 +6,7 @@
 .tva[data-topp] { align-items: start; }
 .hog { display: grid; gap: 22px; justify-items: start; }
 .hog > * { width: 100%; }
-.hog > :is(.knapp-bredd, a) { width: auto; }
+.hog > :is(a, :global(.textknapp), :global(.knapp)) { width: auto; }
 .rad { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
 .steg { display: flex; justify-content: space-between; gap: 16px; font-size: 1rem; color: var(--text-tyst); }
 .siffra { font-size: clamp(3.5rem, 7vw, 8rem); font-stretch: 125%; font-weight: 640; line-height: 1; letter-spacing: -.012em; }

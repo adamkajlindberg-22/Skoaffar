@@ -1,4 +1,4 @@
-import { sok, tolkaFraga, type Skal, type Sko } from "@kardua/shopify";
+import { sok, tolkaSamtal, type Skal, type Sko } from "@kardua/shopify";
 
 export interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
 
@@ -9,7 +9,7 @@ export const omHalsa = (text: string) => vardord.test(text);
 export const iLager = (s: Sko) => s.storlekar.some((x) => x.iLager);
 
 /** Rådet utan AI. Det räcker långt, för sökningen förstår underlag, väder, färg, klack och pris. */
-export function enkeltRad(skor: readonly Sko[], text: string): Rad {
-  const traffar = sok(skor.filter(iLager), tolkaFraga(text)).slice(0, 3);
+export function enkeltRad(skor: readonly Sko[], texter: readonly string[]): Rad {
+  const traffar = sok(skor.filter(iLager), tolkaSamtal(texter)).slice(0, 3);
   return { ai: false, typ: "skor", svar: null, skor: traffar.map((t) => ({ handle: t.sko.handle, varfor: null, skal: t.skal })) };
 }

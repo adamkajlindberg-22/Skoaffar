@@ -72,10 +72,10 @@ const lexikon: [Faltnamn, string, string][] = [
 const uppslag = new Map<string, [Faltnamn, string][]>();
 for (const [falt, varde, ord] of lexikon) for (const o of ord.split(" ")) uppslag.set(o, [...(uppslag.get(o) ?? []), [falt, varde]]);
 
-const fina = new Set("brollop brollopet brollopsfest wedding fest festen party middag middagen dinner dop student studenten examen konfirmation begravning intervju finskor finsko kostym suit klanning dress".split(" "));
+const fina = new Set("brollop brollopet brollopsfest wedding fest festen party middag middagen dinner dop student studenten examen konfirmation begravning intervju finskor finsko finare kostym suit klanning dress dressier".split(" "));
 const nekande = new Set("inte ej inga ingen utan aldrig not no without icke".split(" "));
 /* Vanliga ord som ligger nära ett ord i lexikonet och annars skulle läsas som stavfel. */
-const vanliga = new Set("skorna skor sko shoes shoe och for till med som jag vill ha en ett den det de som ar bra kan min mina mitt nagot nagon alla allt under over mellan max minst kronor kr sek storlek size inte utan letar efter behover passar passa ska gar vara var hos ute dag dagar aret resa jobb varje mycket lite plats black skona skont latt latta hela ganga personer something for with that the and want need looking wear all day".split(" "));
+const vanliga = new Set("skorna skor sko shoes shoe och for till med som jag vill ha en ett den det de som ar bra kan min mina mitt nagot nagon alla allt under over mellan max minst kronor kr sek storlek size inte utan letar efter behover passar passa ska gar vara var hos ute dag dagar aret resa jobb varje mycket lite plats black skona skont latt latta hela ganga personer something for with that the and want need looking wear all day samma men same but billigare cheaper klara handle they should bit".split(" "));
 
 /** Hur många bokstäver som skiljer, avbryter vid mer än max. */
 function avstand(a: string, b: string, max: number): number {
@@ -105,7 +105,7 @@ function sla(ord: string): [Faltnamn, string][] {
   return bast;
 }
 
-const TAL = "(\\d{1,2}[ .,\\u00a0]\\d{3}|\\d{3,5})";
+const TAL = "(\\d{1,2}[ .,\\u00a0\\u202f]\\d{3}|\\d{3,5})";
 const tal = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
 export function tolkaFraga(text: string): Fraga {
@@ -119,7 +119,9 @@ export function tolkaFraga(text: string): Fraga {
   };
 
   ta(new RegExp(`(?:mellan|between)\\s+${TAL}\\s*(?:och|-|and)\\s*${TAL}`), (m) => { f.minPris = tal(m[1]!); f.maxPris = tal(m[2]!); });
-  ta(new RegExp(`(?:under|max|hogst|billigare an|mindre an|upp till|below|less than|up to|cheaper than)\\s*${TAL}`), (m) => { f.maxPris = tal(m[1]!); });
+  /* "Billigare än 1 495" ska aldrig ge skon som kostar 1 495. */
+  ta(new RegExp(`(?:billigare an|mindre an|less than|cheaper than)\\s*(?:sek|kr)?\\s*${TAL}`), (m) => { f.maxPris = tal(m[1]!) - 1; });
+  ta(new RegExp(`(?:under|max|hogst|upp till|below|up to)\\s*(?:sek|kr)?\\s*${TAL}`), (m) => { const pris = tal(m[1]!); f.maxPris = f.maxPris === null ? pris : Math.min(f.maxPris, pris); });
   ta(new RegExp(`(?:over|minst|mer an|above|more than|at least)\\s*${TAL}`), (m) => { f.minPris = tal(m[1]!); });
   if (f.maxPris === null && f.minPris === null) ta(new RegExp(`${TAL}\\s*(?:kr|kronor|sek|:-)`), (m) => { f.maxPris = tal(m[1]!); });
 
@@ -147,6 +149,31 @@ export function tolkaFraga(text: string): Fraga {
   return f;
 }
 
+/**
+ * Flera frågor efter varandra i samma samtal. En ny färg, typ eller prisgräns ersätter den gamla.
+ * Underlag och väder läggs till, för skorna ska klara allt som sagts.
+ */
+export function tolkaSamtal(texter: readonly string[]): Fraga {
+  const senast = <T>(ny: T[], gammal: T[]) => (ny.length ? ny : gammal);
+  const allt = <T>(a: T[], b: T[]) => [...new Set([...a, ...b])];
+  return texter.map(tolkaFraga).reduce((g, n) => ({
+    kategori: senast(n.kategori, g.kategori),
+    farg: senast(n.farg, g.farg).filter((f) => !n.inteFarg.includes(f)),
+    inteFarg: allt(g.inteFarg.filter((f) => !n.farg.includes(f)), n.inteFarg),
+    material: senast(n.material, g.material),
+    underlag: allt(g.underlag, n.underlag),
+    vader: allt(g.vader, n.vader),
+    last: senast(n.last, g.last),
+    storlek: n.storlek ?? g.storlek,
+    minPris: n.minPris ?? (n.maxPris !== null && g.minPris !== null && g.minPris > n.maxPris ? null : g.minPris),
+    maxPris: n.maxPris ?? g.maxPris,
+    maxKlack: n.maxKlack ?? g.maxKlack,
+    fint: g.fint || n.fint,
+    ord: n.ord,
+    tom: g.tom && n.tom,
+  }), tomFraga());
+}
+
 const iLager = (s: Sko, eu: number | null) => (eu === null ? s.storlekar.some((x) => x.iLager) : s.storlekar.some((x) => x.eu === eu && x.iLager));
 
 /** Skor som klarar frågans gränser, bäst först. Pris, storlek, typ och klack är gränser. Resten är önskemål. */
@@ -162,6 +189,8 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (f.maxKlack !== null && (sko.klackMm === null || sko.klackMm > f.maxKlack)) continue;
     if (sko.farg && f.inteFarg.includes(sko.farg)) continue;
     if (!namntraff && f.kategori.length && !f.kategori.includes(sko.kategori)) continue;
+    /* Den som säger regn eller slask ska aldrig få en sko som inte klarar något av det. */
+    if (!namntraff && f.vader.length && sko.vader.length && !f.vader.some((v) => sko.vader.includes(v))) continue;
 
     const skal: Skal[] = [];
     let betyg = 0;
@@ -180,5 +209,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (bara || (!namntraff && betyg - missar <= 0 && missar > 0)) continue;
     traffar.push({ sko, betyg: betyg - missar, skal });
   }
-  return traffar.sort((a, b) => b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
+  /* Regn och slask på samma gång: finns det skor som klarar båda visas bara de. */
+  const klararAllt = traffar.filter((t) => f.vader.every((v) => t.sko.vader.includes(v)) || t.skal.some((x) => x.typ === "namn"));
+  return (klararAllt.length ? klararAllt : traffar).sort((a, b) => b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
 }

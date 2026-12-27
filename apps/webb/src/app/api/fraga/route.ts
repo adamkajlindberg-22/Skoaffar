@@ -26,16 +26,16 @@ export async function POST(req: NextRequest) {
 
   const skor = await allaSkor(sprak).catch(() => null);
   if (!skor) return svara({ fel: "skor" }, 502);
-  if (!claude() || !kanRakna()) return harFoto ? svara({ fel: "stangd" }, 503) : svara(enkeltRad(skor, [...tidigare, text].join(". ")));
+  if (!claude() || !kanRakna()) return harFoto ? svara({ fel: "stangd" }, 503) : svara(enkeltRad(skor, [...tidigare, text]));
   const foto = harFoto ? await rensaFoto(fil, 1200) : null;
   if (harFoto && !foto) return svara({ fel: "bild" }, 422);
   try {
     const drag = await dra("fraga", 1, await vem(req.nextUrl.origin), req);
-    if (!drag.ok) return foto ? svara({ fel: "tak" }, 429) : svara(enkeltRad(skor, text));
+    if (!drag.ok) return foto ? svara({ fel: "tak" }, 429) : svara(enkeltRad(skor, [...tidigare, text]));
     const rad = await radMedAi(skor, { text, tidigare, foto, sprak });
     if (rad) return svara(rad);
   } catch (e) {
     console.error("Fråga:", e instanceof Error ? e.message : "okänt fel");
   }
-  return foto ? svara({ fel: "nat" }, 502) : svara(enkeltRad(skor, text));
+  return foto ? svara({ fel: "nat" }, 502) : svara(enkeltRad(skor, [...tidigare, text]));
 }

@@ -3,9 +3,10 @@
 import type { Sko, Vardvara } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Skokort, type Kortsko } from "@/komponenter/Skokort";
+import { Skokort } from "@/komponenter/Skokort";
 import { visaPris } from "@/lib/form";
 import { laggIKorgen } from "@/lib/korg";
+import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
 import { sitter } from "@/lib/passa";
 import css from "./Under.module.css";

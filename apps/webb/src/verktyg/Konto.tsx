@@ -116,7 +116,8 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
         <ul className={v.lista}>
           {kund.personer.map((p) => <li key={p.id}><span>{t("pass", { namn: p.namn })}</span><Link className="textknapp" href="/fotpasset">{t("visa")}</Link></li>)}
           {kund.hylla.length > 0 && <li><span>{t("skor", { antal: kund.hylla.length })}</span><Link className="textknapp" href="/skohyllan">{t("visa")}</Link></li>}
-          {kund.svep.length > 0 && <li><span>{t("svep", { antal: kund.svep.length })}</span><Link className="textknapp" href="/svep">{t("visa")}</Link></li>}
+          {kund.svep.some((s) => s.ja) && <li><span>{t("gillade", { antal: kund.svep.filter((s) => s.ja).length })}</span><Link className="textknapp" href={{ pathname: "/skor", query: { gillade: 1, sitter: 0 } }}>{t("visa")}</Link></li>}
+          {kund.svep.length > 0 && !kund.svep.some((s) => s.ja) && <li><span>{t("svep", { antal: kund.svep.length })}</span><Link className="textknapp" href="/svep">{t("visa")}</Link></li>}
         </ul>
       ))}
       <p className="liten tyst">{inloggad ? (sparat ? t("senast", { tid: new Date(sparat).toLocaleTimeString(sprak === "sv" ? "sv-SE" : "en-GB", { hour: "2-digit", minute: "2-digit" }) }) : t("sparar")) : t("baraHar")}</p>

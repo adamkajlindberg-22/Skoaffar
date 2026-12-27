@@ -6,12 +6,11 @@ import Image from "next/image";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { Lampa } from "@/komponenter/Lampa";
 import { Tradning } from "@/komponenter/Snore";
+import { fotfil } from "@/lib/fotfil";
 import type { Skovy } from "@/lib/tre";
 import css from "./Bildyta.module.css";
 
 type Lage = "lampa" | "rontgen" | "snurra";
-/* Innersulan ligger olika högt i olika skor, så foten finns i tre lägen. */
-const fotfil: Partial<Record<Sko["typ"], string>> = { kanga: "fot-kanga", ballerina: "fot-ballerina", loafer: "fot-ballerina" };
 
 /* I fotot av kalkhörnet möts golv och vägg så här långt ner. */
 const HORNLINJE = 0.63;
@@ -43,7 +42,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
     const c = duk.current;
     sattStatus("vantar");
     import("@/lib/tre")
-      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "dag", { fotfil: fotfil[sko.typ], golvlinje: (y) => horn.current && stallHorn(horn.current, c, y) }))
+      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "dag", { fotfil: fotfil(sko.typ), golvlinje: (y) => horn.current && stallHorn(horn.current, c, y) }))
       .then((v) => { if (borta) v.stang(); else { vy.current = v; sattStatus("klar"); } })
       .catch(() => { if (!borta) sattStatus("fel"); });
     return () => { borta = true; vy.current?.stang(); vy.current = null; };

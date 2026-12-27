@@ -52,6 +52,7 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | verkstad, konto, borta | 1c12a2e1, b49df443, 105901f2 |
 | paket, svep, kontor, dans, disk | 7ac3a9f1, cabc49f6, 60b31782, 84018ecf, 33a0c772 |
 | horn (golvet bakom 3D-skorna) | dea111cf |
+| Tomma platser till Studion: plats-kullersten, -sno, -tra, -trappa | 33b393d4, e2e328c3, f2ca6a07, 278f66d7 |
 | Filmer: vaggen-bred, vaggen-hog | 71ac7bf3, 7ace9e99 |
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |
@@ -65,3 +66,5 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | Samma i 4K: studio, verkstad, konto, borta, disk | 8affa11c, 74a9c774, 090a6b83, d15c0a06, 15e88ee5 |
 
 Bilderna är skapade med AI. Det står på sidan Om oss. När riktiga skor finns i lager ska produktbilderna bytas mot foton av de skorna.
+
+`studion-trappan.webp` och `hyllan-fylld.webp` är inte skapade med AI-verktyget. De är sparade ur sajtens egna verktyg: Backe ställd på trappan i Studion, och exempelhyllan fotad från sidan Skohyllan.

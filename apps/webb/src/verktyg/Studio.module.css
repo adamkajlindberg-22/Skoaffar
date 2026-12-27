@@ -44,3 +44,5 @@
   .platser button > span { aspect-ratio: 3 / 2; }
   .galleri figure, .galleri figure:nth-child(n) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 }
+/* Raden med skor får rulla i sin egen spalt, inte över fotot bredvid. */
+@media (min-width: 56.25em) { .val [role="radiogroup"][class*="rad"] { margin-inline: -6px; padding-inline: 6px; } }

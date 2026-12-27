@@ -1,6 +1,7 @@
 "use client";
 
 import type { Fotpar, Passvar } from "@kardua/passform";
+import { useMemo } from "react";
 import { skapaForrad, useForrad } from "./lager";
 
 export interface Person {
@@ -86,3 +87,11 @@ export const andraHyllsko = (id: string, andra: Partial<Hyllsko> | ((s: Hyllsko)
   kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.map((s) => (s.id === id ? { ...s, ...(typeof andra === "function" ? andra(s) : andra) } : s)) }));
 
 export const taBortHyllsko = (id: string) => kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.filter((s) => s.id !== id) }));
+
+/** Skorna kunden har gillat, i Svep eller på skons sida. */
+export function useGillade(): string[] {
+  const { svep } = useKund();
+  return useMemo(() => svep.filter((s) => s.ja).map((s) => s.handle), [svep]);
+}
+export const gilla = (handle: string, ja: boolean) =>
+  kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== handle), ...(ja ? [{ handle, ja }] : [])] }));

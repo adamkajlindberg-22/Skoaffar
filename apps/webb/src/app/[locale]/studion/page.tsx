@@ -6,7 +6,7 @@ import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
-import { Studio } from "@/verktyg/Studio";
+import { Platstext, Studio } from "@/verktyg/Studio";
 import s from "@/verktyg/Studio.module.css";
 import css from "@/verktyg/Verktyg.module.css";
 
@@ -33,14 +33,15 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
       <Miljo bild="studio" hel smal>
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
+        <a href="#stall" className="knapp">{t("borja")}</a>
       </Miljo>
-      <div className={`innehall ${css.under}`}>
-        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori }) => ({ handle, namn, bilder, kategori }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
+      <div className={`innehall ${css.under}`} id="stall">
+        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori, modell }) => ({ handle, namn, bilder, kategori, modell }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
       </div>
       <section className={`innehall ${css.under}`} aria-labelledby="platser">
         <div className={css.topp}>
           <h2 className="rubrik" id="platser">{t("galleriRubrik")}</h2>
-          <p className="ingress">{t("galleriText")}</p>
+          <Platstext />
         </div>
         <div className={s.galleri}>
           {galleri.map(({ plats, src, lage }) => (

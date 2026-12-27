@@ -23,3 +23,4 @@
 }
 /* Stor text på en smal skärm: foten och domen under varandra. */
 @media (max-width: 17em) { .dom { grid-template-columns: minmax(0, 1fr); } }
+.underrad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; }

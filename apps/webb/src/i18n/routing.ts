@@ -9,6 +9,7 @@ export const routing = defineRouting({
     "/skor": { en: "/shoes" },
     "/skor/[kategori]": { en: "/shoes/[kategori]" },
     "/skor/[kategori]/[sko]": { en: "/shoes/[kategori]/[sko]" },
+    "/verktyg": { en: "/tools" },
     "/skorontgen": { en: "/shoe-xray" },
     "/fotpasset": { en: "/foot-passport" },
     "/studion": { en: "/studio" },

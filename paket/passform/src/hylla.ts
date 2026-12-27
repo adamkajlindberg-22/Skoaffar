@@ -68,6 +68,12 @@ export function behover(sko: Hyllpar, idag: string): Vard | null {
   return null;
 }
 
+/**
+ * Hyllan minns en enda vårddag per sko. Den får bara flyttas av den syssla som skon väntar på,
+ * annars försvinner påminnelsen om impregneringen när man har krämat. Att göra rent räknas inte som vård.
+ */
+export const raknasSomVard = (gjord: Vard | "rengoring", vantar: Vard | null): boolean => gjord !== "rengoring" && (vantar === null || vantar === gjord);
+
 /** Alla gånger skon har burits, även innan den ställdes på hyllan. */
 export const antalGanger = (sko: Pick<Hyllpar, "burna" | "forut">): number => sko.burna.length + (sko.forut ?? 0);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exempelskor, sok, tolkaFraga } from "../src";
+import { exempelskor, sok, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 
@@ -10,7 +10,7 @@ describe("tolkaFraga", () => {
   });
   it("priser på flera sätt", () => {
     expect(tolkaFraga("max 1200 kr").maxPris).toBe(1200);
-    expect(tolkaFraga("billigare än 1.300:-").maxPris).toBe(1300);
+    expect(tolkaFraga("högst 1.300:-").maxPris).toBe(1300);
     expect(tolkaFraga("mellan 900 och 1 300 kronor")).toMatchObject({ minPris: 900, maxPris: 1300 });
     expect(tolkaFraga("shoes under 1,200 SEK").maxPris).toBe(1200);
   });
@@ -43,4 +43,27 @@ describe("sok", () => {
   it("namn på en sko", () => expect(namn("omväg")[0]).toBe("Omväg"));
   it("visar aldrig en storlek som är slut", () => expect(namn("omväg storlek 45")).not.toContain("Omväg"));
   it("berättar varför", () => expect(sok(exempelskor, tolkaFraga("kängor för slask"))[0]?.skal).toEqual(expect.arrayContaining([{ typ: "vader", varde: "slask" }])));
+});
+
+describe("väder är ett krav", () => {
+  it("regn och slask ger bara skor som klarar båda", () => {
+    const traffar = sok(exempelskor, tolkaFraga("Jag går till jobbet i regn och slask varje dag."));
+    expect(traffar.length).toBeGreaterThan(0);
+    for (const t of traffar) expect(t.sko.vader).toEqual(expect.arrayContaining(["regn", "slask"]));
+  });
+  it("en sko för torrt väder föreslås aldrig för minusgrader", () => {
+    for (const t of sok(exempelskor, tolkaFraga("skor för minusgrader"))) expect(t.sko.vader).toContain("minusgrader");
+  });
+});
+
+describe("tolkaSamtal", () => {
+  const samtal = (...t: string[]) => sok(exempelskor, tolkaSamtal(t)).map((x) => x.sko.namn);
+  it("en ny färg ersätter den gamla", () => expect(samtal("Svarta sneakers", "Samma, men i vit")).toEqual(["Kvarter"]));
+  it("minns vad det var för sorts sko", () => expect(tolkaSamtal(["Kängor i 42", "Finns de i svart?"])).toMatchObject({ kategori: ["kangor"], storlek: 42, farg: ["svart"] }));
+  it("väder läggs till det som redan sagts", () => expect(samtal("Sneakers till kontoret", "De ska klara regn")).toEqual(["Sent"]));
+  it("billigare än är strängt, även med hårt blanksteg och på engelska", () => {
+    expect(tolkaSamtal(["Något till en middag", "Billigare än 1\u00a0199 kr"]).maxPris).toBe(1198);
+    expect(tolkaFraga("Cheaper than SEK 1,199").maxPris).toBe(1198);
+  });
+  it("en enda fråga blir samma sak som förut", () => expect(tolkaSamtal(["Kängor för slask"])).toEqual(tolkaFraga("Kängor för slask")));
 });

@@ -1,10 +1,10 @@
 import type { Sko } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
-import type { Kortsko } from "@/komponenter/Skokort";
 import { Konstbild } from "@/komponenter/Konstbild";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, filmsko } from "@/lib/butik";
+import { kort } from "@/lib/kort";
 import { Dagens } from "@/start/Dagens";
 import { Isar } from "@/start/Isar";
 import { Provning } from "@/start/Provning";
@@ -14,7 +14,6 @@ import { Vaggen } from "@/start/Vaggen";
 
 export const revalidate = 600;
 
-const kort = ({ handle, namn, kategori, typ, alt, pris, forePris, storlekar, granser, bilder, exempel }: Sko): Kortsko => ({ handle, namn, kategori, typ, alt, pris, forePris, storlekar, granser, bilder, exempel });
 
 export default async function Start({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;

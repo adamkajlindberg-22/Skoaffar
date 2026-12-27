@@ -3,7 +3,8 @@
 import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Skokort, type Kortsko } from "@/komponenter/Skokort";
+import { Skokort } from "@/komponenter/Skokort";
+import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
 import { sitter } from "@/lib/passa";
 import css from "./Skorna.module.css";

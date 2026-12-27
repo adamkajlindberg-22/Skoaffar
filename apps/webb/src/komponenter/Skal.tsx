@@ -13,14 +13,14 @@ import css from "./Skal.module.css";
 
 const huvud: { href: EnkelVag; namn: string }[] = [
   { href: "/skor", namn: "skor" },
-  { href: "/skorontgen", namn: "rontgen" },
+  { href: "/verktyg", namn: "verktyg" },
   { href: "/studion", namn: "studion" },
   { href: "/skovard", namn: "skovard" },
   { href: "/fraga", namn: "fraga" },
 ];
 const flikar = [
   { href: "/skor", namn: "skor", ikon: "sko" },
-  { href: "/skorontgen", namn: "rontgen", ikon: "rontgen" },
+  { href: "/verktyg", namn: "verktyg", ikon: "verktyg" },
   { href: "/studion", namn: "studion", ikon: "studio" },
   { href: "/skohyllan", namn: "hyllan", ikon: "hylla" },
   { href: "/fraga", namn: "fraga", ikon: "fraga" },
@@ -50,7 +50,10 @@ function useGomd() {
   return lage;
 }
 
+/* Verktygen som inte har en egen plats i menyn. Där lyser Verktyg. */
+const underVerktyg = new Set(["/fotpasset", "/skorontgen", "/svep", "/jamfor", "/dagens-skor"]);
 const hor = (vag: string, href: string) => vag === href || vag.startsWith(`${href}/`);
+const har = (vag: string, href: string) => (hor(vag, href) ? "page" : href === "/verktyg" && underVerktyg.has(vag) ? "true" : undefined);
 
 export function Skal() {
   const t = useTranslations();
@@ -70,7 +73,7 @@ export function Skal() {
         <Link href="/" className={css.logga} aria-label={t("meny.tillStart")}><Ordmarke tra /></Link>
         <nav aria-label={t("meny.namn")} className={css.huvud}>
           {huvud.map(({ href, namn }) => (
-            <Link key={href} href={href} className={css.val} aria-current={hor(vag, href) ? "page" : undefined}>{t(`meny.${namn}` as "meny.skor")}</Link>
+            <Link key={href} href={href} className={css.val} aria-current={har(vag, href)}>{t(`meny.${namn}` as "meny.skor")}</Link>
           ))}
         </nav>
         <div className={css.hoger}>
@@ -84,10 +87,10 @@ export function Skal() {
       </header>
       <nav aria-label={t("flikar.namn")} className={css.flikar} data-gomd={gomd || undefined}>
         {flikar.map(({ href, namn, ikon }) => {
-          const aktiv = hor(vag, href);
+          const aktiv = har(vag, href);
           return (
-            <Link key={href} href={href} aria-current={aktiv ? "page" : undefined}>
-              <Ikon namn={ikon} aktiv={aktiv} />
+            <Link key={href} href={href} aria-current={aktiv}>
+              <Ikon namn={ikon} aktiv={!!aktiv} />
               {t(`flikar.${namn}`)}
             </Link>
           );

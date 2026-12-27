@@ -18,7 +18,6 @@
     "exempel": "The shoes, names and prices are examples.",
     "laddar": "Loading",
     "forsokIgen": "Try again",
-    "nagotGickFel": "That did not work. Try again in a moment.",
     "mm": "{tal} mm",
     "visaAlla": "Show all",
     "lasMer": "Read more",
@@ -39,7 +38,8 @@
     "hyllan": "The shelf",
     "varukorg": "Cart",
     "varukorgAntal": "Cart, {antal, plural, =0 {empty} one {# item} other {# items}}",
-    "konto": "Account"
+    "konto": "Account",
+    "verktyg": "Tools"
   },
   "flikar": {
     "namn": "Tabs",
@@ -47,7 +47,8 @@
     "rontgen": "X-ray",
     "studion": "Studio",
     "hyllan": "Shelf",
-    "fraga": "Ask"
+    "fraga": "Ask",
+    "verktyg": "Tools"
   },
   "sidfot": {
     "namn": "Footer",
@@ -70,7 +71,8 @@
     "jamfor": "Compare two shoes",
     "sprak": "Language",
     "svenska": "Svenska",
-    "engelska": "English"
+    "engelska": "English",
+    "allaVerktyg": "All tools"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -115,7 +117,6 @@
       "seSkorna": "See the shoes"
     },
     "film": {
-      "vagg": "The shoe on the wall turns into a see-through picture where the bones of the foot show",
       "mitt": "Every shoe looks good on the wall.",
       "slut": "What matters is on the inside."
     },
@@ -144,8 +145,8 @@
     "dagens": {
       "text": "Every morning Kardua picks a pair from your own shelf to suit the weather. And tells you when they need waterproofing.",
       "knapp": "Open the shelf",
-      "exempel": "An example for a rainy day. Choose a city and we show the weather where you are.",
-      "valjStad": "Choose city"
+      "exempel": "An example for a rainy day.",
+      "valjStad": "What is it like where you are?"
     },
     "provning": {
       "rubrik": "Same shoe. Three floors.",
@@ -253,7 +254,6 @@
     "vaderFel": "We cannot fetch the weather right now. Pick the weather yourself for now.",
     "valjVader": "Today's weather",
     "kalla": "Weather from MET Norway, CC BY 4.0. We only send the city's position, never anything about you.",
-    "valtFor": "A pair from your own shelf.",
     "annat": "Show another pair",
     "ingetAnnat": "There is no other pair on the shelf for this weather.",
     "varfor": {
@@ -263,11 +263,21 @@
       "minusgrader": "They are made for the cold.",
       "varme": "They are light and cool."
     },
-    "senast": "You last looked after them in {manad}. Do it again tonight, it takes five minutes.",
-    "aldrig": "You have not looked after them yet. Do it tonight, it takes five minutes.",
+    "senast": "You last looked after them in {manad}. Do it again tonight, in three steps.",
+    "aldrig": "You have not looked after them yet. Do it tonight, in three steps.",
     "vard": "How to do it",
     "exempelRad": "Example. Add your own shoes and we will pick from those.",
-    "bytStad": "Change city"
+    "bytStad": "Change city",
+    "valjRubrik": "What is the weather like?",
+    "valjText": "Pick the weather and we choose a pair from your own shelf.",
+    "valt": {
+      "torrt": "Dry.",
+      "regn": "Rain.",
+      "slask": "Slush.",
+      "minusgrader": "Below zero.",
+      "varme": "Warm."
+    },
+    "tillHyllan": "Go to your shelf"
   },
   "korg": {
     "rubrik": "Cart",
@@ -343,7 +353,10 @@
       "sneakers": "For town, work and everything in between. See how they fit your feet before you buy.",
       "kangor": "For rain, mud and frost. A thick sole and room for a warm sock.",
       "ballerinor": "Low, light and soft. They should sit closer to the foot than a sneaker, so the measurement matters even more."
-    }
+    },
+    "gillade": "Liked, {antal}",
+    "ingaGillade": "You haven’t liked any shoes yet.",
+    "tillSvep": "Swipe to find them"
   },
   "lastord": {
     "smal": "Narrow",
@@ -377,9 +390,9 @@
     "skot": "Makes it last longer",
     "laggTill": "Add",
     "tillagd": "Added",
-    "provaRubrik": "See it on you.",
-    "provaText": "Upload a picture of your legs and the Studio puts the shoe on you. We do not keep the photo.",
-    "prova": "Try it on my picture",
+    "provaRubrik": "See it at your place.",
+    "provaText": "Take a photo of your hallway floor and place the shoe there in 3D. The photo never leaves your browser.",
+    "prova": "Place it in my photo",
     "jamfor": "Compare with another shoe",
     "omdomen": "Reviews",
     "ingaOmdomen": "No reviews yet. Only someone who has bought the shoe can write one.",
@@ -395,7 +408,9 @@
       "kullersten": "In the street",
       "sno": "In the snow",
       "tra": "On a wooden floor"
-    }
+    },
+    "gilla": "Like",
+    "gillad": "Liked"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -431,7 +446,8 @@
       "for_kort": "That is shorter than 20 centimetres. Measure from the wall to the line once more.",
       "for_langt": "That is longer than 33 centimetres. Measure once more.",
       "storlek": "That looks like a shoe size. Type the length of your foot in millimetres.",
-      "olika": "Your feet differ by {mm} mm. That is unusual. Measure both once more."
+      "olika": "Your feet differ by {mm} mm. That is unusual. Measure both once more.",
+      "bredd": "Width is usually between 60 and 140 millimetres. Measure once more, or leave it empty."
     },
     "bild": "A foot {mm} mm long, heel to the wall, with a shoelace as measuring tape",
     "vems": "Whose feet are these?",
@@ -481,7 +497,28 @@
       "harMatt": "We have the inner length of this shoe, so we use that.",
       "saknarMatt": "We do not have the inner length of that shoe. We work from the size instead, which is less certain than a ruler."
     },
-    "matIstallet": "Measure with a ruler instead"
+    "matIstallet": "Measure with a ruler instead",
+    "sparasBara": "The foot passport is only saved in this browser.",
+    "bredd": "Width in millimetres, if you like",
+    "breddHjalp": "Measure across the widest part. For example 98.",
+    "breddVisad": "Width {mm} mm",
+    "sitterRubrik": "These fit you.",
+    "sitterAlla": "See all {antal}",
+    "ingaSitter": "No shoe in the shop fits your feet right now. We would rather say so than sell you the wrong one.",
+    "skicka": "Send the measurements",
+    "skickaText": "This is how long {namn}’s feet are. Handy when someone is buying shoes.",
+    "kopierad": "Link copied",
+    "sparaBild": "Save as a picture",
+    "present": "Is someone buying you shoes? Send your measurements and they will see which size fits.",
+    "mottagen": {
+      "rubrik": "{namn} sent their measurements.",
+      "text": "Left foot {v} mm, right foot {h} mm. Save them and see which size fits in every shoe.",
+      "utanNamn": "Someone",
+      "spara": "Save the measurements",
+      "nej": "No thanks"
+    },
+    "delaFel": "Copying didn’t work. Try saving it as a picture.",
+    "bildRad": "L {v}  R {h}"
   },
   "rontgen": {
     "titel": "Shoe X-ray",
@@ -500,7 +537,16 @@
     "saText": "We take the length inside the shoe and subtract your longest foot. What is left is the room in front of your toes.",
     "behov": "How much room you need",
     "fran": "{min} to {max} mm",
-    "ansvar": "The picture is worked out from measurements. No X-rays are used, and it is not medical advice. If you have pain or sores on your feet, talk to a doctor or a podiatrist."
+    "ansvar": "The picture is worked out from measurements. No X-rays are used, and it is not medical advice. If you have pain or sores on your feet, talk to a doctor or a podiatrist.",
+    "sida": "From the side",
+    "tre": "In 3D",
+    "visa": "Show the shoe",
+    "tre_hjalp": "Drag to turn. Change the size and watch the foot grow or shrink in the shoe.",
+    "alt3d": "{namn} X-rayed in 3D, with a {fot} mm foot inside",
+    "dagsljus3d": "See the shoe in daylight",
+    "igenom": "X-ray it again",
+    "hamtar": "Getting the shoe",
+    "fel3d": "The shoe can’t be shown in 3D on this device."
   },
   "jamfor": {
     "titel": "Compare two shoes",
@@ -523,7 +569,18 @@
     "vetInte": "Cannot be compared",
     "saknas": "Not provided",
     "raknat": "worked out",
-    "dinFot": "Your longest foot, {mm} mm"
+    "dinFot": "Your longest foot, {mm} mm",
+    "domRubrik": {
+      "bada": "Both fit you.",
+      "a": "{a} fits you best.",
+      "ingen": "Neither of them fits you.",
+      "exempel": "Which one fits you?"
+    },
+    "mat": "Measure your feet",
+    "tillSkon": "Go to {namn}",
+    "byt": "Swap",
+    "luft": "{namn} has {mm} mm in front of the toes.",
+    "kort": "{namn} is {mm} mm too short."
   },
   "hyllan": {
     "titel": "The shelf",
@@ -558,7 +615,6 @@
       "lite_stor": "A bit big",
       "for_stor": "Too big"
     },
-    "tackSvar": "Thank you. Your answer helps the next person with the same feet.",
     "valj": "Pick a shoe on the shelf",
     "fran": "From Kardua",
     "egen": "Another shoe",
@@ -581,7 +637,17 @@
     "tillKonto": "Go to account",
     "dagens": "Which ones should I wear today?",
     "sparas": "The shelf is only saved in this browser until you sign in.",
-    "hylla": "Shelf with {antal, plural, one {# pair of shoes} other {# pairs of shoes}}"
+    "hylla": "Shelf with {antal, plural, one {# pair of shoes} other {# pairs of shoes}}",
+    "sparasBara": "The shelf is only saved in this browser.",
+    "dagar": "The last two weeks",
+    "dagarHjalp": "Tap a day you forgot.",
+    "dagBuren": "{dag}, worn",
+    "dagInte": "{dag}, not worn",
+    "andra": "Edit",
+    "andraRubrik": "Edit {namn}",
+    "andraSpara": "Save",
+    "summa": "{antal, plural, one {# pair} other {# pairs}} on the shelf. You wear {namn} the most, {ganger} times.",
+    "gangerForut": "Times before the shelf"
   },
   "svep": {
     "titel": "Swipe",
@@ -623,7 +689,15 @@
       "loafers": "Preferably loafers.",
       "pumps": "Preferably pumps.",
       "lopskor": "Preferably running shoes."
-    }
+    },
+    "tillButiken": "See them in the shop",
+    "matSen": "Measure and see what fits",
+    "jamfor": "Compare {a} and {b}",
+    "sparade": "They stay under Liked in the shop.",
+    "tips": "Drag the card, or use the buttons.",
+    "ingaGillade": "You liked none of them. That is a taste too.",
+    "du": "You like {ord}shoes.",
+    "duSnorlosa": "You like {ord}shoes without laces."
   },
   "skovard": {
     "titel": "Shoe care",
@@ -668,6 +742,26 @@
         "rubrik": "Get them clean.",
         "nar": "Waterproof them once they are dry, and less dirt will stick next time."
       }
+    },
+    "klar": "Done",
+    "starta": "Start ten minutes",
+    "stoppa": "Stop the clock",
+    "kvar": "{tid} left",
+    "tidUte": "Ten minutes have passed. Time to brush.",
+    "fardig": "Well done. Which shoes were they?",
+    "fardigText": "Then we work out when they need it next.",
+    "noterad": "Noted today",
+    "ingaHyllan": "Put your shoes on the shelf and we will remind you next time.",
+    "tillHyllan": "Go to the shelf",
+    "borjaOm": "Start over",
+    "klarSteg": "Done with step {nr}",
+    "rena": "Clean shoes. Once they are dry you can waterproof them.",
+    "braJobbat": "Well done.",
+    "visaHur": "Show me how",
+    "aterstar": {
+      "impregnering": "{namn} also needs waterproofing.",
+      "kram": "{namn} also needs shoe cream.",
+      "borste": "{namn} also needs brushing."
     }
   },
   "varukorg": {
@@ -687,21 +781,23 @@
   },
   "studion": {
     "titel": "The Studio",
-    "beskrivning": "See the shoe on yourself. Upload a photo of your legs and try one shoe, three side by side or a different place.",
-    "rubrik": "See it on you.",
-    "ingress": "One photo of your legs is enough. The Studio changes the shoes and leaves the rest alone.",
+    "beskrivning": "Place the shoe in your own photo, in 3D and in the same light. In your hallway, on cobblestones or in the snow.",
+    "rubrik": "See it at your place.",
+    "ingress": "Take a photo of your hallway floor, or borrow one of our places. Drag the shoe in and turn it as you like.",
     "lage": "What do you want to see?",
     "lagen": {
       "prova": "Try on",
       "look": "The whole look",
       "miljo": "Another place",
-      "fritt": "Your own idea"
+      "fritt": "Your own idea",
+      "stall": "Place it yourself"
     },
     "om": {
       "prova": "Your photo, with the shoe you pick.",
       "look": "The same photo with three different shoes side by side. Counts as three pictures.",
       "miljo": "You and the shoe on cobblestones, in snow, at the office or on the dance floor.",
-      "fritt": "Write what you want to change. The shoe is always one of ours."
+      "fritt": "Write what you want to change. The shoe is always one of ours.",
+      "stall": "The shoe in 3D, in your own photo. The photo never leaves your browser."
     },
     "sko": "Shoe",
     "trio": "Shows {a}, {b} and {c}.",
@@ -761,11 +857,46 @@
       "kullersten": "Cognac sneakers on cobblestones in low sun",
       "dansgolv": "Cognac sneakers on a wooden dance floor under string lights"
     },
-    "galleriMarkning": "The places are made with AI. The shoe is our example shoe Omväg."
+    "galleriMarkning": "The places are made with AI. The shoe is our example shoe Omväg.",
+    "borja": "Place the shoe",
+    "stall": {
+      "var": "Where should it stand?",
+      "ditt": "Your photo",
+      "bytDitt": "Change photo",
+      "plats": {
+        "studio": "The studio",
+        "kullersten": "Cobblestones",
+        "sno": "Snow",
+        "tra": "Parquet",
+        "trappa": "Doorstep"
+      },
+      "antal": "How many?",
+      "par": "A pair",
+      "en": "One shoe",
+      "vrid": "Turn",
+      "luta": "Camera height",
+      "storlek": "Size in the picture",
+      "ljus": "The light",
+      "ljusHjalp": "From left to right",
+      "stallRatt": "Put it back",
+      "dra": "Drag the shoe to where it should stand. Pinch to change its size and twist with two fingers.",
+      "draMus": "Drag the shoe to where it should stand. The sliders change its size and angle.",
+      "hamtar": "Getting the shoe",
+      "fel": "The shoe can’t be shown in 3D on this device.",
+      "etikett": "{sko} in the photo. Move with the arrow keys, change size with plus and minus.",
+      "spara": "Save the picture",
+      "dela": "Share",
+      "sparar": "Making the picture",
+      "tillSkon": "Go to {sko}",
+      "markning": "The shoe is a 3D model. The picture shows how it looks, not how it fits.",
+      "aiSenare": "Seeing the shoe on your own legs, with AI, opens when the shop opens.",
+      "fotofel": "That picture couldn’t be opened. Try another one."
+    },
+    "galleriStangt": "When the shop opens you can stand here yourself, in the shoe you are looking at."
   },
   "fraga": {
     "titel": "Ask",
-    "beskrivning": "Describe what the shoes need to handle and we suggest at most three, with a sentence on why. Or take a photo of a shoe you have seen.",
+    "beskrivning": "Describe what the shoes need to handle and we suggest three at most, with a sentence on why.",
     "rubrik": "What should the shoes handle?",
     "etikett": "Describe what the shoes should handle",
     "platshallare": "Write it the way you would say it in a shop",
@@ -783,7 +914,6 @@
     "ai": "You are asking an AI. It knows the shoes we have in stock, but cannot see your feet.",
     "manniska": "Talk to a person",
     "kallaAi": "Written by an AI, based on the shoes in stock right now.",
-    "kallaSok": "Right now our search answers, not an AI. It reads surface, weather, colour, heel and price from your question.",
     "utanAi": "{antal, plural, one {This one best matches what you wrote.} other {These best match what you wrote.}}",
     "inga": "We have no shoe in stock that matches. Try putting it a little differently, or ask a person.",
     "vard": "That is a question for a doctor or a podiatrist.",
@@ -803,7 +933,17 @@
       "stangd": "Photographing a shoe opens when the shop opens. Describe it in words until then.",
       "bild": "We cannot read the picture. Choose a JPG, PNG or HEIC.",
       "tak": "You have asked many times today. Carry on tomorrow, or talk to a person."
-    }
+    },
+    "sok": "Our own search answers. It reads ground, weather, colour, heel and price from your question.",
+    "vidare": "Keep asking",
+    "snabb": {
+      "farg": "The same, but in {farg}",
+      "billigare": "Cheaper than {pris}",
+      "platt": "No heel",
+      "regn": "They should handle rain",
+      "fint": "A bit dressier"
+    },
+    "borjaOm": "Start over"
   },
   "konto": {
     "titel": "Account",
@@ -858,7 +998,8 @@
       "nat": "We cannot reach the account just now. What you have saved in the browser is still there.",
       "avbruten": "The sign-in did not finish. Try again.",
       "stangt": "Accounts open with the shop."
-    }
+    },
+    "gillade": "{antal, plural, one {# liked shoe} other {# liked shoes}}"
   },
   "textsidor": {
     "paSidan": "On this page",
@@ -932,6 +1073,52 @@
       "tak": "Too many tries in a short time. Wait an hour or write to us.",
       "nat": "It could not be sent. Your withdrawal is not received. Try again.",
       "skriv": "You can also e-mail:"
+    }
+  },
+  "verktyg": {
+    "titel": "Tools",
+    "beskrivning": "Nine tools that help you choose the right shoes, and keep them for longer. They are free and need no account.",
+    "rubrik": "Try things out.",
+    "ingress": "Nine tools for finding the right pair and keeping it for years. All of them are free.",
+    "fotpasset": {
+      "namn": "Foot passport",
+      "text": "Measure your feet once. Then see your size in every shoe.",
+      "har": "{namn}, {mm} mm"
+    },
+    "rontgen": {
+      "namn": "Shoe X-ray",
+      "text": "See your foot inside the shoe, in 3D and in millimetres."
+    },
+    "svep": {
+      "namn": "Swipe",
+      "text": "Right if you like it. After a minute you know your taste.",
+      "har": "{antal, plural, one {# liked shoe} other {# liked shoes}}"
+    },
+    "studion": {
+      "namn": "Studio",
+      "text": "Place the shoe in your own photo, in the hallway or on the street."
+    },
+    "jamfor": {
+      "namn": "Compare",
+      "text": "Two shoes on top of each other, in the same scale."
+    },
+    "fraga": {
+      "namn": "Ask",
+      "text": "Say what the shoes need to handle and get three suggestions at most."
+    },
+    "dagens": {
+      "namn": "Today’s shoes",
+      "text": "The weather outside and a pair from your own shelf."
+    },
+    "hyllan": {
+      "namn": "The shelf",
+      "text": "Your shoes on a shelf, with what they cost per wear.",
+      "har": "{antal, plural, one {# pair on the shelf} other {# pairs on the shelf}}"
+    },
+    "skovard": {
+      "namn": "Shoe care",
+      "text": "Three steps for leather, suede and textile. We keep the time.",
+      "har": "{antal, plural, one {# pair is waiting} other {# pairs are waiting}}"
     }
   }
 }

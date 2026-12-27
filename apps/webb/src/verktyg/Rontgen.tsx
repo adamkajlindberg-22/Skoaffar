@@ -11,7 +11,9 @@ import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass, useKund, valjPerson } from "@/lib/kund";
 import { basta, doma, exempelfot } from "@/lib/passa";
+import { piltangent } from "@/lib/rorelse";
 import { skrivFraga } from "@/lib/skrivfraga";
+import { Genomlyst } from "./Genomlyst";
 import { Skoval } from "./Skoval";
 import css from "./Verktyg.module.css";
 import egen from "./Rontgen.module.css";
@@ -26,6 +28,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const [handle, sattHandle] = useState(start && skor.some((s) => s.handle === start) ? start : skor[0]!.handle);
   const [val, valj] = useState<number | null>(null);
   const [hel, sattHel] = useState(false);
+  const [tre, sattTre] = useState(false);
   const sko = skor.find((s) => s.handle === handle)!;
   const par = pass?.par ?? exempelfot;
   const eu = val && sko.storlekar.some((s) => s.eu === val) ? val : (basta(sko, par, { raknade: true, slut: true })?.storlek.eu ?? sko.storlekar[0]!.eu);
@@ -55,7 +58,18 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
       )}
       <div className={css.tva}>
         <div className={egen.sida}>
-          {sko.bilder.rontgen ? (
+          {sko.modell && (
+            <div className={css.val} role="radiogroup" aria-label={t("visa")} onKeyDown={piltangent}>
+              {([false, true] as const).map((x) => <button key={String(x)} type="button" role="radio" aria-checked={tre === x} tabIndex={tre === x ? 0 : -1} onClick={() => { sattTre(x); sattHel(false); }}>{t(x ? "tre" : "sida")}</button>)}
+            </div>
+          )}
+          {tre && sko.modell ? (
+            <>
+              <Genomlyst sko={sko} fot={fot.fot.langd} inre={dom.storlek.inreLangd} hel={hel} />
+              <p className="liten tyst">{t("tre_hjalp")}</p>
+              <button type="button" className="textknapp" aria-pressed={hel} onClick={() => sattHel((h) => !h)}>{t(hel ? "igenom" : "dagsljus3d")}</button>
+            </>
+          ) : sko.bilder.rontgen ? (
             <>
               <Lampa key={handle} className={egen.lampa} dag={bild(sko.bilder.dag, sko.alt[sprak])} rontgen={bild(sko.bilder.rontgen, "")} hel={hel} vila={{ x: 65, y: 51 }} granser={{ x: [14, 86], y: [30, 58] }} storlek={0.36} />
               <button type="button" className="knapp knapp-ram" aria-pressed={hel} onClick={() => sattHel((h) => !h)}>{t(hel ? "dagsljus" : "hela")}</button>

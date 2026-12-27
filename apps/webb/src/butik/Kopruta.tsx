@@ -5,6 +5,7 @@ import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Gilla } from "@/komponenter/Gilla";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
@@ -64,7 +65,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
         <h1 className="rubrik">{sko.namn}</h1>
         <p className={css.pris}>{sko.forePris && <s>{visaPris(sko.forePris, sprak)}</s>} {visaPris(sko.pris, sprak)}</p>
       </div>
-      <p className="tyst">{sko.rubrik[sprak]}</p>
+      <div className={css.underrad}><p className="tyst">{sko.rubrik[sprak]}</p><Gilla handle={sko.handle} namn={sko.namn} /></div>
       {sko.lagstaPris30 && <p className="liten tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30, sprak) })}</p>}
 
       {farger.length > 1 && (

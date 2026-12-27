@@ -50,7 +50,8 @@ function las(y: number | null) {
   const t = tillstand();
   if (!t.nyckel) history.replaceState({ ...t, nyckel: nyNyckel() }, "");
   nyckel = tillstand().nyckel!;
-  lyssnare({ namn: location.hash.slice(1), fraga: tillstand().fraga ?? "", y });
+  /* En delad länk har mer efter namnet: #fotpasset?v=264. Sidan läser det själv. */
+  lyssnare({ namn: location.hash.slice(1).split("?")[0]!, fraga: tillstand().fraga ?? "", y });
 }
 
 let sjalv = false;

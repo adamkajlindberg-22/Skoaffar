@@ -10,6 +10,14 @@
 | Ingen kakruta | Sajten sparar bara det som behövs för att fungera. Läggs statistik eller annonser till måste man få säga nej lika lätt som ja. |
 | Studion sparar varken fotot eller resultatet | Strängare än planens 24 timmar, och enklare att lova. Platsdata tas bort innan fotot skickas vidare. |
 | Fotomätningen är inte byggd | Planen kräver ett test på 30 personer först. Linjalen är huvudvägen. |
+| Studion ställer skon i kundens foto i 3D, i webbläsaren | Det kostar inget, fungerar innan AI-tjänsterna är igång och fotot lämnar aldrig enheten. AI behövs bara för att byta skor på någons fötter. |
+| Verktygen frågar `/api/lage` vad som är igång | Ingen ska möta en stängd dörr. Är AI, konto eller väder avstängt visar sidan det som fungerar och lovar inget mer. |
+| Utan konton finns inga gränser för personer och hylla | Gränsen är till för att det ska löna sig att logga in. Kan man inte logga in är den bara i vägen. |
+| Mått skickas i länken, efter # | Den delen av en adress skickas aldrig till någon server. Den som får länken väljer själv om måtten ska sparas. |
+| Fråga minns samtalet även utan AI | `tolkaSamtal` i `paket/shopify`: en ny färg eller ett nytt pris ersätter det gamla, väder läggs till. Snabbvalen visas bara när de ger träff. |
+| Väder är ett krav, inte ett önskemål | Den som skriver ”regn och slask” ska inte få en sko som bara tål torrt väder. |
+| Bredden får lämnas tom | Den ändrar bara rådet om lästen, aldrig storleken. |
+| Vädret väljs för hand tills vädertjänsten är igång | MET Norway kräver att en ansvarig person läser och godkänner villkoren först. |
 | Filmerna går runt i 4K som AV1 och HEVC, annars HD | Telefonen eller datorn väljer den skarpaste fil den spelar utan att hacka. |
 | Miljöfotona visas i upp till 5120 punkter | Mastrarna räcker till det, och en 5K-skärm visar skillnaden. Telefonen får ett eget utsnitt på 2160. |
 | Filmerna får fotots skärpa där inget rör sig | Uppskalad film blir vaxig. `bildverkstad/skarp.py` hämtar läderytan och stygnen ur fotot. |
