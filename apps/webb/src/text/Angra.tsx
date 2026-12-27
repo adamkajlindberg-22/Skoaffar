@@ -78,7 +78,7 @@ function Kvitto({ klart, rubrik }: { klart: Klart; rubrik: React.RefObject<HTMLH
     await fetch("/api/angra", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: klart.id, orsak: o }) }).catch(() => null);
   };
   return (
-    <div className={css.form}>
+    <div className={css.form} data-klart>
       <h2 className="rubrik" tabIndex={-1} ref={rubrik}>{t("klart")}</h2>
       <dl className={css.kvitto}>
         <dt>{t("ordernummer")}</dt><dd>{klart.ordernummer}</dd>

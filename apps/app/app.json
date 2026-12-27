@@ -1,0 +1,122 @@
+{
+  "expo": {
+    "name": "Kardua",
+    "slug": "kardua",
+    "version": "0.1.0",
+    "scheme": "kardua",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F7F5",
+    "icon": "./assets/ikoner/ikon.png",
+    "platforms": ["ios", "android", "web"],
+    "locales": {
+      "sv": "./texter/system.sv.json",
+      "en": "./texter/system.en.json"
+    },
+    "ios": {
+      "bundleIdentifier": "se.kardua.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "sv",
+        "CFBundleAllowMixedLocalizations": true,
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "se.kardua.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F7F5",
+        "foregroundImage": "./assets/ikoner/android-fram.png",
+        "monochromeImage": "./assets/ikoner/android-enfargad.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/ikoner/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "../../paket/design/typsnitt/app/Kardua-Hero.ttf",
+            "../../paket/design/typsnitt/app/Kardua-Rubrik.ttf",
+            "../../paket/design/typsnitt/app/Kardua-Brod.ttf",
+            "../../paket/design/typsnitt/app/Kardua-Knapp.ttf",
+            "../../paket/design/typsnitt/app/Kardua-Stark.ttf",
+            "../../paket/design/typsnitt/app/Kardua-SiffraSmal.ttf",
+            "../../paket/design/typsnitt/app/Kardua-SiffraNormal.ttf",
+            "../../paket/design/typsnitt/app/Kardua-SiffraBred.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F6F7F5",
+          "image": "./assets/ikoner/start.png",
+          "imageWidth": 96
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["sv", "en"],
+            "android": ["sv", "en"]
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/ikoner/avisering.png",
+          "color": "#2342E0",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kardua läser bara bilden du väljer.",
+          "cameraPermission": "Kameran används när du fotar en sko till hyllan eller dig själv till Studion.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "groupIdentifier": "group.se.kardua.app",
+          "widgets": [
+            {
+              "name": "DagensSkor",
+              "displayName": "Dagens skor",
+              "description": "Ett par ur din egen hylla, valt efter vädret.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"]
+              },
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-background-task",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

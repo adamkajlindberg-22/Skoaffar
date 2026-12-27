@@ -1,4 +1,4 @@
 .sprak { display: flex; gap: 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--kant); }
-.sprak button { min-height: 44px; font-size: 16px; font-weight: 480; color: var(--text-tyst); }
-.sprak button:hover { color: var(--text); }
-.sprak button[aria-current] { color: var(--text); box-shadow: inset 0 -2px 0 var(--snore); }
+.sprak a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-size: 16px; font-weight: 480; color: var(--text-tyst); }
+.sprak a:hover { color: var(--text); }
+.sprak a[aria-current] { color: var(--text); box-shadow: inset 0 -2px 0 var(--snore); }

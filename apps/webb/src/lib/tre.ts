@@ -14,7 +14,7 @@ export interface Skovy {
 }
 
 /** Ordningen lagren lyfts i, nerifrån och upp. */
-const LYFT: Record<string, number> = { yttersula: -0.9, innersula: -0.35, foder: 0.15, ovandel: 0.3, hal: 0.3, plos: 1.1, snoren: 1.75 };
+const LYFT: Record<string, number> = { yttersula: -0.9, innersula: -0.35, foder: 0.3, ovandel: 0.3, hal: 0.3, plos: 1.1, snoren: 1.75 };
 
 /** Genomlysning i 3D: kanterna lyser där materialet är tjockast sett från kameran, som på en riktig röntgenplåt. */
 const genomlyst = (farg: number, styrka: number, kant: number) =>
@@ -26,7 +26,7 @@ const genomlyst = (farg: number, styrka: number, kant: number) =>
   });
 
 /** Skon i 3D. Ritas bara om när något ändras, så den kostar inget batteri när den står still. */
-export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: Lage): Promise<Skovy> {
+export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: Lage, { fotfil = "fot", golvlinje }: { fotfil?: string; /** Var golvet möter väggen bakom skon, i procent av höjden. */ golvlinje?: (y: number) => void } = {}): Promise<Skovy> {
   const renderare = new THREE.WebGLRenderer({ canvas: duk, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderare.toneMapping = THREE.NeutralToneMapping;
   renderare.toneMappingExposure = 1;
@@ -48,9 +48,19 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   sol.shadow.normalBias = 0.004;
   scen.add(sol);
 
+  /* Himmelsljuset rakt uppifrån ger den mjuka mörka kanten där sulan möter golvet. */
+  const himmel = new THREE.DirectionalLight(0xdfe6ff, 0.45);
+  himmel.position.set(0, 5, 0.01);
+  himmel.castShadow = true;
+  himmel.shadow.mapSize.set(1024, 1024);
+  himmel.shadow.radius = 16;
+  himmel.shadow.bias = -0.0006;
+  scen.add(himmel);
+  for (const l of [sol, himmel]) { Object.assign(l.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 9 }); l.shadow.camera.updateProjectionMatrix(); }
+
   const kamera = new THREE.PerspectiveCamera(24, 1, 0.1, 30);
   const ladda = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [sko, fot] = await Promise.all([ladda.loadAsync(adress), ladda.loadAsync("/3d/fot.glb").catch(() => null)]);
+  const [sko, fot] = await Promise.all([ladda.loadAsync(adress), ladda.loadAsync(`/3d/${fotfil}.glb`).catch(() => null)]);
 
   /* Alla modeller görs lika stora: skon är 2 enheter lång och står på golvet i mitten. */
   const grupp = new THREE.Group();
@@ -95,11 +105,19 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
 
   let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, id = 0, slut = false;
 
+  const vagg = new THREE.Vector3();
   const stall = () => {
-    const d = Math.max(4.9, 5.6 / Math.max(kamera.aspect, 0.62)) * (1 + isarNu * 0.42);
+    const hog = matt.y * skala;
+    const d = Math.max(4.9, 5.6 / Math.max(kamera.aspect, 0.62)) * (1 + isarNu * (0.26 + hog * 0.34));
     const y = matt.y * skala * 0.42;
-    kamera.position.set(Math.sin(vinkel) * Math.cos(hojd) * d, y + Math.sin(hojd) * d, Math.cos(vinkel) * Math.cos(hojd) * d);
-    kamera.lookAt(0, y + isarNu * matt.y * skala * 0.2, 0);
+    kamera.position.set(0, y + Math.sin(hojd) * d, Math.cos(hojd) * d);
+    kamera.lookAt(0, y + 0.16 + isarNu * matt.y * skala * 0.72, 0);
+    if (golvlinje) {
+      kamera.updateMatrixWorld();
+      golvlinje((1 - vagg.set(0, 0, -2.4).project(kamera).y) / 2);
+    }
+    /* Skon vrids, inte kameran. Då kommer solen alltid från samma håll som i fotot bakom. */
+    grupp.rotation.y = -vinkel;
     for (const l of lager) l.del.position.y = l.y + l.lyft * isarNu;
     modell.position.y = -lada.min.y + isarNu * matt.y * 0.62;
   };
@@ -135,7 +153,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
     const dx = (e.clientX - forra.x) / duk.clientWidth;
     malVinkel -= dx * 5;
     fart = -dx * 1.1;
-    malHojd = Math.min(1.2, Math.max(0.02, malHojd + ((e.clientY - forra.y) / duk.clientHeight) * 2.2));
+    malHojd = Math.min(0.62, Math.max(0.05, malHojd + ((e.clientY - forra.y) / duk.clientHeight) * 2.2));
     forra = { x: e.clientX, y: e.clientY };
     begar();
   };

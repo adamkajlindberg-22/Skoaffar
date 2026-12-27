@@ -1,0 +1,113 @@
+{
+  "app": {
+    "och": "and",
+    "skor": {
+      "korg": "{antal, plural, one {# item in the cart} other {# items in the cart}}",
+      "sitterHjalp": "Shows only shoes that fit your feet",
+      "visarAlla": "You are seeing every shoe, including the ones that do not fit.",
+      "doldaUtanMatt": "{antal, plural, one {# shoe is hidden. Its inside measurement is missing.} other {# shoes are hidden. Their inside measurements are missing.}}"
+    },
+    "sko": {
+      "exempel": "This shoe is an example and cannot be bought. Feel free to put it in the cart and see how it works.",
+      "oppnaKorg": "Open the cart",
+      "storleksrad": "Sizes for {namn}",
+      "sitterPaDig": "fits you",
+      "finnsInte": "That shoe is no longer in the shop.",
+      "lampa": "Press See through to see the foot inside the shoe."
+    },
+    "korg": {
+      "exempelknapp": "Example shoes cannot be bought",
+      "storlek": "Size {storlek}",
+      "utanNat": "The cart needs a connection. It loads as soon as you are online."
+    },
+    "fotpass": {
+      "bada": "Measure both feet. They are almost never the same length.",
+      "vanster": "Left foot",
+      "hoger": "Right foot",
+      "sparas": "The measurements are saved only on your phone. You can delete them whenever you like.",
+      "se": "See what fits",
+      "klart": "This is how long your feet are.",
+      "antal": "{antal} of {alla} shoes in the shop fit you.",
+      "taBort": "Delete the foot passport",
+      "taBortFraga": "Delete the foot passport? The measurements will disappear from the phone.",
+      "gorSa": "Draw a line in front of the longest toe and measure from the wall."
+    },
+    "rontgen": {
+      "luft": "{mm} mm of room",
+      "langre": "{mm} mm too short",
+      "saknas": "{antal, plural, one {# shoe is not shown here. Its inside measurement is missing.} other {# shoes are not shown here. Their inside measurements are missing.}}"
+    },
+    "studion": {
+      "rubrik": "See the shoe on you.",
+      "stangd": "The Studio opens when the shop opens.",
+      "stangdText": "This is where you add a photo of your legs and see how a shoe looks on you. The pictures are made on Kardua's server, and it is not running yet.",
+      "under": "Until then you can see how the shoes fit. That is worked out on the phone.",
+      "tillRontgen": "Open X-ray",
+      "ingress": "Choose a photo where your shoes are visible. Stand straight, in good light.",
+      "valjFoto": "Choose photo",
+      "taFoto": "Take a photo",
+      "bytFoto": "Change photo",
+      "vilkenSko": "Which shoe?",
+      "gor": "Try {sko}",
+      "jobbar": "Putting {sko} on you. It takes about half a minute.",
+      "ai": "The picture is made with AI and shows {sko}. It says nothing about the fit. X-ray does that.",
+      "ditt": "The photo you chose",
+      "resultat": "Made with AI. Your photo with {sko} on your feet.",
+      "nekad": "Kardua is not allowed to use the camera. Change that in the phone's settings, or choose a photo you already have.",
+      "provatKlart": "You have used your two trial pictures."
+    },
+    "hyllan": {
+      "summa": "{namn} has cost {pris} for each time you wore them.",
+      "tom": "Put in the shoes you already own.",
+      "tomText": "The shelf counts how often you wear them, what they cost per wear and when they need care. It works without a connection.",
+      "sparas": "The shelf is saved only on the phone.",
+      "ganger": "{antal, plural, =0 {Not worn yet} one {# time} other {# times}}",
+      "senast": "Last worn {dag}",
+      "kop": "Bought for {pris}",
+      "vard": "Care",
+      "fotoHjalp": "Optional. The photo stays on the phone.",
+      "klarar": "What can they handle?",
+      "klararHjalp": "Today's shoes are chosen from this.",
+      "klararFel": "Choose at least one kind of weather.",
+      "prisFel": "Write the price in whole kronor.",
+      "storlek": "Which size do you have?"
+    },
+    "dagens": {
+      "sjalv": "You chose the weather yourself. It applies today.",
+      "vilket": "What is the weather like?",
+      "vilketText": "Then we choose a pair from your own shelf.",
+      "bytVader": "Change weather",
+      "pamin": "Tell me at seven",
+      "paminHjalp": "Every morning the phone tells you which pair to wear. Everything is worked out here on the phone.",
+      "nekad": "Notifications are off for Kardua. Turn them on in the phone's settings.",
+      "installningar": "Open settings",
+      "staplar": "Rain and temperature between eight and six. {min} to {max} degrees.",
+      "timme": "At {tid}: {grad} degrees, {mm} mm."
+    },
+    "fraga": {
+      "rubrik": "Describe the shoe you are looking for.",
+      "ingress": "Write what you will be doing, where, and for how much. You get three suggestions at most.",
+      "knapp": "Show suggestions",
+      "ny": "Ask something new",
+      "gjordFor": "made for {vad}",
+      "klack": "{mm} mm heel",
+      "sa": "The answer is worked out on the phone from what we know about the shoes. No AI is used.",
+      "inget": "We have no shoe that matches that.",
+      "ingetTips": "Try fewer demands, for example only weather and colour.",
+      "vard": "Pain, wounds and diabetes are questions for a doctor.",
+      "vardText": "Talk to your clinic or a podiatrist before you buy shoes. We can show the measurements, but not say what is right for a foot that hurts.",
+      "din": "You wrote"
+    },
+    "avisering": {
+      "text": "See which shoes suit today."
+    },
+    "widget": {
+      "oppna": "Open Kardua and see today's pair.",
+      "tom": "Put your shoes on the shelf."
+    },
+    "sidan": {
+      "finnsInte": "That page does not exist.",
+      "hem": "To the shoes"
+    }
+  }
+}

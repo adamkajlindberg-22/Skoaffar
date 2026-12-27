@@ -127,7 +127,7 @@ def ovan(m):
 @recept
 def miljo(m):
     yield "regn", skala(las(m / "regn.png"), 3000), 88
-    for n in ("skovard", "hyllan", "studio", "fotpass", "kat-sneakers", "kat-kangor", "kat-ballerinor", "verkstad", "konto", "borta", "paket", "svep", "kontor", "dans", "disk"):
+    for n in ("skovard", "hyllan", "studio", "fotpass", "kat-sneakers", "kat-kangor", "kat-ballerinor", "verkstad", "konto", "borta", "paket", "svep", "kontor", "dans", "disk", "horn"):
         yield n, skala(las(m / f"{n}.png"), 3840), 88
     yield "skovard-mobil", skala(las(m / "skovardhog.png"), 2160), 88
 

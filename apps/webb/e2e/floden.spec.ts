@@ -1,0 +1,137 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const kund = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("kardua.kund.v1") ?? "null"));
+
+async function mat(page: Page, vanster: string, hoger: string) {
+  await page.goto("/sv/fotpasset");
+  await page.getByLabel(/Vänster fot/).fill(vanster);
+  await page.getByRole("button", { name: "Nästa" }).click();
+  await page.getByLabel(/Höger fot/).fill(hoger);
+  await page.getByRole("button", { name: "Nästa" }).click();
+  await page.getByRole("button", { name: "Spara fotpasset" }).click();
+  await expect(page.getByRole("heading", { name: /så här långa är dina fötter/ })).toBeVisible();
+}
+
+test("måtten följer med från fotpasset till butiken", async ({ page }) => {
+  await mat(page, "26,4", "267");
+  await expect(page.locator("main").getByText("267 mm").first()).toBeVisible();
+  expect((await kund(page)).personer[0].par.hoger.langd).toBe(267);
+  await page.goto("/sv/skor/sneakers/omvag");
+  await expect(page.getByText("42 sitter.").first()).toBeVisible();
+  await page.goto("/sv/skor");
+  await expect(page.getByText("42 sitter").first()).toBeVisible();
+  await expect(page.getByText("1 saknar innermått.")).toBeVisible();
+});
+
+test("ett orimligt mått stoppas med en förklaring", async ({ page }) => {
+  await page.goto("/sv/fotpasset");
+  await page.getByLabel(/Vänster fot/).fill("90");
+  await page.getByRole("button", { name: "Nästa" }).click();
+  await expect(page.getByLabel(/Vänster fot/)).toHaveAttribute("aria-invalid", "true");
+});
+
+test("skon går att lägga i korgen men aldrig att betala i exempelbutiken", async ({ page }) => {
+  await page.goto("/sv/skor/sneakers/omvag");
+  await page.getByRole("radio", { name: "42" }).click();
+  await page.getByRole("button", { name: /Lägg 42 i varukorgen/ }).first().click();
+  const korg = page.getByRole("dialog", { name: "Varukorg" });
+  await expect(korg.getByText("Omväg").first()).toBeVisible();
+  await expect(korg.getByText(/exempelbutik/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(korg).toBeHidden();
+  await page.goto("/sv/varukorg");
+  await expect(page.locator("main").getByText("1 299 kr").first()).toBeVisible();
+  await page.getByRole("button", { name: /En till/ }).click();
+  await expect(page.locator("main").getByText("2 598 kr").first()).toBeVisible();
+  await page.getByRole("button", { name: /En färre/ }).click();
+  await expect(page.locator("main").getByText("1 299 kr").first()).toBeVisible();
+  await page.getByRole("button", { name: /En färre|Ta bort/ }).first().click();
+  await expect(page.locator("main").getByText("Korgen är tom.")).toBeVisible();
+});
+
+test("en slut storlek går inte att köpa", async ({ page }) => {
+  await page.goto("/sv/skor/sneakers/omvag");
+  await page.getByRole("radio", { name: /45/ }).click();
+  await expect(page.getByRole("button", { name: /Lägg 45/ })).toHaveCount(0);
+});
+
+test("en sko på hyllan räknar dagarna man haft den", async ({ page }) => {
+  await page.goto("/sv/skohyllan");
+  await page.getByRole("button", { name: "Lägg till skor" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Omväg" }).click();
+  await expect.poll(async () => (await kund(page))?.hylla.length).toBe(1);
+  await page.getByRole("button", { name: "Jag hade dem i dag" }).click();
+  await expect.poll(async () => (await kund(page)).hylla[0].burna.length).toBe(1);
+});
+
+test("svepet slutar med en smak och skor", async ({ page }) => {
+  await page.goto("/sv/svep");
+  await page.getByRole("button", { name: "Svep själv" }).click();
+  for (let i = 0; i < 8; i++) {
+    await page.getByRole("button", { name: i % 2 ? "Nästa" : "Gilla", exact: true }).click();
+    await page.waitForTimeout(420);
+  }
+  await expect.poll(async () => (await kund(page))?.svep.length).toBe(8);
+  await expect(page.getByRole("button", { name: "Svep igen" })).toBeVisible();
+});
+
+test("sökningen förstår vanliga meningar", async ({ page }) => {
+  await page.goto("/sv/fraga?q=" + encodeURIComponent("Något vitt till ett bröllop på gräs, under 1 500 kronor"));
+  await expect(page.getByRole("link", { name: /Kvarter/ }).first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("frågor om ont i foten får ingen diagnos", async ({ page }) => {
+  await page.goto("/sv/fraga?q=" + encodeURIComponent("Jag har ont i hälen när jag går"));
+  await expect(page.locator("main").getByText(/1177/).first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("att ångra kräver två fält och ger aldrig falskt besked", async ({ page }) => {
+  await page.goto("/sv/angra");
+  await page.getByRole("button", { name: /Bekräfta/ }).click();
+  await expect(page.getByLabel("Ordernummer")).toBeFocused();
+  await page.getByLabel("Ordernummer").fill("#1024");
+  await page.getByLabel("Mejladress").fill("namn@exempel.se");
+  await page.getByRole("button", { name: /Bekräfta/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "inte mottagen" })).toBeVisible();
+});
+
+test("ångran ger ett kvitto direkt och frågar om orsaken efteråt", async ({ page }) => {
+  await page.route("**/api/angra", (r) => r.fulfill({ json: { ok: true, id: "3b241101-e2bb-4255-8caf-4136c566a962", kvitto: true, tid: "27 december 2026 20:10", mejl: null } }));
+  await page.goto("/sv/angra?order=%231024");
+  await expect(page.getByLabel("Ordernummer")).toHaveValue("#1024");
+  await page.getByLabel("Mejladress").fill("namn@exempel.se");
+  await page.getByRole("button", { name: /Bekräfta/ }).click();
+  await expect(page.getByRole("heading", { name: "Du har ångrat köpet." })).toBeFocused();
+  await expect(page.getByText("27 december 2026 20:10")).toBeVisible();
+  await page.getByRole("button", { name: "För liten" }).click();
+  await expect(page.getByRole("link", { name: /vilken storlek/ })).toBeVisible();
+});
+
+test("allt som är sparat går att radera", async ({ page }) => {
+  await mat(page, "264", "267");
+  await page.goto("/sv/konto");
+  await page.getByRole("button", { name: "Radera allt" }).click();
+  await page.getByRole("button", { name: "Ja, radera" }).click();
+  await expect(page.getByText("Allt är raderat.")).toBeVisible();
+  expect((await kund(page)).personer).toEqual([]);
+});
+
+test("språkbytet stannar på samma sida", async ({ page }) => {
+  await page.goto("/sv/skor/kangor/trapp");
+  await page.getByRole("contentinfo").getByRole("link", { name: /English/ }).click();
+  await expect(page).toHaveURL(/\/en\/shoes\/kangor\/trapp$/);
+});
+
+test("rörelse avstängd ger stillbilder och inga filmer", async ({ browser }) => {
+  const c = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await c.newPage();
+  await page.goto("/sv/om-oss");
+  await page.waitForTimeout(800);
+  await expect(page.locator("video")).toHaveCount(0);
+  await c.close();
+});
+
+test("främmande sidor kan inte använda våra verktyg", async ({ request }) => {
+  const svar = await request.post("/api/angra", { headers: { origin: "https://ont.example" }, data: { ordernummer: "1", epost: "a@b.se" } });
+  expect(svar.status()).toBe(403);
+});

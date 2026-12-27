@@ -5,8 +5,9 @@
 .kvitto { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 28px; padding: 24px; background: var(--skugga); }
 .kvitto dt { font-stretch: 106%; font-weight: 580; }
 .kvitto dd { margin: 0; overflow-wrap: anywhere; }
-.orsaker { display: grid; gap: 16px; padding-top: 16px; }
-.orsaker legend { margin-bottom: 16px; }
+.orsaker { display: grid; gap: 16px; padding-top: 28px; }
+.orsaker legend { margin-bottom: 16px; font-weight: 600; float: left; }
+.orsaker legend + * { clear: both; }
 .val { display: flex; flex-wrap: wrap; gap: 8px; }
 .val button { min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ram); border-radius: var(--radie); font-size: 16px; font-stretch: 103%; font-weight: 500; }
 .val button:hover { border-color: var(--text); }

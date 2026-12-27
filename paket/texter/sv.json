@@ -386,7 +386,13 @@
     "saknasUppgift": "Uppgift saknas",
     "exempelTillverkare": "En riktig sko läggs inte upp förrän tillverkarens namn och adress finns här.",
     "liknande": "Liknande skor",
-    "liknandeSitter": "Liknande skor som sitter på dig"
+    "liknandeSitter": "Liknande skor som sitter på dig",
+    "horSteg": "Hör stegen",
+    "golv": {
+      "kullersten": "På gatan",
+      "sno": "I snön",
+      "tra": "På trägolv"
+    }
   },
   "skotyp": {
     "sneaker": "Sneakers",

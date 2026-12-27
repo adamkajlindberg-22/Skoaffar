@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Bildyta } from "@/butik/Bildyta";
 import { Kopruta } from "@/butik/Kopruta";
+import { Horsteg } from "@/butik/Horsteg";
 import { Liknande, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -67,11 +68,12 @@ export default async function Produkt({ params }: Props) {
     <Texter namn={["produkt", "farg"]}>
       {!sko.exempel && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktdata(sko, locale)).replace(/</g, "\\u003c") }} />}
       <article className={css.produkt}>
-        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell }} />
+        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} />
         <div className={css.text}>
           <Kopruta sko={sko} farger={farger} />
           <p className="ingress">{sko.beskrivning[locale]}</p>
           <dl className={css.fakta}>{rader.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <Horsteg underlag={sko.underlag} />
           <Vardval varor={varor} />
         </div>
       </article>

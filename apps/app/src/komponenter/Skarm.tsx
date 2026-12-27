@@ -1,0 +1,55 @@
+import { StatusBar } from "expo-status-bar";
+import { useIsFocused } from "expo-router";
+import type { ReactNode, Ref } from "react";
+import { ScrollView, StyleSheet, View, type StyleProp, type ScrollViewInstance, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLjus } from "./Ljus";
+
+/** Sidans marginal. Bilder går ut till kanten, text håller sig innanför. */
+export const SIDA = 20;
+
+/** Klockan och batteriet högst upp. Flikarna ligger kvar i minnet, så bara den som syns får bestämma. */
+export function Statusrad({ ljus }: { ljus: boolean }) {
+  return useIsFocused() ? <StatusBar style={ljus ? "light" : "dark"} /> : null;
+}
+
+interface Props {
+  children: ReactNode;
+  /** Ligger kvar längst ner när sidan rullas. */
+  fot?: ReactNode;
+  /** En bild överst går upp under klockan. Då sköter sidan avståndet själv. */
+  utanTopp?: boolean;
+  /** Sidor utanför flikarna måste själva undvika hemstrecket. */
+  utanFlikar?: boolean;
+  ljusStatus?: boolean;
+  botten?: "botten" | "yta";
+  style?: StyleProp<ViewStyle>;
+  ref?: Ref<ScrollViewInstance>;
+}
+
+export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, ljusStatus = false, botten = "botten", style, ref }: Props) {
+  const ljus = useLjus();
+  const kant = useSafeAreaInsets();
+  return (
+    <View style={[stil.full, { backgroundColor: ljus[botten] }]}>
+      <Statusrad ljus={ljusStatus} />
+      <ScrollView
+        ref={ref}
+        style={stil.full}
+        contentContainerStyle={[{ paddingTop: utanTopp ? 0 : kant.top + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
+        contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
+      >
+        {children}
+      </ScrollView>
+      {fot && <View style={[stil.fot, { backgroundColor: ljus[botten], borderTopColor: ljus.kant, paddingBottom: (utanFlikar ? kant.bottom : 0) + 12 }]}>{fot}</View>}
+    </View>
+  );
+}
+
+const stil = StyleSheet.create({
+  full: { flex: 1 },
+  fot: { paddingHorizontal: SIDA, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+});

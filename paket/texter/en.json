@@ -386,7 +386,13 @@
     "saknasUppgift": "Not provided",
     "exempelTillverkare": "A real shoe is not listed until the manufacturer's name and address are here.",
     "liknande": "Similar shoes",
-    "liknandeSitter": "Similar shoes that fit you"
+    "liknandeSitter": "Similar shoes that fit you",
+    "horSteg": "Hear the steps",
+    "golv": {
+      "kullersten": "In the street",
+      "sno": "In the snow",
+      "tra": "On a wooden floor"
+    }
   },
   "skotyp": {
     "sneaker": "Sneakers",

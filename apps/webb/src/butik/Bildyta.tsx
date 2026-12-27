@@ -10,9 +10,22 @@ import type { Skovy } from "@/lib/tre";
 import css from "./Bildyta.module.css";
 
 type Lage = "lampa" | "rontgen" | "snurra";
+/* Innersulan ligger olika högt i olika skor, så foten finns i tre lägen. */
+const fotfil: Partial<Record<Sko["typ"], string>> = { kanga: "fot-kanga", ballerina: "fot-ballerina", loafer: "fot-ballerina" };
+
+/* I fotot av kalkhörnet möts golv och vägg så här långt ner. */
+const HORNLINJE = 0.63;
+/** Flyttar fotot så att golvet i det ligger på samma höjd som golvet i 3D, och alltid fyller ytan. */
+function stallHorn(el: HTMLElement, duk: HTMLElement, linje: number) {
+  const { clientWidth: b, clientHeight: h } = duk;
+  const sida = Math.max(b, h);
+  const l = Math.min(0.8, Math.max(0.2, linje)) * h;
+  const skala = Math.max(1, l / (HORNLINJE * sida), (h - l) / ((1 - HORNLINJE) * sida));
+  el.style.transform = `translate(-50%, ${l - HORNLINJE * skala * sida}px) scale(${skala})`;
+}
 
 /** Produktens bild: lampan, hela röntgen eller skon i 3D. 3D hämtas först när man ber om den. */
-export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "bilder" | "modell"> }) {
+export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "bilder" | "modell" | "typ"> }) {
   const t = useTranslations("produkt");
   const sprak = useLocale() as "sv" | "en";
   const [lage, satt] = useState<Lage>("lampa");
@@ -21,6 +34,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
   const [status, sattStatus] = useState<"vantar" | "klar" | "fel">("vantar");
   const duk = useRef<HTMLCanvasElement>(null);
   const vy = useRef<Skovy | null>(null);
+  const horn = useRef<HTMLDivElement>(null);
   const tre = lage === "snurra";
 
   useEffect(() => {
@@ -29,11 +43,11 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
     const c = duk.current;
     sattStatus("vantar");
     import("@/lib/tre")
-      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "dag"))
+      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "dag", { fotfil: fotfil[sko.typ], golvlinje: (y) => horn.current && stallHorn(horn.current, c, y) }))
       .then((v) => { if (borta) v.stang(); else { vy.current = v; sattStatus("klar"); } })
       .catch(() => { if (!borta) sattStatus("fel"); });
     return () => { borta = true; vy.current?.stang(); vy.current = null; };
-  }, [tre, sko.modell]);
+  }, [tre, sko.modell, sko.typ]);
   useEffect(() => vy.current?.lage(genom ? "rontgen" : "dag"), [genom, status]);
   useEffect(() => vy.current?.isar(isar / 100), [isar, status]);
 
@@ -59,6 +73,7 @@ export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "b
         </ViewTransition>
         {tre && (
           <div className={css.tre}>
+            <div className={css.horn} ref={horn}><Image src="/bilder/horn.webp" alt="" fill sizes="(min-width: 900px) 100vh, 100vw" quality={86} /></div>
             <canvas ref={duk} role="img" aria-label={t("alt3d", { namn: sko.namn })} tabIndex={0} onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.4 : e.key === "ArrowRight" ? 0.4 : 0; if (d) { e.preventDefault(); vy.current?.snurra(d); } }} />
             {status === "vantar" && <div className={css.vanta}><Tradning text={t("hamtar3d")} /></div>}
             {status === "fel" && <p className={css.vanta} role="alert">{t("fel3d")}</p>}

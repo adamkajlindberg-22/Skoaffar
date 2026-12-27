@@ -1,0 +1,113 @@
+{
+  "app": {
+    "och": "och",
+    "skor": {
+      "korg": "{antal, plural, one {# vara i korgen} other {# varor i korgen}}",
+      "sitterHjalp": "Visar bara skor som sitter på dina fötter",
+      "visarAlla": "Du ser alla skor, även de som inte sitter.",
+      "doldaUtanMatt": "{antal, plural, one {# sko är dold. Den saknar innermått.} other {# skor är dolda. De saknar innermått.}}"
+    },
+    "sko": {
+      "exempel": "Skon är ett exempel och går inte att köpa. Lägg den gärna i korgen och se hur det fungerar.",
+      "oppnaKorg": "Öppna varukorgen",
+      "storleksrad": "Storlekar för {namn}",
+      "sitterPaDig": "sitter på dig",
+      "finnsInte": "Den skon finns inte i butiken längre.",
+      "lampa": "Tryck på Genomlys för att se foten inuti skon."
+    },
+    "korg": {
+      "exempelknapp": "Exempelskor går inte att köpa",
+      "storlek": "Storlek {storlek}",
+      "utanNat": "Varukorgen behöver nät. Den hämtas så fort du är uppkopplad."
+    },
+    "fotpass": {
+      "bada": "Mät båda fötterna. De är nästan aldrig lika långa.",
+      "vanster": "Vänster fot",
+      "hoger": "Höger fot",
+      "sparas": "Måtten sparas bara i din telefon. Du kan ta bort dem när du vill.",
+      "se": "Se vad som sitter",
+      "klart": "Så här långa är dina fötter.",
+      "antal": "{antal} av {alla} skor i butiken sitter på dig.",
+      "taBort": "Ta bort fotpasset",
+      "taBortFraga": "Vill du ta bort fotpasset? Då försvinner måtten från telefonen.",
+      "gorSa": "Dra ett streck framför längsta tån och mät från väggen."
+    },
+    "rontgen": {
+      "luft": "{mm} mm luft",
+      "langre": "{mm} mm för kort",
+      "saknas": "{antal, plural, one {# sko visas inte här. Innermåttet saknas.} other {# skor visas inte här. Innermåtten saknas.}}"
+    },
+    "studion": {
+      "rubrik": "Se skon på dig.",
+      "stangd": "Studion öppnar när butiken öppnar.",
+      "stangdText": "Här lägger du in ett foto på dina ben och ser hur en sko ser ut på dig. Bilderna görs på Karduas server, och den är inte igång än.",
+      "under": "Under tiden kan du se hur skorna sitter. Det räknas ut i telefonen.",
+      "tillRontgen": "Öppna Röntgen",
+      "ingress": "Välj ett foto där skorna syns. Stå rakt, i bra ljus.",
+      "valjFoto": "Välj foto",
+      "taFoto": "Ta ett foto",
+      "bytFoto": "Byt foto",
+      "vilkenSko": "Vilken sko?",
+      "gor": "Prova {sko}",
+      "jobbar": "Tar på dig {sko}. Det tar ungefär en halv minut.",
+      "ai": "Bilden är gjord med AI och visar {sko}. Den säger inget om passformen. Det gör Röntgen.",
+      "ditt": "Fotot du valde",
+      "resultat": "Gjord med AI. Ditt foto med {sko} på fötterna.",
+      "nekad": "Kardua får inte använda kameran. Ändra det i telefonens inställningar, eller välj ett foto du redan har.",
+      "provatKlart": "Du har gjort dina två provbilder."
+    },
+    "hyllan": {
+      "summa": "{namn} har kostat {pris} per gång du haft dem.",
+      "tom": "Ställ in skorna du redan äger.",
+      "tomText": "Hyllan räknar hur ofta du går i dem, vad de kostar per gång och när de behöver vård. Den fungerar utan nät.",
+      "sparas": "Hyllan sparas bara i telefonen.",
+      "ganger": "{antal, plural, =0 {Inte burna än} one {# gång} other {# gånger}}",
+      "senast": "Senast {dag}",
+      "kop": "Köpta för {pris}",
+      "vard": "Vård",
+      "fotoHjalp": "Frivilligt. Fotot stannar i telefonen.",
+      "klarar": "Vad klarar de?",
+      "klararHjalp": "Dagens skor väljer efter det här.",
+      "klararFel": "Välj minst ett väder.",
+      "prisFel": "Skriv priset i hela kronor.",
+      "storlek": "Vilken storlek har du?"
+    },
+    "dagens": {
+      "sjalv": "Du har valt vädret själv. Det gäller i dag.",
+      "vilket": "Hur är vädret?",
+      "vilketText": "Då väljer vi ett par ur din egen hylla.",
+      "bytVader": "Byt väder",
+      "pamin": "Säg till klockan sju",
+      "paminHjalp": "Varje morgon säger telefonen till om dagens par. Allt räknas ut här i telefonen.",
+      "nekad": "Aviseringar är avstängda för Kardua. Slå på dem i telefonens inställningar.",
+      "installningar": "Öppna inställningarna",
+      "staplar": "Regn och grader mellan åtta och sex. {min} till {max} grader.",
+      "timme": "Klockan {tid}: {grad} grader, {mm} mm."
+    },
+    "fraga": {
+      "rubrik": "Beskriv skon du letar efter.",
+      "ingress": "Skriv vad du ska göra, var och för hur mycket. Du får högst tre förslag.",
+      "knapp": "Visa förslag",
+      "ny": "Ställ en ny fråga",
+      "gjordFor": "gjord för {vad}",
+      "klack": "{mm} mm klack",
+      "sa": "Svaret räknas ut i telefonen från skornas uppgifter. Ingen AI används.",
+      "inget": "Vi har ingen sko som stämmer på det.",
+      "ingetTips": "Prova med färre krav, till exempel bara väder och färg.",
+      "vard": "Ont, sår och diabetes är frågor för vården.",
+      "vardText": "Prata med din vårdcentral eller en fotterapeut innan du köper skor. Vi kan visa måtten, men inte säga vad som är rätt för en fot som gör ont.",
+      "din": "Du skrev"
+    },
+    "avisering": {
+      "text": "Titta vilka skor som passar i dag."
+    },
+    "widget": {
+      "oppna": "Öppna Kardua och se dagens par.",
+      "tom": "Ställ in dina skor på hyllan."
+    },
+    "sidan": {
+      "finnsInte": "Den sidan finns inte.",
+      "hem": "Till skorna"
+    }
+  }
+}

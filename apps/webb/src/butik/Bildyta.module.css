@@ -8,7 +8,12 @@
 @supports (width: 1cqh) { .lampa { width: max(100cqw, 100cqh); } }
 .scen { container-type: size; }
 .lampa img { object-fit: cover; }
+.tre { overflow: hidden; overflow: clip; }
 .tre, .tre canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Fotot av kalkhörnet som skon står i. Tonas bort när skon genomlyses. */
+.horn { position: absolute; left: 50%; top: 0; width: 100%; aspect-ratio: 1; transform: translate(-50%, -24%) scale(1.35); transform-origin: 50% 0; transition: opacity var(--rorelse-rontgen) var(--kurva); }
+@supports (width: 1cqh) { .horn { width: max(100cqw, 100cqh); } }
+.yta[data-mork] .horn { opacity: 0; }
 .tre canvas { touch-action: pan-y; cursor: grab; }
 .tre canvas:active { cursor: grabbing; }
 .vanta { position: absolute; inset: 0; display: grid; place-items: center; }

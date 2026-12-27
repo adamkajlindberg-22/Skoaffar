@@ -1,0 +1,12 @@
+{
+  "name": "kardua-3d",
+  "private": true,
+  "type": "module",
+  "description": "Paketerar GLB-modellerna (se README.md)",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0"
+  }
+}
