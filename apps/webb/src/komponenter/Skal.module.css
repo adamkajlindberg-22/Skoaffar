@@ -15,7 +15,7 @@
 }
 .val::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform var(--rorelse-delad) var(--kurva); }
 .val:hover::after, .val[aria-current]::after { transform: scaleX(1); transform-origin: left; }
-.antal { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--patio); color: #FFFFFF; font-size: 14px; font-weight: 640; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.antal { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--patio); color: #FFFFFF; font-size: 14px; font-weight: 640; line-height: 22px; text-align: center; }
 .mobil { display: none; }
 
 .flikar { display: none; }

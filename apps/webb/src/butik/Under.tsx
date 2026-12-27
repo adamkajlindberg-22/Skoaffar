@@ -1,0 +1,47 @@
+"use client";
+
+import type { Sko, Vardvara } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { Skokort, type Kortsko } from "@/komponenter/Skokort";
+import { visaPris } from "@/lib/form";
+import { laggIKorgen } from "@/lib/korg";
+import { useFotpass } from "@/lib/kund";
+import { sitter } from "@/lib/passa";
+import css from "./Under.module.css";
+
+/** Högst två vårdprodukter, och varför just de. */
+export function Vardval({ varor }: { varor: Vardvara[] }) {
+  const t = useTranslations("produkt");
+  const sprak = useLocale() as "sv" | "en";
+  const [lagda, satt] = useState<string[]>([]);
+  if (!varor.length) return null;
+  return (
+    <section className={css.vard}>
+      <h2 className="mellan">{t("skot")}</h2>
+      <ul>
+        {varor.slice(0, 2).map((v) => (
+          <li key={v.id}>
+            <div><p className="stark">{v.namn[sprak]}</p><p className="tyst">{v.varfor[sprak]}</p></div>
+            <span className={css.pris}>{visaPris(v.pris, sprak)}</span>
+            <button type="button" className="knapp knapp-ram" onClick={async () => { if (await laggIKorgen(v.variantId)) satt((l) => [...l, v.id]); }}>{lagda.includes(v.id) ? t("tillagd") : t("laggTill")}<span className="dold"> {v.namn[sprak]}</span></button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Liknande skor. Har kunden ett fotpass visas bara de som sitter. */
+export function Liknande({ skor }: { skor: Kortsko[] }) {
+  const t = useTranslations("produkt");
+  const pass = useFotpass();
+  const visa = (pass ? skor.filter((s) => sitter(s as Sko, pass.par)) : skor).slice(0, 4);
+  if (!visa.length) return null;
+  return (
+    <section className="innehall" style={{ paddingBlock: "var(--luft)" }}>
+      <h2 className="rubrik" style={{ marginBottom: 32 }}>{pass ? t("liknandeSitter") : t("liknande")}</h2>
+      <div className={css.rutnat}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
+    </section>
+  );
+}

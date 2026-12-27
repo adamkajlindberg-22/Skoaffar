@@ -1,0 +1,83 @@
+"use client";
+
+import type { Sko } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useEffect, useRef, useState, ViewTransition } from "react";
+import { Lampa } from "@/komponenter/Lampa";
+import { Tradning } from "@/komponenter/Snore";
+import type { Skovy } from "@/lib/tre";
+import css from "./Bildyta.module.css";
+
+type Lage = "lampa" | "rontgen" | "snurra";
+
+/** Produktens bild: lampan, hela röntgen eller skon i 3D. 3D hämtas först när man ber om den. */
+export function Bildyta({ sko }: { sko: Pick<Sko, "handle" | "namn" | "alt" | "bilder" | "modell"> }) {
+  const t = useTranslations("produkt");
+  const sprak = useLocale() as "sv" | "en";
+  const [lage, satt] = useState<Lage>("lampa");
+  const [genom, sattGenom] = useState(false);
+  const [isar, sattIsar] = useState(0);
+  const [status, sattStatus] = useState<"vantar" | "klar" | "fel">("vantar");
+  const duk = useRef<HTMLCanvasElement>(null);
+  const vy = useRef<Skovy | null>(null);
+  const tre = lage === "snurra";
+
+  useEffect(() => {
+    if (!tre || !sko.modell || !duk.current) return;
+    let borta = false;
+    const c = duk.current;
+    sattStatus("vantar");
+    import("@/lib/tre")
+      .then(({ skapaSkovy }) => skapaSkovy(c, sko.modell!, "dag"))
+      .then((v) => { if (borta) v.stang(); else { vy.current = v; sattStatus("klar"); } })
+      .catch(() => { if (!borta) sattStatus("fel"); });
+    return () => { borta = true; vy.current?.stang(); vy.current = null; };
+  }, [tre, sko.modell]);
+  useEffect(() => vy.current?.lage(genom ? "rontgen" : "dag"), [genom, status]);
+  useEffect(() => vy.current?.isar(isar / 100), [isar, status]);
+
+  const mork = lage === "rontgen" || (tre && genom);
+  const bild = (src: string, alt: string, forst = false) => <Image src={src} alt={alt} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} preload={forst} />;
+
+  return (
+    <div className={css.yta} data-mork={mork || undefined}>
+      <div className={css.scen}>
+        {/* Bilden följer med hit från listan. */}
+        <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
+          <div className={css.bild} hidden={tre}>
+            <Lampa
+              className={css.lampa}
+              dag={bild(sko.bilder.dag, sko.alt[sprak], true)}
+              rontgen={sko.bilder.rontgen ? bild(sko.bilder.rontgen, t("altRontgen", { namn: sko.namn })) : null}
+              hel={lage === "rontgen"}
+              vila={{ x: 66, y: 60 }}
+              granser={{ x: [12, 90], y: [26, 80] }}
+              storlek={0.27}
+            />
+          </div>
+        </ViewTransition>
+        {tre && (
+          <div className={css.tre}>
+            <canvas ref={duk} role="img" aria-label={t("alt3d", { namn: sko.namn })} tabIndex={0} onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.4 : e.key === "ArrowRight" ? 0.4 : 0; if (d) { e.preventDefault(); vy.current?.snurra(d); } }} />
+            {status === "vantar" && <div className={css.vanta}><Tradning text={t("hamtar3d")} /></div>}
+            {status === "fel" && <p className={css.vanta} role="alert">{t("fel3d")}</p>}
+          </div>
+        )}
+      </div>
+      <div className={css.reglage}>
+        <div role="group" aria-label={t("vy")} className={css.knappar}>
+          <button type="button" className="knapp knapp-ram" aria-pressed={lage === "lampa"} onClick={() => satt("lampa")}>{t("dagsljus")}</button>
+          {sko.bilder.rontgen && <button type="button" className="knapp knapp-ram" aria-pressed={lage === "rontgen"} onClick={() => satt("rontgen")}>{t("rontgen")}</button>}
+          {sko.modell && <button type="button" className="knapp knapp-ram" aria-pressed={tre} onClick={() => satt("snurra")}>{t("snurra")}</button>}
+        </div>
+        {tre && status === "klar" ? (
+          <div className={css.treval}>
+            <label className={css.isar}><span>{t("isar")}</span><input type="range" min={0} max={100} value={isar} onChange={(e) => sattIsar(+e.target.value)} /></label>
+            <button type="button" className="textknapp" aria-pressed={genom} onClick={() => sattGenom((v) => !v)}>{genom ? t("dagsljus") : t("genomlys")}</button>
+          </div>
+        ) : lage === "lampa" && <p className="liten">{t("draLampan")}</p>}
+      </div>
+    </div>
+  );
+}

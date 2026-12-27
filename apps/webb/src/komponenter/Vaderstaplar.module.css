@@ -1,5 +1,5 @@
 .vader { display: flex; align-items: flex-end; gap: clamp(14px, 2.2vw, 34px); min-height: 124px; }
-.vader span { display: grid; justify-items: center; gap: 5px; width: 30px; font-variant-numeric: tabular-nums; }
+.vader span { display: grid; justify-items: center; gap: 5px; width: 30px; }
 .vader b { font-size: 16px; font-weight: 620; }
 .vader i { width: 28px; background: var(--snore); display: block; }
 .vader small { font-size: 14px; color: var(--text-tyst); }

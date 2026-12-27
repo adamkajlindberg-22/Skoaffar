@@ -1,0 +1,29 @@
+.yta { position: relative; display: flex; flex-direction: column; background: var(--yta); color: var(--natt); min-height: 100%; transition: background var(--rorelse-rontgen) var(--kurva), color var(--rorelse-rontgen) var(--kurva); }
+.yta[data-mork] { background: var(--natt); color: var(--kalk); }
+.scen { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
+.bild { position: absolute; inset: 0; }
+.bild[hidden] { display: none; }
+/* Lampans yta är hela bilden (4:3), även det som ligger utanför rutan. */
+.lampa { position: absolute; left: 50%; top: 50%; width: max(100%, 133.34cqh); aspect-ratio: 4 / 3; transform: translate(-50%, -50%); }
+.scen { container-type: size; }
+.lampa img { object-fit: cover; }
+.tre, .tre canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tre canvas { touch-action: pan-y; cursor: grab; }
+.tre canvas:active { cursor: grabbing; }
+.vanta { position: absolute; inset: 0; display: grid; place-items: center; }
+.reglage { position: absolute; left: var(--sida); right: 24px; bottom: 28px; display: flex; align-items: center; gap: 14px 24px; flex-wrap: wrap; pointer-events: none; }
+.reglage > * { pointer-events: auto; }
+.knappar { display: flex; gap: 8px; }
+.knappar :global(.knapp) { min-height: 46px; padding-inline: 18px; border-color: currentColor; color: inherit; }
+.knappar :global(.knapp[aria-pressed="true"]) { background: var(--natt); border-color: var(--natt); color: var(--kalk); }
+.yta[data-mork] .knappar :global(.knapp[aria-pressed="true"]) { background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
+.treval { display: flex; align-items: center; gap: 22px; }
+.isar { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 540; }
+.isar input { width: clamp(120px, 12vw, 190px); height: 44px; accent-color: var(--patio); }
+.yta[data-mork] .isar input { accent-color: var(--sken); }
+@media (max-width: 899px) {
+  .scen { flex: none; aspect-ratio: 1; }
+  .reglage { position: static; padding: 12px var(--sida) 16px; gap: 8px 18px; }
+  .knappar { width: 100%; }
+  .knappar :global(.knapp) { flex: 1; padding-inline: 8px; }
+}

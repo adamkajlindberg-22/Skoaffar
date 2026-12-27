@@ -1,0 +1,180 @@
+"use client";
+
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+export type Lage = "dag" | "rontgen";
+export interface Skovy {
+  lage: (l: Lage) => void;
+  isar: (v: number) => void;
+  snurra: (rad: number) => void;
+  stang: () => void;
+}
+
+/** Ordningen lagren lyfts i, nerifrån och upp. */
+const LYFT: Record<string, number> = { yttersula: -0.9, innersula: -0.35, foder: 0.15, ovandel: 0.3, hal: 0.3, plos: 1.1, snoren: 1.75 };
+
+/** Genomlysning i 3D: kanterna lyser där materialet är tjockast sett från kameran, som på en riktig röntgenplåt. */
+const genomlyst = (farg: number, styrka: number, kant: number) =>
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { farg: { value: new THREE.Color(farg) }, styrka: { value: styrka }, kant: { value: kant } },
+    vertexShader: "varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); n = normalize(normalMatrix * normal); v = normalize(-p.xyz); gl_Position = projectionMatrix * p; }",
+    fragmentShader: "uniform vec3 farg; uniform float styrka; uniform float kant; varying vec3 n; varying vec3 v; void main(){ float r = pow(1. - abs(dot(normalize(n), normalize(v))), kant); gl_FragColor = vec4(farg * (r * styrka + styrka * .07), 1.); }",
+  });
+
+/** Skon i 3D. Ritas bara om när något ändras, så den kostar inget batteri när den står still. */
+export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: Lage): Promise<Skovy> {
+  const renderare = new THREE.WebGLRenderer({ canvas: duk, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderare.toneMapping = THREE.AgXToneMapping;
+  renderare.toneMappingExposure = 1.25;
+  renderare.shadowMap.enabled = true;
+  renderare.shadowMap.type = THREE.PCFShadowMap;
+
+  const scen = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderare);
+  const rum = new RoomEnvironment();
+  const ljus = pmrem.fromScene(rum, 0.03).texture;
+  scen.environment = ljus;
+  scen.environmentIntensity = 0.55;
+  const sol = new THREE.DirectionalLight(0xfff3e2, 3.4);
+  sol.position.set(-2.4, 3.6, 2.2);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.radius = 5;
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.004;
+  scen.add(sol);
+
+  const kamera = new THREE.PerspectiveCamera(24, 1, 0.1, 30);
+  const ladda = new GLTFLoader();
+  const [sko, fot] = await Promise.all([ladda.loadAsync(adress), ladda.loadAsync("/3d/fot.glb").catch(() => null)]);
+
+  /* Alla modeller görs lika stora: skon är 2 enheter lång och står på golvet i mitten. */
+  const grupp = new THREE.Group();
+  const modell = sko.scene;
+  const lada = new THREE.Box3().setFromObject(modell);
+  const mitt = lada.getCenter(new THREE.Vector3());
+  const matt = lada.getSize(new THREE.Vector3());
+  const skala = 2 / Math.max(matt.x, matt.z);
+  grupp.scale.setScalar(skala);
+  modell.position.set(-mitt.x, -lada.min.y, -mitt.z);
+  grupp.add(modell);
+  if (fot) {
+    fot.scene.position.copy(modell.position);
+    fot.scene.visible = false;
+    grupp.add(fot.scene);
+  }
+  scen.add(grupp);
+
+  const golv = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ color: 0x050f33, opacity: 0.26 }));
+  golv.rotation.x = -Math.PI / 2;
+  golv.receiveShadow = true;
+  scen.add(golv);
+
+  const skoglas = genomlyst(0x4f7bff, 0.62, 2.1);
+  const sulglas = genomlyst(0x7fa6ff, 0.5, 1.5);
+  const metall = genomlyst(0xf6f7f5, 1.5, 0.6);
+  const ben = genomlyst(0xdfe9ff, 0.95, 1.05);
+  const mjuk = genomlyst(0x5f86ff, 0.35, 2.4);
+  const original = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  const lager: { del: THREE.Object3D; y: number; lyft: number }[] = [];
+  const namnAv = (o: THREE.Object3D | null): string => (!o ? "" : Object.keys(LYFT).find((k) => o.name.toLowerCase().startsWith(k)) ?? namnAv(o.parent));
+  modell.traverse((o) => {
+    const eget = Object.keys(LYFT).find((k) => o.name.toLowerCase().startsWith(k));
+    if (eget && !namnAv(o.parent)) lager.push({ del: o, y: o.position.y, lyft: LYFT[eget]! * matt.y * 0.62 });
+    if (o instanceof THREE.Mesh) {
+      original.set(o, o.material as THREE.Material);
+      o.castShadow = o.receiveShadow = true;
+      for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) if (m.map) m.map.anisotropy = renderare.capabilities.getMaxAnisotropy();
+    }
+  });
+  fot?.scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = /hud|mjuk|skin/i.test(o.name) ? mjuk : ben; });
+
+  let vinkel = -0.52, hojd = 0.24, malVinkel = vinkel, malHojd = hojd, fart = 0, isarNu = 0, isarMal = 0, id = 0, slut = false;
+
+  const stall = () => {
+    const d = Math.max(4.9, 5.6 / Math.max(kamera.aspect, 0.62)) * (1 + isarNu * 0.42);
+    const y = matt.y * skala * 0.42;
+    kamera.position.set(Math.sin(vinkel) * Math.cos(hojd) * d, y + Math.sin(hojd) * d, Math.cos(vinkel) * Math.cos(hojd) * d);
+    kamera.lookAt(0, y + isarNu * matt.y * skala * 0.2, 0);
+    for (const l of lager) l.del.position.y = l.y + l.lyft * isarNu;
+    modell.position.y = -lada.min.y + isarNu * matt.y * 0.62;
+  };
+  const rita = () => {
+    id = 0;
+    if (slut) return;
+    malVinkel += fart;
+    fart *= 0.94;
+    vinkel += (malVinkel - vinkel) * 0.16;
+    hojd += (malHojd - hojd) * 0.16;
+    isarNu += (isarMal - isarNu) * 0.12;
+    stall();
+    renderare.render(scen, kamera);
+    if (Math.abs(malVinkel - vinkel) + Math.abs(malHojd - hojd) + Math.abs(isarMal - isarNu) + Math.abs(fart) > 0.0006) begar();
+  };
+  const begar = () => { id ||= requestAnimationFrame(rita); };
+
+  const ro = new ResizeObserver(() => {
+    const { clientWidth: b, clientHeight: h } = duk;
+    if (!b || !h) return;
+    renderare.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderare.setSize(b, h, false);
+    kamera.aspect = b / h;
+    kamera.updateProjectionMatrix();
+    begar();
+  });
+  ro.observe(duk);
+
+  let forra: { x: number; y: number } | null = null;
+  const ner = (e: PointerEvent) => { forra = { x: e.clientX, y: e.clientY }; fart = 0; duk.setPointerCapture(e.pointerId); };
+  const flytta = (e: PointerEvent) => {
+    if (!forra) return;
+    const dx = (e.clientX - forra.x) / duk.clientWidth;
+    malVinkel -= dx * 5;
+    fart = -dx * 1.1;
+    malHojd = Math.min(1.2, Math.max(0.02, malHojd + ((e.clientY - forra.y) / duk.clientHeight) * 2.2));
+    forra = { x: e.clientX, y: e.clientY };
+    begar();
+  };
+  const upp = () => { forra = null; begar(); };
+  duk.addEventListener("pointerdown", ner);
+  duk.addEventListener("pointermove", flytta);
+  duk.addEventListener("pointerup", upp);
+  duk.addEventListener("pointercancel", upp);
+
+  const lage = (l: Lage) => {
+    const r = l === "rontgen";
+    for (const [del, mat] of original) {
+      const n = `${namnAv(del)} ${del.name}`.toLowerCase();
+      del.material = !r ? mat : /snor|metall|oljett|ogla/.test(n) ? metall : /sula/.test(n) ? sulglas : skoglas;
+    }
+    if (fot) fot.scene.visible = r;
+    golv.visible = !r;
+    renderare.toneMapping = r ? THREE.NoToneMapping : THREE.AgXToneMapping;
+    begar();
+  };
+  lage(borja);
+
+  return {
+    lage,
+    isar: (v) => { isarMal = v; begar(); },
+    snurra: (rad) => { malVinkel += rad; begar(); },
+    stang: () => {
+      slut = true;
+      cancelAnimationFrame(id);
+      ro.disconnect();
+      duk.removeEventListener("pointerdown", ner);
+      duk.removeEventListener("pointermove", flytta);
+      duk.removeEventListener("pointerup", upp);
+      duk.removeEventListener("pointercancel", upp);
+      scen.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as THREE.Material[]) m.dispose(); } });
+      for (const m of original.values()) for (const x of [m].flat() as THREE.MeshStandardMaterial[]) { x.map?.dispose(); x.normalMap?.dispose(); x.roughnessMap?.dispose(); x.dispose(); }
+      ljus.dispose();
+      pmrem.dispose();
+      rum.dispose();
+      renderare.dispose();
+    },
+  };
+}

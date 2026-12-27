@@ -5,7 +5,7 @@
 .text { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 .text p { max-width: 30em; }
 .val { display: flex; gap: 6px; margin-left: -18px; }
-.val button { position: relative; min-width: 104px; height: 78px; font-size: clamp(38px, 3.3vw, 52px); font-weight: 640; font-stretch: 100%; line-height: 1; color: var(--ram); font-variant-numeric: tabular-nums; transition: color var(--rorelse-knapp) ease-out; }
+.val button { position: relative; min-width: 104px; height: 78px; font-size: clamp(38px, 3.3vw, 52px); font-weight: 640; font-stretch: 100%; line-height: 1; color: var(--ram); transition: color var(--rorelse-knapp) ease-out; }
 .val button:hover, .val button[aria-checked="true"] { color: var(--kalk); }
 .dom { font-size: clamp(19px, 1.5vw, 24px); font-stretch: 106%; font-weight: 560; line-height: 1.3; min-height: 2.6em; }
 @media (max-width: 899px) {

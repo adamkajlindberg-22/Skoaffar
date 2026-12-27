@@ -1,0 +1,28 @@
+.kop { display: grid; gap: 22px; }
+.namn { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.namn + p { margin-top: -14px; }
+.pris { font-size: clamp(22px, 1.8vw, 30px); font-weight: 580; font-stretch: 108%; }
+.pris s { color: var(--text-tyst); font-weight: 420; }
+.farger { display: flex; gap: 10px; }
+.farger a { width: 46px; height: 46px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--ram); background: var(--f) content-box; padding: 5px; transition: border-color var(--rorelse-knapp) ease-out; }
+.farger a:hover { border-color: var(--ram); }
+.farger a[aria-current] { border-color: var(--patio); box-shadow: none; }
+.farger a[data-farg="konjak"] { --f: #9C4A17; } .farger a[data-farg="vit"] { --f: #FFFFFF; } .farger a[data-farg="svart"] { --f: #17181C; }
+.farger a[data-farg="marin"] { --f: #14244F; } .farger a[data-farg="brun"] { --f: #3B2418; } .farger a[data-farg="vinrod"] { --f: #6A1626; }
+.storleksrad { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.storleksrad h2 { font-size: 16px; font-stretch: 105%; font-weight: 560; letter-spacing: 0; }
+.storlekar { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px 2px; margin-inline: -14px; }
+.storlekar button { position: relative; height: 62px; font-size: 29px; font-weight: 440; line-height: 1; font-stretch: inherit; }
+.storlekar button:hover { color: var(--lank); }
+.storlekar button[aria-checked="true"] { font-weight: 640; }
+.storlekar button[data-slut] { color: var(--ram); text-decoration: line-through; text-decoration-thickness: 2px; }
+.dom { display: grid; grid-template-columns: minmax(150px, .85fr) 1.2fr; gap: 20px; align-items: center; padding: 20px 22px; }
+.dom > div:last-child { display: grid; gap: 6px; }
+.handla { display: grid; gap: 10px; }
+.handla p { font-size: 16px; }
+.fast { display: none; }
+@media (max-width: 899px) {
+  .dom { margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); grid-template-columns: minmax(130px, .7fr) 1fr; }
+  .fast { display: block; position: fixed; inset: auto 0 0; z-index: 61; padding: 10px var(--sida) calc(12px + env(safe-area-inset-bottom)); background: var(--botten); border-top: 1px solid var(--kant); transform: translateY(105%); visibility: hidden; transition: transform 260ms var(--kurva), visibility 260ms; }
+  .fast[data-syns] { transform: none; visibility: visible; }
+}

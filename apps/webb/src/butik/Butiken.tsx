@@ -1,0 +1,123 @@
+"use client";
+
+import type { Sko } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { Ruta } from "@/komponenter/Ruta";
+import { Skokort } from "@/komponenter/Skokort";
+import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
+import { visaPris } from "@/lib/form";
+import { useFotpass } from "@/lib/kund";
+import css from "./Butiken.module.css";
+
+const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | "farg" | "lastord"> = { kategori: "kategori", underlag: "underlag", vader: "vader", material: "material", farg: "farg", last: "lastord" };
+
+/** Listan. Kategorin kommer ur adressen, resten ur filtren. */
+export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: string; rubrik: string }) {
+  const t = useTranslations();
+  const sprak = useLocale();
+  const params = useSearchParams();
+  const pass = useFotpass();
+  const [panel, sattPanel] = useState(false);
+  const filter = useMemo(() => lasFilter(new URLSearchParams(params.toString())), [params]);
+  const mina = useMemo(() => (kategori ? skor.filter((s) => s.kategori === kategori) : skor), [skor, kategori]);
+  const { skor: visa, dolda, utanMatt } = useMemo(() => filtrera(mina, filter, pass?.par ?? null), [mina, filter, pass]);
+  const [text, sattText] = useState(filter.q);
+  const [forraQ, sattForra] = useState(filter.q);
+  if (forraQ !== filter.q) { sattForra(filter.q); sattText(filter.q); }
+
+  const andra = (f: Partial<Filter>) => {
+    const q = skrivFilter({ ...filter, ...f });
+    window.history.replaceState(null, "", q ? `?${q}` : location.pathname);
+  };
+  const vaxla = (l: Listfalt, v: string) => andra({ listor: { ...filter.listor, [l]: filter.listor[l].includes(v) ? filter.listor[l].filter((x) => x !== v) : [...filter.listor[l], v] } });
+  const rensa = () => andra({ listor: { kategori: [], underlag: [], vader: [], material: [], farg: [], last: [] }, storlek: null, maxPris: null, maxKlack: null, maxDagar: null });
+  const antal = antalFilter(filter);
+  const sitterPa = !!pass && filter.sitter !== false;
+  const kategorier = valFor(skor, "kategori") as Sko["kategori"][];
+  const eu = [...new Set(mina.flatMap((s) => s.storlekar.map((x) => x.eu)))].sort((a, b) => a - b);
+  const dyrast = Math.max(...mina.map((s) => s.pris.belopp), 0);
+  const prissteg = [1000, 1200, 1500, 2000].filter((p) => p < dyrast + 300);
+
+  return (
+    <div className={`innehall ${css.sida}`}>
+      <header className={css.topp}>
+        <h1 className="rubrik">{rubrik}</h1>
+        <form role="search" className={css.sok} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
+          <label htmlFor="butiksok" className="dold">{t("sokning.etikett")}</label>
+          <input id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
+          <button type="submit" className="knapp knapp-ram">{t("meny.sok")}</button>
+        </form>
+      </header>
+
+      <nav className={css.kategorier} aria-label={t("butik.kategorier")}>
+        <Link href="/skor" aria-current={!kategori ? "page" : undefined}>{t("butik.alla")}</Link>
+        {kategorier.map((k) => <Link key={k} href={{ pathname: "/skor/[kategori]", params: { kategori: k } }} aria-current={k === kategori ? "page" : undefined}>{t(`kategori.${k}`)}</Link>)}
+      </nav>
+
+      <div className={css.rad}>
+        <div className={css.vanster}>
+          {pass
+            ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter")}</button>
+            : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
+          <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
+        </div>
+        <label className={css.sort}>
+          <span className="dold">{t("butik.sortera")}</span>
+          <select value={filter.sort} onChange={(e) => andra({ sort: e.target.value as Filter["sort"] })}>
+            {sorteringar.map((s) => <option key={s} value={s}>{t(`butik.sort.${s}`)}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <p className={css.antal} role="status">
+        {t("butik.antal", { antal: visa.length })}
+        {sitterPa && dolda > 0 && <> {t("butik.dolda", { antal: dolda })}{utanMatt > 0 && ` ${t("butik.utanMatt", { antal: utanMatt })}`} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></>}
+      </p>
+
+      {visa.length > 0 ? (
+        <div className={css.rutnat}>
+          {visa.map((s, i) => <Skokort key={s.handle} sko={s} forst={i < 3} stor={i % 9 === 0 && visa.length > 3} className={i % 9 === 0 && visa.length > 3 ? css.stor : undefined} sizes={i % 9 === 0 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
+        </div>
+      ) : (
+        <div className={css.tom}>
+          <p className="ingress">{t("butik.inga")}</p>
+          <div className={css.vanster}>
+            {(antal > 0 || filter.q) && <button type="button" className="knapp" onClick={() => { rensa(); window.history.replaceState(null, "", location.pathname); }}>{t("butik.rensa")}</button>}
+            <Link href={{ pathname: "/fraga", query: filter.q ? { q: filter.q } : {} }} className="knapp knapp-ram">{t("sokning.fragaOss")}</Link>
+          </div>
+        </div>
+      )}
+      {skor.some((s) => s.exempel) && <p className="liten tyst">{t("gemensamt.exempel")}</p>}
+
+      <Ruta oppen={panel} stang={() => sattPanel(false)} rubrik={t("butik.filter")}>
+        <div className={css.filter}>
+          <Grupp rubrik={t("butik.storlek")}>
+            {eu.map((s) => <Val key={s} pa={filter.storlek === s} gor={() => andra({ storlek: filter.storlek === s ? null : s })}>{String(s).replace(".", ",")}</Val>)}
+          </Grupp>
+          {listfalt.filter((l) => l !== "kategori" || !kategori).map((l) => (
+            <Grupp key={l} rubrik={t(`butik.falt.${l}`)}>
+              {valFor(mina, l).map((v) => <Val key={v} pa={filter.listor[l].includes(v)} gor={() => vaxla(l, v)}>{t(`${ordbok[l]}.${v}` as "farg.vit")}</Val>)}
+            </Grupp>
+          ))}
+          <Grupp rubrik={t("butik.pris")}>{prissteg.map((p) => <Val key={p} pa={filter.maxPris === p} gor={() => andra({ maxPris: filter.maxPris === p ? null : p })}>{t("butik.hogst", { varde: visaPris({ belopp: p, valuta: "SEK" }, sprak) })}</Val>)}</Grupp>
+          <Grupp rubrik={t("butik.klack")}>{[10, 30, 40].map((p) => <Val key={p} pa={filter.maxKlack === p} gor={() => andra({ maxKlack: filter.maxKlack === p ? null : p })}>{t("butik.hogst", { varde: `${p} mm` })}</Val>)}</Grupp>
+          <Grupp rubrik={t("butik.leverans")}>{[10, 14].map((p) => <Val key={p} pa={filter.maxDagar === p} gor={() => andra({ maxDagar: filter.maxDagar === p ? null : p })}>{t("butik.dagar", { antal: p })}</Val>)}</Grupp>
+        </div>
+        <div className={css.fot}>
+          <button type="button" className="knapp knapp-ram" onClick={rensa} disabled={!antal}>{t("butik.rensa")}</button>
+          <button type="button" className="knapp" onClick={() => sattPanel(false)}>{t("butik.visa", { antal: visa.length })}</button>
+        </div>
+      </Ruta>
+    </div>
+  );
+}
+
+const Grupp = ({ rubrik, children }: { rubrik: string; children: React.ReactNode }) => (
+  <fieldset><legend>{rubrik}</legend><div>{children}</div></fieldset>
+);
+const Val = ({ pa, gor, children }: { pa: boolean; gor: () => void; children: React.ReactNode }) => (
+  <button type="button" className={css.val} aria-pressed={pa} onClick={gor}>{children}</button>
+);
