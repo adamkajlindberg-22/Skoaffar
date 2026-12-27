@@ -124,3 +124,22 @@ test("en sko utan foto står i sin kartong på hyllan", async ({ page }) => {
   await expect(bild).toHaveAttribute("src", /kartong-fri/);
   await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(200);
 });
+
+test("ett tryck innan sidan har vaknat räknas, en gång", async ({ page }) => {
+  let slapp = () => {};
+  const vakna = new Promise<void>((r) => { slapp = r; });
+  await page.route("**/_next/static/chunks/**/*.js", async (r) => { await vakna; await r.continue(); });
+  await page.route("**/_next/static/chunks/*.js", async (r) => { await vakna; await r.continue(); });
+  await page.goto("/sv/skorontgen", { waitUntil: "commit" });
+  const tre = page.getByRole("radio", { name: "I 3D" });
+  await tre.click();
+  await tre.click();
+  expect(await page.evaluate(() => window.kardua_tidiga?.length)).toBe(1);
+  await expect(tre).toHaveAttribute("aria-checked", "false");
+  slapp();
+  await expect(tre).toHaveAttribute("aria-checked", "true");
+  /* React lyssnar nu själv. Hade listan fortsatt växa skulle nästa tryck ha räknats två gånger. */
+  await page.getByRole("radio", { name: "Från sidan" }).click();
+  await expect(tre).toHaveAttribute("aria-checked", "false");
+  expect(await page.evaluate(() => window.kardua_tidiga?.length)).toBe(0);
+});

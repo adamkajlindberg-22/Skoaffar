@@ -28,3 +28,5 @@
 | Skor utan foto står i en fotograferad kartong | En tom plats eller en tecknad ruta ser ofärdig ut. Kartongen kommer ur `paket.webp`, se `bildverkstad/kartong.py`. |
 | Appens hylla är samma fotograferade vägg som sajtens | Tre plan i en bild. Fler skor än sex upprepar de två nedersta planen, se `apps/app/src/lib/vagg.ts`. |
 | Skokorten säger inget om storlek förrän kunden har mätt | Ett omdöme om någon annans fot hjälper ingen. |
+| 3D-skorna värms upp del för del i en osynlig bild | Allt på en gång frös sidan när skon dök upp. Nu tar varje del ett litet steg, se `apps/webb/src/lib/varm.ts`. |
+| Tryck innan sidan har vaknat sparas och utförs sedan | På en långsam telefon försvann de annars. Se `TidigaTryck.tsx` och skriptet i `layout.tsx`. |
