@@ -16,4 +16,4 @@
 | Skrollfilmerna är stillbilder i 4K plus små bildrutor | Kameran står still, så detaljerna läggs tillbaka på grafikkortet. Se `bildverkstad/LÄSMIG.md`. |
 | Telefoner får egna utsnitt av miljöerna | Lika skarpt men en tredjedel så tungt. |
 | Startsidans film visar exempelskon Omväg | Byts när den första riktiga skon är fotad. |
-| Visningen på claude.ai byggs ur samma kod, utan server | Grundaren öppnar sajten med en länk. `apps/webb/visning` byter bara ut det som kräver Next eller en server. |
+| Visningen på GitHub Pages byggs ur samma kod, utan server | Sajten går att öppna med en länk. `apps/webb/visning` byter bara ut det som kräver Next eller en server. Samma bygge utan `KARDUA_PAGES=1` ryms på claude.ai. |

@@ -6,11 +6,9 @@ Skobutik på nätet som visar hur skon sitter på dina fötter innan du köper d
 
 ## Titta på sajten
 
-Öppna [Kardua](https://claude.ai/artifact/G8JCZCtM6KevGCGFNGK1hU). Den fungerar i mobilen och på datorn. Bara grundaren kan se den, inloggad på claude.ai.
+**[adamkajlindberg-22.github.io/Skoaffar](https://adamkajlindberg-22.github.io/Skoaffar/)**, i mobilen eller på datorn.
 
-Länken visar samma sajt, byggd med samma kod, men utan server. `npm run visning -w @kardua/webb` bygger den till `apps/webb/.visning`. En sida på claude.ai rymmer 512 filer och 256 MB, så filmerna finns där i HEVC och HD men inte i AV1.
-
-Sajten med server går att starta i en Codespace: **Code**, **Codespaces**, **Create codespace**. Stäng av den efteråt, för gratistimmarna är 60 i månaden.
+Sidan byggs om av sig själv när något läggs på `main`, se `.github/workflows/pages.yml`. Den är samma sajt, byggd ur samma kod men utan server (`apps/webb/visning`). Den riktiga butiken behöver en server och får enligt GitHubs regler inte drivas på Pages.
 
 Utan nycklar visas exempelbutiken, som inte går att handla i.
 
