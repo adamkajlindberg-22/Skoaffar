@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const fran = fileURLToPath(new URL("../public/", import.meta.url));
+/** GitHub Pages har inget tak på 256 MB, så där följer filmernas alla format med. */
+export const pages = process.env.KARDUA_PAGES === "1";
 export const ut = fileURLToPath(new URL("../.visning/", import.meta.url));
 /* En sida på claude.ai rymmer högst 512 filer. Därför finns bara de storlekar som någon skärm väljer: telefoner får ett eget utsnitt, så de breda bilderna behöver inga små steg. */
 const steg = (b, h, namn) => {
@@ -19,7 +21,7 @@ export async function media() {
   await mkdir(`${ut}bilder`, { recursive: true });
   for (const m of ["slinga", "3d", "film/vaggen", "film/vaggen/bred", "film/vaggen/hog", "film/isar", "film/isar/bred", "film/isar/hog"]) {
     await mkdir(ut + m, { recursive: true });
-    for (const f of await readdir(fran + m, { withFileTypes: true })) if (f.isFile() && !f.name.includes("-av1")) await kopiera(m, f.name);
+    for (const f of await readdir(fran + m, { withFileTypes: true })) if (f.isFile() && (pages || !f.name.includes("-av1"))) await kopiera(m, f.name);
   }
 
   const bilder = {};
