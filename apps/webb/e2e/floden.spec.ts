@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
 const kund = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("kardua.kund.v1") ?? "null"));
 
@@ -162,4 +162,58 @@ test("varukorgen fungerar bakom en mellanserver men inte från en främmande sid
   expect((await lagg("https://kardua-3000.app.github.dev")).status()).toBe(200);
   expect((await lagg(baseURL!)).status()).toBe(200);
   expect((await lagg("https://exempel.invalid")).status()).toBe(403);
+});
+
+/* Låtsas vara olika enheter: vilka format som går att spela, och om enheten har en krets för dem. */
+const enhet = async (browser: Browser, { bredd = 2560, hojd = 1440, tathet = 1, karnor = 4, av1 = "", hevc = "", mobil = false, tappar = 0 }) => {
+  const c = await browser.newContext({ viewport: { width: bredd, height: hojd }, deviceScaleFactor: tathet, isMobile: mobil, hasTouch: mobil });
+  await c.addInitScript(({ karnor, av1, hevc, tappar }) => {
+    HTMLVideoElement.prototype.getVideoPlaybackQuality = function () { const n = Math.round(this.currentTime * 24); return { totalVideoFrames: n, droppedVideoFrames: Math.round(n * tappar), creationTime: 0, corruptedVideoFrames: 0 }; };
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => karnor });
+    navigator.mediaCapabilities.decodingInfo = async (f) => {
+      const kan = f.video!.contentType.includes("av01") ? av1 : hevc;
+      return { supported: kan !== "", smooth: kan !== "" && kan !== "hackar", powerEfficient: kan === "krets" } as MediaCapabilitiesDecodingInfo;
+    };
+  }, { karnor, av1, hevc, tappar });
+  const page = await c.newPage();
+  const vald = async (vag: string) => {
+    const film = page.waitForRequest(/\/slinga\/.*\.mp4/);
+    await page.goto(vag);
+    return new URL((await film).url()).pathname.replace("/slinga/", "");
+  };
+  return { page, vald, stang: () => c.close() };
+};
+for (const [namn, e, fil] of [
+  ["krets för AV1 ger 4K", { av1: "krets", hevc: "krets" }, "kat-kangor-4k-av1.mp4"],
+  ["krets bara för HEVC, som i många Mac, ger 4K", { av1: "mjukt", hevc: "krets", karnor: 8 }, "kat-kangor-4k-hevc.mp4"],
+  ["en stark dator utan krets ger 4K", { av1: "mjukt", karnor: 8 }, "kat-kangor-4k-av1.mp4"],
+  ["en svag dator utan krets ger HD", { av1: "mjukt", karnor: 4 }, "kat-kangor-hd.mp4"],
+  ["en dator där 4K hackar får HD", { av1: "hackar", karnor: 16 }, "kat-kangor-hd.mp4"],
+  ["en telefon utan krets får HD, för batteriets skull", { av1: "mjukt", karnor: 8, bredd: 390, hojd: 844, tathet: 3, mobil: true }, "kat-kangor-hd.mp4"],
+  ["en liten skärm får HD, som redan är skarpare än skärmen", { av1: "krets", bredd: 1440, hojd: 900 }, "kat-kangor-hd.mp4"],
+] as const) {
+  test(`filmens skärpa: ${namn}`, async ({ browser }, info) => {
+    test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
+    const { vald, stang } = await enhet(browser, e);
+    expect(await vald("/sv/skor/kangor")).toBe(fil);
+    await stang();
+  });
+}
+
+test("en 4K-film som hackar byts till HD, även på nästa sida", async ({ browser }, info) => {
+  test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
+  const { page, vald, stang } = await enhet(browser, { av1: "mjukt", karnor: 8, tappar: 0.3 });
+  expect(await vald("/sv/skor/kangor")).toBe("kat-kangor-4k-av1.mp4");
+  await expect(page.locator("video").first()).toHaveAttribute("src", /kat-kangor-hd\.mp4$/, { timeout: 15_000 });
+  await page.getByRole("link", { name: "Skovård" }).first().click();
+  await expect(page.locator("video").first()).toHaveAttribute("src", /skovard-hd\.mp4$/);
+  await stang();
+});
+test("en 4K-film som flyter får vara kvar", async ({ browser }, info) => {
+  test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
+  const { page, vald, stang } = await enhet(browser, { av1: "krets", tappar: 0.05 });
+  expect(await vald("/sv/skor/kangor")).toBe("kat-kangor-4k-av1.mp4");
+  await expect.poll(() => page.locator("video").first().evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 15_000, intervals: [100] }).toBeGreaterThan(3.2);
+  await expect(page.locator("video").first()).toHaveAttribute("src", /4k-av1/);
+  await stang();
 });

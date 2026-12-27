@@ -27,19 +27,26 @@ interface Props {
   className?: string;
 }
 
-/** Den skarpaste filmen som enheten kan spela utan att hacka eller dra batteri. */
+/** Sant när 4K har hackat på den här enheten. Då gäller HD under resten av besöket. */
+let hackar = false;
+
+/**
+ * Den skarpaste filmen som enheten kan spela utan att hacka. Helst ett format som har en egen krets, det drar minst batteri.
+ * En stark dator klarar 4K även utan krets. Telefoner och svagare datorer får då HD.
+ */
 async function valjFil(bas: string, behov: number, staende: boolean): Promise<string> {
   const smal = staende ? 1080 : 1920;
   const hd = `${bas}-hd.mp4`;
-  if (behov <= smal * 1.05 || !navigator.mediaCapabilities) return hd;
+  if (hackar || behov <= smal * 1.05 || !navigator.mediaCapabilities) return hd;
   const [width, height] = staende ? [2160, 3840] : [3840, 2160];
-  for (const [kodek, slut] of [["av01.0.12M.08", "av1"], ["hvc1.1.6.L150.B0", "hevc"]] as const) {
-    try {
-      const svar = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: `video/mp4; codecs="${kodek}"`, width, height, bitrate: 12_000_000, framerate: 24 } });
-      if (svar.supported && svar.smooth && svar.powerEfficient) return `${bas}-4k-${slut}.mp4`;
-    } catch { /* Webbläsaren kan inte svara. Då tar vi nästa format. */ }
-  }
-  return hd;
+  const format = await Promise.all(([["av01.0.12M.08", "av1"], ["hvc1.1.6.L150.B0", "hevc"]] as const).map(async ([kodek, slut]) => {
+    /* Kan webbläsaren inte svara räknas formatet bort. */
+    const svar = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: `video/mp4; codecs="${kodek}"`, width, height, bitrate: 15_000_000, framerate: 24 } }).catch(() => null);
+    return { fil: `${bas}-4k-${slut}.mp4`, gar: !!svar?.supported && svar.smooth, krets: !!svar?.powerEfficient };
+  }));
+  const gar = format.filter((f) => f.gar);
+  const stark = matchMedia("(pointer: fine)").matches && navigator.hardwareConcurrency >= 8;
+  return (gar.find((f) => f.krets) ?? (stark ? gar[0] : undefined))?.fil ?? hd;
 }
 
 /** Filmad miljö som går runt. Hämtas först när den närmar sig och pausas när den inte syns. */
@@ -70,7 +77,7 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     const valj = () => {
       const { width, height } = el.getBoundingClientRect();
       const hog = mobil && staende.matches;
-      const kvot = hog ? 9 / 16 : namn === "regn" ? 1 : 16 / 9;
+      const kvot = hog ? 9 / 16 : 16 / 9;
       const behov = Math.max(width, height * kvot) * Math.min(devicePixelRatio || 1, 3);
       void valjFil(`/slinga/${namn}${hog ? "-mobil" : ""}`, behov, hog).then((f) => { if (giltig) sattFil(f); });
     };
@@ -98,12 +105,21 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     if (v) v.muted = !(ljud && aktiv);
   }, [ljud, aktiv, fil]);
 
+  /* Efter tre sekunder vet vi om filmen flyter. Tappas fler än var sjunde ruta är HD vackrare. */
+  const kollaFlyt = (v: HTMLVideoElement) => {
+    if (!fil?.includes("-4k-")) return;
+    const q = v.getVideoPlaybackQuality();
+    if (q.totalVideoFrames < 72 || q.droppedVideoFrames * 7 < q.totalVideoFrames) return;
+    hackar = true;
+    sattFil(fil.replace(/-4k-\w+/, "-hd"));
+  };
+
   return (
     <div ref={ref} className={klass(css.slinga, className)}>
       {bild}
       {kan && fil && (
         <video key={fil} ref={film} className={css.film} src={fil} muted loop={!onSlut && !engang} playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1}
-          onPlaying={(e) => { e.currentTarget.dataset.rullar = ""; onRullar?.(); }} onEnded={onSlut} />
+          onPlaying={(e) => { e.currentTarget.dataset.rullar = ""; onRullar?.(); }} onTimeUpdate={(e) => kollaFlyt(e.currentTarget)} onEnded={onSlut} />
       )}
       {kan && aktiv && !engang && (
         <button type="button" className={css.knapp} onClick={() => pausa((p) => !p)} aria-label={t(pausad ? "spelaFilm" : "pausaFilm")}>
