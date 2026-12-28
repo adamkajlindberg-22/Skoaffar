@@ -179,3 +179,42 @@ test("i korgen byter man storlek och ångrar, och bakåt stänger den", async ({
   await page.goBack();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+/* Datumen räknas i webbläsaren, så att testet stämmer vilken dag det än körs. */
+const omDagar = (page: Page, n: number) => page.evaluate((antal) => {
+  const d = new Date(); d.setDate(d.getDate() + antal);
+  const tva = (x: number) => String(x).padStart(2, "0");
+  return { iso: `${d.getFullYear()}-${tva(d.getMonth() + 1)}-${tva(d.getDate())}`, sagd: d.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }) };
+}, n);
+
+test("när skorna kommer visar hyllan sista dagen för öppet köp, och den går att lägga i kalendern", async ({ page }) => {
+  await med(page, { hylla: [sko({ handle: "backe", namn: "Backe", forut: 0, svar: null, paVag: true })] });
+  await page.goto("/sv/skohyllan");
+  await expect(page.getByText(/Öppet köp till och med/)).toHaveCount(0);
+  await page.getByRole("button", { name: "De har kommit" }).click();
+  const sista = await omDagar(page, 30);
+  await expect(page.getByText(`Öppet köp till och med ${sista.sagd}.`)).toBeVisible();
+  const [fil] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Lägg dagen i kalendern" }).click()]);
+  expect(fil.suggestedFilename()).toBe("kardua.ics");
+  const text = await (await import("node:fs/promises")).readFile(await fil.path(), "utf8");
+  expect(text).toContain(`DTSTART;VALUE=DATE:${sista.iso.replaceAll("-", "")}`);
+  expect(text.replace(/\r\n /g, "")).toContain("/sv/frakt-och-retur");
+
+  /* Kunden tryckte fyra dagar för sent. */
+  await page.getByRole("button", { name: /^Ändra Backe/ }).click();
+  await page.getByLabel("Dagen de kom hem").fill((await omDagar(page, -4)).iso);
+  await page.getByRole("button", { name: "Spara", exact: true }).click();
+  await expect(page.getByText(`Öppet köp till och med ${(await omDagar(page, 26)).sagd}.`)).toBeVisible();
+
+  /* Burna skor går inte att lämna tillbaka på öppet köp. */
+  await page.getByRole("button", { name: "Jag hade dem i dag" }).click();
+  await expect(page.getByText(/Öppet köp till och med/)).toHaveCount(0);
+});
+
+test("rutan under skorna på startsidan lämnar inget tomrum på telefonen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "bara på telefonen är raden två skor bred");
+  await page.goto("/sv");
+  const ruta = page.getByRole("link", { name: /Beskriv skon du letar efter/ });
+  const [r, kaj] = [await ruta.boundingBox(), await page.locator("article", { hasText: "Kaj" }).first().boundingBox()];
+  expect(Math.abs(r!.y - kaj!.y)).toBeLessThan(4);
+});

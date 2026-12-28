@@ -49,3 +49,12 @@
 | Finns inte lästen man söker säger sidan det | Annars ser det ut som att sökningen inte förstod. |
 | 3D-skorna följer fotona | Snören, öljetter och sulor hade andra färger än på bilderna. Se `SKOR` i `3d/sko.py`. |
 | Ett test följer varje sidas importer | En sida som glömt en textgrupp visar nyckeln för kunden. Se `apps/webb/test/sidtexter.test.ts`. |
+| Hyllan säger sista dagen för öppet köp | Räknas från dagen skorna kom, som kunden kan rätta. Dagen står rakt ut, utan nedräkning. Den försvinner när skorna har burits eller dagen har passerat. |
+| Påminnelsen ligger hos kunden | På sajten en kalenderfil, i appen en avisering som kunden själv slår på. Ingen server och inget konto behövs. |
+| Antalet dagar står på ett ställe i koden | `OPPET_KOP_DAGAR` i `paket/passform/src/hylla.ts`. Ändras villkoren ska talet ändras där och i texterna. |
+| Fråga svarar själv på praktiska frågor | Paket, retur, betalning och storlek har fasta svar som säger samma sak som infosidorna. De går före AI:n. Orden finns i `paket/shopify/src/arende.ts`, svaren under `fraga.arende`. Ändras villkoren ska de ändras där också. |
+| Fråga säger vad vi inte har | Barnskor, en grön sko eller en känga för 1 000 kronor får ett rakt nej och det närmaste vi har. Se `samtala` i `paket/shopify/src/sok.ts`. |
+| En ny skosort är en ny fråga | Den som går från vita sneakers till kängor vill inte ha vita kängor. Ord som ”samma” och ”de” syftar på det förra. |
+| Säger foten och måttet emot varandra litar vi på foten | Provrundan visar vad fotpasset säger, och att mäta om blir huvudknappen. |
+| Storlekstabellen gäller andra märken | Den räknar på standardmåttet. I butiken räknar vi på skons eget innermått, och då kan siffran bli en annan. |
+| Piltangenter väljer direkt | I en grupp med ett enda val följer valet med fokus, som i webbläsarens egna. |

@@ -92,7 +92,14 @@
       "forutHjalp": "{antal, plural, =0 {Ett ungefär räcker.} one {Ett ungefär räcker. Dagen du har noterat här läggs till.} other {Ett ungefär räcker. De # dagarna du har noterat här läggs till.}}",
       "gangerFel": "Skriv antalet med siffror, högst 9999.",
       "saSkoter": "Så sköter du dem",
-      "finnsInte": "Den skon står inte på hyllan längre."
+      "finnsInte": "Den skon står inte på hyllan längre.",
+      "paminn": "Påminn mig tre dagar före",
+      "paminner": "Telefonen påminner dig.",
+      "paminnInte": "Ta bort påminnelsen",
+      "paminnFel": "Telefonen tillåter inga aviseringar från oss. Skriv upp dagen, eller ändra det i telefonens inställningar.",
+      "tidigare": "De kom en dag tidigare",
+      "paminnText": "Sista dagen är {dag}. Skorna ska vara oanvända och ligga i sin kartong.",
+      "storlekFel": "Skriv en europeisk storlek, till exempel 42 eller 42,5."
     },
     "dagens": {
       "sjalv": "Du har valt vädret själv. Det gäller i dag.",

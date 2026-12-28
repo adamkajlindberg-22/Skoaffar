@@ -8,11 +8,12 @@ import { Link } from "@/i18n/navigation";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { bcp, skrivTal, visaPris } from "@/lib/form";
 import { exempelhylla, innermatt, somPar } from "@/lib/hylla";
-import { andraHyllsko, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
+import { andraHyllsko, framme, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
 import { AndraSko } from "./AndraSko";
 import { LaggTill } from "./LaggTill";
+import { Oppetkop } from "./Oppetkop";
 import { Vagg } from "./Vagg";
 import css from "./Verktyg.module.css";
 import egen from "./Hylla.module.css";
@@ -76,18 +77,21 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
     <section className={css.tva} data-topp="" aria-live="polite">
       <div className={css.hog}>
         <div><h2 className="mellan">{sko.namn}</h2>{sko.eu !== null && <p className="tyst">{t("storlek", { eu: skrivTal(sko.eu, sprak) })}</p>}</div>
-        <p className={css.siffra}>{sko.paVag ? t("paVag") : ganger}{!sko.paVag && <small> {t("burna", { antal: ganger }).replace(/^\D*\d+\s*/, "")}</small>}</p>
+        {sko.paVag || ganger > 0
+          ? <p className={css.siffra}>{sko.paVag ? t("paVag") : ganger}{!sko.paVag && <small> {t("burna", { antal: ganger }).replace(/^\D*\d+\s*/, "")}</small>}</p>
+          : <p className="ingress">{t("burna", { antal: 0 })}.</p>}
       </div>
       <div className={css.hog}>
         <dl className={css.lista}>
-          <Rad>{kostnad !== null ? t("perGang", { pris: visaPris({ belopp: kostnad, valuta: "SEK" }, sprak) }) : t("burna", { antal: ganger })}</Rad>
+          {kostnad !== null && <Rad>{t("perGang", { pris: visaPris({ belopp: kostnad, valuta: "SEK" }, sprak) })}</Rad>}
           <Rad>{vard ? <><span className="stark">{t(`vard.${vard}`)}</span> <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("seHur")}</Link></> : t("bra")}</Rad>
         </dl>
+        {!exempel && <Oppetkop sko={sko} />}
         {!exempel && (sko.paVag
           ? (
             <div className={css.rad}>
               <Link href={{ pathname: "/provrundan", query: { sko: sko.id } }} className="knapp knapp-ram">{t("prova")}</Link>
-              <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, { paVag: false })}>{t("framme")}</button>
+              <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, framme(nu))}>{t("framme")}</button>
             </div>
           )
           : (

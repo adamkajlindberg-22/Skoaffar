@@ -22,14 +22,14 @@ export function Skorna({ skor }: { skor: Kortsko[] }) {
           ? <Link href={{ pathname: "/skor", query: { sitter: "1" } }} className="knapp knapp-ram">{t("start.skor.sitter", { antal, alla: skor.length })}</Link>
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
       </div>
-      <div className={css.rutnat}>
+      <div className={css.ram}><div className={css.rutnat}>
         {skor.map((s, i) => <Skokort key={s.handle} sko={s} stor={i === 0} className={i === 0 ? css.stor : undefined} sizes={i === 0 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
         <Link href="/fraga" className={css.fraga}>
           <span className={css.frubrik}>{t("start.skor.fraga")}</span>
           <span>{t("start.skor.fragaExempel")}</span>
           <span className="knapp knapp-kalk">{t("start.skor.fragaKnapp")}</span>
         </Link>
-      </div>
+      </div></div>
       {skor.some((s) => s.exempel) && <p className="liten tyst">{t("gemensamt.exempel")}</p>}
     </section>
   );

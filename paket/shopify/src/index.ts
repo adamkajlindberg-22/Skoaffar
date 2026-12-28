@@ -2,3 +2,4 @@ export * from "./typer";
 export { exempelskor, exempelvard } from "./exempel";
 export * from "./storefront";
 export * from "./sok";
+export * from "./arende";

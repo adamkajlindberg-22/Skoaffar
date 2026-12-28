@@ -91,7 +91,7 @@ function Rad({ rad, rader, exempel, jobbar, taBort }: { rad: Korgrad; rader: rea
   /* Storlekar som är slut eller redan ligger i korgen går inte att byta till. */
   const valbara = sko?.storlekar.filter((s) => s.eu === rad.eu || (s.iLager && !rader.some((r) => r.variantId === s.variantId))) ?? [];
   const byt = (eu: number) => { sattByter(false); const ny = valbara.find((s) => s.eu === eu); if (ny && eu !== rad.eu) void andraAntal(rad.id, rad.antal, ny.variantId); };
-  const tillSkon = () => { router.dismissAll(); router.push({ pathname: "/sko/[handle]", params: { handle: rad.handle, ...(rad.eu !== null && { storlek: String(rad.eu) }) } }); };
+  const tillSkon = () => { router.dismissAll(); router.push({ pathname: "/sko/[handle]", params: { handle: rad.handle, fran: "korg", ...(rad.eu !== null && { storlek: String(rad.eu) }) } }); };
   return (
     <View style={[stil.vara, { borderTopColor: ljus.kant }]}>
       <View style={stil.rad}>

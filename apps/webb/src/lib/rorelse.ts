@@ -10,6 +10,8 @@ export function piltangent(e: KeyboardEvent<HTMLElement>) {
   const knappar = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
   const nasta = knappar[(knappar.indexOf(document.activeElement as HTMLButtonElement) + d + knappar.length) % knappar.length];
   nasta?.focus();
+  /* I en grupp med ett enda val följer valet med fokus, som i webbläsarens egna. */
+  if (nasta?.role === "radio") nasta.click();
   nasta?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 

@@ -1,7 +1,7 @@
-import { matfel, tolkaBredd, tolkaMatt, type Fot } from "@kardua/passform";
-import { useRef, useState } from "react";
+import { matfel, tolkaBredd, tolkaMatt, type Fot, type Fotpar } from "@kardua/passform";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { StyleSheet, useWindowDimensions, View, type TextInputInstance } from "react-native";
-import { sparaFotpass, useFotpass } from "@/lib/kund";
+import { sparaFotpass } from "@/lib/kund";
 import { t } from "@/lib/texter";
 import { Falt } from "./Falt";
 import { Knapp } from "./Knapp";
@@ -16,20 +16,23 @@ const breddfel = (s: ReturnType<typeof tolkaBredd>) => (s.ok ? null : t("fotpass
 const fot = (langd: number, bredd: number | null): Fot => ({ langd, fel: matfel.linjal, ...(bredd === null ? null : { bredd }) });
 const falt = { keyboardType: "decimal-pad", inputMode: "decimal", enhet: "mm", maxLength: 5 } as const;
 
+/** Det som står i fälten. Skärmen håller i det, så att siffrorna finns kvar för den som går tillbaka och läser hur man mäter. */
+export interface Skrivet { v: string; h: string; vb: string; hb: string; medBredd: boolean }
+
+/** Ett mått som är räknat från en sko får inte stå i fälten som om det kom från linjalen. */
+export function forifyllt(par: Fotpar | undefined): Skrivet {
+  const p = par?.metod === "linjal" ? par : undefined;
+  const [vb, hb] = [String(p?.vanster.bredd ?? ""), String(p?.hoger.bredd ?? "")];
+  return { v: String(p?.vanster.langd ?? ""), h: String(p?.hoger.langd ?? ""), vb, hb, medBredd: vb !== "" || hb !== "" };
+}
+
 /** Längden på båda fötterna, och bredden för den som vill. */
-export function Matning({ klart }: { klart: () => void }) {
+export function Matning({ skrivet: { v, h, vb, hb, medBredd }, satt, klart }: { skrivet: Skrivet; satt: Dispatch<SetStateAction<Skrivet>>; klart: () => void }) {
   const { width, fontScale } = useWindowDimensions();
   const bredvid = fontScale <= 1.4;
-  const sparat = useFotpass()?.par;
-  /* Ett mått som är räknat från en sko får inte stå i fälten som om det kom från linjalen. */
-  const par = sparat?.metod === "linjal" ? sparat : undefined;
   const hoger = useRef<TextInputInstance>(null);
   const hogerBredd = useRef<TextInputInstance>(null);
-  const [v, sattV] = useState(String(par?.vanster.langd ?? ""));
-  const [h, sattH] = useState(String(par?.hoger.langd ?? ""));
-  const [vb, sattVb] = useState(String(par?.vanster.bredd ?? ""));
-  const [hb, sattHb] = useState(String(par?.hoger.bredd ?? ""));
-  const [medBredd, sattMedBredd] = useState(vb !== "" || hb !== "");
+  const skriv = (falt: "v" | "h" | "vb" | "hb") => (text: string) => satt((s) => ({ ...s, [falt]: text }));
   const [provat, sattProvat] = useState(false);
   const [vl, hl, vbr, hbr] = [tolkaMatt(v), tolkaMatt(h), tolkaBredd(vb), tolkaBredd(hb)];
   const skillnad = vl.ok && hl.ok ? Math.abs(vl.mm - hl.mm) : 0;
@@ -49,8 +52,8 @@ export function Matning({ klart }: { klart: () => void }) {
       <View style={stil.del}>
         <Text>{t("app.fotpass.bada")}</Text>
         <View style={rad}>
-          <Falt {...falt} style={del} etikett={t("app.fotpass.vanster")} accessibilityLabel={t("fotpasset.falt.vanster")} value={v} onChangeText={sattV} fel={provat ? langdfel(vl) : null} placeholder="264" returnKeyType="next" onSubmitEditing={() => hoger.current?.focus()} />
-          <Falt {...falt} ref={hoger} style={del} etikett={t("app.fotpass.hoger")} accessibilityLabel={t("fotpasset.falt.hoger")} value={h} onChangeText={sattH} fel={provat ? langdfel(hl) : null} placeholder="267" returnKeyType="done" onSubmitEditing={medBredd ? undefined : spara} />
+          <Falt {...falt} style={del} etikett={t("app.fotpass.vanster")} accessibilityLabel={t("fotpasset.falt.vanster")} value={v} onChangeText={skriv("v")} fel={provat ? langdfel(vl) : null} placeholder="264" returnKeyType="next" onSubmitEditing={() => hoger.current?.focus()} />
+          <Falt {...falt} ref={hoger} style={del} etikett={t("app.fotpass.hoger")} accessibilityLabel={t("fotpasset.falt.hoger")} value={h} onChangeText={skriv("h")} fel={provat ? langdfel(hl) : null} placeholder="267" returnKeyType="done" onSubmitEditing={medBredd ? undefined : spara} />
         </View>
         {provat && skillnad > STORSTA_SKILLNAD ? <Text farg="fel" accessibilityRole="alert">{t("fotpasset.fel.olika", { mm: skillnad })}</Text> : <Text sort="liten" farg="tyst">{t("fotpasset.hjalp")}</Text>}
         {medBredd ? (
@@ -58,13 +61,13 @@ export function Matning({ klart }: { klart: () => void }) {
             <Text sort="mellan">{t("fotpasset.bredd")}</Text>
             <Text sort="liten" farg="tyst">{t("fotpasset.breddHjalp")}</Text>
             <View style={rad}>
-              <Falt {...falt} style={del} etikett={t("app.fotpass.vanster")} accessibilityLabel={t("app.fotpass.breddVanster")} value={vb} onChangeText={sattVb} fel={provat ? breddfel(vbr) : null} returnKeyType="next" onSubmitEditing={() => hogerBredd.current?.focus()} />
-              <Falt {...falt} ref={hogerBredd} style={del} etikett={t("app.fotpass.hoger")} accessibilityLabel={t("app.fotpass.breddHoger")} value={hb} onChangeText={sattHb} fel={provat ? breddfel(hbr) : null} returnKeyType="done" onSubmitEditing={spara} />
+              <Falt {...falt} style={del} etikett={t("app.fotpass.vanster")} accessibilityLabel={t("app.fotpass.breddVanster")} value={vb} onChangeText={skriv("vb")} fel={provat ? breddfel(vbr) : null} returnKeyType="next" onSubmitEditing={() => hogerBredd.current?.focus()} />
+              <Falt {...falt} ref={hogerBredd} style={del} etikett={t("app.fotpass.hoger")} accessibilityLabel={t("app.fotpass.breddHoger")} value={hb} onChangeText={skriv("hb")} fel={provat ? breddfel(hbr) : null} returnKeyType="done" onSubmitEditing={spara} />
             </View>
           </View>
         ) : (
           <View>
-            <Knapp sort="text" onPress={() => sattMedBredd(true)}>{t("app.fotpass.matBredd")}</Knapp>
+            <Knapp sort="text" onPress={() => satt((s) => ({ ...s, medBredd: true }))}>{t("app.fotpass.matBredd")}</Knapp>
             <Text sort="liten" farg="tyst">{t("app.fotpass.breddVarfor")}</Text>
           </View>
         )}

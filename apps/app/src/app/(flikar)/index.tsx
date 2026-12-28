@@ -1,4 +1,4 @@
-import { saknadLast, sok, tolkaFraga, type Sko } from "@kardua/shopify";
+import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
@@ -14,6 +14,7 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Text } from "@/komponenter/Text";
 import { Val } from "@/komponenter/Val";
 import { scener } from "@/lib/bilder";
+import { listbrist } from "@/lib/brist";
 import { sockelns } from "@/lib/foten";
 import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
@@ -44,24 +45,26 @@ export default function Skor() {
   const router = useRouter();
   const lista = useRef<FlatListInstance>(null);
   useScrollToTop(lista);
-  const { visa, klarar } = useLocalSearchParams<{ visa?: string; klarar?: string }>();
+  const { visa, klarar, urval: valda } = useLocalSearchParams<{ visa?: string; klarar?: string; urval?: string }>();
   /* Den som kommer från Packa eller Dagens skor ser skorna som klarar det som saknades. */
   const krav = arKrav(klarar) ? klarar : null;
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
   const fraga = useDeferredValue(text.trim());
 
-  const urval = krav ? somKlarar(skor, krav) : skor;
+  /* Skorna två personer båda gillade i Svep. */
+  const utvalda = valda?.split(",").filter((h) => skor.some((s) => s.handle === h)) ?? [];
+  const urval = utvalda.length ? skor.filter((s) => utvalda.includes(s.handle)) : krav ? somKlarar(skor, krav) : skor;
   const traffar = fraga ? sok(urval, tolkaFraga(fraga)).map((r) => r.sko) : urval;
   /* De gillade visas alltid, även de som inte sitter. Det står på varje sko. */
   const bara = visa === "gillade";
   const gillade = useGillade();
-  const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter);
+  const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter && !utvalda.length);
   const data = rader(visas, fontScale > 1.4 || width < 340);
-  const svepEfter = bara || fraga || krav ? -1 : Math.min(1, data.length - 1);
-  const brist = fraga ? saknadLast(tolkaFraga(fraga), visas) : null;
-  const rad = [brist && t(`sokning.brist.${brist}`), pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
-  const rensa = () => { sattText(""); if (krav) router.setParams({ klarar: undefined }); };
+  const svepEfter = bara || fraga || krav || utvalda.length ? -1 : Math.min(1, data.length - 1);
+  const brist = fraga ? listbrist(skor, fraga, visas) : null;
+  const rad = [brist, pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
+  const rensa = () => { sattText(""); if (krav || utvalda.length) router.setParams({ klarar: undefined, urval: undefined }); };
   useEffect(() => { if (pass) visaAppen(); }, [pass]);
 
   return (
@@ -87,21 +90,21 @@ export default function Skor() {
                 {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
               </View>
               <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
-              {(fraga !== "" || krav) && traffar.length > 0 && (
+              {(fraga !== "" || krav || utvalda.length > 0) && traffar.length > 0 && (
                 <View style={stil.svar}>
-                  <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{[t("sokning.antal", { antal: visas.length }), krav && t("packa.klarar", { vad: t(`packa.ord.${krav}`) })].filter(Boolean).join(". ")}</Text>
+                  <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{[utvalda.length ? t("butik.urval", { antal: visas.length }) : t("sokning.antal", { antal: visas.length }), krav && !utvalda.length && t("packa.klarar", { vad: t(`packa.ord.${krav}`) })].filter(Boolean).join(". ")}</Text>
                   <Knapp sort="text" etikett={t("app.skor.visaIgen")} onPress={rensa}>{t("app.skor.rensa")}</Knapp>
                 </View>
               )}
               {/* Valet kommer när det finns något att välja mellan. */}
-              {(bara || gillade.length > 0) && <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v })} />}
-              {pass && !bara && traffar.length > 0 && <Reglage pa={sitter} satt={sattSitter} etikett={t("butik.sitter")} hjalp={t("app.skor.sitterHjalp")} />}
+              {(bara || gillade.length > 0) && <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v, urval: undefined })} />}
+              {pass && !bara && !utvalda.length && traffar.length > 0 && <Reglage pa={sitter} satt={sattSitter} etikett={t("butik.sitter")} hjalp={t("app.skor.sitterHjalp")} />}
               {rad !== "" && <Text sort="liten" farg="tyst" accessibilityLiveRegion="polite">{rad}</Text>}
             </View>
           </View>
         }
         ListEmptyComponent={
-          (fraga || krav) && !traffar.length ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
+          (fraga || krav) && (!traffar.length || (bara && gillade.length > 0)) ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }

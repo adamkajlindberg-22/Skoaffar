@@ -92,7 +92,14 @@
       "forutHjalp": "{antal, plural, =0 {A rough number is fine.} one {A rough number is fine. The day you have noted here is added.} other {A rough number is fine. The # days you have noted here are added.}}",
       "gangerFel": "Write the number in digits, 9999 at most.",
       "saSkoter": "How to care for them",
-      "finnsInte": "That shoe is no longer on the shelf."
+      "finnsInte": "That shoe is no longer on the shelf.",
+      "paminn": "Remind me three days before",
+      "paminner": "Your phone will remind you.",
+      "paminnInte": "Remove the reminder",
+      "paminnFel": "Your phone does not allow notifications from us. Write the day down, or change it in the phone's settings.",
+      "tidigare": "They arrived a day earlier",
+      "paminnText": "The last day is {dag}. The shoes must be unworn and in their box.",
+      "storlekFel": "Write a European size, for example 42 or 42.5."
     },
     "dagens": {
       "sjalv": "You chose the weather yourself. It applies today.",

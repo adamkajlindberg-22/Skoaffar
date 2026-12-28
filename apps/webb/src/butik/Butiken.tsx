@@ -1,10 +1,11 @@
 "use client";
 
-import { saknadLast, tolkaFraga, type Sko } from "@kardua/shopify";
+import { bristFor, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { useBristtext } from "@/komponenter/brist";
 import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
@@ -43,8 +44,9 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const vaxla = (l: Listfalt, v: string) => andra({ listor: { ...filter.listor, [l]: filter.listor[l].includes(v) ? filter.listor[l].filter((x) => x !== v) : [...filter.listor[l], v] } });
   const rensa = () => andra({ listor: { kategori: [], underlag: [], vader: [], material: [], farg: [], last: [] }, storlek: null, maxPris: null, maxKlack: null, maxDagar: null });
   const antal = antalFilter(filter);
-  /* Bad kunden om en viss läst som ingen av skorna har? Då säger vi det, i stället för att visa andra utan ett ord. */
-  const brist = useMemo(() => saknadLast(tolkaFraga(filter.q), visa), [filter.q, visa]);
+  /* Bad kunden om en sort, färg eller läst som vi inte har? Då säger vi det, i stället för att visa andra utan ett ord. */
+  const brist = useMemo(() => bristFor(skor, filter.q, visa), [skor, filter.q, visa]);
+  const bristtext = useBristtext(skor);
   const sitterPa = !!pass && filter.sitter !== false;
   const kategorier = valFor(skor, "kategori") as Sko["kategori"][];
   const eu = [...new Set(mina.flatMap((s) => s.storlekar.map((x) => x.eu)))].sort((a, b) => a - b);
@@ -86,7 +88,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         </label>
       </div>
 
-      {brist && <p className={`${css.antal} ${css.dolda}`}>{t(`sokning.brist.${brist}`)}</p>}
+      {brist && <p className={`${css.antal} ${css.dolda}`}>{bristtext(brist)}</p>}
       {sitterPa && dolda + utanMatt > 0 && (
         <p className={`${css.antal} ${css.dolda}`}>{dolda > 0 && `${t("butik.dolda", { antal: dolda })} `}{utanMatt > 0 && t(dolda ? "butik.utanMatt" : "butik.utanMattBara", { antal: utanMatt })} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></p>
       )}

@@ -51,6 +51,16 @@ export function sammanfatta(timmar: readonly Timme[]): Dagslage | null {
 
 const dagar = (fran: string, till: string) => Math.round((Date.parse(`${till}T12:00:00Z`) - Date.parse(`${fran}T12:00:00Z`)) / 86_400_000);
 
+/** Öppet köp räknas från dagen kunden fick skorna. Samma tal står i köpvillkoren. */
+export const OPPET_KOP_DAGAR = 30;
+
+/** Sista dagen att lämna tillbaka skorna. null när vi inte vet när de kom, när de har burits ute eller när dagen har passerat. */
+export function oppetKop(sko: { kom?: string | null; burna: readonly string[]; paVag?: boolean }, idag: string): string | null {
+  if (!sko.kom || sko.paVag || sko.burna.length) return null;
+  const sista = new Date(Date.parse(`${sko.kom}T12:00:00Z`) + OPPET_KOP_DAGAR * 86_400_000).toISOString().slice(0, 10);
+  return sista < idag ? null : sista;
+}
+
 export type Vard = "impregnering" | "kram" | "borste";
 
 /**

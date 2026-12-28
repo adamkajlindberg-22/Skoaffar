@@ -53,8 +53,8 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
         <Skoval skor={skor} vald={handle} valj={byt} etikett={t("valjSko")} />
       </div>
       {personer.length > 1 && (
-        <div className={css.val} role="radiogroup" aria-label={t("vems")}>
-          {personer.map((x) => <button key={x.id} type="button" role="radio" aria-checked={x.id === pass?.id} onClick={() => valjPerson(x.id)}>{x.namn}</button>)}
+        <div className={css.val} role="radiogroup" aria-label={t("vems")} onKeyDown={piltangent}>
+          {personer.map((x) => <button key={x.id} type="button" role="radio" aria-checked={x.id === pass?.id} tabIndex={x.id === pass?.id ? 0 : -1} onClick={() => valjPerson(x.id)}>{x.namn}</button>)}
         </div>
       )}
       <div className={css.tva}>

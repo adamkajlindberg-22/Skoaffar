@@ -34,6 +34,8 @@ export interface Hyllsko {
   /** Senaste gången skon sköttes om. */
   vardad: string | null;
   paVag: boolean;
+  /** Dagen skorna kom hem, för skor köpta här. Från den räknas öppet köp. */
+  kom?: string | null;
   tillagd: string;
   svar: Passvar | null;
 }
@@ -87,6 +89,9 @@ export const laggPaHyllan = (sko: Partial<Hyllsko> & Pick<Hyllsko, "namn">): str
 
 export const andraHyllsko = (id: string, andra: Partial<Hyllsko> | ((s: Hyllsko) => Partial<Hyllsko>)) =>
   kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.map((s) => (s.id === id ? { ...s, ...(typeof andra === "function" ? andra(s) : andra) } : s)) }));
+
+/** Skorna har kommit hem. Öppet köp och skötseln räknas från den dagen, inte från köpet. */
+export const framme = (dag = idag()): Partial<Hyllsko> => ({ paVag: false, kom: dag, tillagd: dag });
 
 export const taBortHyllsko = (id: string) => kundforrad.skriv((k) => ({ ...k, hylla: k.hylla.filter((s) => s.id !== id) }));
 

@@ -43,3 +43,10 @@ export function tolkaGanger(text: string): { ok: true; antal: number } | { ok: f
   const s = siffror(text);
   return /^\d{0,4}$/.test(s) ? { ok: true, antal: Number(s) } : { ok: false };
 }
+/** Storleken så som kunden skriver den: 42, 42,5 eller 42.5. Tomt är ett svar. */
+export function tolkaStorlek(text: string): { ok: true; eu: number | null } | { ok: false } {
+  const s = text.trim().replace(",", ".");
+  if (!s) return { ok: true, eu: null };
+  const eu = Math.round(Number(s) * 2) / 2;
+  return eu >= 15 && eu <= 55 ? { ok: true, eu } : { ok: false };
+}

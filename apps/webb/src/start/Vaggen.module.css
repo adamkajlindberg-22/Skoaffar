@@ -7,7 +7,8 @@
 .text { position: absolute; left: 37.4%; right: var(--sida); bottom: clamp(28px, 6.2vh, 72px); }
 .rad { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; margin-top: 18px; flex-wrap: wrap; }
 .rad p { max-width: 19em; font-weight: 440; }
-.knappar { display: flex; gap: 12px; flex-wrap: wrap; }
+/* Väggen är blå här. En blå fokusram hade inte synts. */
+.knappar { --fokus: #FFFFFF; display: flex; gap: 12px; flex-wrap: wrap; }
 .ramknapp { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
 .ramknapp:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--natt); }
 

@@ -5,6 +5,12 @@ import { tidigaTryck } from "../src/lib/tidigatryck";
 const med = (page: Page, k: object) => page.addInitScript((v) => { if (!localStorage.getItem("kardua.kund.v1")) localStorage.setItem("kardua.kund.v1", JSON.stringify(v)); }, { personer: [], aktiv: null, hylla: [], svep: [], stad: null, ...k });
 const fotter = { personer: [{ id: "p", namn: "Maja", par: { vanster: { langd: 264, fel: 2 }, hoger: { langd: 267, fel: 2 }, metod: "linjal" }, uppdaterad: "2026-12-20T10:00:00Z" }], aktiv: "p" };
 
+/** Genvägen till sökningen. Tangenten räknas först när sidan har vaknat, så den trycks tills rutan öppnas. */
+const snabbsok = (page: Page) => expect(async () => {
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 700 });
+}).toPass({ timeout: 10_000 });
+
 test("sökrutan går att skriva i direkt och stängs med Escape", async ({ page }) => {
   await page.goto("/sv/skor");
   await page.getByRole("button", { name: "Sök", exact: true }).first().click();
@@ -19,7 +25,7 @@ test("sökrutan går att skriva i direkt och stängs med Escape", async ({ page 
 
 test("sökrutan leder till kontot, som annars bara finns i sidfoten på telefon", async ({ page }) => {
   await page.goto("/sv");
-  await page.keyboard.press("/");
+  await snabbsok(page);
   await page.getByRole("dialog").getByRole("link", { name: "Ditt konto" }).click();
   await expect(page).toHaveURL(/\/sv\/konto$/);
   await expect(page.locator("main").getByRole("link", { name: "Mät fötterna" })).toBeVisible();
@@ -109,7 +115,7 @@ test("det som står i adressen gäller både vid omladdning och när man klickar
   await page.goto("/sv/skor?kategori=kangor");
   await expect(page.locator("main").getByRole("article")).toHaveCount(2);
   await page.goto("/sv");
-  await page.keyboard.press("/");
+  await snabbsok(page);
   await page.keyboard.type("svarta sneakers");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/sv\/skor\?q=/);

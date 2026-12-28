@@ -193,11 +193,11 @@
     "inne": "Indoors"
   },
   "vader": {
-    "torrt": "Dry",
+    "torrt": "Dry weather",
     "regn": "Rain",
     "slask": "Slush",
-    "minusgrader": "Below freezing",
-    "varme": "Warm"
+    "minusgrader": "Freezing cold",
+    "varme": "Warm weather"
   },
   "material": {
     "lader": "Leather",
@@ -299,7 +299,8 @@
       "minusgrader": "Below zero.",
       "varme": "Warm."
     },
-    "tillHyllan": "Go to your shelf"
+    "tillHyllan": "Go to your shelf",
+    "staplar": "The bars are rain or snow, the numbers are degrees."
   },
   "korg": {
     "rubrik": "Cart",
@@ -357,7 +358,7 @@
       "snorningen": "Lacing",
       "skovard": "Shoe care",
       "laga": "Repair",
-      "frakt": "Delivery and returns",
+      "frakt": "Shipping and returns",
       "provrundan": "Home fitting"
     },
     "verktygsord": {
@@ -373,12 +374,33 @@
       "snorningen": "lace laces lacing tie heel slips slip slipping pressure pinch pinches rub rubs blister blisters",
       "skovard": "clean cleaning stain cream waterproof brush",
       "laga": "repair cobbler heel hole broken worn sole resole fix",
-      "frakt": "return exchange shipping cancel",
+      "frakt": "return exchange shipping cancel parcel package order track shipping",
       "provrundan": "try home keep exchange size tight return"
     },
     "brist": {
       "bred": "None of them has a wide last. The closest we have is shown here.",
-      "smal": "None of them has a narrow last. The closest we have is shown here."
+      "smal": "None of them has a narrow last. The closest we have is shown here.",
+      "sort": "We don't have {sort}. Right now there are {har}.",
+      "farg": "We have no {farg} shoe right now. This is the closest.",
+      "storlek": "Size {eu} is not in stock in any shoe that matches.",
+      "pris": "We have nothing that matches at that price. This is the cheapest that does.",
+      "sorter": {
+        "barn": "Children's shoes",
+        "sandaler": "Sandals",
+        "tofflor": "Slippers",
+        "gummistovlar": "Rubber boots"
+      },
+      "farger": {
+        "gra": "grey",
+        "gron": "green",
+        "gul": "yellow",
+        "rosa": "pink",
+        "beige": "beige",
+        "orange": "orange",
+        "lila": "purple",
+        "silver": "silver",
+        "guld": "gold"
+      }
     }
   },
   "butik": {
@@ -496,7 +518,7 @@
   "fotpasset": {
     "titel": "Foot passport",
     "beskrivning": "Measure both feet in two minutes. Kardua then shows which size fits in every shoe, in millimetres.",
-    "rubrik": "Measure once. Buy right after that.",
+    "rubrik": "Measure once. Get the right size every time.",
     "ingress": "You need a sheet of paper, a pen and a ruler. It takes two minutes.",
     "borja": "Start measuring",
     "steg": "Step {nu} of 3",
@@ -545,11 +567,11 @@
     },
     "seSkor": "See the shoes that fit",
     "matOm": "Measure again",
-    "storlekar": "Your size, roughly",
+    "storlekar": "In other brands, roughly",
     "typ": "Type of shoe",
     "storlek": "Size",
     "ingen": "None",
-    "storlekarText": "Worked out from the size. Brands differ, so UK and US are approximate. Look at the number next to each shoe.",
+    "storlekarText": "Worked out from the standard measurement. Brands differ, so always try them on. In our shop we use each shoe’s own inner measurement, and then the number can be different.",
     "familj": "More feet",
     "vh": "Left {v} mm, right {h} mm",
     "taBortPerson": "Remove {namn}",
@@ -748,12 +770,20 @@
     "osaker": "Not sure?",
     "klarar": "What can they handle?",
     "klararHjalp": "Today's shoes and Pack choose from this.",
-    "klararFel": "Choose at least one kind of weather."
+    "klararFel": "Choose at least one kind of weather.",
+    "kom": "The day they arrived",
+    "komHjalp": "Fill this in if you bought them here. Then you see the last day to return them.",
+    "oppet": "You can return them until {dag}.",
+    "oppetHjalp": "Counted from {kom}, when they arrived. They must be unworn and in their box.",
+    "kalender": "Add the day to your calendar",
+    "saLamnar": "How to return them",
+    "kalenderTitel": "Last day to return {namn}",
+    "kalenderText": "The shoes must be unworn and in their box. How to do it: {lank}"
   },
   "svep": {
     "titel": "Swipe",
     "beskrivning": "Swipe right on the shoes you like. After a minute Kardua tells you your taste, in words.",
-    "rubrik": "Right if you like it.",
+    "rubrik": "Swipe right if you like it.",
     "ingress": "{antal} shoes, one minute. Then we tell you what your taste is.",
     "sjalv": "Swipe on my own",
     "tva": "Swipe as two",
@@ -1019,7 +1049,7 @@
     "manniska": "Talk to a person",
     "kallaAi": "Written by an AI, based on the shoes in stock right now.",
     "utanAi": "{antal, plural, one {This one best matches what you wrote.} other {These best match what you wrote.}}",
-    "inga": "We have no shoe in stock that matches. Try putting it a little differently, or ask a person.",
+    "inga": "We have no shoe in stock that matches all of it. Drop one demand, or start over.",
     "vard": "That is a question for a doctor or a podiatrist.",
     "vardMer": "We sell shoes and cannot give advice on pain, wounds or illness. In Sweden, 1177 answers the phone around the clock. When you know what your foot needs, we are happy to help you find the shoe.",
     "order": "A person will help you with that.",
@@ -1030,7 +1060,8 @@
       "last_smal": "narrow last",
       "last_normal": "regular last",
       "last_bred": "wide last",
-      "klack": "heel {mm} mm"
+      "klack": "heel {mm} mm",
+      "fint": "for dressier occasions"
     },
     "fel": {
       "nat": "We could not answer just now. Try again in a while.",
@@ -1048,7 +1079,30 @@
       "fint": "A bit dressier"
     },
     "borjaOm": "Start over",
-    "egna": "Is it about shoes you already have? Try"
+    "egna": "Is it about shoes you already have? Try",
+    "oklar": "Our search did not understand that. Write where you are going, what the weather is like or which colour you want.",
+    "arende": {
+      "order": "Follow the parcel from your account or from the link in the email. If the delivery day has passed, we will look for it.",
+      "leverans": "The delivery day is on every shoe, in the cart and in the email after your purchase. We only count working days.",
+      "frakt": "Shipping is worked out at checkout, before you pay.",
+      "land": "Which countries we ship to will be on the shipping page before the shop opens.",
+      "retur": "You have 30 days from the day you got the shoes. They must be unworn and in their box.",
+      "byte": "You return the pair and order the new size. Home fitting tells you which one in four questions.",
+      "angra": "You have 14 days from the day you got the shoes. Order number and email are enough, and you don't have to say why.",
+      "betalning": "The ways to pay are shown at checkout. It is Shopify's checkout, so we never see your card number.",
+      "reklamation": "Take a photo of the fault and write your order number. You can complain for three years, and we pay the shipping.",
+      "storlek": "Measure your feet, it takes two minutes. Then you see which size fits in every shoe.",
+      "kontakt": "Write to us from Customer service. A person answers."
+    },
+    "vag": {
+      "konto": "To your account",
+      "kundservice": "To customer service",
+      "frakt": "Shipping and returns",
+      "angra": "Withdraw from the contract here",
+      "villkor": "Terms",
+      "provrundan": "To Home fitting",
+      "fotpasset": "Measure your feet"
+    }
   },
   "konto": {
     "titel": "Account",
@@ -1219,7 +1273,7 @@
     },
     "svep": {
       "namn": "Swipe",
-      "text": "Right if you like it. After a minute you know your taste.",
+      "text": "Swipe right if you like it. After a minute you know your taste.",
       "har": "{antal, plural, one {# liked shoe} other {# liked shoes}}"
     },
     "studion": {
@@ -1573,8 +1627,8 @@
     "omigen": "Try another pair",
     "lager": "{ny} {lager, select, true {is in stock} other {is sold out right now}}.",
     "blir": "With your measurements that leaves {mm} mm in front of the toe.",
-    "krock": "According to your foot passport, {nu} should fit.",
-    "matOm": "Measure your feet again before you exchange",
+    "krock": "Your foot passport says something else: {dom}. Then it is usually the measurement that is wrong.",
+    "matOm": "Measure your feet again",
     "forra": "Previous question"
   }
 }

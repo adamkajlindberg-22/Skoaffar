@@ -44,3 +44,13 @@ export function planeraMorgnar(nu: Date, antal = 30, timme = 7): Date[] {
   const forsta = nu.getHours() < timme ? 0 : 1;
   return Array.from({ length: antal }, (_, i) => new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + forsta + i, timme, 0, 0));
 }
+
+/** Påminnelsen om öppet köp, klockan nio tre dagar före den sista. Är det mindre än så kvar kommer den nästa morgon. null när det är för sent. */
+export function returtid(sista: string, nu = new Date()): Date | null {
+  const [ar, man, dag] = sista.split("-").map(Number) as [number, number, number];
+  for (const fore of [3, 2, 1, 0]) {
+    const tid = new Date(ar, man - 1, dag - fore, 9, 0, 0);
+    if (tid > nu) return tid;
+  }
+  return null;
+}

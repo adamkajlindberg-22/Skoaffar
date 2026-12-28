@@ -8,6 +8,7 @@ import { Ogla } from "@/komponenter/Snore";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass } from "@/lib/kund";
 import { exempelfot } from "@/lib/passa";
+import { piltangent } from "@/lib/rorelse";
 import css from "./Rontgenscen.module.css";
 
 /** Scen 2. Foten i skon, i mm. Räknar på kundens egna mått när de finns. */
@@ -38,18 +39,9 @@ export function Rontgenscen({ skor }: { skor: Record<number, number> }) {
         <div className={css.text}>
           <h2 className="rubrik">{ord(narmast)}. {narmast !== minsta && `${ord(minsta)}.`}</h2>
           <p className="ingress">{t("start.rontgen.text")}</p>
-          <div className={css.val} role="radiogroup" aria-label={t("passning.storlek")}>
+          <div className={css.val} role="radiogroup" aria-label={t("passning.storlek")} onKeyDown={piltangent}>
             {tre.map((s) => (
-              <button key={s.eu} type="button" role="radio" aria-checked={s === nu} tabIndex={s === nu ? 0 : -1} onClick={() => valj(s.eu)}
-                onKeyDown={(e) => {
-                  const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-                  if (!d) return;
-                  e.preventDefault();
-                  const n = tre[(tre.indexOf(s) + d + tre.length) % tre.length]!;
-                  valj(n.eu);
-                  (e.currentTarget.parentElement?.children[tre.indexOf(n)] as HTMLElement | undefined)?.focus();
-                }}
-              >
+              <button key={s.eu} type="button" role="radio" aria-checked={s === nu} tabIndex={s === nu ? 0 : -1} onClick={() => valj(s.eu)}>
                 {s.eu}
                 <Ogla synlig={s === nu} />
               </button>

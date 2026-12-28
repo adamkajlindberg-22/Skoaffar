@@ -15,6 +15,8 @@ export function Topprad({ children, tillbaka, stang = false }: { children?: Reac
     router.back();
     /* Ett verktyg som öppnades från Fråga ligger i en annan flik än svaret. */
     if (fran === "fraga") router.navigate("/fraga");
+    /* Korgen ligger ovanpå allt annat och stängdes när skon öppnades. */
+    if (fran === "korg") router.push("/korg");
   };
   return (
     <View style={stil.rad}>

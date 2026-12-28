@@ -13,7 +13,8 @@ vi.mock("expo-notifications", () => ({
   cancelScheduledNotificationAsync: async (id: string) => { await vanta(); bokade.delete(id); },
   scheduleNotificationAsync: async (n: { identifier: string; content: { title: string; body: string } }) => { await vanta(); bokade.set(n.identifier, n.content); },
 }));
-import { avbokaAviseringar, avbokaKlocka, bokaKlocka, planeraAviseringar } from "@/lib/avisering";
+import { avbokaAviseringar, avbokaKlocka, avbokaRetur, bokaKlocka, bokaRetur, harRetur, planeraAviseringar } from "@/lib/avisering";
+import { returtid } from "@/lib/dagens";
 
 const NU = new Date(2026, 11, 27, 5, 0);
 beforeEach(() => { bokade.clear(); lov.granted = true; });
@@ -52,4 +53,23 @@ it("bokar äggklockan bara med lov, och morgonens aviseringar rör den inte", as
   expect([...bokade.keys()]).toEqual(["vard-klocka"]);
   await avbokaKlocka();
   expect(bokade.size).toBe(0);
+});
+
+it("påminner om öppet köp klockan nio tre dagar före, eller så snart det går", () => {
+  expect(returtid("2027-01-09", NU)).toEqual(new Date(2027, 0, 6, 9));
+  expect(returtid("2026-12-28", NU)).toEqual(new Date(2026, 11, 27, 9));
+  expect(returtid("2026-12-27", new Date(2026, 11, 27, 10))).toBeNull();
+});
+
+it("påminnelsen finns kvar när morgonens aviseringar stängs av, och går att ta bort", async () => {
+  const sista = `${new Date().getFullYear() + 1}-12-30`;
+  lov.granted = false;
+  expect(await bokaRetur("abc-1", sista, { titel: "Sista dagen", text: "I sin kartong" })).toBe(false);
+  lov.granted = true;
+  expect(await bokaRetur("abc-1", sista, { titel: "Sista dagen", text: "I sin kartong" })).toBe(true);
+  await avbokaAviseringar();
+  expect(await harRetur("abc-1")).toBe(true);
+  expect(await harRetur("abc-2")).toBe(false);
+  await avbokaRetur("abc-1");
+  expect(await harRetur("abc-1")).toBe(false);
 });

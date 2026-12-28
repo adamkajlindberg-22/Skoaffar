@@ -4,8 +4,8 @@ import { t } from "./texter";
 export const egnaVerktyg = ["packa", "snorningen", "skovard", "laga", "provrundan"] as const;
 export type Eget = (typeof egnaVerktyg)[number];
 
-/* "Klack" och "prova" är oftast ett önskemål om en ny sko. */
-const tvetydiga = new Set(["klack", "heel", "prova", "hemma", "try", "home"]);
+/* "Klack", "prova" och "storlek" är oftast ett önskemål om en ny sko. */
+const tvetydiga = new Set(["klack", "heel", "prova", "hemma", "try", "home", "storlek", "size", "sko", "skor", "skorna", "shoe", "shoes", "skon"]);
 /* Bokstäverna skrivs ut, för alla telefoner förstår inte \p{L}. */
 const delar = (s: string) => s.toLowerCase().split(/[^a-zåäöéü\d]+/).filter((o) => o.length > 2);
 const orden = (n: Eget) => `${t(`sokning.verktygsnamn.${n}`)} ${t(`sokning.verktygsord.${n}`)}`;

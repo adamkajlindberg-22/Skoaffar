@@ -38,7 +38,7 @@ export async function skrivFlytt(k: Kund): Promise<string> {
   const kort = {
     a: k.aktiv, c: k.stad,
     p: k.personer.map((p) => [p.id, p.namn, p.par.vanster.langd, p.par.vanster.bredd ?? 0, p.par.hoger.langd, p.par.hoger.bredd ?? 0, p.par.metod === "sko" ? 1 : 0, p.uppdaterad]),
-    h: k.hylla.map((s) => [s.id, s.handle, s.namn, s.bild?.startsWith("data:") ? null : s.bild, s.form, s.eu, s.inre ?? null, s.pris, s.material, s.vader, s.underlag, s.burna.map(tillDag), s.forut, s.vardad && tillDag(s.vardad), s.paVag ? 1 : 0, tillDag(s.tillagd), s.svar]),
+    h: k.hylla.map((s) => [s.id, s.handle, s.namn, s.bild?.startsWith("data:") ? null : s.bild, s.form, s.eu, s.inre ?? null, s.pris, s.material, s.vader, s.underlag, s.burna.map(tillDag), s.forut, s.vardad && tillDag(s.vardad), s.paVag ? 1 : 0, tillDag(s.tillagd), s.svar, s.kom ? tillDag(s.kom) : null]),
     s: k.svep.map((s) => [s.handle, s.ja ? 1 : 0]),
   };
   const data = new TextEncoder().encode(JSON.stringify(kort));
@@ -64,7 +64,7 @@ function person(v: unknown): Person[] {
 }
 
 function sko(v: unknown): Hyllsko[] {
-  const [id, handle, namn, bild, form, eu, inre, pris, material, vader, underlag, burna, forut, vardad, paVag, tillagd, svar] = lista(v, 17);
+  const [id, handle, namn, bild, form, eu, inre, pris, material, vader, underlag, burna, forut, vardad, paVag, tillagd, svar, kom] = lista(v, 18);
   const nyckel = ord(id);
   const heter = ren(namn, 80);
   if (!nyckel || !heter) return [];
@@ -74,7 +74,7 @@ function sko(v: unknown): Hyllsko[] {
     /* Bara våra egna bilder. En länk får inte hämta något från en främmande adress. */
     bild: typeof bild === "string" && /^(\/bilder\/[\w-]+\.webp|https:\/\/cdn\.shopify\.com\/[\w\-./?=&%]+)$/.test(bild) ? bild : null,
     eu: tal(eu, 15, 55), inre: tal(inre, 80, 420), pris: tal(pris, 0, 99_999), material: ord(material) ?? "annat", vader: orden(vader), underlag: orden(underlag),
-    burna: lista(burna, 3000).flatMap((d) => franDag(d) ?? []), forut: Math.round(tal(forut, 0, 5000) ?? 0), vardad: franDag(vardad), paVag: !!paVag, tillagd: franDag(tillagd) ?? "2026-01-01", svar: ett(svar, svaren),
+    burna: lista(burna, 3000).flatMap((d) => franDag(d) ?? []), forut: Math.round(tal(forut, 0, 5000) ?? 0), vardad: franDag(vardad), paVag: !!paVag, kom: franDag(kom) ?? undefined, tillagd: franDag(tillagd) ?? "2026-01-01", svar: ett(svar, svaren),
   }];
 }
 

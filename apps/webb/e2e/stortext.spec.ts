@@ -13,9 +13,15 @@ test("sidorna håller ihop med dubbel textstorlek", async ({ baseURL }, info) =>
     const s = await c.newPage();
     for (let i = n; i < vagar.length; i += 4) {
       await s.goto(`${baseURL}/sv${vagar[i]}`);
+      /* Först när typsnittet är på plats är orden så breda som kunden ser dem. */
+      await s.evaluate(() => document.fonts.ready);
       await s.waitForTimeout(300);
-      const [storlek, spill] = await s.evaluate(() => [getComputedStyle(document.documentElement).fontSize, document.documentElement.scrollWidth - innerWidth]);
-      if (storlek !== "32px" || spill! > 0) fel.push(`${vagar[i] || "/"} ${storlek} +${spill}`);
+      const [storlek, spill, avhuggna] = await s.evaluate(() => [
+        getComputedStyle(document.documentElement).fontSize,
+        document.documentElement.scrollWidth - innerWidth,
+        [...document.querySelectorAll("footer a")].filter((a) => a.getBoundingClientRect().right > innerWidth).map((a) => a.textContent).join(", "),
+      ] as const);
+      if (storlek !== "32px" || spill > 0 || avhuggna) fel.push(`${vagar[i] || "/"} ${storlek} +${spill} ${avhuggna}`);
     }
   }));
   await b.close();

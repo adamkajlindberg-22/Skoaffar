@@ -15,7 +15,7 @@ import { Tryck } from "@/komponenter/Tryck";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
 import { Ensam, KARTONG } from "@/komponenter/Vagg";
 import { Val } from "@/komponenter/Val";
-import { avbokaAviseringar, beOmLov } from "@/lib/avisering";
+import { avbokaAviseringar, avbokaRetur, beOmLov } from "@/lib/avisering";
 import { scener } from "@/lib/bilder";
 import { valjDagens, type Dagsvader } from "@/lib/dagens";
 import { parrad, vaderrad, vardrad } from "@/lib/dagenstext";
@@ -84,7 +84,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}
         {!sko ? (
           /* Enda gången appen föreslår ett köp: när hyllan inte har något som klarar vädret. */
-          <><Text>{t("dagens.ingetPar")}</Text><Knapp sort="ram" onPress={() => router.navigate({ pathname: "/", params: { klarar: vader.lage } })}>{t("dagens.seSkor", { vader: t(`vader.${vader.lage}`).toLowerCase() })}</Knapp></>
+          <><Text>{t("dagens.ingetPar")}</Text><Knapp sort="ram" onPress={() => router.navigate({ pathname: "/", params: { klarar: vader.lage, visa: undefined, urval: undefined } })}>{t("dagens.seSkor", { vader: t(`vader.${vader.lage}`).toLowerCase() })}</Knapp></>
         ) : (
           <>
             <Text>{t(`dagens.varfor.${vader.lage}`)} {vardrad(val)}</Text>
@@ -96,7 +96,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
               </View>
             ) : (
               <View style={stil.knappar}>
-                <Knapp style={stil.fyll} onPress={() => { taPa(sko.id, dag); hoppa([]); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>
+                <Knapp style={stil.fyll} onPress={() => { taPa(sko.id, dag); avbokaRetur(sko.id).catch(() => {}); hoppa([]); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>
                 {val.fler && <Knapp style={stil.fyll} sort="ram" onPress={() => hoppa((h) => (h.length + 1 >= hylla.length ? [] : [...h, sko.id]))}>{t("dagens.annat")}</Knapp>}
               </View>
             )}

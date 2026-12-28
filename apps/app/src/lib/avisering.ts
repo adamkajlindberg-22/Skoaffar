@@ -1,5 +1,5 @@
 import * as Notifications from "expo-notifications";
-import { planeraMorgnar } from "./dagens";
+import { planeraMorgnar, returtid } from "./dagens";
 import { idag } from "./datum";
 import { t } from "./texter";
 
@@ -7,7 +7,9 @@ const KANAL = "dagens-skor";
 const VAG = "/hyllan/dagens";
 const KLOCKA = "vard-klocka";
 const VARD = "/hyllan/vard?";
-export type Vag = typeof VAG | `${typeof VARD}${string}`;
+const RETUR = "retur-";
+const HYLLAN = "/hyllan/";
+export type Vag = typeof VAG | `${typeof VARD}${string}` | `${typeof HYLLAN}${string}`;
 const id = (d: Date) => `dagens-${idag(d)}`;
 
 Notifications.setNotificationHandler({
@@ -74,7 +76,21 @@ export async function bokaKlocka(slutar: number, text: { titel: string; text: st
 }
 export const avbokaKlocka = () => Notifications.cancelScheduledNotificationAsync(KLOCKA);
 
-const arVag = (v: unknown): v is Vag => typeof v === "string" && (v === VAG || v.startsWith(VARD));
+export const harRetur = async (id: string): Promise<boolean> => (await Notifications.getAllScheduledNotificationsAsync()).some((n) => n.identifier === RETUR + id);
+export const avbokaRetur = (id: string) => Notifications.cancelScheduledNotificationAsync(RETUR + id);
+export async function bokaRetur(id: string, sista: string, text: { titel: string; text: string }): Promise<boolean> {
+  const date = returtid(sista);
+  if (!date || (await beOmLov()) !== "ja") return false;
+  await Notifications.scheduleNotificationAsync({
+    identifier: RETUR + id,
+    content: { title: text.titel, body: text.text, data: { vag: HYLLAN + id } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: KANAL },
+  });
+  return true;
+}
+
+/** Bara våra egna vägar, så att en avisering aldrig kan öppna något annat. */
+const arVag = (v: unknown): v is Vag => typeof v === "string" && (v === VAG || v.startsWith(VARD) || /^\/hyllan\/[a-z0-9]+-[a-z0-9]+$/.test(v));
 
 /** Trycket på aviseringen öppnar Dagens skor eller guiden med klockan, även när appen var helt stängd. */
 export function lyssnaPaTryck(oppna: (vag: Vag) => void): () => void {

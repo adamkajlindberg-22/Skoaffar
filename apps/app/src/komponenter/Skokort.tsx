@@ -28,6 +28,8 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
   const router = useRouter();
   const rad = useSittrad(sko);
   const pris = visaPris(sko.pris);
+  /* I två spalter står priset intill sitt eget namn. Ute i kanten hade det sett ut att höra till skon bredvid. */
+  const halvt = plats !== "hel";
   return (
     <Tryck
       ner={0.985}
@@ -38,11 +40,11 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
     >
       <DeladBild handle={sko.handle} source={bild(sko.bilder.kort, bredd)} style={{ width: bredd, height: bredd }} accessible={false} />
       <View style={[stil.text, plats === "vanster" && { paddingRight: 8 }, plats === "hoger" && { paddingLeft: 12 }]}>
-        <View style={stil.rad}>
+        <View style={[stil.rad, halvt && stil.intill]}>
           <Text sort="stark">{sko.namn}</Text>
           <View style={stil.pris}>
             {sko.forePris && <Text farg="tyst" style={stil.struken}>{visaPris(sko.forePris)}</Text>}
-            <Text>{pris}</Text>
+            <Text farg={halvt ? "tyst" : "text"}>{pris}</Text>
           </View>
         </View>
         {rad && <Text sort={rad.sitter ? "knapp" : "liten"} farg={rad.sitter ? "lank" : "tyst"}>{rad.text}</Text>}
@@ -54,6 +56,7 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
 const stil = StyleSheet.create({
   text: { paddingHorizontal: SIDA, paddingTop: 12, paddingBottom: 28, gap: 3 },
   rad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 },
+  intill: { justifyContent: "flex-start" },
   pris: { flexDirection: "row", gap: 8 },
   struken: { textDecorationLine: "line-through" },
 });

@@ -3,7 +3,7 @@ import { antalGanger, bedomBredd } from "@kardua/passform";
 import { exempelskor } from "@kardua/shopify";
 import { expect, it } from "vitest";
 import { senasteDagar, somDatum } from "@/lib/datum";
-import { tolkaGanger, tolkaPris } from "@/lib/form";
+import { tolkaGanger, tolkaPris, tolkaStorlek } from "@/lib/form";
 import { andraHyllsko, angraTaPa, kundforrad, laggPaHyllan, taPa } from "@/lib/kund";
 import { domaBredd, mattFor } from "@/lib/passa";
 import { EGET, fotoyta, platser } from "@/lib/stall";
@@ -51,3 +51,8 @@ it("visar hela kundens foto, så stort det går", () => {
   for (const { x, y } of [EGET, ...Object.values(platser)]) expect(Math.min(x, y) > 0 && Math.max(x, y) < 1).toBe(true);
 });
 it("skriver negativa tal med riktigt minustecken", () => expect([skrivTal(-7), skrivTal(42.5)]).toEqual(["\u22127", "42,5"]));
+
+it("läser storleken så som kunden skriver den", () => {
+  expect(["42", "42,5", "42.5", ""].map(tolkaStorlek)).toEqual([{ ok: true, eu: 42 }, { ok: true, eu: 42.5 }, { ok: true, eu: 42.5 }, { ok: true, eu: null }]);
+  for (const fel of ["9", "99", "stor"]) expect(tolkaStorlek(fel).ok, fel).toBe(false);
+});

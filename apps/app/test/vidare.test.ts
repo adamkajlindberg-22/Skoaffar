@@ -1,6 +1,7 @@
 import { exempelskor, tolkaSamtal } from "@kardua/shopify";
 import { texter as delade } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
+import { bristtext, listbrist } from "@/lib/brist";
 import { egnaVerktyg, forEgnaSkor, type Eget } from "@/lib/egnaskor";
 import { formatera } from "@/lib/formatera";
 import { saknar } from "@/lib/skal";
@@ -13,16 +14,47 @@ describe("följdfrågor", () => {
     expect(namn(["Svarta sneakers", "Samma, men i vit"])).toEqual(["Kvarter"]);
     expect(svara(exempelskor, ["Sneakers", "De ska klara regn"]).fraga).toMatchObject({ kategori: ["sneakers"], vader: ["regn"] });
   });
-  it("glömmer en fråga utan träff, så att nästa inte också blir tom", () => {
-    const tom = svara(exempelskor, ["Sneakers", "Billigare än 100 kr"]);
-    expect(tom.traffar).toEqual([]);
-    expect(tom.minns).toEqual(["Sneakers"]);
+  it("visar den billigaste när priset är för lågt, och glömmer sedan priset", () => {
+    const dyr = svara(exempelskor, ["Sneakers", "Billigare än 100 kr"]);
+    expect(dyr.brist).toMatchObject({ typ: "pris" });
+    expect(dyr.traffar).toHaveLength(1);
+    expect(dyr.traffar[0]!.sko.kategori).toBe("sneakers");
+    expect(snabbval(exempelskor, dyr)).toEqual([]);
+    expect(dyr.minns).toEqual(["Sneakers"]);
     expect(namn(["Sneakers", "Billigare än 100 kr", "Samma, men i vit"])).toEqual(namn(["Sneakers", "Samma, men i vit"]));
   });
   it("svarar inte på en vårdfråga med skor, och minns den inte", () => {
     const svar = svara(exempelskor, ["Sneakers", "Jag har ont i hälen"]);
     expect(svar).toMatchObject({ vard: true, traffar: [], minns: ["Sneakers"] });
     expect(snabbval(exempelskor, svar)).toEqual([]);
+  });
+});
+
+describe("praktiska frågor", () => {
+  it("får ett eget svar utan skor, och samtalet minns det som sades före", () => {
+    expect(svara(exempelskor, ["Sneakers", "Var är mitt paket?"])).toMatchObject({ arende: "order", traffar: [], minns: ["Sneakers"] });
+    expect(namn(["Svarta sneakers", "Var är mitt paket?", "Samma, men i vit"])).toEqual(["Kvarter"]);
+  });
+  it("kan stå före skorna", () => {
+    const svar = svara(exempelskor, ["Svarta sneakers med snabb leverans"]);
+    expect(svar.arende).toBe("leverans");
+    expect(svar.traffar.map((x) => x.sko.namn)).toEqual(["Sent"]);
+  });
+  it("en fråga om något vi inte har säger det", () => {
+    expect(svara(exempelskor, ["Har ni barnskor?"])).toMatchObject({ brist: { typ: "sort", varde: "barn" }, traffar: [] });
+    expect(svara(exempelskor, ["asdf qwerty"]).oklar).toBe(true);
+  });
+});
+
+describe("det vi inte har", () => {
+  it("sägs i en mening, med det butiken har just nu", () => {
+    expect(bristtext({ typ: "sort", varde: "barn" }, exempelskor)).toBe("Barnskor har vi inte. Just nu finns sneakers, kängor och ballerinor.");
+    expect(bristtext({ typ: "sort", varde: "loafers" }, exempelskor)).toMatch(/^Loafers har vi inte\./);
+    expect(bristtext({ typ: "storlek", varde: 42.5 }, exempelskor)).toContain("42,5");
+  });
+  it("sägs även i butikens lista", () => {
+    expect(listbrist(exempelskor, "gröna sneakers", exempelskor)).toBe("Vi har ingen grön sko just nu. Det här är det närmaste.");
+    expect(listbrist(exempelskor, "svarta sneakers", exempelskor.filter((s) => s.farg === "svart"))).toBeNull();
   });
 });
 

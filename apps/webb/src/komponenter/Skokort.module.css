@@ -6,6 +6,8 @@
 @media (hover: hover) { .kort a:hover .bild img { transform: scale(1.045); } }
 .rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-top: 14px; font-size: 1.0625rem; line-height: 1.35; }
 .pris { font-weight: 520; }
+/* När skorna står tätt, på telefon och platta, står priset intill sitt eget namn och inte intill grannens. */
+@media (max-width: 67.5em) { .rad { justify-content: flex-start; } .pris { color: var(--text-tyst); } }
 .pris s { color: var(--text-tyst); font-weight: 400; }
 .dom { padding-top: 3px; font-size: 0.9375rem; font-weight: 480; line-height: 1.4; color: var(--text-tyst); }
 .sitter { color: var(--lank); }

@@ -63,7 +63,7 @@ export default function Packa() {
         {(val.par.length > 0 || saknas.length > 0) && krav.length > 0 && (
           <View>
             {val.par.map((p) => <Med key={p.id} sko={p} text={p.id === val.byte ? t("packa.byte") : t("packa.klarar", { vad: rada(klarar(p, krav).map(ord)) })} egen={egna} />)}
-            {saknas.map((k) => <Saknad key={k} krav={k} gor={() => router.navigate({ pathname: "/", params: { klarar: k } })} />)}
+            {saknas.map((k) => <Saknad key={k} krav={k} gor={() => router.navigate({ pathname: "/", params: { klarar: k, visa: undefined, urval: undefined } })} />)}
           </View>
         )}
         {!egna && <Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("packa.laggTill")}</Knapp>}

@@ -7,6 +7,8 @@ Sajten är stängd för sökmotorer tills `KARDUA_OPPEN=1`.
 - [ ] Köp `kardua.se` och `kardua.eu`, och låt PRV eller ett ombud kontrollera namnet
 - [ ] Välj leverantör: tar emot returer, lämnar innermått per storlek, material och tillverkarens kontaktuppgifter
 - [ ] Beställ ett provpar och gör en testretur
+- [ ] Bestäm vem som betalar returfrakten och vad den kostar, och skriv in det på Frakt och retur (`returfrakt` i `apps/webb/src/innehall`)
+- [ ] Bestäm vilka länder ni skickar till. Skriv in det på samma sida och i svaret `fraga.arende.land`
 - [ ] Skapa Shopify, Supabase, Resend och AI-kontona och lägg in nycklarna, se [nycklar.md](nycklar.md)
 - [ ] Bestäm vilken Shopify-butik som är Karduas och se till att den är aktiv. Resten är förberett, se [skor-i-shopify.md](skor-i-shopify.md).
 - [ ] Fyll i företagets uppgifter

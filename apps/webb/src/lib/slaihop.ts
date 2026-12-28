@@ -24,6 +24,8 @@ const sko = (a: Hyllsko, b: Hyllsko): Hyllsko => ({
   vardad: senast(a.vardad, b.vardad),
   /* Skon är framme så fort någon av enheterna vet det. */
   paVag: a.paVag && b.paVag,
+  kom: a.kom ?? b.kom,
+  inre: a.inre ?? b.inre,
   svar: a.svar ?? b.svar,
   bild: a.bild ?? b.bild,
 });

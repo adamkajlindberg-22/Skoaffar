@@ -299,7 +299,8 @@
       "minusgrader": "Minusgrader.",
       "varme": "Varmt."
     },
-    "tillHyllan": "Till din hylla"
+    "tillHyllan": "Till din hylla",
+    "staplar": "Staplarna är regn eller snö, siffrorna är grader."
   },
   "korg": {
     "rubrik": "Varukorg",
@@ -373,12 +374,33 @@
       "snorningen": "snöre snören snöra snörning knyta hälen glider trycker skav skaver skavsår klämmer",
       "skovard": "putsa rengöra fläck kräm impregnera borsta vårda",
       "laga": "laga lagas skomakare klack hål trasig trasiga sula sulan sulor reparera",
-      "frakt": "returnera byta byte leverans ångra",
+      "frakt": "returnera byta byte leverans ångra paket order spåra frakt",
       "provrundan": "prova hemma behålla byta storlek trånga returnera"
     },
     "brist": {
       "bred": "Ingen av dem har bred läst. Det närmaste vi har visas här.",
-      "smal": "Ingen av dem har smal läst. Det närmaste vi har visas här."
+      "smal": "Ingen av dem har smal läst. Det närmaste vi har visas här.",
+      "sort": "{sort} har vi inte. Just nu finns {har}.",
+      "farg": "Vi har ingen {farg} sko just nu. Det här är det närmaste.",
+      "storlek": "Storlek {eu} finns inte i lager i någon sko som stämmer på det.",
+      "pris": "Till det priset har vi ingen som stämmer. Det här är den billigaste som gör det.",
+      "sorter": {
+        "barn": "Barnskor",
+        "sandaler": "Sandaler",
+        "tofflor": "Tofflor",
+        "gummistovlar": "Gummistövlar"
+      },
+      "farger": {
+        "gra": "grå",
+        "gron": "grön",
+        "gul": "gul",
+        "rosa": "rosa",
+        "beige": "beige",
+        "orange": "orange",
+        "lila": "lila",
+        "silver": "silverfärgad",
+        "guld": "guldfärgad"
+      }
     }
   },
   "butik": {
@@ -545,11 +567,11 @@
     },
     "seSkor": "Se skorna som sitter",
     "matOm": "Mät om",
-    "storlekar": "Din storlek, ungefär",
+    "storlekar": "Hos andra märken, ungefär",
     "typ": "Typ av sko",
     "storlek": "Storlek",
     "ingen": "Ingen",
-    "storlekarText": "Uträknat från storleken. Märkena skiljer sig åt, så UK och US är ungefärliga. Titta på siffran vid varje sko.",
+    "storlekarText": "Uträknat från standardmåttet. Märkena skiljer sig åt, så prova alltid. Hos oss räknar vi på varje skos eget innermått, och då kan siffran bli en annan.",
     "familj": "Fler fötter",
     "vh": "Vänster {v} mm, höger {h} mm",
     "taBortPerson": "Ta bort {namn}",
@@ -748,7 +770,15 @@
     "osaker": "Osäker?",
     "klarar": "Vad klarar de?",
     "klararHjalp": "Dagens skor och Packa väljer efter det här.",
-    "klararFel": "Välj minst ett väder."
+    "klararFel": "Välj minst ett väder.",
+    "kom": "Dagen de kom hem",
+    "komHjalp": "Fyll i om du köpte dem här. Då ser du sista dagen för öppet köp.",
+    "oppet": "Öppet köp till och med {dag}.",
+    "oppetHjalp": "Räknat från att de kom {kom}. De ska vara oanvända och ligga i sin kartong.",
+    "kalender": "Lägg dagen i kalendern",
+    "saLamnar": "Så lämnar du tillbaka dem",
+    "kalenderTitel": "Sista dagen att lämna tillbaka {namn}",
+    "kalenderText": "Skorna ska vara oanvända och ligga i sin kartong. Så gör du: {lank}"
   },
   "svep": {
     "titel": "Svep",
@@ -1019,7 +1049,7 @@
     "manniska": "Prata med en människa",
     "kallaAi": "Skrivet av en AI, utifrån skorna som finns i lager just nu.",
     "utanAi": "{antal, plural, one {Den här stämmer bäst med det du skrev.} other {De här stämmer bäst med det du skrev.}}",
-    "inga": "Vi har ingen sko i lager som stämmer på det. Skriv gärna lite annorlunda, eller fråga en människa.",
+    "inga": "Vi har ingen sko i lager som stämmer på allt. Ta bort ett krav, eller börja om.",
     "vard": "Det där ska du fråga vården eller en fotterapeut om.",
     "vardMer": "Vi säljer skor och kan inte ge råd om smärta, sår eller sjukdom. I Sverige svarar 1177 på telefon dygnet runt. När du vet vad foten behöver hjälper vi dig gärna att hitta skon.",
     "order": "Det där hjälper en människa dig med.",
@@ -1030,7 +1060,8 @@
       "last_smal": "smal läst",
       "last_normal": "normal läst",
       "last_bred": "bred läst",
-      "klack": "klack {mm} mm"
+      "klack": "klack {mm} mm",
+      "fint": "för finare tillfällen"
     },
     "fel": {
       "nat": "Det gick inte att svara just nu. Försök igen om en stund.",
@@ -1048,7 +1079,30 @@
       "fint": "Lite finare"
     },
     "borjaOm": "Börja om",
-    "egna": "Gäller det skor du redan har? Prova"
+    "egna": "Gäller det skor du redan har? Prova",
+    "oklar": "Det där förstod inte vår sökning. Skriv till exempel vart du ska, vilket väder det är eller vilken färg du vill ha.",
+    "arende": {
+      "order": "Följ paketet från ditt konto eller från länken i mejlet. Har leveransdagen passerat letar vi åt dig.",
+      "leverans": "Leveransdagen står på varje sko, i varukorgen och i mejlet efter köpet. Vi räknar bara arbetsdagar.",
+      "frakt": "Frakten räknas ut i kassan, innan du betalar.",
+      "land": "Vilka länder vi skickar till skriver vi på sidan om frakt innan butiken öppnar.",
+      "retur": "Du har 30 dagar på dig från dagen du fick skorna. De ska vara oanvända och ligga i sin kartong.",
+      "byte": "Du lämnar tillbaka paret och beställer den nya storleken. Provrundan säger vilken på fyra frågor.",
+      "angra": "Du har 14 dagar på dig från dagen du fick skorna. Ordernummer och mejladress räcker, och du behöver inte säga varför.",
+      "betalning": "Betalsätten visas i kassan. Det är Shopifys kassa, så vi ser aldrig ditt kortnummer.",
+      "reklamation": "Ta ett foto på felet och skriv ditt ordernummer. Du kan reklamera i tre år, och vi betalar frakten.",
+      "storlek": "Mät fötterna, det tar två minuter. Sedan ser du vilken storlek som sitter i varje sko.",
+      "kontakt": "Skriv till oss från Kundservice. En människa svarar."
+    },
+    "vag": {
+      "konto": "Till ditt konto",
+      "kundservice": "Till kundservice",
+      "frakt": "Frakt och retur",
+      "angra": "Ångra avtalet här",
+      "villkor": "Köpvillkor",
+      "provrundan": "Till Provrundan",
+      "fotpasset": "Mät dina fötter"
+    }
   },
   "konto": {
     "titel": "Konto",
@@ -1573,8 +1627,8 @@
     "omigen": "Prova ett annat par",
     "lager": "{ny} {lager, select, true {finns i lager} other {är slut just nu}}.",
     "blir": "På dina mått blir det {mm} mm framför tån.",
-    "krock": "Enligt ditt fotpass borde {nu} sitta.",
-    "matOm": "Mät om fötterna innan du byter",
+    "krock": "Fotpasset säger något annat: {dom}. Då är det oftast måttet som är fel.",
+    "matOm": "Mät om fötterna",
     "forra": "Förra frågan"
   }
 }

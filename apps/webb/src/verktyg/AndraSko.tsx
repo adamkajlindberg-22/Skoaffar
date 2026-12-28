@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
 import { gar, innermatt, tolkaStorlek } from "@/lib/hylla";
-import { andraHyllsko, type Hyllsko } from "@/lib/kund";
+import { andraHyllsko, idag, type Hyllsko } from "@/lib/kund";
 import { Vaderval } from "./Vaderval";
 import css from "./LaggTill.module.css";
 
@@ -26,6 +26,7 @@ function Falten({ sko, vara, stang }: Props) {
   const [pris, sattPris] = useState(sko.pris === null ? "" : String(sko.pris));
   const [forut, sattForut] = useState(String(sko.forut || ""));
   const [vader, sattVader] = useState<string[]>(sko.vader);
+  const [kom, sattKom] = useState(sko.kom ?? "");
   const [fel, sattFel] = useState(false);
   return (
     <form className={css.form} noValidate onSubmit={(e) => {
@@ -33,7 +34,7 @@ function Falten({ sko, vara, stang }: Props) {
       if (!namn.trim()) return sattFel(true);
       if (!vara && !vader.length) return;
       const eu = tolkaStorlek(storlek);
-      andraHyllsko(sko.id, { namn: namn.trim(), eu, inre: vara ? innermatt(vara, eu) : null, pris: siffror(pris) ? Math.min(siffror(pris), 99_999) : null, forut: Math.min(siffror(forut), 5000), ...(!vara && { vader, underlag: gar(sko.form, vader) }) });
+      andraHyllsko(sko.id, { namn: namn.trim(), eu, inre: vara ? innermatt(vara, eu) : null, pris: siffror(pris) ? Math.min(siffror(pris), 99_999) : null, forut: Math.min(siffror(forut), 5000), ...(vara && !sko.paVag && { kom: kom && kom <= idag() ? kom : null }), ...(!vara && { vader, underlag: gar(sko.form, vader) }) });
       stang();
     }}>
       <div className="falt">
@@ -46,6 +47,7 @@ function Falten({ sko, vara, stang }: Props) {
         <div className="falt"><label htmlFor="aforut">{t("gangerForut")}</label><input id="aforut" className="inmatning" inputMode="numeric" value={forut} onChange={(e) => sattForut(e.target.value)} /></div>
         <div className="falt"><label htmlFor="apris">{t("pris")}</label><input id="apris" className="inmatning" inputMode="numeric" value={pris} onChange={(e) => sattPris(e.target.value)} /></div>
       </div>
+      {vara && !sko.paVag && <div className="falt"><label htmlFor="akom">{t("kom")}</label><input id="akom" type="date" className="inmatning" value={kom} max={idag()} aria-describedby="akomhjalp" onChange={(e) => sattKom(e.target.value)} /><p id="akomhjalp" className="liten tyst">{t("komHjalp")}</p></div>}
       {!vara && <Vaderval valda={vader} satt={sattVader} fel={!vader.length} />}
       <button type="submit" className="knapp knapp-full">{t("andraSpara")}</button>
     </form>

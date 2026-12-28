@@ -1,7 +1,7 @@
 import type { Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useRef, useState, type RefObject } from "react";
+import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance, type TextInputInstance, type ViewInstance } from "react-native";
 import { Bild } from "@/komponenter/Bild";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
@@ -13,7 +13,7 @@ import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
 import { Val } from "@/komponenter/Val";
 import { bild } from "@/lib/bilder";
-import { tolkaGanger, tolkaPris } from "@/lib/form";
+import { tolkaGanger, tolkaPris, tolkaStorlek } from "@/lib/form";
 import { sparaFoto, taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
 import { laggPaHyllan, useFotpass } from "@/lib/kund";
 import { kannKlart } from "@/lib/kann";
@@ -26,14 +26,18 @@ const material = ["lader", "mocka", "textil", "gummi", "annat"] as const;
 const vader = ["torrt", "varme", "regn", "slask", "minusgrader"] as const;
 
 export default function Laggtill() {
+  const rulle = useRef<ScrollViewInstance>(null);
   const [sort, valj] = useState<Sort>("kardua");
+  /* Formuläret ligger kvar i minnet, så att det kunden har skrivit finns där efter en titt bland våra skor. */
+  const [oppnad, sattOppnad] = useState(false);
   return (
-    <Skarm>
+    <Skarm ref={rulle}>
       <Topprad />
       <View style={stil.del}>
         <Text sort="rubrik">{t("hyllan.laggTill")}</Text>
-        <Val etikett={t("hyllan.laggTill")} val={[["kardua", t("hyllan.fran")], ["egen", t("hyllan.egen")]]} valda={[sort]} valj={valj} />
-        {sort === "kardua" ? <UrButiken /> : <Egen />}
+        <Val etikett={t("hyllan.laggTill")} val={[["kardua", t("hyllan.fran")], ["egen", t("hyllan.egen")]]} valda={[sort]} valj={(v) => { valj(v); if (v === "egen") sattOppnad(true); }} />
+        {sort === "kardua" && <UrButiken />}
+        {oppnad && <View style={[stil.egen, sort === "kardua" && stil.dold]}><Egen rulle={rulle} /></View>}
       </View>
     </Skarm>
   );
@@ -89,7 +93,7 @@ function Ganger({ value, satt, fel }: { value: string; satt: (v: string) => void
   return <Falt etikett={t("hyllan.ganger")} hjalp={t("app.hyllan.gangerHjalp")} keyboardType="number-pad" inputMode="numeric" value={value} onChangeText={satt} maxLength={4} fel={fel ? t("app.hyllan.gangerFel") : null} />;
 }
 
-function Egen() {
+function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
   const router = useRouter();
   const ljus = useLjus();
   const { width } = useWindowDimensions();
@@ -101,8 +105,18 @@ function Egen() {
   const [forut, sattForut] = useState("");
   const [provat, sattProvat] = useState(false);
   const [fotofel, sattFotofel] = useState<string | null>(null);
+  const [storlek, sattStorlek] = useState("");
+  const namnfalt = useRef<TextInputInstance>(null);
+  const forsta = useRef<ViewInstance>(null);
+  const vadren = useRef<ViewInstance>(null);
+  const rutan = useRef<ViewInstance>(null);
   const kronor = tolkaPris(pris);
   const ganger = tolkaGanger(forut);
+  const matt = tolkaStorlek(storlek);
+  /* Det första som saknas rullas fram. Annars ser knappen död ut, för felet står utanför skärmen. */
+  const tillFelet = (mal: RefObject<ViewInstance | null>) => mal.current?.measureInWindow((_x, y) => {
+    rutan.current?.measureInWindow((_rx, ry) => rulle.current?.scrollTo({ y: Math.max(0, y - ry + 90), animated: true }));
+  });
 
   const ta = async (hur: () => Promise<Valtfoto | null | "nekad">) => {
     try {
@@ -115,17 +129,23 @@ function Egen() {
   };
   const spara = async () => {
     sattProvat(true);
-    if (!namn.trim() || !klarar.length || !kronor.ok || !ganger.ok) return;
+    if (!namn.trim()) { tillFelet(forsta); return namnfalt.current?.focus(); }
+    if (!matt.ok) return tillFelet(forsta);
+    if (!klarar.length) return tillFelet(vadren);
+    if (!kronor.ok || !ganger.ok) return;
     /* Går fotot inte att spara kommer skon ändå med. Namnet räcker för att räkna. */
     const fil = foto ? await sparaFoto(foto).catch(() => null) : null;
-    laggPaHyllan({ namn: namn.trim(), foto: fil, material: mat, vader: klarar, pris: kronor.kronor, forut: ganger.antal });
+    laggPaHyllan({ namn: namn.trim(), eu: matt.eu, foto: fil, material: mat, vader: klarar, pris: kronor.kronor, forut: ganger.antal });
     kannKlart();
     router.back();
   };
 
   return (
-    <>
-      <Falt etikett={t("hyllan.namn")} hjalp={t("hyllan.namnExempel")} value={namn} onChangeText={sattNamn} maxLength={40} fel={provat && !namn.trim() ? t("hyllan.namnFel") : null} />
+    <View ref={rutan} style={stil.egen} collapsable={false}>
+      <View ref={forsta} style={stil.egen} collapsable={false}>
+        <Falt ref={namnfalt} etikett={t("hyllan.namn")} hjalp={t("hyllan.namnExempel")} value={namn} onChangeText={sattNamn} maxLength={40} fel={provat && !namn.trim() ? t("hyllan.namnFel") : null} />
+        <Falt etikett={t("hyllan.storlekFalt")} hjalp={t("hyllan.storlekHjalp")} keyboardType="decimal-pad" inputMode="decimal" value={storlek} onChangeText={sattStorlek} maxLength={5} fel={provat && !matt.ok ? t("app.hyllan.storlekFel") : null} />
+      </View>
       <View style={stil.grupp}>
         <Text sort="stark">{t("hyllan.foto")}</Text>
         {foto && <Bild source={foto.uri} style={{ width, height: width * 0.75, marginHorizontal: -SIDA, backgroundColor: ljus.yta }} accessibilityLabel={t("hyllan.foto")} />}
@@ -139,7 +159,7 @@ function Egen() {
         <Text sort="stark">{t("hyllan.material")}</Text>
         <Val etikett={t("hyllan.material")} val={material.map((m) => [m, t(`material.${m}`)] as const)} valda={[mat]} valj={sattMat} />
       </View>
-      <View style={stil.grupp}>
+      <View ref={vadren} style={stil.grupp} collapsable={false}>
         <Text sort="stark">{t("app.hyllan.klarar")}</Text>
         <Val flera etikett={t("app.hyllan.klarar")} val={vader.map((v) => [v, t(`vader.${v}`)] as const)} valda={klarar} valj={(v) => sattKlarar((k) => (k.includes(v) ? k.filter((x) => x !== v) : [...k, v]))} />
         {provat && !klarar.length ? <Text sort="liten" farg="fel" accessibilityRole="alert">{t("app.hyllan.klararFel")}</Text> : <Text sort="liten" farg="tyst">{t("app.hyllan.klararHjalp")}</Text>}
@@ -147,12 +167,14 @@ function Egen() {
       <Falt etikett={t("hyllan.pris")} hjalp={t("hyllan.prisHjalp")} enhet="kr" keyboardType="number-pad" inputMode="numeric" value={pris} onChangeText={sattPris} maxLength={9} fel={provat && !kronor.ok ? t("app.hyllan.prisFel") : null} />
       <Ganger value={forut} satt={sattForut} fel={provat && !ganger.ok} />
       <Knapp onPress={() => void spara()}>{t("hyllan.staller")}</Knapp>
-    </>
+    </View>
   );
 }
 
 const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 24 },
+  egen: { gap: 24 },
+  dold: { display: "none" },
   rutnat: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 20 },
   grupp: { gap: 10 },
   knappar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

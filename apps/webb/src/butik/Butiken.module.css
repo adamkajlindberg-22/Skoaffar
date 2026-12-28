@@ -1,4 +1,4 @@
-.sida { padding-block: calc(88px + clamp(28px, 4vw, 64px)) var(--luft); display: grid; gap: 24px; }
+.sida { padding-block: calc(88px + clamp(28px, 4vw, 64px)) var(--luft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .sida[data-under] { padding-top: clamp(24px, 3vw, 44px); }
 .sida[data-under] .topp { grid-template-columns: minmax(0, 720px); }
 .topp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); gap: 24px 48px; align-items: end; }
@@ -9,12 +9,12 @@
 .kategorier a { position: relative; padding: 12px 0 14px; color: var(--text-tyst); text-decoration: none; font-size: 1.0625rem; font-stretch: 105%; font-weight: 540; }
 .kategorier a:hover, .kategorier a[aria-current] { color: var(--text); }
 .kategorier a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--snore); }
-.rad { display: flex; justify-content: space-between; align-items: center; gap: 4px 20px; }
-.rad .antal { flex: 1; }
+.rad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
+.rad .antal { flex: 1 0 auto; }
 .dolda { margin-top: -20px; }
 .vanster { display: flex; gap: 10px; flex-wrap: wrap; }
-.sort { flex: none; }
-.sort select { text-align: right; min-height: var(--mal); border: 0; background: transparent; font-size: 1rem; font-stretch: 105%; font-weight: 540; padding: 8px 0; }
+.sort { flex: none; max-width: 100%; }
+.sort select { max-width: 100%; text-align: right; min-height: var(--mal); border: 0; background: transparent; font-size: 1rem; font-stretch: 105%; font-weight: 540; padding: 8px 0; }
 .antal { color: var(--text-tyst); font-size: 1rem; }
 .inlank { color: var(--lank); text-decoration: underline; text-underline-offset: 4px; min-height: 32px; }
 .rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) clamp(12px, 1.4vw, 24px); }
@@ -43,3 +43,4 @@
   .kategorier { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); scrollbar-width: none; }
   .kategorier a { white-space: nowrap; }
 }
+@media (max-width: 17em) { .rutnat { grid-template-columns: minmax(0, 1fr); } .stor { grid-column: auto; } }

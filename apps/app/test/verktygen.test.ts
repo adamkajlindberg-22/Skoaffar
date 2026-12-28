@@ -7,7 +7,7 @@ import type { Hyllsko } from "@/lib/kund";
 import { lagsko, raknaLagning, skadlista } from "@/lib/lagning";
 import { motHyllan } from "@/lib/passa";
 import { arKrav, exempelhylla, klarar, somKlarar, tillResa, underlagsval, vaderval } from "@/lib/resa";
-import { mattblad, pagolvet, skolank } from "@/lib/sajten";
+import { mattblad, pagolvet, sidlank, skolank } from "@/lib/sajten";
 import { antalSteg, arSnorning, ordning } from "@/lib/snorning";
 
 const hyllsko = (over: Partial<Hyllsko> = {}): Hyllsko => ({ id: "a", handle: null, namn: "Sommarskorna", foto: null, eu: null, pris: 1000, material: "lader", vader: ["torrt"], burna: [], forut: 50, vardad: null, paVag: false, tillagd: "2026-10-01", ...over });
@@ -149,6 +149,9 @@ describe("Fotpasset från en sko", () => {
 });
 
 describe("det som bara finns på sajten", () => {
+  it("sidorna för frakt och kundservice har samma adress som på sajten", () => {
+    expect([sidlank("frakt", "https://exempel.invalid"), sidlank("kundservice", "https://exempel.invalid"), sidlank("frakt", null)]).toEqual(["https://exempel.invalid/sv/frakt-och-retur", "https://exempel.invalid/sv/kundservice", null]);
+  });
   const sko = exempelskor.find((s) => s.modell)!;
   it("länkas inte när appen saknar sajtens adress", () => {
     expect([mattblad(null), pagolvet(sko, 42, null)]).toEqual([null, null]);

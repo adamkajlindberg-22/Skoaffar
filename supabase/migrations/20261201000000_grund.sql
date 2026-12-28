@@ -44,6 +44,7 @@ create table public.hylla (
   bild text,
   form text check (form in ('lag', 'hog', 'ballerina')),
   eu numeric(4, 1),
+  inre numeric(5, 1) check (inre between 80 and 420),
   pris numeric(10, 2),
   material text not null,
   vader text[] not null default '{}',
@@ -52,6 +53,7 @@ create table public.hylla (
   forut int not null default 0 check (forut between 0 and 5000),
   vardad date,
   pa_vag boolean not null default false,
+  kom date,
   tillagd date not null default current_date,
   svar text check (svar in ('for_liten', 'lite_liten', 'perfekt', 'lite_stor', 'for_stor')),
   primary key (kund_id, id)
@@ -138,7 +140,7 @@ language sql stable security invoker set search_path = '' as $$
     'aktiv', p.aktiv_fot,
     'stad', p.stad,
     'personer', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'namn', f.namn, 'par', f.par, 'uppdaterad', f.uppdaterad) order by f.uppdaterad) from public.fot f where f.kund_id = p.kund_id), '[]'),
-    'hylla', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'handle', h.handle, 'namn', h.namn, 'bild', h.bild, 'form', h.form, 'eu', h.eu, 'pris', h.pris, 'material', h.material, 'vader', h.vader, 'underlag', h.underlag, 'burna', h.burna, 'forut', h.forut, 'vardad', h.vardad, 'paVag', h.pa_vag, 'tillagd', h.tillagd, 'svar', h.svar) order by h.plats) from public.hylla h where h.kund_id = p.kund_id), '[]'),
+    'hylla', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'handle', h.handle, 'namn', h.namn, 'bild', h.bild, 'form', h.form, 'eu', h.eu, 'inre', h.inre, 'pris', h.pris, 'material', h.material, 'vader', h.vader, 'underlag', h.underlag, 'burna', h.burna, 'forut', h.forut, 'vardad', h.vardad, 'paVag', h.pa_vag, 'kom', h.kom, 'tillagd', h.tillagd, 'svar', h.svar) order by h.plats) from public.hylla h where h.kund_id = p.kund_id), '[]'),
     'svep', coalesce((select jsonb_agg(jsonb_build_object('handle', s.handle, 'ja', s.ja)) from public.svep s where s.kund_id = p.kund_id), '[]')
   ) from public.profil p where p.kund_id = p_kund;
 $$;
@@ -153,10 +155,10 @@ begin
   insert into public.fot (kund_id, id, namn, par, uppdaterad)
     select p_kund, x.id, x.namn, x.par, x.uppdaterad from jsonb_to_recordset(p_data -> 'personer') as x(id text, namn text, par jsonb, uppdaterad timestamptz);
   delete from public.hylla where kund_id = p_kund;
-  insert into public.hylla (kund_id, id, plats, handle, namn, bild, form, eu, pris, material, vader, underlag, burna, forut, vardad, pa_vag, tillagd, svar)
-    select p_kund, r.sko ->> 'id', r.plats, r.sko ->> 'handle', r.sko ->> 'namn', r.sko ->> 'bild', r.sko ->> 'form', (r.sko ->> 'eu')::numeric, (r.sko ->> 'pris')::numeric, r.sko ->> 'material',
+  insert into public.hylla (kund_id, id, plats, handle, namn, bild, form, eu, inre, pris, material, vader, underlag, burna, forut, vardad, pa_vag, kom, tillagd, svar)
+    select p_kund, r.sko ->> 'id', r.plats, r.sko ->> 'handle', r.sko ->> 'namn', r.sko ->> 'bild', r.sko ->> 'form', (r.sko ->> 'eu')::numeric, (r.sko ->> 'inre')::numeric, (r.sko ->> 'pris')::numeric, r.sko ->> 'material',
       array(select jsonb_array_elements_text(r.sko -> 'vader')), array(select jsonb_array_elements_text(r.sko -> 'underlag')), array(select jsonb_array_elements_text(r.sko -> 'burna')::date),
-      (r.sko ->> 'forut')::int, (r.sko ->> 'vardad')::date, (r.sko ->> 'paVag')::boolean, (r.sko ->> 'tillagd')::date, r.sko ->> 'svar'
+      (r.sko ->> 'forut')::int, (r.sko ->> 'vardad')::date, (r.sko ->> 'paVag')::boolean, (r.sko ->> 'kom')::date, (r.sko ->> 'tillagd')::date, r.sko ->> 'svar'
     from jsonb_array_elements(p_data -> 'hylla') with ordinality as r(sko, plats);
   delete from public.svep where kund_id = p_kund;
   insert into public.svep (kund_id, handle, ja)

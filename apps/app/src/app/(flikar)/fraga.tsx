@@ -1,7 +1,7 @@
-import { saknadLast, type Sko } from "@kardua/shopify";
+import type { Arende, Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { StyleSheet, View, type ScrollViewInstance } from "react-native";
+import { Linking, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -10,7 +10,9 @@ import { Skorad } from "@/komponenter/Skorad";
 import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
 import { Verktygsrad } from "@/komponenter/Verktygsrad";
+import { bristtext } from "@/lib/brist";
 import { forEgnaSkor, type Eget } from "@/lib/egnaskor";
+import { sidlank, type Sida } from "@/lib/sajten";
 import { saknar, varfor } from "@/lib/skal";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
@@ -18,6 +20,11 @@ import { snabbval, svara } from "@/lib/vidare";
 
 /** Verktygens skärmar. */
 const vagar = { packa: "/hyllan/packa", snorningen: "/hyllan/snorning", skovard: "/hyllan/vard", laga: "/hyllan/laga", provrundan: "/hyllan/prova" } as const satisfies Record<Eget, string>;
+/** Vart de praktiska frågorna leder. Fotpasset och Provrundan finns i appen, resten är sidor på sajten. */
+const praktiska = {
+  order: ["konto", "kundservice"], leverans: ["frakt"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
+  betalning: ["villkor"], reklamation: ["kundservice"], storlek: ["fotpasset"], kontakt: ["kundservice"],
+} as const satisfies Record<Arende, readonly (Sida | "provrundan" | "fotpasset")[]>;
 const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forslag3")];
 
 export default function Fraga() {
@@ -53,11 +60,13 @@ export default function Fraga() {
 /** Svaret på den senaste frågan, med det som sagts tidigare i minnet. */
 function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[]; fraga: (s: string) => void; borjaOm: () => void }) {
   const ljus = useLjus();
+  const router = useRouter();
   const [mer, sattMer] = useState("");
   const svar = svara(skor, samtal);
-  const { vard, traffar, minns } = svar;
+  const { vard, traffar, minns, arende, brist, oklar } = svar;
   const val = snabbval(skor, svar);
-  const brist = saknadLast(svar.fraga, traffar.map((x) => x.sko));
+  /* Bara en praktisk fråga: då är svaret inte skor, och inte heller att vi saknar dem. */
+  const ensam = !!arende && !traffar.length && !brist && !oklar;
   const senast = samtal.at(-1)!;
   const forut = samtal.slice(0, -1);
   const skicka = () => { fraga(mer); sattMer(""); };
@@ -67,17 +76,20 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
         {forut.length > 0 && <Text sort="liten" farg="tyst" accessibilityLabel={`${t("app.fraga.samtal")}: ${forut.join(". ")}`}>{forut.join("\n")}</Text>}
         <View accessible accessibilityLabel={`${t("app.fraga.din")}: ${senast}`} style={[stil.fraga, { backgroundColor: ljus.yta }]}><Text sort="stark">{senast}</Text></View>
       </View>
-      {!vard && <Egna text={senast} />}
-      {traffar.length ? (
+      {!vard && !ensam && <Egna text={senast} />}
+      {arende && <Praktiskt arende={arende} />}
+      {ensam ? null : traffar.length ? (
         <View style={{ gap: 24 }}>
-          <Text sort="mellan" accessibilityLiveRegion="polite">{t("fraga.utanAi", { antal: traffar.length })}</Text>
-          {brist && <Text>{t(`sokning.brist.${brist}`)}</Text>}
+          <Text sort="mellan" accessibilityLiveRegion="polite">{brist && brist.typ !== "last" ? bristtext(brist, skor) : t("fraga.utanAi", { antal: traffar.length })}</Text>
+          {brist?.typ === "last" && <Text>{bristtext(brist, skor)}</Text>}
           {traffar.map(({ sko, skal }) => <Skorad key={sko.handle} sko={sko} varfor={varfor(sko, skal)} saknar={saknar(sko, svar.fraga)} />)}
         </View>
       ) : (
         <View style={{ gap: 12 }}>
-          <Text sort="rubrik" accessibilityLiveRegion="polite">{t(vard ? "app.fraga.vard" : "app.fraga.inget")}</Text>
-          <Text>{t(vard ? "app.fraga.vardText" : "app.fraga.ingetTips")}{!vard && minns.length > 0 ? ` ${t("app.fraga.kvar")}` : ""}</Text>
+          <Text sort="rubrik" accessibilityLiveRegion="polite">{vard ? t("app.fraga.vard") : brist ? bristtext(brist, skor) : t("app.fraga.inget")}</Text>
+          {brist?.typ === "sort"
+            ? <Knapp sort="ram" style={stil.vanster} onPress={() => router.navigate({ pathname: "/", params: { visa: undefined, klarar: undefined, urval: undefined } })}>{t("sokning.allaSkor")}</Knapp>
+            : <Text>{t(vard ? "app.fraga.vardText" : oklar ? "fraga.oklar" : "app.fraga.ingetTips")}{!vard && minns.length > 0 ? ` ${t("app.fraga.kvar")}` : ""}</Text>}
         </View>
       )}
       {vard && <Egna text={senast} />}
@@ -88,8 +100,25 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
         <Knapp av={!mer.trim()} onPress={skicka}>{t("fraga.knapp")}</Knapp>
         <Knapp sort="text" onPress={borjaOm}>{t("fraga.borjaOm")}</Knapp>
       </View>
-      {!vard && <Text sort="liten" farg="tyst">{t("app.fraga.sa")} {traffar[0]?.sko.exempel ? t("gemensamt.exempel") : ""}</Text>}
+      {!vard && !ensam && <Text sort="liten" farg="tyst">{t("app.fraga.sa")} {traffar[0]?.sko.exempel ? t("gemensamt.exempel") : ""}</Text>}
     </>
+  );
+}
+
+/** Ett kort svar på en praktisk fråga, och vägen dit den löses. Utan sajtens adress visas bara svaret. */
+function Praktiskt({ arende }: { arende: Arende }) {
+  const router = useRouter();
+  const vag = (v: Sida | "provrundan" | "fotpasset") => {
+    if (v === "fotpasset") return { lank: false, gor: () => router.push("/fotpass") };
+    if (v === "provrundan") return { lank: false, gor: () => router.push({ pathname: vagar.provrundan, params: { fran: "fraga" } }, { withAnchor: true }) };
+    const url = sidlank(v);
+    return url ? { lank: true, gor: () => void Linking.openURL(url) } : null;
+  };
+  return (
+    <View style={{ gap: 12 }}>
+      <Text sort="mellan" accessibilityLiveRegion="polite">{t(`fraga.arende.${arende}`)}</Text>
+      {praktiska[arende].map((v, i) => { const w = vag(v); return w && <Knapp key={v} sort={i ? "text" : "ram"} lank={w.lank} onPress={w.gor}>{t(`fraga.vag.${v}`)}</Knapp>; })}
+    </View>
   );
 }
 
@@ -111,5 +140,6 @@ const stil = StyleSheet.create({
   del: { paddingHorizontal: SIDA, gap: 20 },
   forslag: { minHeight: 52, justifyContent: "center", borderTopWidth: 1, paddingVertical: 12 },
   fraga: { padding: 16 },
+  vanster: { alignSelf: "flex-start" },
   val: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

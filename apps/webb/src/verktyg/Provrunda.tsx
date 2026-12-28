@@ -1,6 +1,6 @@
 "use client";
 
-import { bytStorlek, domProvrundan, langstaFoten, motsager, provfragor, provskal, provstalle, utrymme, type Provsvar } from "@kardua/passform";
+import { bytStorlek, domProvrundan, langstaFoten, motsager, oppetKop, provfragor, provskal, provstalle, utrymme, type Provsvar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -10,9 +10,10 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
 import { skrivTal } from "@/lib/form";
 import { innermatt } from "@/lib/hylla";
-import { andraHyllsko, useFotpass, useKund, type Hyllsko } from "@/lib/kund";
+import { andraHyllsko, framme, type Hyllsko, idag, useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { doma, exempelfot } from "@/lib/passa";
+import { Oppetkop } from "./Oppetkop";
 import css from "./Provrunda.module.css";
 import v from "./Verktyg.module.css";
 
@@ -58,7 +59,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
     const alla = { ...svar, [f]: s };
     sattSvar(alla);
     ga(steg + 1);
-    if (steg === ordning.length && sko) andraHyllsko(sko.id, { svar: domProvrundan(alla as Provsvar, snoren).svar, paVag: false });
+    if (steg === ordning.length && sko) andraHyllsko(sko.id, { svar: domProvrundan(alla as Provsvar, snoren).svar, ...(sko.paVag && framme()) });
   };
   const zon: Fraga | null = fraga ?? (dom && provstalle(dom));
 
@@ -122,6 +123,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
 
 function Domen({ dom, svar, snoren, sko, vara, rubrik }: { dom: ReturnType<typeof domProvrundan>; svar: Provsvar; snoren: boolean; sko: Hyllsko | null; vara?: Sko; rubrik: React.RefObject<HTMLHeadingElement | null> }) {
   const t = useTranslations("provrundan");
+  const pas = useTranslations("passning");
   const sprak = useLocale();
   const pass = useFotpass();
   const { rad, snora } = dom;
@@ -129,8 +131,9 @@ function Domen({ dom, svar, snoren, sko, vara, rubrik }: { dom: ReturnType<typeo
   const ny = byte && skrivTal(byte.storlek.eu, sprak);
   /* Känslan i foten och måttet i fotpasset säger olika. Då är måttet oftast fel. */
   const nu = vara?.storlekar.find((s) => s.eu === sko?.eu);
-  const enligt = vara && nu?.matt && pass ? doma(vara, nu, pass.par).langd : null;
-  const krock = enligt !== null && motsager(rad, enligt);
+  const enligt = vara && nu?.matt && pass ? doma(vara, nu, pass.par) : null;
+  const krock = enligt !== null && motsager(rad, enligt.langd);
+  const oppet = !!sko && oppetKop(sko, idag()) !== null;
   const skon = vara && { pathname: "/skor/[kategori]/[sko]" as const, params: { kategori: vara.kategori, sko: vara.handle } };
   return (
     <>
@@ -139,20 +142,21 @@ function Domen({ dom, svar, snoren, sko, vara, rubrik }: { dom: ReturnType<typeo
       {byte && (
         <p>
           {byte.mm !== null ? t(byte.mm < 0 ? "kortare" : "langre", { ny: ny!, mm: Math.abs(byte.mm), nu: skrivTal(sko!.eu!, sprak), lager: String(byte.storlek.iLager) }) : t("lager", { ny: ny!, lager: String(byte.storlek.iLager) })}
-          {byte.luft !== null && byte.luft >= 0 && ` ${t("blir", { mm: byte.luft })}`}
+          {byte.luft !== null && byte.luft >= 0 && !krock && ` ${t("blir", { mm: byte.luft })}`}
         </p>
       )}
-      {krock && <p>{t("krock", { nu: skrivTal(sko!.eu!, sprak) })} <Link href="/fotpasset">{t("matOm")}</Link></p>}
+      {krock && <p>{t("krock", { dom: pas(enligt.langd, { storlek: skrivTal(sko!.eu!, sprak) }) })}</p>}
       {vara && sko?.eu && !byte && (rad === "storre" || rad === "mindre") && <p>{t("finnsInte", { eu: skrivTal(sko.eu, sprak) })}</p>}
       <div className={v.rad}>
+        {krock && <Link href="/fotpasset" className="knapp">{t("matOm")}</Link>}
         {rad === "behall" && <Link href="/skohyllan" className="knapp">{t("tillHyllan")}</Link>}
         {rad === "snora" && <Link href={{ pathname: "/snorningen", query: { var: snora! } }} className="knapp">{t("visaSnorning")}</Link>}
-        {byte?.storlek.iLager && skon && <Link href={{ ...skon, query: { storlek: byte.storlek.eu } }} className="knapp">{t("tillStorleken", { ny: ny! })}</Link>}
-        {(rad === "storre" || rad === "mindre") && !byte?.storlek.iLager && <Link href={pass ? { pathname: "/skor", query: { sitter: 1 } } : "/fotpasset"} className="knapp">{t(pass ? "somSitter" : "mat")}</Link>}
+        {byte?.storlek.iLager && skon && <Link href={{ ...skon, query: { storlek: byte.storlek.eu } }} className={krock ? "knapp knapp-ram" : "knapp"}>{t("tillStorleken", { ny: ny! })}</Link>}
+        {(rad === "storre" || rad === "mindre") && !krock && !byte?.storlek.iLager && <Link href={pass ? { pathname: "/skor", query: { sitter: 1 } } : "/fotpasset"} className="knapp">{t(pass ? "somSitter" : "mat")}</Link>}
         {rad === "bredare" && <Link href={{ pathname: "/skor", query: { last: "bred" } }} className="knapp">{t("bredLast")}</Link>}
-        {rad !== "behall" && <Link href="/frakt-och-retur" className="textknapp">{t("lamna")}</Link>}
+        {rad !== "behall" && !oppet && <Link href="/frakt-och-retur" className="textknapp">{t("lamna")}</Link>}
       </div>
-      {rad !== "behall" && <p className="liten tyst">{t(vara ? "dagar" : "annanButik")}</p>}
+      {rad !== "behall" && (oppet ? <Oppetkop sko={sko!} /> : <p className="liten tyst">{t(vara ? "dagar" : "annanButik")}</p>)}
       {rad === "behall" && snoren && svar.tarna === "lagom" && <p className="liten tyst">{t("gaIn")}</p>}
     </>
   );

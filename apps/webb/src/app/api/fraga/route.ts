@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { allaSkor } from "@/lib/butik";
-import { enkeltRad, omHalsa, type Rad } from "@/lib/rad";
+import { enkeltRad, fastSvar, omHalsa, type Rad } from "@/lib/rad";
 import { claude } from "@/lib/server/claude";
 import { rensaFoto } from "@/lib/server/foto";
 import { vem } from "@/lib/server/kundkonto";
@@ -23,6 +23,8 @@ export async function POST(req: NextRequest) {
   if (!f.success || (!f.data.text && !harFoto)) return svara({ fel: "falt" }, 400);
   const { text, sprak, tidigare } = f.data;
   if (omHalsa(text)) return svara({ ai: false, typ: "vard", svar: null, skor: [] });
+  const fast = harFoto ? null : fastSvar(text);
+  if (fast) return svara(fast);
 
   const skor = await allaSkor(sprak).catch(() => null);
   if (!skor) return svara({ fel: "skor" }, 502);

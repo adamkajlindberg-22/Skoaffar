@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { antalGanger, behover, kostnadPerGang, raknasSomVard, sammanfatta, valjPar, type Hyllpar } from "../src";
+import { antalGanger, behover, kostnadPerGang, oppetKop, raknasSomVard, sammanfatta, valjPar, type Hyllpar } from "../src";
 
 const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
 const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
@@ -53,4 +53,19 @@ describe("gånger innan hyllan", () => {
   });
   it("räknas inte när skon har skötts om", () => expect(behover(sko("a", { forut: 90, vardad: "2026-12-01", burna: ["2026-12-02"] }), "2026-12-04")).toBeNull());
   it("den mindre slitna väljs när två passar lika bra", () => expect(valjPar([sko("sliten", { forut: 112 }), sko("nyare", { forut: 31 })], "torrt", "2026-12-04")?.id).toBe("nyare"));
+});
+
+describe("öppet köp", () => {
+  const kom = { kom: "2026-12-10", burna: [] };
+  it("trettio dagar från dagen skorna kom, även över nyår", () => expect(oppetKop(kom, "2026-12-28")).toBe("2027-01-09"));
+  it("gäller hela sista dagen men inte dagen efter", () => {
+    expect(oppetKop(kom, "2027-01-09")).toBe("2027-01-09");
+    expect(oppetKop(kom, "2027-01-10")).toBeNull();
+  });
+  it("sommartiden flyttar inte dagen", () => expect(oppetKop({ kom: "2027-03-10", burna: [] }, "2027-03-11")).toBe("2027-04-09"));
+  it("säger inget när skorna har burits, är på väg eller när vi inte vet när de kom", () => {
+    expect(oppetKop({ ...kom, burna: ["2026-12-12"] }, "2026-12-28")).toBeNull();
+    expect(oppetKop({ ...kom, paVag: true }, "2026-12-28")).toBeNull();
+    expect(oppetKop({ burna: [] }, "2026-12-28")).toBeNull();
+  });
 });

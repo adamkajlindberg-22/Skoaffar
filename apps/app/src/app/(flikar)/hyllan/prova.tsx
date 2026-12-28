@@ -1,4 +1,4 @@
-import { bytStorlek, domProvrundan, langstaFoten, motsager, provfragor, provskal, provstalle, utrymme, type Provdom, type Provsvar } from "@kardua/passform";
+import { bytStorlek, domProvrundan, langstaFoten, motsager, oppetKop, provfragor, provskal, provstalle, utrymme, type Provdom, type Provsvar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
@@ -6,6 +6,7 @@ import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "
 import { Bild } from "@/komponenter/Bild";
 import { Kannbild } from "@/komponenter/Kannbild";
 import { Knapp } from "@/komponenter/Knapp";
+import { Oppetkop } from "@/komponenter/Oppetkop";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
@@ -13,7 +14,8 @@ import { Topprad } from "@/komponenter/Topprad";
 import { Val } from "@/komponenter/Val";
 import { scener } from "@/lib/bilder";
 import { kannKlart, kannVal } from "@/lib/kann";
-import { andraHyllsko, useFotpass, useHylla, type Hyllsko } from "@/lib/kund";
+import { idag } from "@/lib/datum";
+import { andraHyllsko, framme, useFotpass, useHylla, type Hyllsko } from "@/lib/kund";
 import { doma, exempelfot } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { skrivTal, t } from "@/lib/texter";
@@ -53,7 +55,7 @@ export default function Prova() {
     if (steg < ordning.length) kannVal();
     else {
       kannKlart();
-      if (sko) andraHyllsko(sko.id, () => ({ svar: domProvrundan(alla, snoren).svar, paVag: false }));
+      if (sko) andraHyllsko(sko.id, (s) => ({ svar: domProvrundan(alla, snoren).svar, ...(s.paVag && framme()) }));
     }
     ga(steg + 1);
   };
@@ -61,7 +63,7 @@ export default function Prova() {
 
   return (
     <Skarm ref={rulle}>
-      <Topprad />
+      <Topprad tillbaka={steg > 0 ? () => ga(steg - 1) : undefined} />
       {steg === 0 ? <Bild source={scener.provrunda} style={{ width, height: width * 0.8 }} accessible={false} /> : (
         <Ljus namn="rontgen"><Scen><Kannbild var={fraga ?? (dom && provstalle(dom))} fot={langstaFoten(pass?.par ?? exempelfot).fot.langd} sko={inre} storlek={sko?.eu ?? 42} langd={width - 24} /></Scen></Ljus>
       )}
@@ -92,7 +94,6 @@ export default function Prova() {
             <Text sort="rubrik">{t(utan ? "provrundan.vristen.utan" : `provrundan.${fraga}.rubrik`)}</Text>
             <Text sort="ingress">{t(utan ? "provrundan.vristen.utanHjalp" : `provrundan.${fraga}.hjalp`, { min, max })}</Text>
             <View style={{ gap: 10 }}>{provfragor[fraga].map((s) => <Knapp key={s} sort="ram" onPress={() => svara(s)}>{t(`provrundan.${fraga}.${s}` as "provrundan.tarna.lagom")}</Knapp>)}</View>
-            {steg > 1 && <Knapp sort="text" onPress={() => ga(steg - 1)}>{t("provrundan.forra")}</Knapp>}
           </>
         )}
         {dom && <Domen dom={dom} svar={svar as Provsvar} sko={sko} vara={vara} />}
@@ -111,7 +112,9 @@ function Domen({ dom, svar, sko, vara }: { dom: Provdom; svar: Provsvar; sko: Hy
   const byte = byter && vara && nu ? bytStorlek(vara.storlekar, nu.eu, rad, vara.typ, pass?.par ?? null) : null;
   const ny = byte && skrivTal(byte.storlek.eu);
   const lager = String(byte?.storlek.iLager);
-  const krock = !!(byter && pass && vara && nu?.matt) && motsager(rad, doma(vara!, nu!, pass!.par).langd);
+  /* Känslan i foten och måttet i fotpasset säger olika. Då är måttet oftast fel, och att mäta om blir det första rådet. */
+  const enligt = byter && pass && vara && nu?.matt ? doma(vara, nu, pass.par).langd : null;
+  const krock = enligt !== null && motsager(rad, enligt);
   return (
     <>
       <Text sort="rubrik">{ny ? t("provrundan.dom.byt", { storlek: ny }) : t(`provrundan.dom.${rad}`)}</Text>
@@ -119,15 +122,15 @@ function Domen({ dom, svar, sko, vara }: { dom: Provdom; svar: Provsvar; sko: Hy
       {byte && ny && (
         <Text>
           {byte.mm === null ? t("provrundan.lager", { ny, lager }) : t(byte.mm < 0 ? "provrundan.kortare" : "provrundan.langre", { ny, mm: Math.abs(byte.mm), nu: skrivTal(nu!.eu), lager })}
-          {byte.luft !== null && byte.luft >= 0 ? ` ${t("provrundan.blir", { mm: byte.luft })}` : ""}
+          {byte.luft !== null && byte.luft >= 0 && !krock ? ` ${t("provrundan.blir", { mm: byte.luft })}` : ""}
         </Text>
       )}
       {byter && vara && nu && !byte && <Text>{t("provrundan.finnsInte", { eu: skrivTal(nu.eu) })}</Text>}
-      {krock && <View><Text>{t("provrundan.krock", { nu: skrivTal(nu!.eu) })}</Text><Knapp sort="text" lank onPress={() => router.push("/fotpass")}>{t("provrundan.matOm")}</Knapp></View>}
+      {krock && <><Text>{t("provrundan.krock", { dom: t(`passning.${enligt}`, { storlek: skrivTal(nu!.eu) }) })}</Text><Knapp lank onPress={() => router.push("/fotpass")}>{t("provrundan.matOm")}</Knapp></>}
       {rad === "behall" && <Knapp onPress={() => router.dismissTo("/hyllan")}>{t("provrundan.tillHyllan")}</Knapp>}
       {rad === "snora" && <Knapp onPress={() => router.push({ pathname: "/hyllan/snorning", params: { var: snora! } })}>{t("provrundan.visaSnorning")}</Knapp>}
-      {byte?.storlek.iLager && vara && <Knapp onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: vara.handle, storlek: String(byte.storlek.eu) } })}>{t("provrundan.tillStorleken", { ny: ny! })}</Knapp>}
-      {rad !== "behall" && <Text farg="tyst">{t(vara ? "provrundan.dagar" : "provrundan.annanButik")}</Text>}
+      {byte?.storlek.iLager && vara && <Knapp sort={krock ? "ram" : "huvud"} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: vara.handle, storlek: String(byte.storlek.eu) } })}>{t("provrundan.tillStorleken", { ny: ny! })}</Knapp>}
+      {rad !== "behall" && (sko && oppetKop(sko, idag()) ? <Oppetkop sko={sko} /> : <Text farg="tyst">{t(vara ? "provrundan.dagar" : "provrundan.annanButik")}</Text>)}
       {rad === "behall" && svar.halen === "sitter" && svar.tarna === "lagom" && <Text farg="tyst">{t("provrundan.gaIn")}</Text>}
       {sko && <Text sort="liten" farg="tyst">{t("provrundan.sparat", { svar: t(`hyllan.svar.${dom.svar}`).toLowerCase() })}</Text>}
     </>

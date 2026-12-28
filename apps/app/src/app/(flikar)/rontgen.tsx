@@ -32,6 +32,9 @@ function Rontgenskarm() {
   const [handle, valjSko] = useState<string | null>(null);
   const [vald, valjStorlek] = useState<number | null>(null);
   const par = pass?.par ?? exempelfot;
+  /* Nya mått ger ett nytt förslag. Annars står storleken kvar från den förra foten. */
+  const [forraPar, sattForra] = useState(par);
+  if (forraPar !== par) { sattForra(par); valjStorlek(null); }
   const sko = skor.find((s) => s.handle === handle) ?? skor[0];
   if (!sko) {
     return (
@@ -47,7 +50,7 @@ function Rontgenskarm() {
   /* Måttet står till höger om skon och ska få plats där, även på en smal telefon. */
   const plats = ((width / 2 - 16 - 84 * Math.min(fontScale, 1.2)) / 0.67) * 2.5;
   const saknas = alla.length - skor.length;
-  const tillSkon = () => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } });
+  const tillSkon = () => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle, storlek: String(storlek.eu) } });
   const mat = () => router.push({ pathname: "/fotpass", params: { fran: "skon" } });
 
   return (

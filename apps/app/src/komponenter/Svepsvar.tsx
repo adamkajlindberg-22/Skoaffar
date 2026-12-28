@@ -35,8 +35,8 @@ export function Svepsvar({ omgang, borja, angra }: { omgang: Omgang; borja: (tva
         <Text sort="ingress">{text}</Text>
         {visas.length === 0
           ? <Knapp onPress={() => borja(omgang.tva)}>{t("svep.omIgen")}</Knapp>
-          : pass
-            ? <Knapp onPress={() => router.dismissTo({ pathname: "/", params: { visa: "gillade" } })}>{t("svep.tillButiken")}</Knapp>
+          : pass || omgang.tva
+            ? <Knapp onPress={() => router.dismissTo({ pathname: "/", params: omgang.tva ? { visa: "alla", urval: bada.map((s) => s.handle).join() } : { visa: "gillade", urval: undefined } })}>{t("svep.tillButiken")}</Knapp>
             : <Knapp onPress={() => router.push("/fotpass")}>{t("svep.matSen")}</Knapp>}
       </View>
       {visas.length > 0 && (

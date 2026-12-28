@@ -8,11 +8,13 @@ export function varfor(sko: Sko, skal: readonly Skal[]): string {
   const farg = skal.find((s) => s.typ === "farg");
   const last = skal.find((s) => s.typ === "last");
   const klack = skal.find((s) => s.typ === "klack");
+  const fint = skal.some((s) => s.typ === "fint");
   const delar = [
     farg && tfri(`farg.${farg.varde}`).toLowerCase(),
     last && tfri(`passning.last_${last.varde}`).toLowerCase(),
     (plats.length || vader.length) && t("app.fraga.gjordFor", { vad: rada([...plats, ...vader]) }),
     klack && t("app.fraga.klack", { mm: skrivTal(Number(klack.varde)) }),
+    fint && t("fraga.skal.fint"),
   ].filter((d): d is string => !!d);
   return delar.length ? `${versal(rada(delar))}.` : `${sko.rubrik[sprak]}.`;
 }

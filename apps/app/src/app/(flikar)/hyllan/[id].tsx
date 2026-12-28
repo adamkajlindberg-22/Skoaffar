@@ -7,17 +7,19 @@ import { Dagar } from "@/komponenter/Dagar";
 import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
+import { Oppetkop } from "@/komponenter/Oppetkop";
 import { Saknas } from "@/komponenter/Saknas";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Uppgifter } from "@/komponenter/Uppgifter";
 import { Verktygsrad } from "@/komponenter/Verktygsrad";
+import { avbokaRetur } from "@/lib/avisering";
 import { idag, somDatum } from "@/lib/datum";
 import { visaKortDag, visaPris } from "@/lib/form";
 import { taBortFoto } from "@/lib/foto";
 import { kannKlart } from "@/lib/kann";
-import { andraHyllsko, angraTaPa, taBortHyllsko, taPa, useHyllsko } from "@/lib/kund";
+import { andraHyllsko, angraTaPa, framme, taBortHyllsko, taPa, useHyllsko } from "@/lib/kund";
 import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
@@ -45,7 +47,7 @@ export default function Hyllskon() {
   const visaHur = () => router.push({ pathname: "/hyllan/vard", params: { id: sko.id } });
   const prova = () => router.push({ pathname: "/hyllan/prova", params: { id: sko.id } });
   const taBort = () => {
-    const bort = () => { taBortFoto(sko.foto); router.back(); taBortHyllsko(sko.id); };
+    const bort = () => { avbokaRetur(sko.id).catch(() => {}); taBortFoto(sko.foto); router.back(); taBortHyllsko(sko.id); };
     if (process.env.EXPO_OS === "web") return bort();
     Alert.alert(t("hyllan.sakert", { namn: sko.namn }), undefined, [{ text: t("gemensamt.avbryt"), style: "cancel" }, { text: t("gemensamt.taBort"), style: "destructive", onPress: bort }]);
   };
@@ -62,8 +64,9 @@ export default function Hyllskon() {
       <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} hel />
       <View style={stil.del}>
         <Text sort="rubrik">{sko.namn}</Text>
+        <Oppetkop sko={sko} />
         {sko.paVag ? (
-          <><Text sort="ingress">{t("hyllan.paVag")}</Text><Knapp onPress={prova}>{t("hyllan.prova")}</Knapp><Knapp sort="text" onPress={() => andraHyllsko(sko.id, () => ({ paVag: false, tillagd: dag }))}>{t("hyllan.framme")}</Knapp></>
+          <><Text sort="ingress">{t("hyllan.paVag")}</Text><Knapp onPress={prova}>{t("hyllan.prova")}</Knapp><Knapp sort="text" onPress={() => andraHyllsko(sko.id, () => framme(dag))}>{t("hyllan.framme")}</Knapp></>
         ) : (
           <>
             <View style={{ gap: 4 }}>
@@ -72,7 +75,7 @@ export default function Hyllskon() {
             </View>
             {iDag ? (
               <View style={stil.klart}><Text sort="stark" accessibilityLiveRegion="polite">{t("hyllan.idagKlar")}</Text><Knapp sort="text" onPress={() => angraTaPa(sko.id)}>{t("hyllan.angraIdag")}</Knapp></View>
-            ) : <Knapp onPress={() => { taPa(sko.id); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>}
+            ) : <Knapp onPress={() => { taPa(sko.id); avbokaRetur(sko.id).catch(() => {}); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>}
             <Dagar sko={sko} />
             <View style={[stil.vard, { backgroundColor: ljus.yta }]}>
               <Text sort="stark">{vard ? t(`hyllan.vard.${vard}`) : t("hyllan.bra")}</Text>

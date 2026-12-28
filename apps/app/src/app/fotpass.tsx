@@ -5,7 +5,7 @@ import { Alert, Linking, StyleSheet, useWindowDimensions, View, type ScrollViewI
 import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
-import { Matning } from "@/komponenter/Matning";
+import { forifyllt, Matning } from "@/komponenter/Matning";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skomatt } from "@/komponenter/Skomatt";
 import { Rosett } from "@/komponenter/Snore";
@@ -32,6 +32,7 @@ export default function Fotpass() {
   const [steg, sattSteg] = useState<Steg>(1);
   /* Linjalen är säkrast. En sko som sitter duger för den som inte har någon. */
   const [franSko, sattFranSko] = useState(false);
+  const [skrivet, sattSkrivet] = useState(() => forifyllt(pass?.par));
   const ga = (s: Steg) => { sattSteg(s); rulle.current?.scrollTo({ y: 0, animated: false }); };
   const mat = (sko: boolean) => { sattFranSko(sko); ga(2); };
   const klar = () => { kannKlart(); ga(3); };
@@ -41,7 +42,7 @@ export default function Fotpass() {
     <Skarm ref={rulle} utanFlikar key={`${steg}${franSko}`} fot={steg === 1 ? <Knapp onPress={() => mat(false)}>{t("fotpasset.borja")}</Knapp> : undefined}>
       <Topprad tillbaka={steg === 2 ? () => ga(1) : undefined}><Text sort="liten" farg="tyst">{t("fotpasset.steg", { nu: steg })}</Text></Topprad>
       {steg === 1 && <Forbered franSko={() => mat(true)} />}
-      {steg === 2 && (franSko ? <Skomatt klart={klar} medLinjal={() => mat(false)} /> : <Matning klart={klar} />)}
+      {steg === 2 && (franSko ? <Skomatt klart={klar} medLinjal={() => mat(false)} /> : <Matning skrivet={skrivet} satt={sattSkrivet} klart={klar} />)}
       {steg === 3 && pass && <Resultat klart={klart} text={t(fran ? "app.fotpass.tillSkon" : "fotpasset.seSkor")} om={() => mat(false)} />}
     </Skarm>
   );

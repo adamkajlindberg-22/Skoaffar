@@ -1,4 +1,4 @@
-.scen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--natt); color: #FFFFFF; }
+.scen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: var(--natt); color: #FFFFFF; --fokus: var(--sken); }
 .golv { --knapp-topp: 88px; position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--kurva-mjuk), visibility 0s 700ms; }
 .golv[data-vald] { opacity: 1; visibility: visible; transition-delay: 0s; }
 /* Under rundturen klipps det rakt, som i en film. */
@@ -10,7 +10,6 @@
 .flikar button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; background: var(--sken); transform: scaleX(0); transform-origin: left; transition: transform var(--rorelse-delad) var(--kurva); }
 .flikar button[aria-selected="true"] { opacity: 1; }
 .flikar button[aria-selected="true"]::after { transform: scaleX(1); }
-.flikar button:focus-visible, .lank:focus-visible { outline-color: var(--sken); }
 .knappar { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 /* Stående skärm: filmen slutar ovanför knapparna så att skon syns hel. */
 @media (max-aspect-ratio: 1/1) {

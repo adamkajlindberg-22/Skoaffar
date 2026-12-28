@@ -1,10 +1,11 @@
 "use client";
 
-import { sok, tolkaSamtal, type Skal, type Sko } from "@kardua/shopify";
+import { samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { useBristtext } from "@/komponenter/brist";
 import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { visaPris } from "@/lib/form";
@@ -12,10 +13,17 @@ import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
 import { useOppet } from "@/lib/oppet";
 import { forEgnaSkor } from "@/lib/verktygsok";
-import { iLager } from "@/lib/rad";
+import { iLager, type Rad } from "@/lib/rad";
 import css from "./Fraga.module.css";
 
-interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; brist?: "bred" | "smal" | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
+/** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
+const vagar = {
+  order: ["konto", "kundservice"], leverans: ["frakt"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
+  betalning: ["villkor"], reklamation: ["kundservice"], storlek: ["fotpasset"], kontakt: ["kundservice"],
+} as const satisfies Record<Arende, readonly (keyof typeof sidor)[]>;
+const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", provrundan: "/provrundan", fotpasset: "/fotpasset" } as const;
+/** Det nästa fråga bygger vidare på. En fråga utan svar glöms, annars blir nästa också tom. */
+const minnsAv = (turer: Tur[]) => turer.filter((x) => x.rad?.typ === "skor" && x.rad.skor.length > 0 && x.text).map((x) => x.text).slice(-4);
 interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
 
 /** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
@@ -32,7 +40,7 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
   const fraga = async (text: string, foto: string | null) => {
     if (arbetar || (!text.trim() && !foto)) return;
     const id = Date.now();
-    const tidigare = turer.filter((x) => x.rad?.typ === "skor" && x.text).map((x) => x.text).slice(-4);
+    const tidigare = minnsAv(turer);
     sattTurer((l) => [...l, { id, text: text.trim(), foto, rad: null, fel: null }]);
     sattArbetar(true);
     const form = new FormData();
@@ -59,6 +67,13 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
   });
   useEffect(() => { if (turer.length) sista.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [turer.length]);
 
+  /* Samtalet töms, och markören går tillbaka till fältet på väggen. */
+  const borjaOm = () => {
+    sattTurer([]);
+    scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    document.getElementById(`f-${t("etikett")}`)?.focus({ preventScroll: true });
+  };
+
   const exempel = [t("exempel1"), t("exempel2"), t("exempel3")];
   return (
     <>
@@ -78,13 +93,14 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
               {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
               <h2 className="mellan">{x.text || t("baraFoto")}</h2>
             </div>
-            {x.rad ? <><Egna text={x.text} /><Svar rad={x.rad} skor={skor} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+            {x.rad ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
           </article>
         ))}
         {turer.length > 0 && !arbetar && (
           <div className={css.mer}>
             <Snabbval turer={turer} skor={skor} fraga={(x) => void fraga(x, null)} />
             <Skriv etikett={t("merEtikett")} platshallare={t("merExempel")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
+            <button type="button" className={`textknapp ${css.borjaom}`} onClick={borjaOm}>{t("borjaOm")}</button>
           </div>
         )}
         <p className={css.manniska}>{oppet && t(oppet.ai ? "ai" : "sok")} <Link href="/kundservice">{t("manniska")}</Link></p>
@@ -110,7 +126,7 @@ function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (t
   const sista = turer.at(-1);
   const bast = skor.find((s) => s.handle === sista?.rad?.skor[0]?.handle);
   if (sista?.rad?.typ !== "skor" || !bast) return null;
-  const sagt = turer.filter((x) => x.rad?.typ === "skor" && x.text).map((x) => x.text).slice(-4);
+  const sagt = minnsAv(turer);
   const nu = tolkaSamtal(sagt);
   const finns = skor.filter(iLager);
   const visade = new Set(sista.rad.skor.map((s) => s.handle));
@@ -121,7 +137,7 @@ function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (t
     ...(nu.vader.includes("regn") ? [] : [t("snabb.regn")]),
     ...(nu.fint ? [] : [t("snabb.fint")]),
     ...(nu.maxKlack === null && bast.klackMm !== null && bast.klackMm > 30 ? [t("snabb.platt")] : []),
-  ].filter((x) => { const nya = sok(finns, tolkaSamtal([...sagt, x])).slice(0, 3); return nya.length > 0 && (nya.length !== visade.size || nya.some((n) => !visade.has(n.sko.handle))); }).slice(0, 4);
+  ].filter((x) => { const s = samtala(finns, [...sagt, x]); const nya = s.traffar.slice(0, 3); return !s.brist && nya.length > 0 && (nya.length !== visade.size || nya.some((n) => !visade.has(n.sko.handle))); }).slice(0, 4);
   if (!val.length) return null;
   return <div className={css.snabb} role="group" aria-label={t("vidare")}>{val.map((x) => <button key={x} type="button" onClick={() => fraga(x)}>{x}</button>)}</div>;
 }
@@ -162,8 +178,10 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
   const t = useTranslations("fraga");
   const alla = useTranslations();
   const sprak = useLocale() as "sv" | "en";
+  const bristtext = useBristtext(skor);
   if (rad.typ === "vard") return <div className={css.text}><p className="ingress">{t("vard")}</p><p>{t("vardMer")}</p></div>;
   if (rad.typ === "manniska") return <div className={css.text}><p className="ingress">{rad.svar ?? t("order")}</p><p><Link href="/kundservice" className="knapp">{t("tillKundservice")}</Link></p></div>;
+  if (rad.typ === "arende" && rad.arende) return <Praktiskt arende={rad.arende} />;
   const traffar = rad.skor.flatMap((r) => { const sko = skor.find((s) => s.handle === r.handle); return sko ? [{ ...r, sko }] : []; });
   const skriv = (s: Skal): string => {
     switch (s.typ) {
@@ -172,25 +190,39 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
       case "vader": return t("skal.vader", { i: alla(`vader.${s.varde}`).toLowerCase() });
       case "last": return t(`skal.last_${s.varde}`);
       case "klack": return t("skal.klack", { mm: s.varde });
+      case "fint": return t("skal.fint");
       case "pris": return visaPris({ belopp: s.varde, valuta: "SEK" }, sprak);
       default: return "";
     }
   };
   return (
     <>
-      <p className="ingress">{rad.svar ?? t(traffar.length ? "utanAi" : "inga", { antal: traffar.length })}</p>
-      {rad.brist && <p>{alla(`sokning.brist.${rad.brist}`)}</p>}
+      {rad.arende && <Praktiskt arende={rad.arende} />}
+      <p className="ingress">{rad.svar ?? (rad.brist && rad.brist.typ !== "last" ? bristtext(rad.brist) : rad.oklar ? t("oklar") : t(traffar.length ? "utanAi" : "inga", { antal: traffar.length }))}</p>
+      {rad.brist?.typ === "last" && <p>{bristtext(rad.brist)}</p>}
+      {rad.brist?.typ === "sort" && !traffar.length && <p><Link href="/skor" className="knapp knapp-ram">{alla("sokning.allaSkor")}</Link></p>}
       {traffar.length > 0 && (
         <ol className={css.skor} data-antal={traffar.length}>
           {traffar.map(({ sko, varfor, skal }) => (
             <li key={sko.handle}>
               <Skokort sko={sko} sizes="(min-width: 900px) 30vw, 80vw" />
-              <p>{varfor ?? skal.filter((s) => s.typ !== "pris").slice(0, 3).map(skriv).filter(Boolean).map((s) => `${s[0]!.toUpperCase()}${s.slice(1)}.`).join(" ")}</p>
+              <p>{varfor ?? (skal.filter((s) => s.typ !== "pris").slice(0, 3).map(skriv).filter(Boolean).map((s) => `${s[0]!.toUpperCase()}${s.slice(1)}.`).join(" ") || `${sko.rubrik[sprak].replace(/\.$/, "")}.`)}</p>
             </li>
           ))}
         </ol>
       )}
       {rad.ai && <p className="liten tyst">{t("kallaAi")}</p>}
     </>
+  );
+}
+
+/** Ett kort svar på en praktisk fråga, och vägen dit den löses. */
+function Praktiskt({ arende }: { arende: Arende }) {
+  const t = useTranslations("fraga");
+  return (
+    <div className={css.text}>
+      <p className="ingress">{t(`arende.${arende}`)}</p>
+      <p className={css.vagar}>{vagar[arende].map((v, i) => <Link key={v} href={sidor[v]} className={i ? "textknapp" : "knapp knapp-ram"}>{t(`vag.${v}`)}</Link>)}</p>
+    </div>
   );
 }

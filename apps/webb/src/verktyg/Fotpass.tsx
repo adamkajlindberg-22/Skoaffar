@@ -10,6 +10,7 @@ import { GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjP
 import type { Kortsko } from "@/lib/kort";
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
+import { piltangent } from "@/lib/rorelse";
 import { DelaMatt, Mottagna } from "./DelaMatt";
 import { Matband } from "./Matband";
 import { Sitter } from "./Sitter";
@@ -150,8 +151,8 @@ function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: 
     <>
       <Mottagna />
       {personer.length > 1 && (
-        <div className={css.val} role="radiogroup" aria-label={t("vems")}>
-          {personer.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p.id === pass.id} onClick={() => valjPerson(p.id)}>{p.namn}</button>)}
+        <div className={css.val} role="radiogroup" aria-label={t("vems")} onKeyDown={piltangent}>
+          {personer.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p.id === pass.id} tabIndex={p.id === pass.id ? 0 : -1} onClick={() => valjPerson(p.id)}>{p.namn}</button>)}
         </div>
       )}
       <div className={css.tva}>

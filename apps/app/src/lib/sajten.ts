@@ -16,3 +16,13 @@ export const skolank = (sko: Pick<Sko, "kategori" | "handle">, eu: number | null
 /** Skons sida på sajten, med kameran redo att ställa skon på golvet i rätt storlek. */
 export const pagolvet = (sko: Pick<Sko, "kategori" | "handle" | "modell">, eu: number, bas = adress): string | null =>
   sko.modell ? pa(`${skovag(sko)}?golv=${eu}`, bas) : null;
+
+/* Sidorna som svarar på praktiska frågor. Adresserna är de som står i sajtens src/i18n/routing.ts. */
+const sidor = {
+  konto: ["/konto", "/account"], kundservice: ["/kundservice", "/customer-service"], frakt: ["/frakt-och-retur", "/shipping-and-returns"],
+  angra: ["/angra", "/withdraw"], villkor: ["/kopvillkor", "/terms"],
+} as const;
+export type Sida = keyof typeof sidor;
+
+/** En sida på sajten, på kundens språk. */
+export const sidlank = (sida: Sida, bas = adress): string | null => pa(`/${sprak}${sidor[sida][sprak === "sv" ? 0 : 1]}`, bas);
