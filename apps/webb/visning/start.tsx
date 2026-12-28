@@ -1,7 +1,6 @@
 import { texter } from "@kardua/texter";
 import { NextIntlClientProvider } from "next-intl";
-import { cloneElement, isValidElement, type ComponentType, type ReactElement, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { cloneElement, isValidElement, startTransition, useLayoutEffect, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.css";
 import "./visning.css";
@@ -72,6 +71,13 @@ const fot = new Map<Sprakkod, ReactNode>();
 let visad: { lage: Lage; sida: ReactNode } | null = null;
 let tur = 0;
 
+/** Skrollar och flyttar fokus i samma ögonblick som sidan byts. Då ser webbläsaren rätt start och mål när bilden följer med. */
+function Landa({ gor }: { gor: () => void }) {
+  useLayoutEffect(gor, [gor]);
+  return null;
+}
+
+let landa = () => {};
 function rita() {
   const { lage, sida } = visad!;
   const Skip = () => <a href="#innehall" className="knapp hoppa">{texter[lage.sprak].gemensamt.hoppa}</a>;
@@ -85,6 +91,7 @@ function rita() {
         <Korglada />
         <Sokruta />
         <Synk />
+        <Landa gor={landa} />
       </Plats>
     </NextIntlClientProvider>,
   );
@@ -121,7 +128,9 @@ lyssna(async ({ namn, fraga, y }) => {
   visad = { lage: { sprak, vag: stalle?.vag ?? ("/borta" as Vag), params: stalle?.params ?? { rest: "borta" }, namn, fraga }, sida };
   document.documentElement.lang = sprak;
   document.title = typeof titel === "string" ? t("mall").replace("%s", titel) : t("titel");
-  flushSync(rita);
-  if (y !== null) scrollTo(0, y);
-  if (!forsta) document.getElementById("innehall")?.focus({ preventScroll: true });
+  landa = () => {
+    if (y !== null) scrollTo(0, y);
+    if (!forsta) document.getElementById("innehall")?.focus({ preventScroll: true });
+  };
+  startTransition(rita);
 });

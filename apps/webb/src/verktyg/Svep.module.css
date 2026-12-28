@@ -28,3 +28,14 @@
 .lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(12px, 1.4vw, 24px); }
 @media (max-width: 56.1875em) { .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bord { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } .start { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
 @media (max-aspect-ratio: 1/1) { .foto::after { background: linear-gradient(rgba(5, 15, 51, .5), rgba(5, 15, 51, 0) 180px), linear-gradient(rgba(5, 15, 51, 0) 35%, rgba(5, 15, 51, .82) 82%); } }
+/* En telefon på bredden: kortet till vänster och knapparna till höger, så att allt syns på en gång. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .gata { min-height: 100vh; min-height: 100svh; }
+  .start { padding-block: 72px calc(62px + env(safe-area-inset-bottom)); }
+  .start > div { gap: 10px; }
+  .bord { grid-template-columns: auto minmax(0, 300px); place-content: center; align-items: center; gap: 48px; padding: calc(66px + env(safe-area-inset-top)) var(--sida) calc(62px + env(safe-area-inset-bottom)); }
+  .hog { width: min(58vh, 40vw); }
+  .kort { border-width: 8px; }
+  .knappar { width: 100%; }
+  .fot { width: 100%; }
+}

@@ -2,15 +2,16 @@
 /* Lampans yta är alltid hela bilden, även den del som ligger utanför skärmen. Då stämmer lampan med skon på varje format. */
 .lampa { position: absolute; bottom: 0; left: 50%; width: max(100vw, 177.78vh); width: max(100vw, 177.78svh); aspect-ratio: 16 / 9; margin-left: calc(max(100vw, 177.78vh) / -2); margin-left: calc(max(100vw, 177.78svh) / -2); }
 .forsta { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; min-height: 480px; color: #FFFFFF; opacity: clamp(0, calc(1 - var(--p, 0) * 6.5), 1); }
-.lamptext { position: absolute; left: 81%; right: var(--sida); top: 19.5%; min-width: 178px; color: var(--natt); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: color var(--rorelse-rontgen) var(--kurva); }
+.lamptext { position: absolute; left: 81%; left: min(81%, 100% - var(--sida) - 178px); right: var(--sida); top: 19.5%; color: var(--natt); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: color var(--rorelse-rontgen) var(--kurva); }
 .forsta[data-hel] .lamptext { color: var(--kalk); }
 .text { position: absolute; left: 37.4%; right: var(--sida); bottom: clamp(28px, 6.2vh, 72px); }
 .rad { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; margin-top: 18px; flex-wrap: wrap; }
 .rad p { max-width: 19em; font-weight: 440; }
 /* Väggen är blå här. En blå fokusram hade inte synts. */
 .knappar { --fokus: #FFFFFF; display: flex; gap: 12px; flex-wrap: wrap; }
-.ramknapp { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
-.ramknapp:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--natt); }
+/* Två klasser, så att knappens vanliga blå aldrig vinner beroende på i vilken ordning filerna laddas. */
+.knappar .ramknapp { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
+.knappar .ramknapp:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--natt); }
 
 /* De två raderna hör till filmen och följer den, inte sidan. */
 .repliker { position: absolute; inset: 0; pointer-events: none; }
@@ -41,12 +42,32 @@
   .rad p { font-size: min(var(--t-ingress), 5.8vw); }
   .knappar :global(.knapp) { font-size: min(1rem, 5vw); }
 }
-/* Låga fönster, som en telefon på bredden. */
-@media (max-height: 520px) and (min-width: 35em) {
-  .text h1 { font-size: 2.75rem; }
-  .lamptext { top: 84px; }
+/* En telefon på bredden. Texten står på den tomma väggen till vänster om skon, och fotot ligger mot överkanten. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .forsta { min-height: 300px; color: var(--natt); }
+  .forsta[data-hel] { color: var(--kalk); }
+  .lampa { bottom: auto; top: 0; }
+  .text { left: var(--sida); right: auto; width: calc(40% - var(--sida)); bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
+  .text h1 { max-width: 5em; font-size: clamp(1.75rem, 4.6vw, 2.75rem); }
+  .rad { display: grid; gap: 14px; margin-top: 10px; }
+  .rad p { font-size: 1rem; line-height: 1.4; }
+  .knappar { --fokus: var(--patio); gap: 8px; }
+  .knappar :global(.knapp) { min-height: 44px; padding: 8px 12px; }
+  .knappar :global(.knapp-kalk) { background: var(--patio); border-color: var(--patio); color: #FFFFFF; }
+  .knappar .ramknapp { border-color: currentColor; color: inherit; }
+  .lamptext { left: 68%; top: calc(52px + env(safe-area-inset-top)); gap: 0; font-size: .9375rem; line-height: 1.25; }
+  .lamptext button { min-height: 36px; }
+  .mitt, .slut { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+/* Här är menyn hög och menyraden borta. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) and (min-width: 56.25em) {
+  .text { top: 100px; }
+  .lamptext { top: 88px; }
+  .mitt, .slut { bottom: 12%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .forsta { position: absolute; }
   .repliker { display: none; }
 }
+/* På den minsta telefonen får knappen gå över två rader hellre än ut ur bilden. */
+@media (max-width: 22em) { .lamptext button { white-space: normal; } }

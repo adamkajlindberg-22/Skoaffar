@@ -13,21 +13,26 @@ interface Korglage {
 }
 
 /** Korgen bor på servern. Här ligger bara det som visas just nu. */
-export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: false, hamtad: false });
+export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: false, hamtad: false }, false, ["oppen", "jobbar", "fel"]);
 
 /** Det som följde med till kassan. Används på tacksidan när köpet är klart. */
 export const kopforrad = skapaForrad<{ rader: Korgrad[]; klara: Korgrad[] }>("kop.v1", { rader: [], klara: [] });
 
+let senaste = 0;
 async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<boolean> {
-  korgforrad.skriv((k) => ({ ...k, jobbar: true, fel: false }));
+  /* Hinner kunden ändra något innan ett äldre svar har kommit gäller bara det nya. */
+  const min = ++senaste;
+  const skriv = (nytt: Partial<Korglage>) => { if (min === senaste) korgforrad.skriv((k) => ({ ...k, ...nytt, jobbar: false, hamtad: true })); };
+  /* Att korgen hämtas märks inte. Köpknappen ska gå att trycka på direkt. */
+  korgforrad.skriv((k) => ({ ...k, jobbar: metod !== "GET", fel: false }));
   try {
     const svar = await fetch("/api/korg", { method: metod, headers: kropp ? { "Content-Type": "application/json" } : undefined, body: kropp ? JSON.stringify(kropp) : undefined });
     if (!svar.ok) throw new Error(String(svar.status));
     const { korg } = (await svar.json()) as { korg: Korg | null };
-    korgforrad.skriv((k) => ({ ...k, korg, jobbar: false, hamtad: true }));
+    skriv({ korg });
     return true;
   } catch {
-    korgforrad.skriv((k) => ({ ...k, jobbar: false, fel: true, hamtad: true }));
+    skriv({ fel: true });
     return false;
   }
 }
@@ -44,7 +49,6 @@ export function useKorg() {
   useEffect(() => {
     if (hamtning) return;
     hamtning = true;
-    korgforrad.skriv((k) => ({ ...k, oppen: false, jobbar: false, fel: false }));
     void anropa("GET");
   }, []);
   return lage;

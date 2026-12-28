@@ -16,6 +16,8 @@
 .tabell { width: 100%; border-collapse: collapse; }
 .tabell :is(th, td) { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--kant); text-align: left; vertical-align: baseline; font-weight: 430; }
 .tabell th { font-stretch: 105%; font-weight: 560; }
+.tabell :is(th, td):last-child { padding-right: 0; }
+@media (max-width: 22em) { .tabell { font-size: .9375rem; hyphens: auto; } .tabell :is(th, td) { padding-right: 6px; } .tabell thead th { font-size: inherit; } }
 .tabell thead th { font-size: 1rem; }
 .tabell tr > :last-child { padding-right: 0; }
 .lista { display: grid; }

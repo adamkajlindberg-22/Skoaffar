@@ -10,8 +10,11 @@ export interface Forrad<T> {
   start: T;
 }
 
-/** `besok` glöms när fliken stängs. Det räcker för det man håller på med just nu. */
-export function skapaForrad<T extends object>(nyckel: string, start: T, besok = false): Forrad<T> {
+/**
+ * `besok` glöms när fliken stängs. Det räcker för det man håller på med just nu.
+ * `flikens` gäller bara fliken man står i: att korgen är öppen här ska inte öppna den i alla andra flikar.
+ */
+export function skapaForrad<T extends object>(nyckel: string, start: T, besok = false, flikens: readonly (keyof T)[] = []): Forrad<T> {
   const minne = () => (besok ? sessionStorage : localStorage);
   let varde: T | null = null;
   const lyssnare = new Set<() => void>();
@@ -22,7 +25,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
     try {
       const last = JSON.parse(text) as Partial<T>;
       if (!last || typeof last !== "object") return start;
-      const hel = { ...start, ...last };
+      const hel = { ...start, ...last, ...Object.fromEntries(flikens.map((k) => [k, start[k]])) };
       /* En lista som blivit något annat får inte fälla sidan. Den börjar om, och resten finns kvar. */
       for (const [k, v] of Object.entries(start)) if (Array.isArray(v)) { const l: unknown = hel[k as keyof T]; Object.assign(hel, { [k]: Array.isArray(l) ? l.filter((x) => x !== null && x !== undefined) : v }); }
       return hel;
@@ -39,7 +42,8 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
   const ropa = () => lyssnare.forEach((f) => f());
   const annanFlik = (e: StorageEvent) => {
     if (e.key !== full) return;
-    varde = fran(e.newValue);
+    const har = las();
+    varde = { ...fran(e.newValue), ...Object.fromEntries(flikens.map((k) => [k, har[k]])) };
     ropa();
   };
 
@@ -49,7 +53,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
     skriv(andra) {
       varde = typeof andra === "function" ? (andra as (nu: T) => T)(las()) : andra;
       /* Privat läge eller fullt minne: valet gäller ändå tills sidan stängs. */
-      try { minne().setItem(full, JSON.stringify(varde)); } catch {}
+      try { minne().setItem(full, JSON.stringify(Object.fromEntries(Object.entries(varde).filter(([k]) => !flikens.includes(k as keyof T))))); } catch {}
       ropa();
     },
     lyssna(f) {

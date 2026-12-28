@@ -108,6 +108,8 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
       } catch { /* Utan stillbild visas bildrutan som den är. */ }
     };
     const platta = matchMedia("(max-aspect-ratio: 1/1) and (min-width: 40.0625em)");
+    /* En telefon på bredden: bilden ligger mot överkanten, så att hela skon syns ovanför menyraden. Samma gräns som i Vaggen.module.css. */
+    const liggande = matchMedia("(max-height: 520px) and (min-aspect-ratio: 5/4)");
     let hojd = 0.5;
     const nyDetalj = { da: () => void laggDetalj("da"), dz: () => void laggDetalj("dz") };
 
@@ -231,7 +233,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
         format = nytt;
         if (nara) { nollstall(); void hamta(); }
       }
-      hojd = nere ? (platta.matches ? 1 - SANK : 1) : 0.5;
+      hojd = nere ? (liggande.matches ? 0 : platta.matches ? 1 - SANK : 1) : 0.5;
       mat();
       begar();
     };

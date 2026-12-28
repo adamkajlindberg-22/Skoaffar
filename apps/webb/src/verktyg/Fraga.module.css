@@ -43,3 +43,9 @@
   .bild img, .bild video { object-position: 52% 100%; }
   .vagg { padding-top: calc(92px + env(safe-area-inset-top)); padding-bottom: 40vh; padding-bottom: 40svh; }
 }
+/* En telefon på bredden: frågan och rutan ryms på första skärmen. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .disk { min-height: 100vh; min-height: 100svh; padding-bottom: 72px; }
+  .vagg { gap: 12px; padding-top: 76px; }
+  .form textarea { min-height: 56px; padding-top: 10px; }
+}

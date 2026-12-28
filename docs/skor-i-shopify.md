@@ -22,7 +22,7 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 
 En vårdvara är en vanlig produkt i en samling med handtaget `skovard`. Den har fältet `for_material`, till exempel `["lader"]`.
 
-Bild 1 är skon ensam från sidan. Bild 2 är paret. Högst 5000 punkter breda och 20 MB.
+Bild 1 är skon ensam från sidan. Den visas också i luppen, så den ska vara minst 3000 punkter bred. Bild 2 är paret. Bild 3 till 5 är närbilder, till exempel tån, snörena och hälen. Texten under dem är bildens alt-text i Shopify, så skriv vad bilden visar. Högst 5000 punkter breda och 20 MB.
 
 ## Förberett, men inte inlagt
 

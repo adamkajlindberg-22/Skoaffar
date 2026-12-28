@@ -3,6 +3,11 @@
 .lampa a, .lampa button { cursor: pointer; }
 .dag, .rontgen { position: absolute; inset: 0; }
 .rontgen { clip-path: circle(10.7% at var(--x) var(--y)); clip-path: circle(var(--r) at var(--x) var(--y)); will-change: clip-path; }
+/* Luppen: ett större foto som flyttas åt andra hållet, så att det man pekar på alltid ligger mitt i ringen. */
+.stor { position: absolute; left: 0; top: 0; width: calc(100% * var(--g)); height: calc(100% * var(--g)); transform: translate(calc(var(--x) * (1 - var(--g)) / var(--g)), calc(var(--y) * (1 - var(--g)) / var(--g))); will-change: transform; }
+.lampa[data-lupp] .ring { border-width: 5px; box-shadow: 0 0 0 1px rgba(5, 15, 51, .22), 0 14px 50px rgba(5, 15, 51, .38), inset 0 2px 14px rgba(5, 15, 51, .28); }
+.lampa[data-lupp]:focus-visible .ring { border-color: var(--fokus); }
+.lampa[data-lupp]:focus-visible { outline: 0; }
 .lampa[data-hel] .rontgen { clip-path: circle(150% at var(--x) var(--y)); animation: oppna var(--rorelse-rontgen) var(--kurva); }
 @keyframes oppna { from { clip-path: circle(var(--r) at var(--x) var(--y)); } }
 /* Banan är lika stor som ytan och flyttas i procent av sig själv. Då räknas inget om när lampan rör sig. */

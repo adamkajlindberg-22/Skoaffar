@@ -14,10 +14,23 @@
 .dolda { margin-top: -20px; }
 .vanster { display: flex; gap: 10px; flex-wrap: wrap; }
 .sort { flex: none; max-width: 100%; }
-.sort select { max-width: 100%; text-align: right; min-height: var(--mal); border: 0; background: transparent; font-size: 1rem; font-stretch: 105%; font-weight: 540; padding: 8px 0; }
+.sort select { max-width: 100%; text-align: right; min-height: var(--mal); border: 0; background-color: transparent; font-size: 1rem; font-stretch: 105%; font-weight: 540; padding: 8px 20px 8px 0; background-position: right 1px top 54%; }
 .antal { color: var(--text-tyst); font-size: 1rem; }
 .inlank { color: var(--lank); text-decoration: underline; text-underline-offset: 4px; min-height: 32px; }
-.rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) clamp(12px, 1.4vw, 24px); }
+.ram { container-type: inline-size; }
+.rutnat { --antal: 4; --mellan: clamp(12px, 1.4vw, 24px); --kolumn: calc((100vw - 2 * var(--sida) - (var(--antal) - 1) * var(--mellan)) / var(--antal)); display: grid; grid-template-columns: repeat(var(--antal), minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) var(--mellan); }
+@supports (width: 1cqi) { .rutnat { --kolumn: calc((100cqi - (var(--antal) - 1) * var(--mellan)) / var(--antal)); } }
+/* Lika hög som bilderna bredvid. */
+.fyll { min-height: calc(var(--kolumn) * 1.1); align-self: start; }
+/* En eller två skor får stå stort. */
+.rutnat[data-fa] { --antal: 2; }
+.rutnat[data-fa] > article > a > :first-child { aspect-ratio: 1; }
+/* Bredvid en ensam sko står frågan som vanlig text. En blå ruta i den storleken hade tagit över. */
+.rutnat[data-fa] > .fyll { min-height: var(--kolumn); justify-content: flex-end; padding: 0 0 0 clamp(16px, 2vw, 40px); background: none; color: var(--text); }
+.rutnat[data-fa] > .fyll > :last-child { margin-top: 0; background: var(--text); border-color: var(--text); color: var(--botten); }
+@media (min-width: 67.5625em) { .fyll { grid-column: span var(--r4); } .fyll[data-r4="0"] { display: none; } }
+@media (min-width: 47.5em) and (max-width: 67.5em) { .fyll { grid-column: span var(--r3); } .fyll[data-r3="0"] { display: none; } }
+@media (max-width: 47.49875em) { .fyll { grid-column: span var(--r2); } .fyll[data-r2="0"] { display: none; } }
 .stor { grid-column: span 2; grid-row: span 2; }
 .tom { padding-block: 48px; display: grid; gap: 24px; justify-items: start; }
 .filter { display: grid; gap: 26px; padding-bottom: 24px; }
@@ -27,11 +40,18 @@
 .val:hover { border-color: var(--text); }
 .val[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--botten); }
 .fot { position: sticky; bottom: 0; margin: auto calc(clamp(20px, 3vw, 32px) * -1) calc(-24px - env(safe-area-inset-bottom)); padding: 14px clamp(20px, 3vw, 32px) calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto 1fr; gap: 10px; background: var(--botten); border-top: 1px solid var(--kant); }
-@media (max-width: 67.5em) { .rutnat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 67.5em) { .rutnat { --antal: 3; } }
 @media (max-width: 56.1875em) { .topp { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 47.49875em) {
   .sida { padding-top: calc(88px + env(safe-area-inset-top)); }
-  .rutnat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rutnat { --antal: 2; }
+  .rutnat[data-fa] { --antal: 1; }
+  .rutnat[data-fa] > article { margin-inline: calc(var(--sida) * -1); }
+  .rutnat[data-fa] > article > a > :not(:first-child) { margin-inline: var(--sida); }
+  .rutnat[data-fa] > .fyll { min-height: 0; padding: 0; }
+  /* Här är rutan smal. Då räcker rubriken och knappen. */
+  .rutnat:not([data-fa]) > .fyll { padding: 18px 16px; }
+  .rutnat:not([data-fa]) > .fyll > :nth-child(2) { display: none; }
   .stor { grid-row: auto; margin-inline: calc(var(--sida) * -1); }
   .stor > a > :not(:first-child) { margin-inline: var(--sida); }
   .stor > a > :first-child { aspect-ratio: 1; min-height: 0; flex: none; }
@@ -43,4 +63,4 @@
   .kategorier { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); scrollbar-width: none; }
   .kategorier a { white-space: nowrap; }
 }
-@media (max-width: 17em) { .rutnat { grid-template-columns: minmax(0, 1fr); } .stor { grid-column: auto; } }
+@media (max-width: 17em) { .rutnat { --antal: 1; } .stor { grid-column: auto; } .rutnat > .fyll { grid-column: auto; min-height: 260px; } }

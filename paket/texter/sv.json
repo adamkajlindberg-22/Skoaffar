@@ -505,7 +505,12 @@
     "gilla": "Gilla",
     "gillad": "Gillad",
     "sitterOcksa": "Ta {storlek}, den sitter också.",
-    "finnsI": "Se skor som finns i {storlek}"
+    "finnsI": "Se skor som finns i {storlek}",
+    "foto": "Foto",
+    "lupp": "Lupp",
+    "draLuppen": "Dra luppen över skon.",
+    "altLupp": "{namn} genom en lupp. Dra eller flytta den med piltangenterna.",
+    "nara": "{namn} på nära håll"
   },
   "skotyp": {
     "sneaker": "Sneakers",

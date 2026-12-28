@@ -36,3 +36,15 @@
   .miljo[data-miljo] .text { padding-block: 28px 12px; background: none; }
   .text :global(.knapp-kalk) { background: var(--knapp); border-color: var(--knapp); color: var(--knapptext); }
 }
+/* En telefon på bredden: hela rubriken och knappen ska synas på första skärmen. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .miljo, .hel { min-height: 100vh; min-height: 100svh; }
+  .miljo[data-miljo] .text, .uppe .text { padding-block: 72px calc(62px + env(safe-area-inset-bottom)); }
+  /* Textens yta fyller hela scenen, annars syns kanten där ljuset börjar. */
+  .text { flex: 1; display: grid; align-content: end; }
+  .uppe .text { align-content: start; }
+  .miljo[data-miljo="ljus"] .text { background: linear-gradient(90deg, rgba(246, 247, 245, .88), rgba(246, 247, 245, .74) 38%, rgba(246, 247, 245, 0) 58%); }
+  .text > div { gap: 10px; }
+  .text > div > * { max-width: 26rem; }
+  .text :global(.ingress) { font-size: 1.0625rem; line-height: 1.4; }
+}

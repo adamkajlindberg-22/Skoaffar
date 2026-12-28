@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { Miljo } from "@/komponenter/Miljo";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
 import { bcp } from "@/lib/form";
+import { friMatt } from "@/lib/frimatt";
 import { exempelhylla, somPar } from "@/lib/hylla";
 import { andraHyllsko, idag, kundforrad, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
@@ -70,7 +71,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
             ) : par ? (
               <>
                 <h2 className="mellan">{par.namn}. {t(`varfor.${lage}`)}</h2>
-                {par.bild && par.form && <Image src={par.bild} alt="" width={par.form === "hog" ? 1488 : 1736} height={par.form === "hog" ? 1036 : 700} sizes="(min-width: 900px) 45vw, 90vw" quality={86} className={egen.sko} />}
+                {par.bild && par.form && <Image src={par.bild} alt="" width={friMatt(par.form).bredd} height={friMatt(par.form).hojd} sizes="(min-width: 900px) 45vw, 90vw" quality={86} className={egen.sko} />}
                 <p>{egna ? t("harDu") : t("exempelRad")}</p>
                 {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("vard")}</Link></p>}
                 {egna ? (

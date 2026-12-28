@@ -14,10 +14,12 @@ const jobb = [
   ...kort.map((n) => [n, 1080, 80]),
   /* Samma bild till rader och halva kort. Telefonen slipper packa upp fyra gånger fler bildpunkter än som får plats. */
   ...kort.map((n) => [`${n}-liten`, 600, 80, undefined, n]),
-  ...kort.map((n) => [`${n}-fri`, 700, 84]),
+  ...kort.map((n) => [`${n}-fri`, 1000, 84]),
   /* Paret dag och röntgen måste ha exakt samma storlek, annars glider bilderna isär under lampan. */
   ...sneakers.map((n) => [`${n}-dag`, 1290, 80]),
   ["omvag-rontgen", 1290, 80],
+  /* Skon på nära håll, tre bilder av varje. */
+  ...kort.flatMap((n) => [1, 2, 3].map((i) => [`${n}-nara-${i}`, 960, 78])),
   ["hero-dag-mobil", 1290, 80, { x: 0, y: 0.18, b: 1, h: 0.82 }],
   ["hero-rontgen-mobil", 1290, 80, { x: 0, y: 0.18, b: 1, h: 0.82 }],
   ["ovan-sko", 1400, 84],
@@ -25,11 +27,11 @@ const jobb = [
   ["regn", 1290, 78, { x: 0.21875, y: 0, b: 0.5625, h: 1 }],
   ["hyllan", 1440, 78, { x: 0.05, y: 0, b: 0.9, h: 1 }],
   /* Tre hyllplan med två skor på varje, som väggen ser ut i en stående telefon. Måtten står i komponenter/Vagg.tsx. */
-  ["hyllvagg", 1290, 80, { x: 0.2208, y: 0.075, b: 0.4332, h: 0.883 }, "hyllan"],
+  ["hyllvagg", 1290, 80, { x: 0.2208, y: 0.075, b: 0.4332, h: 0.925 }, "hyllan"],
   /* Ett av planen, för den enda skon i Dagens skor. */
   ["hyllplan", 1200, 80, { x: 0.2229, y: 0.075, b: 0.2342, h: 0.289 }, "hyllan"],
   /* Skor utan foto får stå i sin kartong. */
-  ["kartong-fri", 700, 84],
+  ["kartong-fri", 900, 84],
   ["provrunda", 1290, 82, { x: 0.33, y: 0.12, b: 0.6, h: 0.86 }],
   ["paket", 1290, 80, { x: 0.33, y: 0.2, b: 0.56, h: 0.797 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
@@ -43,6 +45,9 @@ const jobb = [
   ["snorning", 1769, 78, { x: 46 / 3584, y: 1240 / 4800, b: 3538 / 3584, h: 2480 / 4800 }],
   /* Bänken och resväskan. Var skorna står räknas ut i komponenter/Bank.tsx. */
   ["packa", 1440, 80, { x: 0.185, y: 0.14, b: 0.76, h: 0.8 }],
+  /* Disken i butiken, överst i Fråga, och händerna som borstar skon, överst i Skovård. */
+  ["disk", 1290, 80, { x: 0.075, y: 0.3, b: 0.9, h: 0.66 }],
+  ["skovard", 1290, 80, { x: 0.33, y: 0.21, b: 0.67, h: 0.69 }],
   /* Arbetsbordet i verkstaden, med skon och verktygen. */
   ["verkstad", 1290, 78, { x: 0.1, y: 0.42, b: 0.52, h: 0.56 }],
 ];

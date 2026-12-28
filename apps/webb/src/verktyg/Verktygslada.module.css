@@ -11,7 +11,7 @@
 .lada li[data-bredd="7"] { grid-column: span 7; }
 .lada li[data-bredd="8"] { grid-column: span 8; }
 .lada li[data-bredd="12"] { grid-column: 1 / -1; }
-.lada a { display: grid; gap: 18px; color: inherit; text-decoration: none; }
+.lada a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; color: inherit; text-decoration: none; }
 .bild { position: relative; display: flex; gap: 4px; height: clamp(260px, 33vw, 720px); }
 .bild > span { position: relative; flex: 1; overflow: hidden; background: var(--skugga); }
 .bild img { object-fit: cover; transition: transform var(--rorelse-delad) var(--kurva); }
@@ -33,4 +33,6 @@
   .lada li[data-bredd] .text { padding-inline: 12px; }
   .lada li:is(:first-child, :nth-child(even)) .text { padding-left: var(--sida); }
 }
+/* På den minsta telefonen får det längsta namnet plats i sin spalt. */
+@media (max-width: 22em) { .lada li[data-bredd] .text { padding-inline: 8px 0; } .lada li:is(:first-child, :nth-child(even)) .text { padding-left: var(--sida); } }
 @media (prefers-reduced-motion: reduce) { .lada a:hover .bild img { transform: none; } }

@@ -27,7 +27,7 @@ export const franButik = (sko: Sko, eu: number | null = null): Pick<Hyllsko, "ha
 });
 
 /** Vad hyllan visar innan man har ställt dit något eget. Talen är exempel. */
-const exempeltal: [handle: string, ganger: number, paVag?: true][] = [["omvag", 48], ["sent", 112], ["trapp", 31], ["kvarter", 9], ["vals", 4], ["backe", 0, true]];
+const exempeltal: [handle: string, ganger: number, paVag?: true][] = [["omvag", 48], ["sent", 112], ["backe", 31], ["kvarter", 9], ["vals", 4], ["trapp", 0, true]];
 export function exempelhylla(skor: readonly Sko[]): Hyllsko[] {
   return exempeltal.flatMap(([handle, forut, paVag]) => {
     const sko = skor.find((s) => s.handle === handle);

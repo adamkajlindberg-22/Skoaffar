@@ -15,14 +15,7 @@ al=np.maximum(box,snore)
 ren=np.where((al[...,None]>.02),(rgb-(1-al[...,None])*vagg)/np.maximum(al[...,None],.02),rgb); ren=np.where(box[...,None]>.98,rgb,np.clip(ren,0,1))
 # Kanten nere ligger mot det blå blocket: låt inte det blå läcka in
 nere=(box>.01)&(box<.98)&(yy>400*k); ren[nere]=rgb[np.clip(yy[nere]-int(6*k),0,h-1),xx[nere]]
-kant=int(60*k); hojd=h+int(40*k)
-duk=np.zeros((hojd,w,4)); 
-# Skuggan på hyllan: tät längs kartongens botten, mjuk nedåt höger
-sk=Image.new("L",(w,hojd)); d=ImageDraw.Draw(sk); d.polygon([(150*k,640*k),(1395*k,640*k),(1440*k,664*k),(1425*k,682*k),(190*k,676*k)],fill=150); mjuk=np.asarray(sk.filter(ImageFilter.GaussianBlur(13*k)),float)/255
-sk=Image.new("L",(w,hojd)); ImageDraw.Draw(sk).polygon([(155*k,645*k),(1392*k,645*k),(1392*k,661*k),(155*k,657*k)],fill=250); tat=np.asarray(sk.filter(ImageFilter.GaussianBlur(3.5*k)),float)/255
-skugga=np.maximum(mjuk,tat); skugga[:int(560*k)]=0
-A=np.zeros((hojd,w)); A[:h]=al; ut=A+skugga*(1-A); F=np.zeros((hojd,w,3)); F[:h]=ren; S=np.array([20,24,46])/255
-farg=(F*A[...,None]+S*(skugga*(1-A))[...,None])/np.maximum(ut[...,None],1e-4)
-im=Image.fromarray((np.dstack([farg,ut])*255).round().astype(np.uint8),"RGBA").crop((int(95*k),int(40*k),int(1465*k),hojd)); print(im.size, "botten", (649.5-40)*k/im.height)
-im=im.resize((1736,round(1736*im.height/im.width)),Image.LANCZOS); im.save(P+"kartong-fri.webp",quality=90,alpha_quality=95,method=6); print(im.size)
-print("luft under kartongen, andel av höjden:", round(1-(649.5-40)*k/(hojd-int(40*k)),3), "höjd mot bredd:", round(im.height/im.width,4))
+# Skuggan görs på samma sätt som under skorna, så att kartong och skor står i samma ljus.
+from frilagg import fristall
+im=Image.fromarray(fristall((ren*255).round().astype(np.uint8),al.astype(np.float32),1400,luft=.03),"RGBA")
+im.save(P+"kartong-fri.webp",quality=90,alpha_quality=95,method=6); print(im.size)

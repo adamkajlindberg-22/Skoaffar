@@ -1,0 +1,4 @@
+.fraga { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(20px, 1.7vw, 30px); background: var(--patio); color: #FFFFFF; text-decoration: none; font-size: clamp(1rem, 1.15vw, 1.1875rem); line-height: 1.4; }
+.rubrik { font-size: clamp(1.375rem, 1.85vw, 2rem); font-weight: 600; font-stretch: 114%; line-height: 1.12; text-wrap: balance; }
+.fraga > :last-child { margin-top: auto; }
+.fraga:hover :global(.knapp) { background: var(--natt); border-color: var(--natt); color: #FFFFFF; }

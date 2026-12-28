@@ -7,9 +7,11 @@ import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DeladBild } from "@/komponenter/DeladBild";
 import { Domtext } from "@/komponenter/Dom";
+import { Fargval } from "@/komponenter/Fargval";
 import { Knapp } from "@/komponenter/Knapp";
 import { Lampa } from "@/komponenter/Lampa";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
+import { Narbilder } from "@/komponenter/Narbilder";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Text } from "@/komponenter/Text";
@@ -126,6 +128,8 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           <Text farg="tyst">{sko.rubrik[sprak]}</Text>
           {sko.lagstaPris30 && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}</Text>}
         </View>
+        {/* Den valda storleken följer med till den andra färgen, och domen räknas om för den. */}
+        <Fargval sko={sko} skor={butiken} valj={(n) => router.setParams({ handle: n, storlek: giltigt ? String(giltigt.eu) : undefined })} />
         <View style={{ gap: 4 }}>
           <Text sort="stark" accessibilityRole="header">{t("passning.storlek")}</Text>
           <Storlekar sko={sko} eu={eu} sitter={forslag?.passning === "sitter" ? forslag.storlek.eu : null} valj={(n) => sattVal({ eu: n, pass, korgen: null })} />
@@ -142,6 +146,8 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           </View>
         </Panel>
       </Ljus>
+
+      <Narbilder sko={sko} />
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         <Text>{sko.beskrivning[sprak]}</Text>

@@ -15,6 +15,7 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 | `loop.py <mapp> ut=in` | Filmerna som går runt: AV1 och HEVC i 4K, H.264 i HD |
 | `apps/webb/skript/telefon.mjs` | Telefonens utsnitt av miljöerna. Kör om när en miljö eller dess fokus ändras. |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
+| `konturer.py` | Handritade linjer runt skorna i originalen. De avgör vad som är läder, så att snören, sula och bakgrund aldrig byter färg |
 
 ## Så blir filmerna skarpa i 4K utan att väga för mycket
 
@@ -70,7 +71,7 @@ Bilderna är skapade med AI. Det står på sidan Om oss. När riktiga skor finns
 
 `kartong-fri.webp` är skokartongen ur `paket.webp`, frilagd med `kartong.py`. Den står på hyllan för skor som saknar foto.
 
-`hyllan-fylld.webp` är inte skapad med AI-verktyget. Den är exempelhyllan, fotad från sidan Skohyllan.
+`hyllan-fylld.webp` är inte skapad med AI-verktyget. Den är exempelhyllan, fotad från sidan Skohyllan utan namnen. Fota om den när skorna på hyllan ändras.
 
 `snorvav.webp` är väven i det blå snöret, uträtad ur `skovard.webp` med `snorvav.py`. Den används när Snörningen ritar snöret över `snorning.webp`. Hålens lägen i fotot står i `apps/webb/src/snorning/rita.ts`; byts fotot måste de mätas om.
 

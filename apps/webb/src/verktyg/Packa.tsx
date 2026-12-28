@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useMemo, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import { bcp } from "@/lib/form";
+import { friFor, friMatt, KARTONG } from "@/lib/frimatt";
 import { exempelhylla, somPar, tillResa } from "@/lib/hylla";
 import { idag, useKund, type Hyllsko } from "@/lib/kund";
 import { skapaForrad, useArKlient, useForrad } from "@/lib/lager";
@@ -19,7 +20,7 @@ const vaderval: Vaderlage[] = ["torrt", "regn", "slask", "minusgrader", "varme"]
 const underlagsval: Underlag[] = ["gata", "kullersten", "gras", "sno", "inne"];
 /** Platserna på bänken, från väskan och utåt, i procent av fotot. Och hur breda skorna är där. */
 const platser = [58, 42.5, 27];
-const matt = { lag: { b: 16.6, fot: 20 }, hog: { b: 13.2, fot: 8.4 }, ballerina: { b: 14.6, fot: 17.4 } };
+const breddFor = { lag: 16.6, hog: 13.2, ballerina: 14.6, kartong: 12.5 };
 
 /** Resan ligger kvar under besöket. */
 const resan = skapaForrad<{ dagar: number; vader: Vaderlage[]; underlag: Underlag[] }>("resa.v1", { dagar: 2, vader: ["torrt", "minusgrader"], underlag: ["gata"] }, true);
@@ -113,15 +114,15 @@ const Underlagsnamn = ({ namn }: { namn: Underlag }) => useTranslations("underla
 
 /** Ett par som ställs på bänken. */
 function Paret({ sko, plats }: { sko: Hyllsko; plats: number }) {
-  const m = sko.bild && sko.form ? matt[sko.form] : null;
-  const fil = sko.bild ?? "/bilder/kartong-fri.webp";
-  const egetFoto = fil.startsWith("data:") || (sko.bild !== null && !sko.form);
+  const sort = friFor(sko);
+  const m = sort && friMatt(sort);
+  const fil = sko.bild ?? KARTONG;
   return (
-    <span className={css.sko} data-foto={egetFoto || undefined} style={{ left: `${platser[plats]}%`, "--b": `${m?.b ?? (egetFoto ? 7 : 12.5)}cqw`, "--fot": `${m?.fot ?? (egetFoto ? 0 : 17.4)}%` } as CSSProperties}>
+    <span className={css.sko} data-foto={m ? undefined : true} style={{ left: `${platser[plats]}%`, "--b": `${sort ? breddFor[sort] : 7}cqw`, "--fot": `${m?.fot ?? 0}%` } as CSSProperties}>
       {fil.startsWith("data:")
         /* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */
         ? <img src={fil} alt="" />
-        : <Image src={fil} alt="" width={sko.form === "hog" ? 1488 : sko.form === "ballerina" ? 1364 : 1736} height={sko.form === "hog" ? 1036 : sko.form === "ballerina" ? 643 : sko.form ? 700 : 935} sizes="(min-width: 64em) 15vw, 25vw" quality={86} />}
+        : <Image src={fil} alt="" width={m?.bredd ?? 800} height={m?.hojd ?? 1000} sizes="(min-width: 64em) 15vw, 25vw" quality={86} />}
     </span>
   );
 }

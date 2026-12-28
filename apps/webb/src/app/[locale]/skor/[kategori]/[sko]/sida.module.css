@@ -4,6 +4,13 @@
 .fakta > div { display: flex; justify-content: space-between; gap: 24px; padding-block: 15px; border-top: 1px solid var(--kant); }
 .fakta dt { color: var(--text-tyst); flex: none; max-width: 60%; }
 .fakta dd { font-weight: 560; text-align: right; }
+/* Närbilderna går från kant till kant, som verktygen på startsidan. */
+.nara { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-bottom: var(--luft); }
+.nara figure { margin: 0; display: grid; gap: 14px; align-content: start; }
+.nara figure > div { position: relative; aspect-ratio: 1; background: var(--yta); overflow: hidden; }
+.nara img { object-fit: cover; }
+.nara figcaption { padding-inline: clamp(16px, 1.6vw, 28px); max-width: 26rem; font-size: 1rem; line-height: 1.45; }
+.nara figure:first-child figcaption { padding-left: var(--sida); }
 .prova { position: relative; min-height: min(86vh, 860px); display: flex; align-items: flex-end; background: var(--yta); overflow: hidden; }
 .prova img { object-fit: cover; }
 .prova > div { position: relative; display: grid; gap: 16px; padding-block: 200px 56px; color: #FFFFFF; }
@@ -19,5 +26,16 @@
   .produkt { grid-template-columns: minmax(0, 1fr); }
   .produkt > :first-child { position: relative; height: auto; min-height: 0; padding-top: calc(64px + env(safe-area-inset-top)); }
   .text { padding: 26px var(--sida) 56px; gap: 32px; }
+  .nara { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 4px; padding-bottom: 56px; }
+  .nara figure { gap: 10px; }
+  .nara figure:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .nara figcaption { padding-inline: 12px; font-size: .9375rem; }
+  .nara figure:nth-child(3n + 1) figcaption, .nara figure:nth-child(3n + 2) figcaption { padding-left: var(--sida); }
   .mer { grid-template-columns: minmax(0, 1fr); }
+}
+/* En telefon på bredden: skon till vänster och köpet till höger, som på datorn. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) and (max-width: 56.1875em) {
+  .produkt { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .produkt > :first-child { position: sticky; height: 100vh; height: 100svh; padding-bottom: calc(49px + env(safe-area-inset-bottom)); }
+  .text { padding: calc(76px + env(safe-area-inset-top)) var(--sida) 56px 24px; }
 }

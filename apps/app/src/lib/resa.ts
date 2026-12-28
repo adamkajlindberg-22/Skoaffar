@@ -24,7 +24,7 @@ export const arKrav = (k: string | undefined): k is Krav => !!k && ([...vaderval
 export const somKlarar = (butiken: readonly Sko[], k: Krav): Sko[] => butiken.filter((s) => klararEtt(s, k));
 
 /** Vad som visas innan man har ställt något eget på hyllan. Samma skor och tal som på sajten, och de kallas exempel. */
-const exempeltal: readonly (readonly [handle: string, forut: number])[] = [["omvag", 48], ["sent", 112], ["trapp", 31], ["kvarter", 9], ["vals", 4]];
+const exempeltal: readonly (readonly [handle: string, forut: number])[] = [["omvag", 48], ["sent", 112], ["backe", 31], ["kvarter", 9], ["vals", 4]];
 export const exempelhylla = (butiken: readonly Sko[]): Hyllsko[] =>
   exempeltal.flatMap(([handle, forut]) => {
     const s = butiken.find((x) => x.handle === handle);

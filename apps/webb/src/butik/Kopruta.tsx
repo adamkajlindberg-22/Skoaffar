@@ -3,7 +3,7 @@
 import { bedomBredd, bredasteFoten, iAndraLander, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Gilla } from "@/komponenter/Gilla";
@@ -16,11 +16,12 @@ import { laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { basta, doma, exempelfot, harMatt, motHyllan, narmast, slutsaldFor } from "@/lib/passa";
+import { forladda } from "./forladda";
 import { Golvet, Golvknapp } from "./Golvet";
 import css from "./Kopruta.module.css";
 
 /** Namn, pris, storlek, dom och köp. Storleken som sitter är vald från början när vi känner foten. */
-export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; kategori: string; namn: string; farg: Sko["farg"]; vald: boolean }[] }) {
+export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; kategori: string; namn: string; farg: Sko["farg"]; dag: string; vald: boolean }[] }) {
   const t = useTranslations();
   const sprak = useLocale() as "sv" | "en";
   const klient = useArKlient();
@@ -81,7 +82,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       {farger.length > 1 && (
         <nav className={css.farger} aria-label={t("produkt.farger")}>
           {farger.map((f) => (
-            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle } }} aria-current={f.vald ? "page" : undefined} data-farg={f.farg}><i aria-hidden="true" />{f.namn}<span className="dold">, {t(`farg.${f.farg ?? "saknas"}`)}</span></Link>
+            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle }, ...(vald !== null && !f.vald ? { query: { storlek: vald } } : {}) }} aria-current={f.vald ? "page" : undefined} data-farg={f.farg} onPointerEnter={() => forladda(f.dag, "yta")} onFocus={() => forladda(f.dag, "yta")}><i aria-hidden="true" />{f.namn}<span className="dold">, {t(`farg.${f.farg ?? "saknas"}`)}</span></Link>
           ))}
         </nav>
       )}
@@ -136,6 +137,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
 function FranLank({ storlekar, valj }: { storlekar: number[]; valj: (eu: number) => void }) {
   const eu = Number(useAdress().get("storlek"));
   const finns = storlekar.includes(eu);
-  useEffect(() => { if (finns) valj(eu); }, [finns, eu, valj]);
+  /* Före första bilden, annars kommer ringen runt storleken först när färgbytet är klart. */
+  useLayoutEffect(() => { if (finns) valj(eu); }, [finns, eu, valj]);
   return null;
 }

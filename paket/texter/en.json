@@ -505,7 +505,12 @@
     "gilla": "Like",
     "gillad": "Liked",
     "sitterOcksa": "Take {storlek}, it fits too.",
-    "finnsI": "See shoes available in {storlek}"
+    "finnsI": "See shoes available in {storlek}",
+    "foto": "Photo",
+    "lupp": "Zoom",
+    "draLuppen": "Drag the magnifier over the shoe.",
+    "altLupp": "{namn} through a magnifier. Drag it or move it with the arrow keys.",
+    "nara": "{namn} up close"
   },
   "skotyp": {
     "sneaker": "Sneakers",

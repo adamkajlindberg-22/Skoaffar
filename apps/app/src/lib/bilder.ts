@@ -12,6 +12,14 @@ const inbyggda: Record<string, number> = {
   "sent-liten": require("../../assets/bilder/sent-liten.webp"), "trapp-liten": require("../../assets/bilder/trapp-liten.webp"), "vals-liten": require("../../assets/bilder/vals-liten.webp"), "kaj-liten": require("../../assets/bilder/kaj-liten.webp"),
   "omvag-dag": require("../../assets/bilder/omvag-dag.webp"), "kvarter-dag": require("../../assets/bilder/kvarter-dag.webp"), "sent-dag": require("../../assets/bilder/sent-dag.webp"), "kaj-dag": require("../../assets/bilder/kaj-dag.webp"),
   "omvag-rontgen": require("../../assets/bilder/omvag-rontgen.webp"),
+  "omvag-nara-1": require("../../assets/bilder/omvag-nara-1.webp"), "omvag-nara-2": require("../../assets/bilder/omvag-nara-2.webp"), "omvag-nara-3": require("../../assets/bilder/omvag-nara-3.webp"),
+  "kvarter-nara-1": require("../../assets/bilder/kvarter-nara-1.webp"), "kvarter-nara-2": require("../../assets/bilder/kvarter-nara-2.webp"), "kvarter-nara-3": require("../../assets/bilder/kvarter-nara-3.webp"),
+  "backe-nara-1": require("../../assets/bilder/backe-nara-1.webp"), "backe-nara-2": require("../../assets/bilder/backe-nara-2.webp"), "backe-nara-3": require("../../assets/bilder/backe-nara-3.webp"),
+  "torg-nara-1": require("../../assets/bilder/torg-nara-1.webp"), "torg-nara-2": require("../../assets/bilder/torg-nara-2.webp"), "torg-nara-3": require("../../assets/bilder/torg-nara-3.webp"),
+  "sent-nara-1": require("../../assets/bilder/sent-nara-1.webp"), "sent-nara-2": require("../../assets/bilder/sent-nara-2.webp"), "sent-nara-3": require("../../assets/bilder/sent-nara-3.webp"),
+  "trapp-nara-1": require("../../assets/bilder/trapp-nara-1.webp"), "trapp-nara-2": require("../../assets/bilder/trapp-nara-2.webp"), "trapp-nara-3": require("../../assets/bilder/trapp-nara-3.webp"),
+  "vals-nara-1": require("../../assets/bilder/vals-nara-1.webp"), "vals-nara-2": require("../../assets/bilder/vals-nara-2.webp"), "vals-nara-3": require("../../assets/bilder/vals-nara-3.webp"),
+  "kaj-nara-1": require("../../assets/bilder/kaj-nara-1.webp"), "kaj-nara-2": require("../../assets/bilder/kaj-nara-2.webp"), "kaj-nara-3": require("../../assets/bilder/kaj-nara-3.webp"),
   "omvag-fri": require("../../assets/bilder/omvag-fri.webp"), "kvarter-fri": require("../../assets/bilder/kvarter-fri.webp"), "backe-fri": require("../../assets/bilder/backe-fri.webp"), "torg-fri": require("../../assets/bilder/torg-fri.webp"),
   "kartong-fri": require("../../assets/bilder/kartong-fri.webp"),
   "sent-fri": require("../../assets/bilder/sent-fri.webp"), "trapp-fri": require("../../assets/bilder/trapp-fri.webp"), "vals-fri": require("../../assets/bilder/vals-fri.webp"), "kaj-fri": require("../../assets/bilder/kaj-fri.webp"),
@@ -38,6 +46,8 @@ export const scener = {
   trappa: require("../../assets/bilder/plats-trappa.webp"),
   snorning: require("../../assets/bilder/snorning.webp"),
   packa: require("../../assets/bilder/packa.webp"),
+  disk: require("../../assets/bilder/disk.webp"),
+  skovard: require("../../assets/bilder/skovard.webp"),
   verkstad: require("../../assets/bilder/verkstad.webp"),
 } as const satisfies Record<string, number>;
 

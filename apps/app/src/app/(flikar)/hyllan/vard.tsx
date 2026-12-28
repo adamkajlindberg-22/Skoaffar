@@ -1,7 +1,8 @@
 import { behover } from "@kardua/passform";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Klocka } from "@/komponenter/Klocka";
 import { Kryss } from "@/komponenter/Kryss";
 import { useLjus } from "@/komponenter/Ljus";
@@ -12,6 +13,7 @@ import { Val } from "@/komponenter/Val";
 import { Vardklar } from "@/komponenter/Vardklar";
 import { Verktygsrad } from "@/komponenter/Verktygsrad";
 import { avbokaKlocka } from "@/lib/avisering";
+import { scener } from "@/lib/bilder";
 import { idag } from "@/lib/datum";
 import { kannVal } from "@/lib/kann";
 import { useHyllsko } from "@/lib/kund";
@@ -32,12 +34,14 @@ export default function Vard() {
   const [val, sattVal] = useState<string | undefined>(vag.gor ?? (sko && behover(sko, idag())) ?? undefined);
   const syssla = syslor[material].find((s) => s === val) ?? syslor[material][0]!;
   const ljus = useLjus();
+  const { width } = useWindowDimensions();
 
   return (
     <Skarm>
       <Topprad>{sko && <Text sort="liten" farg="tyst">{sko.namn}</Text>}</Topprad>
       <View style={stil.del}>
         <Text sort="rubrik">{t(`skovard.guide.${syssla}.rubrik`)}</Text>
+        <Bild source={scener.skovard} style={{ width, height: width * 0.56, marginHorizontal: -SIDA }} accessible={false} />
         {!(sko && arVardmaterial(sko.material)) && (
           <View style={stil.grupp}>
             <Text sort="stark">{t("skovard.material")}</Text>

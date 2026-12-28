@@ -6,6 +6,7 @@ import { useAdress } from "@/lib/adress";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useBristtext } from "@/komponenter/brist";
+import { Fragaruta } from "@/komponenter/Fragaruta";
 import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
@@ -53,6 +54,11 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const dyrast = Math.max(...mina.map((s) => s.pris.belopp), 0);
   const prissteg = [1000, 1200, 1500, 2000].filter((p) => p < dyrast + 300);
 
+  const fa = visa.length < 3;
+  const storaKort = visa.length > 4 ? Math.ceil(visa.length / 9) : 0;
+  /** Hur många rutor som är tomma på sista raden. extra: hur många fler rutor ett stort kort tar. På telefon står det på en egen rad. */
+  const rest = (kolumner: number, extra: number) => (kolumner - ((visa.length + storaKort * extra) % kolumner)) % kolumner;
+
   return (
     <div className={`innehall ${css.sida}`} data-under={rubrik ? undefined : ""}>
       <header className={css.topp}>
@@ -94,8 +100,15 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
       )}
 
       {visa.length > 0 ? (
-        <div className={css.rutnat}>
-          {visa.map((s, i) => <Skokort key={s.handle} sko={s} forst={i < 3} stor={i % 9 === 0 && visa.length > 4} className={i % 9 === 0 && visa.length > 4 ? css.stor : undefined} sizes={i % 9 === 0 && visa.length > 4 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
+        <div className={css.ram}>
+          <div className={css.rutnat} data-fa={fa || undefined}>
+            {visa.map((s, i) => {
+              const stor = !!storaKort && i % 9 === 0;
+              return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 760px) 50vw, 100vw" : undefined} />;
+            })}
+            {/* Sista raden blir aldrig halv: rutan fyller det som är över, olika mycket beroende på hur många skor som får plats i bredd. */}
+            <Fragaruta className={css.fyll} over={{ r4: rest(fa ? 2 : 4, 3), r3: rest(fa ? 2 : 3, 3), r2: fa ? 1 : rest(2, -1) }} />
+          </div>
         </div>
       ) : (
         <div className={css.tom}>

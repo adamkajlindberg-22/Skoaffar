@@ -77,6 +77,20 @@ p { text-wrap: pretty; }
   width: 100%; min-height: var(--mal); padding: 12px 14px; border: 2px solid var(--ram); border-radius: var(--radie);
   background: transparent; font-size: 1.0625rem; line-height: 1.4;
 }
+/* Listor och reglage ser likadana ut i alla webbläsare. */
+select {
+  appearance: none; -webkit-appearance: none; border-radius: 0; cursor: pointer;
+  --pil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237A83A6' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background: var(--pil) right 14px center / 12px 8px no-repeat;
+}
+select.inmatning { background: var(--pil) right 12px center / 12px 8px no-repeat; padding-inline: 12px 30px; text-overflow: ellipsis; }
+input[type="range"] { appearance: none; -webkit-appearance: none; height: 44px; margin: 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; cursor: grab; touch-action: pan-y; }
+input[type="range"]:active { cursor: grabbing; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px var(--botten); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px var(--botten); }
+input[type="range"]:focus-visible { outline: 0; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { background: var(--fokus); }
+input[type="range"]:focus-visible::-moz-range-thumb { background: var(--fokus); }
 .inmatning:focus { outline: 0; border-color: var(--fokus); box-shadow: 0 0 0 1px var(--fokus); }
 .inmatning[aria-invalid="true"] { border-color: var(--feltext); }
 .inmatning::placeholder { color: var(--text-tyst); opacity: 1; }
@@ -88,6 +102,8 @@ p { text-wrap: pretty; }
 /* Bilden följer med från listan till produktsidan. */
 ::view-transition-group(.sko) { animation-duration: var(--rorelse-delad); animation-timing-function: var(--kurva); }
 ::view-transition-old(.sko), ::view-transition-new(.sko) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+/* Byter man färg på produktsidan ligger skon still och bara lädret byter färg. */
+::view-transition-group(.farg), ::view-transition-old(.farg), ::view-transition-new(.farg) { animation-duration: 420ms; animation-timing-function: var(--kurva); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -102,3 +118,5 @@ p { text-wrap: pretty; }
 }
 @media (forced-colors: active) { .knapp { border: 2px solid ButtonText; } }
 @media print { header, footer, nav, .knapp { display: none !important; } }
+/* En telefon på bredden är bara några rader hög. Rubriken får inte ta hela skärmen. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .hero-rubrik { font-size: clamp(1.75rem, 4.6vw, 2.75rem); } }

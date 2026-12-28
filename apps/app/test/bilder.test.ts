@@ -15,6 +15,11 @@ it("har en liten kopia av varje skobild, så att raderna inte packar upp de stor
   const { existsSync, readFileSync } = await import("node:fs" as string);
   const kod = readFileSync(new URL("../src/lib/bilder.ts", import.meta.url), "utf8");
   for (const { bilder } of exempelskor) {
+    for (const { src } of bilder.nara) {
+      const nara = src.replace("/bilder/", "").replace(".webp", "");
+      expect(kod, nara).toContain(`"${nara}": require(`);
+      expect(existsSync(new URL(`../assets/bilder/${nara}.webp`, import.meta.url)), nara).toBe(true);
+    }
     const namn = `${bilder.kort.replace("/bilder/", "").replace(".webp", "")}-liten`;
     expect(kod, namn).toContain(`"${namn}"`);
     expect(existsSync(new URL(`../assets/bilder/${namn}.webp`, import.meta.url)), namn).toBe(true);

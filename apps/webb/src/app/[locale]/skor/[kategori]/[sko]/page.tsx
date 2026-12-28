@@ -51,7 +51,7 @@ export default async function Produkt({ params }: Props) {
   if (!sko || sko.kategori !== p.kategori) notFound();
 
   const syskon = alla.filter((s) => sko.syskon.includes(s.handle));
-  const farger = [sko, ...syskon].map((s) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, vald: s === sko }));
+  const farger = [sko, ...syskon].map((s) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, dag: s.bilder.dag, vald: s === sko }));
   const varor = sko.skovard.flatMap((h) => vard.find((v) => v.handle === h) ?? []);
   const liknande = alla.filter((s) => s !== sko).sort((a, b) => Number(b.kategori === sko.kategori) - Number(a.kategori === sko.kategori) || Math.abs(a.pris.belopp - sko.pris.belopp) - Math.abs(b.pris.belopp - sko.pris.belopp));
   const lager = (m: Sko["material"]["ovandel"]) => (m === "gummi" ? t("produkt.annatGummi") : t(`material.${m ?? "saknas"}`));
@@ -68,7 +68,7 @@ export default async function Produkt({ params }: Props) {
     <Texter namn={["produkt", "farg", "golvet"]}>
       {!sko.exempel && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktdata(sko, locale)).replace(/</g, "\\u003c") }} />}
       <article className={css.produkt}>
-        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} />
+        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} familj={farger.map((f) => f.handle).sort()[0]!} />
         <div className={css.text}>
           <Kopruta sko={sko} farger={farger} />
           <p className="ingress">{sko.beskrivning[locale]}</p>
@@ -77,6 +77,16 @@ export default async function Produkt({ params }: Props) {
           <Vardval varor={varor} />
         </div>
       </article>
+      {sko.bilder.nara.length > 1 && (
+        <section className={css.nara} aria-label={t("produkt.nara", { namn: sko.namn })}>
+          {sko.bilder.nara.map((b) => (
+            <figure key={b.src}>
+              <div><Image src={b.src} alt="" fill sizes="(min-width: 900px) 34vw, 100vw" quality={86} /></div>
+              {b.text[locale] && <figcaption>{b.text[locale]}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )}
       <section className={css.prova}>
         <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: parfokus[sko.kategori] }} />
         <div className="innehall">

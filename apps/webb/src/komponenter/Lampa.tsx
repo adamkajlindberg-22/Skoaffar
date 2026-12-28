@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { klass } from "@/lib/form";
 import css from "./Lampa.module.css";
 
@@ -17,6 +17,8 @@ interface Props {
   storlek?: number;
   /** Lampan glider över skon en gång så att man förstår att den går att dra. */
   visa?: boolean;
+  /** Då är lampan en lupp: det andra lagret visas så många gånger större. Den går även att styra med piltangenterna, och etiketten läses upp. */
+  lupp?: { ganger: number; etikett: string };
   className?: string;
   children?: ReactNode;
 }
@@ -24,7 +26,7 @@ interface Props {
 const kl = (v: number, [a, b]: [number, number]) => Math.min(b, Math.max(a, v));
 
 /** Lampan. Flyttas direkt på elementet, utan omritning, så att den följer fingret utan fördröjning. */
-export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa = true, className, children }: Props) {
+export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa = true, lupp, className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const rord = useRef(false);
   const ruta = useRef(0);
@@ -33,9 +35,11 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
   const { x: vx, y: vy } = vila;
   const [x0, x1] = granser.x;
 
+  const plats = useRef({ x: vx, y: vy });
   const stall = (x: number, y: number) => {
     const el = ref.current;
     if (!el) return;
+    plats.current = { x, y };
     el.style.setProperty("--x", `${x}%`);
     el.style.setProperty("--y", `${y}%`);
   };
@@ -90,18 +94,27 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
     });
   };
 
+  const tangent = (e: KeyboardEvent) => {
+    const steg = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+    if (!steg) return;
+    e.preventDefault();
+    rord.current = true;
+    stall(kl(plats.current.x + steg[0]!, granser.x), kl(plats.current.y + steg[1]!, granser.y));
+  };
+
   return (
     <div
       ref={ref}
       className={klass(css.lampa, className)}
       data-hel={hel || undefined}
       data-slackt={!lyser || undefined}
-      style={{ "--x": `${vx}%`, "--y": `${vy}%`, "--d": `${storlek * 100}%`, "--r": `${storlek * 50}cqw` } as CSSProperties}
+      style={{ "--x": `${vx}%`, "--y": `${vy}%`, "--d": `${storlek * 100}%`, "--r": `${storlek * 50}cqw`, ...(lupp && { "--g": lupp.ganger }) } as CSSProperties}
+      {...(lupp && { "data-lupp": "", role: "img", tabIndex: 0, "aria-label": lupp.etikett, onKeyDown: tangent })}
       onPointerDown={flytta}
       onPointerMove={flytta}
     >
       <div className={css.dag} data-start="">{dag}</div>
-      <div className={css.rontgen} data-slut="">{rontgen}</div>
+      <div className={css.rontgen} data-slut="">{lupp ? <div className={css.stor}>{rontgen}</div> : rontgen}</div>
       <div className={css.bana} aria-hidden="true"><div className={css.ring} /></div>
       {children}
     </div>

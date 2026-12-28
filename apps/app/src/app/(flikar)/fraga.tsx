@@ -1,7 +1,8 @@
 import type { Arende, Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Linking, StyleSheet, View, type ScrollViewInstance } from "react-native";
+import { Linking, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { Bild } from "@/komponenter/Bild";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -10,6 +11,7 @@ import { Skorad } from "@/komponenter/Skorad";
 import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
 import { Verktygsrad } from "@/komponenter/Verktygsrad";
+import { scener } from "@/lib/bilder";
 import { bristtext } from "@/lib/brist";
 import { forEgnaSkor, type Eget } from "@/lib/egnaskor";
 import { sidlank, type Sida } from "@/lib/sajten";
@@ -30,6 +32,7 @@ const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forsla
 export default function Fraga() {
   const skor = useSkor();
   const ljus = useLjus();
+  const { width } = useWindowDimensions();
   const rulle = useRef<ScrollViewInstance>(null);
   const [text, sattText] = useState("");
   const [samtal, sattSamtal] = useState<string[]>([]);
@@ -44,6 +47,7 @@ export default function Fraga() {
   return (
     <Skarm ref={rulle} style={stil.del}>
       <Text sort="rubrik">{t("app.fraga.rubrik")}</Text>
+      <Bild source={scener.disk} style={{ width, height: width * 0.41, marginHorizontal: -SIDA }} accessible={false} />
       <Text>{t("app.fraga.ingress")}</Text>
       <Falt etikett={t("sokning.etikett")} doldEtikett multiline value={text} onChangeText={sattText} maxLength={300} submitBehavior="blurAndSubmit" returnKeyType="search" onSubmitEditing={() => fraga(text)} />
       <Knapp av={!text.trim()} onPress={() => fraga(text)}>{t("app.fraga.knapp")}</Knapp>

@@ -1,7 +1,8 @@
 .yta { position: relative; display: flex; flex-direction: column; background: var(--yta); color: var(--natt); min-height: 100%; transition: background var(--rorelse-rontgen) var(--kurva), color var(--rorelse-rontgen) var(--kurva); }
 .yta[data-mork] { background: var(--natt); color: var(--kalk); }
 .scen { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
-.bild { position: absolute; inset: 0; }
+/* Beskuren här och inte bara i scenen, annars sticker bilden ut medan den byter färg eller följer med från listan. */
+.bild { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
 .bild[hidden] { display: none; }
 /* Lampans yta är hela den kvadratiska bilden, även det som ligger utanför rutan. */
 .lampa { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); }
@@ -21,6 +22,8 @@
 .reglage > * { pointer-events: auto; }
 .reglage { color: #FFFFFF; }
 .yta[data-tre]:not([data-mork]) .reglage { color: var(--natt); }
+/* På en bred skärm följer luppen musen direkt, och väggen bakom är för ljus för text. */
+@media (min-width: 56.25em) { .luppen { display: none; } }
 .knappar { display: flex; gap: 8px; }
 .knappar :global(.knapp) { min-height: 48px; padding-inline: 18px; background: var(--kalk); border-color: var(--kalk); color: var(--natt); }
 .knappar :global(.knapp:hover) { background: #FFFFFF; border-color: #FFFFFF; }
@@ -36,4 +39,12 @@
   .reglage { position: static; padding: 12px var(--sida) 16px; gap: 8px 18px; }
   .knappar { width: 100%; flex-wrap: wrap; }
   .knappar :global(.knapp) { flex: 1; padding-inline: 8px; }
+}
+/* En telefon på bredden: bilden fyller det som blir över mellan menyn och knapparna. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) and (max-width: 56.1875em) {
+  .scen { flex: 1; aspect-ratio: auto; }
+  .reglage { padding: 8px 12px; }
+  .reglage > :global(p), .treval :global(p) { display: none; }
+  .knappar { flex-wrap: nowrap; }
+  .knappar :global(.knapp) { min-height: 44px; }
 }

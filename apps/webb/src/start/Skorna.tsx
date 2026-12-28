@@ -3,6 +3,7 @@
 import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Fragaruta } from "@/komponenter/Fragaruta";
 import { Skokort } from "@/komponenter/Skokort";
 import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
@@ -24,11 +25,7 @@ export function Skorna({ skor }: { skor: Kortsko[] }) {
       </div>
       <div className={css.ram}><div className={css.rutnat}>
         {skor.map((s, i) => <Skokort key={s.handle} sko={s} stor={i === 0} className={i === 0 ? css.stor : undefined} sizes={i === 0 ? "(min-width: 900px) 50vw, 100vw" : undefined} />)}
-        <Link href="/fraga" className={css.fraga}>
-          <span className={css.frubrik}>{t("start.skor.fraga")}</span>
-          <span>{t("start.skor.fragaExempel")}</span>
-          <span className="knapp knapp-kalk">{t("start.skor.fragaKnapp")}</span>
-        </Link>
+        <Fragaruta className={css.fraga} />
       </div></div>
       {skor.some((s) => s.exempel) && <p className="liten tyst">{t("gemensamt.exempel")}</p>}
     </section>

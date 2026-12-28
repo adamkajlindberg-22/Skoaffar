@@ -136,7 +136,7 @@ export function tillSko(ra: RaSko, sprak: Sprak): Sko | null {
     leveransdagar: lasDagar(m.leveransdagar), leverantor: ra.vendor,
     tillverkare: lasJson<Tillverkare>(m.tillverkare), ansvarigEu: lasJson<Tillverkare>(m.ansvarig_eu),
     skovard: lasJson<string[]>(m.skovard) ?? [], syskon: [],
-    bilder: { kort: bild, dag: fil("modell_dag") || bild, rontgen: fil("modell_rontgen"), par: ra.images.nodes[1]?.url ?? bild, fri: null },
+    bilder: { kort: bild, dag: fil("modell_dag") || bild, rontgen: fil("modell_rontgen"), par: ra.images.nodes[1]?.url ?? bild, fri: null, nara: ra.images.nodes.slice(2, 5).map((b) => ({ src: b.url, text: text(b.altText ?? "") })) },
     modell: null, granser: lasJson<Granser>(m.granser), omdomen: null, exempel: m.exempel === "true",
   } satisfies Sko;
 }

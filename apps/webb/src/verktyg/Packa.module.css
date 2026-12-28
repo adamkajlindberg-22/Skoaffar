@@ -21,6 +21,13 @@
   .valen fieldset { max-width: 26rem; }
   .valen button:not([aria-pressed="true"], [aria-checked="true"]) { background: rgba(250, 249, 246, .8); }
 }
+/* Får alla valen plats på en rad ska de stå på en rad. Annars bryts den längsta gruppen. */
+@media (min-width: 89em) and (min-aspect-ratio: 5/4) {
+  .valen { grid-template-columns: repeat(3, minmax(0, max-content)); justify-content: space-between; }
+  .valen fieldset { max-width: none; }
+  .valen button { padding-inline: 12px; }
+  .valen fieldset > div { gap: 6px; }
+}
 @media not ((min-width: 64em) and (min-aspect-ratio: 5/4)) {
   .scen { gap: 22px; color: inherit; padding-top: calc(80px + env(safe-area-inset-top)); }
   /* Fotot beskärs till bänken och väskan, så att skorna inte blir små. */

@@ -117,6 +117,25 @@ function storlekar(r: Rad): Storlek[] {
   });
 }
 
+/** Vad närbilderna visar. Bara sådant som syns i fotot. */
+const narbilder: Partial<Record<Sko["kategori"], Flertext[]>> = {
+  sneakers: [
+    { sv: "Tån och stygnen längs sulan.", en: "The toe and the stitching along the sole." },
+    { sv: "Snörena och öljetterna.", en: "The laces and the eyelets." },
+    { sv: "Hälen och den mjuka kanten runt fotleden.", en: "The heel and the soft collar around the ankle." },
+  ],
+  kangor: [
+    { sv: "Tån, våt av regn.", en: "The toe, in the rain." },
+    { sv: "Skaftet och snörningen.", en: "The shaft and the lacing." },
+    { sv: "Den grova sulan och sömmen runt om.", en: "The lugged sole and the seam around it." },
+  ],
+  ballerinor: [
+    { sv: "Rosetten och den runda tån.", en: "The bow and the round toe." },
+    { sv: "Hälen och klacken.", en: "The heel, seen from the side." },
+    { sv: "Sulan underifrån.", en: "The sole from below." },
+  ],
+};
+
 export const exempelskor: Sko[] = rader.map((r) => ({
   id: `exempel/${r.handle}`,
   handle: r.handle,
@@ -143,7 +162,7 @@ export const exempelskor: Sko[] = rader.map((r) => ({
   skovard: r.skovard,
   syskon: r.syskon,
   /* Sneakersen är samma modell i fyra färger och delar röntgenbild. Övriga har bara foton. */
-  bilder: { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp` },
+  bilder: { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp`, nara: narbilder[r.kategori]!.map((text, i) => ({ src: `/bilder/${r.handle}-nara-${i + 1}.webp`, text })) },
   modell: `/3d/${r.handle}.glb`,
   granser: null,
   omdomen: null,

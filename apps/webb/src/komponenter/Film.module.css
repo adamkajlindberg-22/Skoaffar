@@ -15,6 +15,8 @@
 .film[data-lugn] .fast { position: relative; }
 .film[data-lugn] .duk { display: none; }
 .film[data-lugn] .over { position: static; }
+/* Telefoner på bredden är lägre än så. Annars hamnar halva bilden bakom menyraden. */
+@media (max-height: 520px) { .fast { min-height: 300px; } }
 @media (prefers-reduced-motion: reduce) {
   .film .stilla > [data-slut] { opacity: 1 !important; }
   .film { height: auto; }

@@ -1,5 +1,6 @@
-.studio { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); gap: clamp(32px, 4vw, 80px); align-items: start; }
-.scen { position: sticky; top: 104px; }
+/* Bilden är det viktiga. Den går ända ut till skärmens vänstra kant, och valen får en egen spalt. */
+.studio { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr); gap: clamp(32px, 3.4vw, 72px); align-items: start; }
+.scen { position: sticky; top: 104px; margin-left: calc(-1 * max(var(--sida), (100vw - var(--bredd)) / 2)); }
 .ladda { position: relative; display: grid; place-content: center; justify-items: center; gap: 18px; min-height: min(74vh, 820px); padding: 32px; background: #C3D2DD; text-align: center; cursor: pointer; overflow: hidden; isolation: isolate; }
 /* Den tomma ytan är papperet i studion. */
 .papper { position: absolute; z-index: -1; inset: 0; }
