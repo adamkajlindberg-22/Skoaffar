@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { allaSkor } from "@/lib/butik";
+import { allaHela } from "@/lib/butik";
 import { enkeltRad, fastSvar, omHalsa, type Rad } from "@/lib/rad";
 import { claude } from "@/lib/server/claude";
 import { rensaFoto } from "@/lib/server/foto";
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const fast = harFoto ? null : fastSvar(text);
   if (fast) return svara(fast);
 
-  const skor = await allaSkor(sprak).catch(() => null);
+  const skor = await allaHela(sprak).catch(() => null);
   if (!skor) return svara({ fel: "skor" }, 502);
   if (!claude() || !kanRakna()) return harFoto ? svara({ fel: "stangd" }, 503) : svara(enkeltRad(skor, [...tidigare, text]));
   const foto = harFoto ? await rensaFoto(fil, 1200) : null;

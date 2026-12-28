@@ -1,0 +1,4 @@
+/* Den vita botten i produktbilden blir rutans egen färg, så att skon står i rutan och inte på en vit lapp. */
+.ruta { position: absolute; inset: 0; display: block; overflow: hidden; isolation: isolate; background: var(--vitbotten); }
+/* --stall flyttar och skalar bilden så att skon står rätt. Se lib/vitbild.ts. */
+.ruta .vit { object-fit: contain; mix-blend-mode: multiply; transform: var(--stall); }

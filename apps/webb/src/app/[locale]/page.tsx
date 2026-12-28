@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Foto } from "@/komponenter/Foto";
 import { Konstbild } from "@/komponenter/Konstbild";
 import { Texter } from "@/komponenter/Texter";
-import { allaSkor, filmsko } from "@/lib/butik";
+import { allaSkor } from "@/lib/butik";
+import { filmsko, matsko } from "@/lib/filmsko";
 import { kort } from "@/lib/kort";
 import { blanda } from "@/lib/sorter";
 import { Dagens } from "@/start/Dagens";
@@ -33,10 +34,10 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
         dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
         rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
       />
-      <Fortsatt skor={skor.map(kort)} />
+      <Fortsatt />
       <Skovaggen skor={skor} />
       <Skorna skor={blanda(skor, 8).map(kort)} />
-      <Rontgenscen sko={kort(filmsko)} />
+      <Rontgenscen sko={kort(matsko(skor))} />
       <Isar
         rubrik={t("start.isar.rubrik")}
         alt={t("start.isar.alt")}
@@ -52,7 +53,7 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
         ]}
       />
       <Verktygen sko={skor.find((s) => s.modell && s.handle === "torg") ?? skor.find((s) => s.modell)} />
-      <Dagens bild={<Foto src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 95vw, (min-width: 600px) 178vw, 136vw" quality={86} />} />
+      <Dagens bild={<Foto src="/bilder/regn.webp" alt={t("start.dagens.alt")} fill sizes="(min-width: 900px) 95vw, (min-width: 600px) 178vw, 136vw" quality={86} />} />
       <Provning bilder={{ kullersten: golv("kullersten"), sno: golv("sno"), tra: golv("tra") }} />
       <Erbjudandet bild={<Konstbild telefon bred={{ src: "/bilder/verkstad.webp", b: 5120, h: 2880 }} hog={{ src: "/bilder/verkstad-telefon.webp", b: 2160, h: 2160 }} alt={t("start.erbjudande.alt")} sizes="max(100vw, 164vh)" hogSizes="max(100vw, 58vh)" />} />
     </Texter>

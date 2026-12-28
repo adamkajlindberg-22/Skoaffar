@@ -2,9 +2,11 @@
 .kort a { display: flex; flex-direction: column; flex: 1; color: var(--text); text-decoration: none; min-width: 0; }
 .bild { position: relative; display: block; aspect-ratio: 10 / 11; background: var(--yta); overflow: hidden; }
 .stor .bild { flex: 1 1 auto; aspect-ratio: auto; min-height: 320px; }
-.bild img { object-fit: cover; transform: scale(1.001); transition: transform 900ms var(--kurva); }
-@media (hover: hover) { .kort a:hover .bild img { transform: scale(1.045); } }
+.bild img { object-fit: cover; transform: var(--stall, scale(1.001)); transition: transform 900ms var(--kurva); }
+@media (hover: hover) { .kort a:hover .bild img { transform: var(--stall, ) scale(1.045); } }
 .rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-top: 14px; font-size: 1.0625rem; line-height: 1.35; }
+/* Leverantörers namn kan vara hur långa som helst. Hela namnet står på skons sida. */
+.namn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 .pris { font-weight: 520; }
 /* När skorna står tätt, på telefon och platta, står priset intill sitt eget namn och inte intill grannens. */
 @media (max-width: 67.5em) { .rad { justify-content: flex-start; } .pris { color: var(--text-tyst); } }

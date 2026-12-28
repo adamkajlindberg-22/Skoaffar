@@ -3,11 +3,12 @@
 import { behover, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
 import { somPar } from "@/lib/hylla";
+import { katalog } from "@/lib/katalog";
 import { useKorg } from "@/lib/korg";
-import type { Kortsko } from "@/lib/kort";
 import { idag, useFotpass, useGillade, useKund } from "@/lib/kund";
 import { useArKlient, useForrad } from "@/lib/lager";
 import { sitter } from "@/lib/passa";
@@ -15,7 +16,7 @@ import { senast } from "@/lib/senast";
 import css from "./Fortsatt.module.css";
 
 /** För den som har varit här förut: skorna hon tittade på eller gillade, och det hon har sparat. Ny kund ser ingenting av det här. */
-export function Fortsatt({ skor }: { skor: Kortsko[] }) {
+export function Fortsatt() {
   const t = useTranslations("start.fortsatt");
   const klient = useArKlient();
   const pass = useFotpass();
@@ -23,13 +24,17 @@ export function Fortsatt({ skor }: { skor: Kortsko[] }) {
   const { hylla } = useKund();
   const { korg } = useKorg();
   const sedda = useForrad(senast).skor;
-  if (!klient) return null;
-  const visas = [...new Set([...sedda, ...gillade])].flatMap((h) => skor.find((s) => s.handle === h) ?? []).slice(0, 4);
+  const [skor, sattSkor] = useState<Sko[] | null>(null);
+  /* Hela sortimentet hämtas bara för den som har något sparat. */
+  const behovs = klient && (sedda.length > 0 || gillade.length > 0 || !!pass);
+  useEffect(() => { if (behovs) katalog().then(sattSkor, () => sattSkor([])); }, [behovs]);
+  if (!klient || (behovs && !skor)) return null;
+  const visas = [...new Set([...sedda, ...gillade])].flatMap((h) => skor?.find((s) => s.handle === h) ?? []).slice(0, 4);
   const iKorgen = korg?.rader.reduce((n, r) => n + r.antal, 0) ?? 0;
   const vantar = hylla.filter((s) => behover(somPar(s), idag()));
   const mm = pass ? langstaFoten(pass.par).fot.langd : 0;
   const egna = pass?.namn === "Du" || pass?.namn === "You";
-  const antal = pass ? skor.filter((s) => sitter(s as Sko, pass.par)).length : 0;
+  const antal = pass && skor ? skor.filter((s) => sitter(s, pass.par)).length : 0;
   const rader = [
     iKorgen > 0 && <Link key="korg" href="/varukorg">{t("korg", { antal: iKorgen })}</Link>,
     pass && <Link key="fot" href={{ pathname: "/skor", query: { sitter: "1" } }}>{egna ? t("fotterDu", { mm, antal }) : t("fotter", { namn: pass.namn, mm, antal })}</Link>,

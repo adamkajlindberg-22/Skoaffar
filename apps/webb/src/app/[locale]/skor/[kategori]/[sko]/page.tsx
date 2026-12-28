@@ -1,6 +1,7 @@
-import { liknar, plaggTill, plaggton, type Sko } from "@kardua/shopify";
+import { liknar, plaggTill, plaggton, latt, type Helsko, type Sko } from "@kardua/shopify";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Beskrivning } from "@/komponenter/Beskrivning";
 import { Foto } from "@/komponenter/Foto";
 import { notFound } from "next/navigation";
 import { Bildyta } from "@/butik/Bildyta";
@@ -9,15 +10,16 @@ import { Golvknapp } from "@/butik/Golvet";
 import { Horsteg } from "@/butik/Horsteg";
 import { Liknande, Senast, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import { fokusFor } from "@/lib/fokus";
 import { Texter } from "@/komponenter/Texter";
-import { allaSkor, allVard, enSko } from "@/lib/butik";
+import { allaSkor, allVard, enSko, medNarbilder } from "@/lib/butik";
 import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
+import { produktdata } from "@/lib/produktdata";
+import { fokusera, ryms } from "@/lib/vitbild";
 import { Tyg } from "@/verktyg/Tyg";
 import css from "./sida.module.css";
-import { rada } from "@/lib/form";
+import { rada, skrivTal } from "@/lib/form";
 
 export const revalidate = 600;
 
@@ -29,33 +31,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, sko: handle } = await params;
   const sko = await enSko(locale as "sv", handle);
   if (!sko) return {};
-  return sidmeta(`${sko.namn}, ${sko.rubrik[locale as "sv"]}`, sko.beskrivning[locale as "sv"], { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: handle } }, sko.bilder.par);
-}
-
-/** Uppgifter för sökmotorer. Bara riktiga skor, och bara sådant leverantören har lämnat. */
-function produktdata(sko: Sko, locale: "sv" | "en") {
-  const adress = `${process.env.KARDUA_ADRESS ?? ""}${getPathname({ locale: locale as (typeof routing.locales)[number], href: { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } } })}`;
-  return {
-    "@context": "https://schema.org", "@type": "ProductGroup", name: sko.namn, description: sko.beskrivning[locale], url: adress, image: [sko.bilder.dag], productGroupID: sko.handle, variesBy: ["https://schema.org/size"],
-    hasVariant: sko.storlekar.map((s) => ({
-      "@type": "Product", name: `${sko.namn} ${s.eu}`, size: `EU ${s.eu}`,
-      ...(s.matt ? { additionalProperty: [{ "@type": "PropertyValue", name: locale === "sv" ? "Innermått, längd" : "Inner length", value: s.matt.inreLangd, unitCode: "MMT" }] } : {}),
-      offers: { "@type": "Offer", price: sko.pris.belopp, priceCurrency: sko.pris.valuta, availability: `https://schema.org/${s.iLager ? "InStock" : "OutOfStock"}`, url: adress },
-    })),
-  };
+  return sidmeta(`${sko.namn}, ${sko.rubrik[locale as "sv"]}`, sko.beskrivning[locale as "sv"].split("\n")[0]!.slice(0, 300) || sko.rubrik[locale as "sv"], { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: handle } }, sko.bilder.par);
 }
 
 export default async function Produkt({ params }: Props) {
   const p = await params;
   const locale = p.locale as "sv" | "en";
   setRequestLocale(locale);
-  const [sko, alla, vard, t] = await Promise.all([enSko(locale, p.sko), allaSkor(locale), allVard(locale), getTranslations()]);
-  if (!sko || sko.kategori !== p.kategori) notFound();
+  const [hittad, alla, vard, t] = await Promise.all([enSko(locale, p.sko), allaSkor(locale), allVard(locale), getTranslations()]);
+  if (!hittad || hittad.kategori !== p.kategori) notFound();
+  const sko = await medNarbilder(hittad);
 
   const syskon = alla.filter((s) => sko.syskon.includes(s.handle));
-  const farger = [sko, ...syskon].map((s) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, dag: s.bilder.dag, vald: s === sko }));
+  const farger = [sko, ...syskon].map((s: Sko) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, dag: s.bilder.dag, vald: s.handle === sko.handle, slut: !s.storlekar.some((x) => x.iLager) }));
   const varor = sko.skovard.flatMap((h) => vard.find((v) => v.handle === h) ?? []);
-  const liknande = liknar(sko, alla);
+  const liknande = liknar<Sko>(sko, alla).filter((s) => s.storlekar.some((x) => x.iLager));
+  /* Två eller tre egna närbilder med text går från kant till kant under skon. Leverantörens foton bläddrar man bland i stället. */
+  const band = sko.bilder.nara.length > 1 && sko.bilder.nara.length <= 3 && sko.bilder.nara.every((b) => !b.vitt && b.src.startsWith("/"));
+  const motiv = sko.bilder.motiv?.par;
+  const hemma = sko.bilder.par !== sko.bilder.kort && (!motiv || ryms(motiv, 0.5) > 0.55) ? sko.bilder.par : null;
+  const hemfokus = !hemma ? "50% 70%" : motiv ? `${fokusera(motiv, 0.5).split(" ")[0]} ${fokusera(motiv, 1.8).split(" ")[1]}` : fokusFor(sko);
+  const bas = process.env.KARDUA_ADRESS ?? "";
+  const adress = (href: Parameters<typeof getPathname>[0]["href"]) => `${bas}${getPathname({ locale, href })}`;
   const lager = (m: Sko["material"]["ovandel"]) => (m === "gummi" ? t("produkt.annatGummi") : t(`material.${m ?? "saknas"}`));
   const rader: [string, string][] = [
     [t("produkt.ovandel"), lager(sko.material.ovandel)],
@@ -64,16 +61,16 @@ export default async function Produkt({ params }: Props) {
     [t("butik.klack"), sko.klackMm === null ? t("jamfor.saknas") : `${sko.klackMm} mm`],
     [t("produkt.gjordFor"), rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))]) || t("jamfor.saknas")],
   ];
-  const kontakt = (k: Sko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
+  const kontakt = (k: Helsko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
 
   return (
     <Texter namn={["produkt", "farg", "golvet"]}>
-      {!sko.exempel && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktdata(sko, locale)).replace(/</g, "\\u003c") }} />}
+      {!sko.exempel && bas && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktdata(sko, locale, adress({ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }), [{ namn: t("butik.rubrik"), adress: adress("/skor") }, { namn: t(`kategori.${sko.kategori}`), adress: adress({ pathname: "/skor/[kategori]", params: { kategori: sko.kategori } }) }])).replace(/</g, "\\u003c") }} />}
       <article className={css.produkt}>
-        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} familj={farger.map((f) => f.handle).sort()[0]!} />
+        <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} foton={band ? [] : sko.bilder.nara} familj={farger.map((f) => f.handle).sort()[0]!} />
         <div className={css.text}>
-          <Kopruta sko={sko} farger={farger} />
-          <p className="ingress">{sko.beskrivning[locale]}</p>
+          <Kopruta sko={latt(sko)} farger={farger} />
+          <Beskrivning text={sko.beskrivning[locale]} mer={t("produkt.lasMer")} />
           <dl className={css.fakta}>{rader.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <Horsteg underlag={sko.underlag} />
           {sko.farg && (
@@ -86,7 +83,7 @@ export default async function Produkt({ params }: Props) {
           <Vardval varor={varor} />
         </div>
       </article>
-      {sko.bilder.nara.length > 1 && (
+      {band && (
         <section className={css.nara} aria-label={t("produkt.nara", { namn: sko.namn })}>
           {sko.bilder.nara.map((b) => (
             <figure key={b.src}>
@@ -97,10 +94,8 @@ export default async function Produkt({ params }: Props) {
         </section>
       )}
       <section className={css.prova}>
-        {/* En sko utan eget miljöfoto visas där den står, på skoväggen. */}
-        {sko.bilder.par === sko.bilder.kort
-          ? <Foto src="/bilder/skovagg.webp" alt="" fill sizes="max(100vw, 120vh)" quality={86} />
-          : <Foto src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: fokusFor(sko) }} />}
+        {/* Leverantörens miljöfoto visas bara när skon får plats även på telefonen. Annars visas golvet i vår egen studio. */}
+        <Foto src={hemma ?? "/bilder/studio.webp"} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: hemfokus }} />
         <div className="innehall">
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
           <p className="ingress">{t(sko.modell ? "produkt.provaText" : "produkt.provaTextFoto")}</p>
@@ -112,9 +107,9 @@ export default async function Produkt({ params }: Props) {
         </div>
       </section>
       <section className={`innehall ${css.mer}`}>
-        <div>
+        <div id="omdomen">
           <h2 className="mellan">{t("produkt.omdomen")}</h2>
-          <p>{t("produkt.ingaOmdomen")}</p>
+          <p>{sko.omdomen ? t("produkt.snitt", { snitt: skrivTal(sko.omdomen.snitt, locale), antal: sko.omdomen.antal }) : t("produkt.ingaOmdomen")}</p>
         </div>
         <div>
           <h2 className="mellan">{t("produkt.tillverkare")}</h2>
@@ -125,7 +120,7 @@ export default async function Produkt({ params }: Props) {
           {sko.exempel && <p className="liten tyst">{t("gemensamt.exempel")} {t("produkt.exempelTillverkare")}</p>}
         </div>
       </section>
-      <Liknande skor={liknande.slice(0, 7).map(kort)} />
+      <Liknande skor={liknande.slice(0, 24).map(kort)} />
       <Senast handle={sko.handle} hoppa={sko.syskon} />
     </Texter>
   );

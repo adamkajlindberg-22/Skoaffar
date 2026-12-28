@@ -210,7 +210,8 @@
       "text": "Varje morgon väljer Kardua ett par ur din egen hylla efter vädret. Och säger till när de behöver impregneras.",
       "knapp": "Öppna Skohyllan",
       "exempel": "Exempel för en regnig dag.",
-      "valjStad": "Hur är det hos dig?"
+      "valjStad": "Hur är det hos dig?",
+      "alt": "En mörkbrun snörkänga på blöt kullersten i regn"
     },
     "provning": {
       "rubrik": "Samma sko. Tre golv.",
@@ -569,7 +570,9 @@
     "utanMattBara": "{antal, plural, one {# sko} other {# skor}} saknar innermått, så vi vet inte om {antal, plural, one {den} other {de}} sitter.",
     "urval": "Utvalda, {antal}",
     "valda": "Valda filter",
-    "taBort": "Ta bort {namn}"
+    "taBort": "Ta bort {namn}",
+    "visar": "Du ser {antal} av {alla} skor.",
+    "visaFler": "{antal, plural, one {Visa # till} other {Visa # till}}"
   },
   "lastord": {
     "smal": "Smal",
@@ -632,7 +635,17 @@
     "altLupp": "{namn} genom en lupp. Dra eller flytta den med piltangenterna.",
     "nara": "{namn} på nära håll",
     "provaTextFoto": "Ställ skon i ett foto av ditt golv, eller se den i samma skala som en annan sko. Bilderna lämnar aldrig din enhet.",
-    "senast": "Du tittade nyss på"
+    "senast": "Du tittade nyss på",
+    "lasMer": "Läs mer",
+    "snitt": "{snitt} av 5, från {antal, plural, one {# omdöme} other {# omdömen}}.",
+    "betyg": "{snitt} av 5, {antal, plural, one {# omdöme} other {# omdömen}}",
+    "ordinarie": "Ordinarie pris: {pris}",
+    "slutKort": "slut",
+    "heltSlutKnapp": "Slut i alla storlekar",
+    "heltSlut": "Skon är slut i alla storlekar.",
+    "seLiknande": "Se liknande skor",
+    "foton": "Foton",
+    "fotoNr": "Foto {nr} av {antal}"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -2134,5 +2147,10 @@
       "text": "Ställ skorna på Skohyllan. Där ser du när de behöver vård igen.",
       "knapp": "Till Skohyllan"
     }
+  },
+  "pris": {
+    "fran": "från {pris}",
+    "forut": "Tidigare pris",
+    "nu": "Pris nu"
   }
 }

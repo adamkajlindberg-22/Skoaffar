@@ -53,8 +53,11 @@ export type Klader = "alla" | "vardag" | "fint";
 const kladda: ReadonlySet<Kategori> = new Set(["loafers", "finskor", "pumps", "ballerinor"]);
 export const forKlader = <T extends Pick<Sko, "kategori">>(skor: readonly T[], k: Klader): T[] => skor.filter((s) => k === "alla" || (k === "fint" ? kladda.has(s.kategori) : s.kategori === "loafers" || s.kategori === "ballerinor" || !kladda.has(s.kategori)));
 
-/** Plaggen som en skofärg går bäst till. Står på skons sida. */
-export const plaggTill = (sko: Fargnyckel): Plagg[] => plaggen.filter((p) => grad(p, sko) === 3);
+/** Plaggen som en skofärg går bäst till. Står på skons sida. En svårare färg, som grönt, har inget som passar perfekt, och då visas det som ligger närmast. */
+export function plaggTill(sko: Fargnyckel): Plagg[] {
+  const bast = plaggen.filter((p) => grad(p, sko) === 3);
+  return bast.length ? bast : plaggen.filter((p) => grad(p, sko) === 2);
+}
 
 /** Färgen i OKLab, där lika stora steg ser lika stora ut. Ljus 0–1, styrka och vinkel i grader. */
 function oklch(r: number, g: number, b: number) {

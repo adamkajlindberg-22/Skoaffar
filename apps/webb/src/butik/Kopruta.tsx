@@ -8,12 +8,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Gilla } from "@/komponenter/Gilla";
+import { Pris } from "@/komponenter/Pris";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { Vems } from "@/komponenter/Vems";
 import { UrAdressen, useAdress } from "@/lib/adress";
-import { leveransdag, visaDag, visaPris } from "@/lib/form";
+import { leveransdag, skrivTal, visaDag, visaPris } from "@/lib/form";
 import { laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
@@ -24,7 +25,7 @@ import { Golvet, Golvknapp } from "./Golvet";
 import css from "./Kopruta.module.css";
 
 /** Namn, pris, storlek, dom och köp. Storleken som sitter är vald från början när vi känner foten. */
-export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; kategori: string; namn: string; farg: Sko["farg"]; dag: string; vald: boolean }[] }) {
+export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; kategori: string; namn: string; farg: Sko["farg"]; dag: string; vald: boolean; slut: boolean }[] }) {
   const t = useTranslations();
   const sprak = useLocale() as "sv" | "en";
   const klient = useArKlient();
@@ -77,21 +78,23 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
   };
   const valjStorlek = (n: number) => { valj(n); sattSaknar(false); sattKlar(false); };
   const slut = storlek !== null && !storlek.iLager;
-  const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skriv(storlek.eu) }) : t("produkt.lagg", { storlek: skriv(storlek.eu) });
+  const heltSlut = !sko.storlekar.some((s) => s.iLager);
+  const koptext = heltSlut ? t("produkt.heltSlutKnapp") : !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skriv(storlek.eu) }) : t("produkt.lagg", { storlek: skriv(storlek.eu) });
 
   return (
     <div className={css.kop}>
       <div className={css.namn}>
-        <h1 className="rubrik">{sko.namn}</h1>
-        <p className={css.pris}>{sko.forePris && <s>{visaPris(sko.forePris, sprak)}</s>} {visaPris(sko.pris, sprak)}</p>
+        <h1 className={sko.namn.length > 34 ? "mellan" : "rubrik"}>{sko.namn}</h1>
+        <p className={css.pris}><Pris sko={sko} eu={eu} /></p>
       </div>
       <div className={css.underrad}><p className="tyst">{sko.rubrik[sprak]}</p><span className={css.val}><Gilla handle={sko.handle} namn={sko.namn} /><Dela titel={sko.namn} text={`${sko.namn}, ${sko.rubrik[sprak]}`} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, ...(storlek && { query: { delad: storlek.eu } }) }} /></span></div>
-      {sko.lagstaPris30 && <p className="liten tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30, sprak) })}</p>}
+      {sko.omdomen && <p className={css.betyg}><a href="#omdomen">{t("produkt.betyg", { snitt: skrivTal(sko.omdomen.snitt, sprak), antal: sko.omdomen.antal })}</a></p>}
+      {sko.lagstaPris30 && !storlek?.pris && <p className="liten tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30, sprak) })}{sko.forePris && sko.forePris.belopp > sko.lagstaPris30.belopp && ` ${t("produkt.ordinarie", { pris: visaPris(sko.forePris, sprak) })}`}</p>}
 
       {farger.length > 1 && (
         <nav className={css.farger} aria-label={t("produkt.farger")}>
           {farger.map((f) => (
-            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle }, ...(vald !== null && !f.vald ? { query: { storlek: vald } } : {}) }} aria-current={f.vald ? "page" : undefined} data-farg={f.farg} onPointerEnter={() => forladda(f.dag, "yta")} onFocus={() => forladda(f.dag, "yta")}><i aria-hidden="true" /><span>{f.namn}<span className="tyst">, {t(`farg.${f.farg ?? "saknas"}`).toLocaleLowerCase(sprak)}</span></span></Link>
+            <Link key={f.handle} href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: f.kategori, sko: f.handle }, ...(vald !== null && !f.vald ? { query: { storlek: vald } } : {}) }} aria-current={f.vald ? "page" : undefined} data-farg={f.farg} onPointerEnter={() => forladda(f.dag, "yta")} onFocus={() => forladda(f.dag, "yta")}><i aria-hidden="true" /><span>{f.namn}<span className="tyst">{f.namn.toLocaleLowerCase(sprak).includes(t(`farg.${f.farg ?? "saknas"}`).toLocaleLowerCase(sprak)) ? "" : `, ${t(`farg.${f.farg ?? "saknas"}`).toLocaleLowerCase(sprak)}`}{f.slut && !f.vald && `, ${t("produkt.slutKort")}`}</span></span></Link>
           ))}
         </nav>
       )}
@@ -125,21 +128,21 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       {sko.modell && <><Golvknapp className={`textknapp ${css.golv}`} /><UrAdressen><Golvet sko={sko} eu={visad.eu} valj={valjStorlek} /></UrAdressen></>}
 
       <div className={css.handla}>
-        <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || jobbar} onClick={lagg}>{klar ? t("produkt.iKorgen") : koptext}</button>
-        {slut && (
+        <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || heltSlut || jobbar} onClick={lagg}>{klar ? t("produkt.iKorgen") : koptext}</button>
+        {heltSlut ? <p>{t("produkt.heltSlut")} <a href="#liknande">{t("produkt.seLiknande")}</a></p> : slut && (
           <p>
             {forslag?.passning === "sitter" && forslag.storlek.eu !== eu && <><button type="button" className="textknapp" onClick={() => valjStorlek(forslag.storlek.eu)}>{t("produkt.sitterOcksa", { storlek: skriv(forslag.storlek.eu) })}</button> </>}
             <Link href={{ pathname: "/skor", query: { storlek: storlek!.eu } }}>{t("produkt.finnsI", { storlek: skriv(storlek!.eu) })}</Link>
           </p>
         )}
         {saknar && <p className="fel" role="alert">{t("produkt.valjForst")}</p>}
-        <p>{sko.leveransdagar && klient && !slut && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>
+        {!heltSlut && <p>{sko.leveransdagar && klient && !slut && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>}
       </div>
 
       <UrAdressen><FranLank storlekar={sko.storlekar.map((s) => s.eu)} valj={valj} lankad={sattLank} /></UrAdressen>
 
       <div className={css.fast} data-syns={!knappSyns || undefined} aria-hidden={knappSyns}>
-        <button type="button" className="knapp knapp-full" tabIndex={knappSyns ? -1 : 0} disabled={slut || jobbar} onClick={lagg}>{koptext}</button>
+        <button type="button" className="knapp knapp-full" tabIndex={knappSyns ? -1 : 0} disabled={slut || heltSlut || jobbar} onClick={lagg}>{koptext}</button>
       </div>
     </div>
   );

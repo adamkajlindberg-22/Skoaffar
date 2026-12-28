@@ -1,14 +1,14 @@
 import "server-only";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type { Sko } from "@kardua/shopify";
+import type { Helsko } from "@kardua/shopify";
 import { z } from "zod";
 import { iLager, type Rad } from "../rad";
 import { claude, SONNET } from "./claude";
 
-const katalog = (skor: readonly Sko[]) =>
+const katalog = (skor: readonly Helsko[]) =>
   skor.map((s) => JSON.stringify({ handle: s.handle, namn: s.namn, typ: s.typ, farg: s.farg, pris: s.pris.belopp, klackMm: s.klackMm, last: s.last, ovandel: s.material.ovandel, underlag: s.underlag, vader: s.vader, storlekarILager: s.storlekar.filter((x) => x.iLager).map((x) => x.eu), leveransdagar: s.leveransdagar, om: s.beskrivning.sv })).join("\n");
 
-export async function radMedAi(alla: readonly Sko[], { text, tidigare, foto, sprak }: { text: string; tidigare: string[]; foto: Buffer | null; sprak: "sv" | "en" }): Promise<Rad | null> {
+export async function radMedAi(alla: readonly Helsko[], { text, tidigare, foto, sprak }: { text: string; tidigare: string[]; foto: Buffer | null; sprak: "sv" | "en" }): Promise<Rad | null> {
   const c = claude();
   const skor = alla.filter(iLager);
   if (!c || !skor.length) return null;

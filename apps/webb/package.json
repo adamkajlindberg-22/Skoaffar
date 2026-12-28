@@ -9,6 +9,7 @@
     "start": "next start",
     "typer": "tsc --noEmit",
     "e2e": "playwright test --trace off",
+    "prov": "node prov/starta.mjs",
     "visning": "vite build --config visning/vite.config.mjs",
     "delning": "node skript/delning.mjs",
     "toner": "node skript/toner.mjs",
@@ -29,11 +30,13 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
+    "graphql": "^16.15.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

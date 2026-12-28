@@ -1,5 +1,5 @@
 import type { Fotpar } from "@kardua/passform";
-import { sokLista, type Sko } from "@kardua/shopify";
+import { blanda, sokLista, type Sko } from "@kardua/shopify";
 import { harMatt, sitter } from "./passa";
 
 export const listfalt = ["kategori", "underlag", "vader", "material", "farg", "last"] as const;
@@ -82,6 +82,21 @@ export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gi
   /* Saknas måttet vet vi inte om skon sitter. Den räknas för sig, så att samma sko aldrig räknas två gånger. */
   const utanMatt = par && f.sitter !== false ? kvar.filter((s) => !harMatt(s)).length : 0;
   return { skor: visa, dolda: kvar.length - visa.length - utanMatt, utanMatt };
+}
+
+const iLager = (s: Sko) => s.storlekar.some((x) => x.iLager);
+/** Butikens egen ordning: sorterna blandade, så att de första visar bredden, och slutsålda skor sist. */
+export const iOrdning = (skor: readonly Sko[]): Sko[] => [...blanda(skor.filter(iLager)), ...skor.filter((s) => !iLager(s))];
+
+const jamna = { pris: [200, 300, 500, 700, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000], klack: [10, 30, 40, 60, 80], dagar: [3, 5, 7, 10, 14, 21] } as const;
+/** Jämna gränser att välja på, högst fem. Var och en tar bort några skor och har några kvar, så att inget val är meningslöst. */
+export function steg(varden: readonly (number | null | undefined)[], sort: keyof typeof jamna): number[] {
+  const kanda = varden.filter((v): v is number => typeof v === "number");
+  const under = (g: number) => kanda.filter((v) => v <= g).length;
+  const bra = jamna[sort].filter((g, i, alla) => under(g) > 0 && under(g) < kanda.length && under(g) > (i ? under(alla[i - 1]!) : 0));
+  if (bra.length <= 5) return bra;
+  const valda = [0.12, 0.3, 0.5, 0.7, 0.88].map((del) => bra.reduce((a, b) => (Math.abs(under(b) / kanda.length - del) < Math.abs(under(a) / kanda.length - del) ? b : a)));
+  return [...new Set(valda)];
 }
 
 /** De val som finns i sortimentet, så att inget filter leder till en tom sida. */

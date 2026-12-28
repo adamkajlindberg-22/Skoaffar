@@ -4,8 +4,10 @@ import { Butiken } from "@/butik/Butiken";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
+import { iOrdning } from "@/lib/filter";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
-import { blanda } from "@/lib/sorter";
+import { sorterI } from "@/lib/sorter";
 
 export const revalidate = 600;
 
@@ -17,11 +19,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skor">):
 export default async function Skor({ params }: PageProps<"/[locale]/skor">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const t = await getTranslations("butik");
+  const [t, skor] = await Promise.all([getTranslations("butik"), allaSkor(locale)]);
   return (
     <Texter namn={["butik", "start", "underlag", "vader", "material", "farg", "lastord", "onskelista"]}>
       <UrAdressen>
-        <Butiken skor={blanda(await allaSkor(locale))} rubrik={t("rubrik")} />
+        <Butiken urval={urval(iOrdning(skor))} totalt={skor.length} sorter={sorterI(skor)} rubrik={t("rubrik")} />
       </UrAdressen>
     </Texter>
   );

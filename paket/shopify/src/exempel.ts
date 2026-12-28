@@ -1,5 +1,5 @@
 import { inreMatt, type Last, type Skotyp } from "@kardua/passform";
-import type { Fargnyckel, Flertext, Friform, Kategori, Materialnyckel, Sko, Storlek, Underlag, Vader, Vardvara } from "./typer";
+import type { Fargnyckel, Flertext, Friform, Kategori, Materialnyckel, Helsko, Sko, Storlek, Underlag, Vader, Vardvara } from "./typer";
 
 /**
  * Exempelbutiken. Namn, priser och mått är påhittade och märkta exempel: true.
@@ -230,7 +230,7 @@ const narbilder: Partial<Record<Sko["kategori"], Flertext[]>> = {
   ],
 };
 
-export const exempelskor: Sko[] = rader.map((r) => ({
+export const exempelskor: Helsko[] = rader.map((r) => ({
   id: `exempel/${r.handle}`,
   handle: r.handle,
   namn: r.namn,

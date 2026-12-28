@@ -3,10 +3,11 @@
 import type { Fotpar } from "@kardua/passform";
 import { utanLast, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { Foto } from "@/komponenter/Foto";
+import { Pris } from "@/komponenter/Pris";
+import { Skobild } from "@/komponenter/Skobild";
 import { ViewTransition } from "react";
 import { Link } from "@/i18n/navigation";
-import { klass, visaPris } from "@/lib/form";
+import { klass } from "@/lib/form";
 import type { Kortsko } from "@/lib/kort";
 import { useFotpass, useVems } from "@/lib/kund";
 import { basta, harMatt, slutsaldFor } from "@/lib/passa";
@@ -44,12 +45,12 @@ export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width:
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, ...(med && { query: med }) }}>
         <span className={css.bild}>
           <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
-            <Foto src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: fokusFor(sko as Sko) } : undefined} />
+            <Skobild bilder={sko.bilder} bild={stor ? "par" : "kort"} ruta={stor ? 0.8 : undefined} alt={sko.alt[sprak]} sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: fokusFor(sko as Sko) } : undefined} />
           </ViewTransition>
         </span>
         <span className={css.rad}>
-          <span className="stark">{sko.namn}</span>
-          <span className={css.pris}>{sko.forePris && <s>{visaPris(sko.forePris, sprak)}</s>} {visaPris(sko.pris, sprak)}</span>
+          <span className={klass("stark", css.namn)}>{sko.namn}</span>
+          <span className={css.pris}><Pris sko={sko} /></span>
         </span>
         <span className={klass(css.dom, b?.passning === "sitter" && css.sitter)}>{dom ?? utanLast(sko.rubrik[sprak])}</span>
       </Link>

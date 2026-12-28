@@ -6,9 +6,10 @@ import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { delas, sidmeta } from "@/lib/meta";
 import type { Miljonamn } from "@/lib/miljoer";
-import { sorter, type Sort } from "@/lib/sorter";
+import { sorter, sorterI, type Sort } from "@/lib/sorter";
 
 export const revalidate = 600;
 
@@ -28,7 +29,8 @@ export default async function Kategorisida({ params }: PageProps<"/[locale]/skor
   const { locale, kategori } = await params;
   setRequestLocale(locale as "sv");
   const skor = await allaSkor(locale as "sv");
-  if (!ar(kategori) || !skor.some((s) => s.kategori === kategori)) notFound();
+  const mina = skor.filter((s) => s.kategori === kategori);
+  if (!ar(kategori) || !mina.length) notFound();
   const t = await getTranslations();
   const bild = miljo[kategori];
   const rubrik = t(`kategori.${kategori}`);
@@ -42,7 +44,7 @@ export default async function Kategorisida({ params }: PageProps<"/[locale]/skor
         </Miljo>
       )}
       <UrAdressen>
-        <Butiken skor={skor} kategori={kategori} {...(!bild && { rubrik, text })} />
+        <Butiken urval={urval([...mina, ...skor.filter((s) => s.kategori !== kategori)])} totalt={mina.length} sorter={sorterI(skor)} kategori={kategori} {...(!bild && { rubrik, text })} />
       </UrAdressen>
     </Texter>
   );

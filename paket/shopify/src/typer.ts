@@ -20,6 +20,10 @@ export interface Storlek {
   iLager: boolean;
   /** Skons mått inuti. null betyder att leverantören inte har lämnat något. */
   matt: Skostorlek | null;
+  /** Bara när storleken kostar något annat än skons pris. */
+  pris?: Pris;
+  /** Streckkoden, för sökmotorer. */
+  ean?: string;
 }
 
 export interface Tillverkare {
@@ -31,6 +35,13 @@ export interface Tillverkare {
 /** lag: låg sko. hog: ett par kängor. ballerina: låg ballerina. hel: sko upp till fotleden. skaft: stövel. */
 export type Friform = "lag" | "hog" | "ballerina" | "hel" | "skaft";
 
+/** Var skon står i en bild på vit botten, i andelar av bilden. form: bildens bredd delat med höjden. ljus: hur mycket ljusare bilden ska bli för att botten ska vara helt vit. */
+export interface Vitbild { x: number; y: number; b: number; h: number; form: number; ljus: number }
+/** Var motivet står i ett miljöfoto, i andelar av bilden, så att skon inte hamnar utanför när fotot beskärs. */
+export interface Motiv { x: number; y: number; b: number; h: number; form: number }
+export interface Foto { src: string; text: Flertext; bredd?: number; hojd?: number; vitt?: Vitbild; motiv?: Motiv }
+
+/** Det listor, sökning och verktyg behöver veta om en sko. Skons egen sida har mer, se Helsko. */
 export interface Sko {
   id: string;
   handle: string;
@@ -42,7 +53,6 @@ export interface Sko {
   farg: Fargnyckel | null;
   rubrik: Flertext;
   alt: Flertext;
-  beskrivning: Flertext;
   pris: Pris;
   /** Ordinarie pris när varan är nedsatt. */
   forePris: Pris | null;
@@ -55,18 +65,35 @@ export interface Sko {
   klackMm: number | null;
   leveransdagar: readonly [min: number, max: number] | null;
   leverantor: string;
-  tillverkare: Tillverkare | null;
-  ansvarigEu: Tillverkare | null;
   skovard: string[];
   /** Samma modell i andra färger. */
   syskon: string[];
-  /** fri: skon friställd på genomskinlig botten, till Skohyllan. null när det bara finns foton. form: hur den friställda bilden är beskuren. nara: närbilder, med vad de visar. */
-  bilder: { kort: string; dag: string; rontgen: string; par: string; fri: string | null; form: Friform | null; nara: { src: string; text: Flertext }[] };
+  /** Det som håller ihop färgerna: fältet farggrupp, eller produkten när alla färger ligger i den. */
+  grupp?: string | null;
+  /**
+   * fri: skon friställd på genomskinlig botten, till Skohyllan. null när det bara finns foton. form: hur den friställda bilden är beskuren. nara: övriga foton, med vad de visar.
+   * vitt: finns när kort är en produktbild på vit botten. Då visas hela skon mot vår egen yta i stället för att beskäras.
+   * motiv: var skon står i kort och par, när de är miljöfoton från en leverantör.
+   */
+  bilder: { kort: string; vitt?: Vitbild; motiv?: { kort?: Motiv; par?: Motiv }; dag: string; rontgen: string; par: string; fri: string | null; form: Friform | null; nara: Foto[] };
   modell: string | null;
   granser: Granser | null;
   omdomen: { antal: number; snitt: number } | null;
   /** Påhittad vara som visar hur butiken ser ut. Går aldrig att köpa. */
   exempel: boolean;
+}
+
+/** Skon med allt som står på dess egen sida. Det behövs inte i listorna, där det bara hade gjort sidorna tunga. */
+export interface Helsko extends Sko {
+  /** Ett stycke per rad. */
+  beskrivning: Flertext;
+  tillverkare: Tillverkare | null;
+  ansvarigEu: Tillverkare | null;
+}
+
+/** Skon utan det som bara dess egen sida visar. */
+export function latt({ beskrivning: _b, tillverkare: _t, ansvarigEu: _a, ...sko }: Helsko): Sko {
+  return { ...sko, storlekar: sko.storlekar.map(({ ean: _e, ...x }) => x), bilder: { ...sko.bilder, nara: sko.bilder.nara.slice(0, 1) } };
 }
 
 export interface Vardvara {
@@ -92,6 +119,8 @@ export interface Korgrad {
   bild: string | null;
   leveransdagar: readonly [number, number] | null;
   leverantor: string;
+  /** Storleken tog slut medan den låg i korgen. */
+  slut?: boolean;
 }
 
 export interface Korg {

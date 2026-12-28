@@ -1,0 +1,5 @@
+.text { display: grid; gap: 14px; overflow-wrap: anywhere; }
+.lista { display: grid; gap: 6px; padding-left: 1.1em; list-style: "–  "; }
+.mer summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--lank); font-weight: 540; text-decoration: underline; text-underline-offset: 4px; list-style: none; }
+.mer summary::-webkit-details-marker { display: none; }
+.mer[open] summary { display: none; }

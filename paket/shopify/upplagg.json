@@ -59,9 +59,20 @@
       "validations": [
         {
           "name": "choices",
-          "value": "[\"konjak\",\"vit\",\"svart\",\"brun\",\"vinrod\",\"marin\",\"gra\",\"gron\",\"beige\"]"
+          "value": "[\"konjak\",\"vit\",\"svart\",\"marin\",\"brun\",\"vinrod\",\"gra\",\"gron\",\"beige\"]"
         }
       ]
+    },
+    {
+      "namespace": "kardua",
+      "key": "farggrupp",
+      "name": "Färggrupp",
+      "description": "Samma ord på alla färger av en modell, till exempel omvag. Då går det att byta färg på skons sida.",
+      "ownerType": "PRODUCT",
+      "type": "single_line_text_field",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      }
     },
     {
       "namespace": "kardua",
@@ -178,6 +189,23 @@
     },
     {
       "namespace": "kardua",
+      "key": "fri_bild",
+      "name": "Friställd bild",
+      "description": "Skon från sidan på genomskinlig botten (PNG), tätt beskuren. Visas på kundens skohylla.",
+      "ownerType": "PRODUCT",
+      "type": "file_reference",
+      "access": {
+        "storefront": "PUBLIC_READ"
+      },
+      "validations": [
+        {
+          "name": "file_type_options",
+          "value": "[\"Image\"]"
+        }
+      ]
+    },
+    {
+      "namespace": "kardua",
       "key": "leveransdagar",
       "name": "Leveransdagar",
       "description": "Två tal: minst och högst antal vardagar.",
@@ -191,7 +219,7 @@
       "namespace": "kardua",
       "key": "lagsta_pris_30",
       "name": "Lägsta pris 30 dagar",
-      "description": "Krävs när priset är sänkt.",
+      "description": "Krävs när priset är sänkt. Utan det visas inte rabatten.",
       "ownerType": "PRODUCT",
       "type": "number_decimal",
       "access": {

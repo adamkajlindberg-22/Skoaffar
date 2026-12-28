@@ -1,4 +1,4 @@
-import { exempelskor } from "@kardua/shopify";
+import { exempelskor, latt } from "@kardua/shopify";
 import { andraExempel, exempelkorg, laggExempel, raderAv, type Exempelrad } from "@/lib/exempelkorg";
 import { enkeltRad, omHalsa } from "@/lib/rad";
 
@@ -23,7 +23,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
   const kropp = () => JSON.parse(String(init?.body ?? "{}")) as Record<string, never>;
   switch (vag.split("?")[0]) {
     case "/api/lage": return json({ ai: false, konto: false, studio: false, vader: false });
-    case "/api/skor": return json({ skor: exempelskor });
+    case "/api/skor/sv": case "/api/skor/en": return json({ skor: exempelskor.map(latt) });
     case "/api/korg": {
       if (metod === "GET") return json({ korg: exempelkorg(las()) });
       if (metod === "POST") { const korg = laggExempel(las(), kropp().variantId!, kropp().antal); return korg ? spara(korg) : json({ fel: "saknas" }, 404); }

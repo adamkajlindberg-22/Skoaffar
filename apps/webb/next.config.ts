@@ -23,6 +23,8 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  /* Provbutiken byggs bredvid, så att den aldrig blandas ihop med det riktiga bygget. */
+  distDir: process.env.KARDUA_BYGGMAPP || ".next",
   transpilePackages: ["@kardua/passform", "@kardua/design", "@kardua/shopify", "@kardua/texter"],
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
   poweredByHeader: false,

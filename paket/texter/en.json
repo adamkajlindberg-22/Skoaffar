@@ -210,7 +210,8 @@
       "text": "Every morning Kardua picks a pair from your own shelf to suit the weather. And tells you when they need waterproofing.",
       "knapp": "Open the shelf",
       "exempel": "An example for a rainy day.",
-      "valjStad": "What is it like where you are?"
+      "valjStad": "What is it like where you are?",
+      "alt": "A dark brown lace-up boot on wet cobblestones in the rain"
     },
     "provning": {
       "rubrik": "Same shoe. Three floors.",
@@ -569,7 +570,9 @@
     "utanMattBara": "{antal, plural, one {# shoe has} other {# shoes have}} no inside measurements, so we can't tell if {antal, plural, one {it fits} other {they fit}}.",
     "urval": "Selected, {antal}",
     "valda": "Chosen filters",
-    "taBort": "Remove {namn}"
+    "taBort": "Remove {namn}",
+    "visar": "Showing {antal} of {alla} shoes.",
+    "visaFler": "{antal, plural, one {Show # more} other {Show # more}}"
   },
   "lastord": {
     "smal": "Narrow",
@@ -632,7 +635,17 @@
     "altLupp": "{namn} through a magnifier. Drag it or move it with the arrow keys.",
     "nara": "{namn} up close",
     "provaTextFoto": "Put the shoe in a photo of your own floor, or see it to scale next to another shoe. The pictures never leave your device.",
-    "senast": "You just looked at"
+    "senast": "You just looked at",
+    "lasMer": "Read more",
+    "snitt": "{snitt} out of 5, from {antal, plural, one {# review} other {# reviews}}.",
+    "betyg": "{snitt} out of 5, {antal, plural, one {# review} other {# reviews}}",
+    "ordinarie": "Regular price: {pris}",
+    "slutKort": "sold out",
+    "heltSlutKnapp": "Sold out in every size",
+    "heltSlut": "This shoe is sold out in every size.",
+    "seLiknande": "See similar shoes",
+    "foton": "Photos",
+    "fotoNr": "Photo {nr} of {antal}"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -2134,5 +2147,10 @@
       "text": "Put your shoes on the shelf. It shows when they need care again.",
       "knapp": "To the shelf"
     }
+  },
+  "pris": {
+    "fran": "from {pris}",
+    "forut": "Previous price",
+    "nu": "Price now"
   }
 }

@@ -16,6 +16,8 @@
   /* Roller. Byter värde i röntgenläget, så komponenterna slipper veta vilket ljus det är. */
   --botten: var(--kalk);
   --yta: var(--skugga);
+  /* Bakom en produktbild på vit botten. Samma ljusa yta även där omgivningen är mörk. */
+  --vitbotten: var(--yta);
   --text: var(--natt);
   --text-tyst: var(--dis);
   --snore: var(--patio);

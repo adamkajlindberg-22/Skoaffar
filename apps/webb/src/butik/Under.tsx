@@ -45,7 +45,7 @@ export function Liknande({ skor }: { skor: Kortsko[] }) {
   const visa = (pass ? skor.filter((s) => sitter(s as Sko, pass.par)) : skor).slice(0, 4);
   if (!visa.length) return null;
   return (
-    <section className="innehall" style={{ paddingBlock: "var(--luft)" }}>
+    <section id="liknande" className="innehall" style={{ paddingBlock: "var(--luft)" }}>
       <h2 className="rubrik" style={{ marginBottom: 32 }}>{pass ? t("liknandeSitter", { vem }) : t("liknande")}</h2>
       <div className={css.rutnat}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
     </section>
