@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
 import { Miljo } from "@/komponenter/Miljo";
@@ -27,7 +28,7 @@ const galleri = [
 export default async function Studion({ params }: PageProps<"/[locale]/studion">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const [t, skor] = await Promise.all([getTranslations("studion"), allaSkor(locale)]);
+  const [t, skor] = await Promise.all([getTranslations("studion"), allaSkor(locale).then((s) => blanda(s))]);
   return (
     <Texter namn={["studion"]}>
       <Miljo bild="studio" hel smal>

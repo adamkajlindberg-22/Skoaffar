@@ -1,6 +1,6 @@
 "use client";
 
-import type { Sko } from "@kardua/shopify";
+import { lampan, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState, ViewTransition } from "react";
@@ -63,7 +63,7 @@ export function Bildyta({ sko, familj }: { sko: Pick<Sko, "handle" | "namn" | "a
   const granser: { x: [number, number]; y: [number, number] } = { x: [12, 88], y: [16, 84] };
 
   return (
-    <div className={css.yta} data-mork={mork || undefined} data-tre={tre || undefined}>
+    <div className={css.yta} data-mork={mork || undefined} data-vagg={sko.typ !== "sneaker" || undefined} data-tre={tre || undefined}>
       <div className={css.scen}>
         {/* Bilden följer med hit från listan. */}
         <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
@@ -75,8 +75,7 @@ export function Bildyta({ sko, familj }: { sko: Pick<Sko, "handle" | "namn" | "a
               rontgen={sko.bilder.rontgen ? bild(sko.bilder.rontgen, t("altRontgen", { namn: sko.namn })) : null}
               hel={lage === "rontgen"}
               visa={visaLampan}
-              vila={{ x: 65, y: 51 }}
-              granser={{ x: [14, 86], y: [30, 58] }}
+              {...lampan(sko)}
               storlek={0.36}
             /></div></ViewTransition>
             {/* Luppen ligger ovanpå, så att skon syns medan det större fotot hämtas. */}

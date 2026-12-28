@@ -20,13 +20,15 @@ interface Props {
   /** Då är lampan en lupp: det andra lagret visas så många gånger större. Den går även att styra med piltangenterna, och etiketten läses upp. */
   lupp?: { ganger: number; etikett: string };
   className?: string;
+  /** Fotot är taget på skoväggen, med skon längst ner. */
+  vagg?: boolean;
   children?: ReactNode;
 }
 
 const kl = (v: number, [a, b]: [number, number]) => Math.min(b, Math.max(a, v));
 
 /** Lampan. Flyttas direkt på elementet, utan omritning, så att den följer fingret utan fördröjning. */
-export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa = true, lupp, className, children }: Props) {
+export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa = true, lupp, className, vagg, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const rord = useRef(false);
   const ruta = useRef(0);
@@ -107,6 +109,7 @@ export function Lampa({ dag, rontgen, hel, vila, granser, storlek = 0.214, visa 
       ref={ref}
       className={klass(css.lampa, className)}
       data-hel={hel || undefined}
+      data-vagg={vagg || undefined}
       data-slackt={!lyser || undefined}
       style={{ "--x": `${vx}%`, "--y": `${vy}%`, "--d": `${storlek * 100}%`, "--r": `${storlek * 50}cqw`, ...(lupp && { "--g": lupp.ganger }) } as CSSProperties}
       {...(lupp && { "data-lupp": "", role: "img", tabIndex: 0, "aria-label": lupp.etikett, onKeyDown: tangent })}

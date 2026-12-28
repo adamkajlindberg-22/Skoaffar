@@ -1,7 +1,7 @@
 "use client";
 
-import { behover, raknasSomVard, type Vard } from "@kardua/passform";
-import type { Materialnyckel, Vardvara } from "@kardua/shopify";
+import { arVardmaterial, behover, raknasSomVard, syslor, sysslaFor, vardmaterial, type Syssla, type Vardmaterial } from "@kardua/passform";
+import type { Vardvara } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useState } from "react";
@@ -14,15 +14,12 @@ import { Laga } from "./Laga";
 import css from "./Verktyg.module.css";
 import egen from "./Vardguide.module.css";
 
-type Sysla = Vard | "rengoring";
-type Material = Extract<Materialnyckel, "lader" | "mocka" | "textil">;
-const syslor: Record<Material, Sysla[]> = { lader: ["kram", "impregnering", "rengoring"], mocka: ["borste", "impregnering"], textil: ["rengoring", "impregnering"] };
 /** Det man behöver till varje syssla, viktigast först. */
-const saker: Record<Sysla, string[]> = { kram: ["kram", "borste"], impregnering: ["impregnering", "borste"], borste: ["borste", "impregnering"], rengoring: ["rengoring", "impregnering"] };
-const arSysla = (s: string | null): s is Sysla => !!s && s in saker;
+const saker: Record<Syssla, string[]> = { kram: ["kram", "borste"], impregnering: ["impregnering", "borste"], borste: ["borste", "impregnering"], rengoring: ["rengoring", "impregnering"], skolj: [] };
+const arSyssla = (s: string | null): s is Syssla => !!s && Object.hasOwn(saker, s);
 
 /** Steget där man ska vänta tio minuter. Då håller vi klockan. */
-const vanta: Partial<Record<Sysla, 1 | 2 | 3>> = { kram: 3 };
+const vanta: Partial<Record<Syssla, 1 | 2 | 3>> = { kram: 3 };
 const VANTETID = 10 * 60_000;
 
 /** Skovård. Materialet avgör vad skon behöver, och guiden har alltid tre steg. */
@@ -33,10 +30,10 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
   const onskad = useAdress().get("gor");
   const klient = useArKlient();
   const { hylla } = useKund();
-  const [material, sattMaterial] = useState<Material>(onskad === "borste" ? "mocka" : "lader");
-  const [val, sattVal] = useState<Sysla | null>(arSysla(onskad) ? onskad : null);
-  const sysla = val && syslor[material].includes(val) ? val : syslor[material][0]!;
-  const visaGuide = (v: Sysla, sak?: string) => { if (sak && sak in syslor) sattMaterial(sak as Material); sattVal(v); document.getElementById("guide")?.scrollIntoView(); };
+  const [material, sattMaterial] = useState<Vardmaterial>(onskad === "borste" ? "mocka" : onskad === "skolj" ? "gummi" : "lader");
+  const [val, sattVal] = useState<Syssla | null>(arSyssla(onskad) ? onskad : null);
+  const sysla = sysslaFor(material, val);
+  const visaGuide = (v: Syssla, sak?: string) => { if (arVardmaterial(sak)) sattMaterial(sak); sattVal(v); document.getElementById("guide")?.scrollIntoView(); };
   const nu = idag();
   const vantar = klient ? hylla.flatMap((s) => { const v = behover(somPar(s), nu); return v ? [{ s, v }] : []; }) : [];
   const visa = saker[sysla].flatMap((x) => varor.find((v) => v.handle === x && v.material.includes(material)) ?? []);
@@ -61,12 +58,14 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
       <section id="guide" className={egen.val}>
         <fieldset className="falt">
           <legend className="etikett">{t("material")}</legend>
-          <div className={css.val}>{(Object.keys(syslor) as Material[]).map((x) => <button key={x} type="button" aria-pressed={x === material} onClick={() => sattMaterial(x)}>{m(x)}</button>)}</div>
+          <div className={css.val}>{vardmaterial.map((x) => <button key={x} type="button" aria-pressed={x === material} onClick={() => sattMaterial(x)}>{m(x)}</button>)}</div>
         </fieldset>
-        <fieldset className="falt">
-          <legend className="etikett">{t("vad")}</legend>
-          <div className={css.val}>{syslor[material].map((x) => <button key={x} type="button" aria-pressed={x === sysla} onClick={() => sattVal(x)}>{t(`syssla.${x}`)}</button>)}</div>
-        </fieldset>
+        {syslor[material].length > 1 && (
+          <fieldset className="falt">
+            <legend className="etikett">{t("vad")}</legend>
+            <div className={css.val}>{syslor[material].map((x) => <button key={x} type="button" aria-pressed={x === sysla} onClick={() => sattVal(x)}>{t(`syssla.${x}`)}</button>)}</div>
+          </fieldset>
+        )}
       </section>
       <section aria-live="polite" className={css.hog}>
         <h2 className="rubrik">{t(`guide.${sysla}.rubrik`)}</h2>
@@ -74,13 +73,13 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
         <p className="tyst">{t(`guide.${sysla}.nar`)}</p>
       </section>
       <Vardval key={`${material}${sysla}`} varor={visa} />
-      <Laga krama={() => visaGuide("kram", "lader")} />
+      <Laga visaGuide={visaGuide} />
     </>
   );
 }
 
 /** De tre stegen, att bocka av ett i taget. När alla är klara noteras det på hyllan. */
-function Stegen({ sysla, material, byt }: { sysla: Sysla; material: Material; byt: (s: Sysla, material?: string) => void }) {
+function Stegen({ sysla, material, byt }: { sysla: Syssla; material: Vardmaterial; byt: (s: Syssla, material?: string) => void }) {
   const t = useTranslations("skovard");
   const klient = useArKlient();
   const { hylla } = useKund();
@@ -91,7 +90,8 @@ function Stegen({ sysla, material, byt }: { sysla: Sysla; material: Material; by
   const alla = klara.length === 3;
   const hemma = (klient ? hylla.filter((s) => !s.paVag) : []).map((s) => ({ s, v: behover(somPar(s), nu) }));
   const mina = hemma.filter(({ s, v }) => raknasSomVard(sysla, v) || s.vardad === nu).map(({ s }) => s).sort((a, b) => Number(b.material === material) - Number(a.material === material));
-  const kvar = sysla === "rengoring" ? [] : hemma.flatMap(({ s, v }) => (v && !raknasSomVard(sysla, v) ? [{ s, v }] : []));
+  const tvatt = sysla === "rengoring" || sysla === "skolj";
+  const kvar = tvatt ? [] : hemma.flatMap(({ s, v }) => (v && !raknasSomVard(sysla, v) ? [{ s, v }] : []));
   return (
     <>
       <ol className={egen.steg}>
@@ -108,8 +108,8 @@ function Stegen({ sysla, material, byt }: { sysla: Sysla; material: Material; by
       </ol>
       {alla && (
         <div className={egen.fardig} role="status">
-          <h3 className="mellan">{t(sysla === "rengoring" ? "rena" : mina.length ? "fardig" : "braJobbat")}</h3>
-          {sysla === "rengoring" ? <button type="button" className="knapp knapp-ram" onClick={() => byt("impregnering")}>{t("visaHur")}</button> : mina.length > 0 ? (
+          <h3 className="mellan">{t(sysla === "skolj" ? "renaGummi" : sysla === "rengoring" ? "rena" : mina.length ? "fardig" : "braJobbat")}</h3>
+          {sysla === "skolj" ? null : sysla === "rengoring" ? <button type="button" className="knapp knapp-ram" onClick={() => byt("impregnering")}>{t("visaHur")}</button> : mina.length > 0 ? (
             <>
               <p>{t("fardigText")}</p>
               <div className={css.val} role="group" aria-label={t("fardig")}>{mina.map((s) => <button key={s.id} type="button" aria-pressed={s.vardad === nu} onClick={() => { if (s.vardad !== nu) sattForut((f) => ({ ...f, [s.id]: s.vardad })); andraHyllsko(s.id, { vardad: s.vardad === nu ? (forut[s.id] ?? null) : nu }); }}>{s.namn}{s.vardad === nu && `. ${t("noterad")}`}</button>)}</div>

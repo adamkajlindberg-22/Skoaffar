@@ -36,6 +36,7 @@ export function Vardklar({ sko, material, syssla, byt }: Props) {
       </View>
     );
   }
+  if (syssla === "skolj") return <View style={{ gap: 14 }}><Text sort="mellan" accessibilityLiveRegion="polite">{t("skovard.renaGummi")}</Text><Knapp sort="ram" onPress={() => { borjaOm(); router.dismissTo("/hyllan"); }}>{t("skovard.tillHyllan")}</Knapp></View>;
   if (syssla === "rengoring") return <Vidare text={t("app.vard.rena")} visa={() => { borjaOm(); byt("impregnering"); }} />;
   const vantar = sko && behover(sko, dag);
   if (sko && vantar && !raknasSomVard(syssla, vantar)) return <Vidare text={t("app.vard.kvar", { vad: t(`skovard.syssla.${vantar}`).toLowerCase() })} visa={() => { borjaOm(); byt(vantar); }} />;

@@ -24,3 +24,6 @@ export const skrivTal = (n: number, sprak: string) => n.toLocaleString(sprak ===
 export const visaDag = (d: Date, sprak: string) => d.toLocaleDateString(bcp(sprak), { weekday: "long", day: "numeric", month: "long" });
 export const klass = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(" ");
 export type { Sprak };
+
+/** "Torrt, regn, slask": bara det första ordet får stor bokstav. */
+export const rada = (ord: readonly string[]) => ord.map((o, i) => (i ? o.toLowerCase() : o)).join(", ");

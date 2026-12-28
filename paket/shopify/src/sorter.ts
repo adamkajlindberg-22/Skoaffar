@@ -22,6 +22,19 @@ export function blanda<T extends Pick<Sko, "kategori">>(skor: readonly T[], anta
   return ut;
 }
 
+/** Sorter man väljer mellan för samma sak: till festen, ute i vätan, till vardags och i värmen. */
+const slakter: readonly Kategori[][] = [["pumps", "ballerinor", "loafers", "finskor"], ["stovlar", "kangor"], ["sneakers", "lopskor"], ["sandaler", "tofflor"]];
+
+/**
+ * Skor som liknar den här, närmast först. Samma sort väger mest, sedan släkten, vädret och underlaget de är gjorda för och klackens höjd.
+ * Samma modell i en annan färg räknas inte. Den väljer man redan bland färgerna.
+ */
+export function liknar<T extends Pick<Sko, "handle" | "kategori" | "vader" | "underlag" | "klackMm" | "pris" | "syskon">>(sko: T, alla: readonly T[]): T[] {
+  const delar = <V,>(a: readonly V[], b: readonly V[]) => a.filter((x) => b.includes(x)).length / Math.max(1, new Set([...a, ...b]).size);
+  const lik = (s: T) => (s.kategori === sko.kategori ? 3 : slakter.some((g) => g.includes(s.kategori) && g.includes(sko.kategori)) ? 1.5 : 0) + 1.5 * delar(s.vader, sko.vader) + delar(s.underlag, sko.underlag) + (s.klackMm !== null && sko.klackMm !== null && Math.abs(s.klackMm - sko.klackMm) <= 10 ? 0.5 : 0);
+  return alla.filter((s) => s.handle !== sko.handle && !sko.syskon.includes(s.handle)).sort((a, b) => lik(b) - lik(a) || Math.abs(a.pris.belopp - sko.pris.belopp) - Math.abs(b.pris.belopp - sko.pris.belopp));
+}
+
 /* Var skorna står i fotot av skoväggen. Fotot är 5461 av originalets 5504 punkter brett, och måtten kommer från bildverkstad/skovagg.py. */
 const X = (v: number) => ((v / 1900) * 5504 - 21.5) / 54.61;
 const Y = (v: number) => ((v / 1900) * 5504) / 30.72;

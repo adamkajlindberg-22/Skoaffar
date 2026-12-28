@@ -22,11 +22,13 @@ const jobb = [
   /* Paret dag och röntgen måste ha exakt samma storlek, annars glider bilderna isär under lampan. */
   ...sneakers.map((n) => [`${n}-dag`, 1290, 80]),
   ["omvag-rontgen", 1290, 80],
+  ...[...vagg, "ballerina"].map((n) => [`${n}-rontgen`, 1080, 82]),
+  ...["torg", "vals"].map((n) => [`${n}-dag`, 1080, 80]),
   /* Skon på nära håll, tre bilder av varje. */
   ...kort.flatMap((n) => [1, 2, 3].map((i) => [`${n}-nara-${i}`, 960, 78])),
   ["hero-dag-mobil", 1290, 80, { x: 0, y: 0.18, b: 1, h: 0.82 }],
   ["hero-rontgen-mobil", 1290, 80, { x: 0, y: 0.18, b: 1, h: 0.82 }],
-  ["ovan-sko", 1400, 84],
+  ...["sko", "kanga", "stovel", "gummistovel", "loafer", "finsko", "ballerina", "pump", "lopsko", "sandal", "toffla"].map((n) => [`ovan-${n}`, 1400, 80]),
   ["ovan-fot", 1400, 84],
   ["regn", 1290, 78, { x: 0.21875, y: 0, b: 0.5625, h: 1 }],
   ["hyllan", 1440, 78, { x: 0.05, y: 0, b: 0.9, h: 1 }],

@@ -1,4 +1,4 @@
-import type { Sko } from "@kardua/shopify";
+import { liknar, type Sko } from "@kardua/shopify";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
@@ -16,6 +16,7 @@ import { allaSkor, allVard, enSko } from "@/lib/butik";
 import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import css from "./sida.module.css";
+import { rada } from "@/lib/form";
 
 export const revalidate = 600;
 
@@ -53,14 +54,14 @@ export default async function Produkt({ params }: Props) {
   const syskon = alla.filter((s) => sko.syskon.includes(s.handle));
   const farger = [sko, ...syskon].map((s) => ({ handle: s.handle, kategori: s.kategori, namn: s.namn, farg: s.farg, dag: s.bilder.dag, vald: s === sko }));
   const varor = sko.skovard.flatMap((h) => vard.find((v) => v.handle === h) ?? []);
-  const liknande = alla.filter((s) => s !== sko).sort((a, b) => Number(b.kategori === sko.kategori) - Number(a.kategori === sko.kategori) || Math.abs(a.pris.belopp - sko.pris.belopp) - Math.abs(b.pris.belopp - sko.pris.belopp));
+  const liknande = liknar(sko, alla);
   const lager = (m: Sko["material"]["ovandel"]) => (m === "gummi" ? t("produkt.annatGummi") : t(`material.${m ?? "saknas"}`));
   const rader: [string, string][] = [
     [t("produkt.ovandel"), lager(sko.material.ovandel)],
     [t("start.isar.foder"), lager(sko.material.foder)],
     [t("start.isar.yttersula"), lager(sko.material.yttersula)],
     [t("butik.klack"), sko.klackMm === null ? t("jamfor.saknas") : `${sko.klackMm} mm`],
-    [t("produkt.gjordFor"), [...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].join(", ") || t("jamfor.saknas")],
+    [t("produkt.gjordFor"), rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))]) || t("jamfor.saknas")],
   ];
   const kontakt = (k: Sko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
 
@@ -94,7 +95,7 @@ export default async function Produkt({ params }: Props) {
           : <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: fokusFor(sko) }} />}
         <div className="innehall">
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
-          <p className="ingress">{t("produkt.provaText")}</p>
+          <p className="ingress">{t(sko.modell ? "produkt.provaText" : "produkt.provaTextFoto")}</p>
           <div className={css.knappar}>
             {sko.modell && <Golvknapp className="knapp" />}
             <Link href={{ pathname: "/studion", query: { sko: sko.handle } }} className={sko.modell ? "knapp knapp-ram" : "knapp"}>{t("produkt.prova")}</Link>

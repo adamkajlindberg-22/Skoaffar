@@ -1,6 +1,6 @@
 "use client";
 
-import { ovanifran } from "@kardua/design";
+import { ovanform, ovanformer, ovanifran, type Ovanform } from "@kardua/design";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId } from "react";
@@ -12,8 +12,10 @@ interface Props {
   /** Skons innermått i mm. */
   sko: number;
   storlek: number;
+  /** Sorten, så att en pumps har spets och en sandal är öppen. */
+  form?: Ovanform;
   /** En andra sko i samma skala, för jämförelsen. */
-  andra?: number;
+  andra?: { sko: number; form: Ovanform };
   matt?: boolean;
   sizes?: string;
 }
@@ -24,8 +26,10 @@ const FOTLANGD = 267;
 const HAL = 20; // mm från bildens kant till hälen
 const MITT = 70;
 
+const bild = (form: Ovanform) => `/bilder/ovan-${form === "sneaker" ? "sko" : form}.webp`;
+
 /** Foten i skon, sedd uppifrån. Bilderna är måttsatta: hela bredden är 350 mm. Se bildverkstad/bilder.py. */
-export function Uppifran({ fot, sko, storlek, andra, matt = true, sizes = "(min-width: 900px) 55vw, 100vw" }: Props) {
+export function Uppifran({ fot, sko, storlek, form = ovanform(""), andra, matt = true, sizes = "(min-width: 900px) 55vw, 100vw" }: Props) {
   const t = useTranslations("passning");
   const id = useId();
   const luft = Math.round(sko - fot);
@@ -36,15 +40,15 @@ export function Uppifran({ fot, sko, storlek, andra, matt = true, sizes = "(min-
     <div className={css.vy} role="img" aria-labelledby={id}>
       <span id={id} className="dold">{t("bild", { storlek: String(storlek).replace(".", ",") })}</span>
       <div className={css.lager} style={plats(HAL, sko / ovanifran.skolangd)}>
-        <Image src="/bilder/ovan-sko.webp" alt="" fill sizes={sizes} quality={86} draggable={false} />
+        <Image src={bild(form)} alt="" fill sizes={sizes} quality={86} draggable={false} />
       </div>
       <div className={css.lager} style={plats(HAL + 3, fot / FOTLANGD)}>
         <Image src="/bilder/ovan-fot.webp" alt="" fill sizes={sizes} quality={86} draggable={false} />
       </div>
       <svg className={css.ritning} viewBox={`0 0 ${BREDD} 140`} aria-hidden="true">
-        {andra !== undefined && (
-          <g className={css.andra} style={{ transform: `translate(${HAL}px, ${MITT}px) scale(${andra / ovanifran.skolangd})` }}>
-            <path d={ovanifran.yttre} vectorEffect="non-scaling-stroke" />
+        {andra && (
+          <g className={css.andra} style={{ transform: `translate(${HAL}px, ${MITT}px) scale(${andra.sko / ovanifran.skolangd})` }}>
+            <path d={ovanformer[andra.form]} vectorEffect="non-scaling-stroke" />
           </g>
         )}
         {matt && (

@@ -1,4 +1,4 @@
-import type { Hyllpar, Vaderlage } from "./hylla";
+import { grannar, type Hyllpar, type Vaderlage } from "./hylla";
 
 export interface Resa {
   dagar: number;
@@ -23,7 +23,8 @@ const klararVader = (s: Hyllpar, v: Vaderlage) => s.vader.includes(v) || (v === 
 
 /**
  * Så få par ur hyllan som möjligt för resan. Räknas bara på det som står om skorna. Saknas något säger vi det.
- * Vid lika många väljs de par som täcker mest, och sedan de som är minst slitna.
+ * Vid lika många väljs de som är närmast att klara vädret som saknas, så att ingen skickas ut i kylan i sandaler.
+ * Sedan de som täcker mest, och sist de som är minst slitna.
  */
 export function packa<T extends Hyllpar & { underlag: readonly string[] }>(hylla: readonly T[], resa: Resa): Packning<T> {
   const krav = [
@@ -33,15 +34,17 @@ export function packa<T extends Hyllpar & { underlag: readonly string[] }>(hylla
   const skor = hylla.filter((s) => !s.paVag);
   const antal = (s: T) => krav.filter((k) => k.klarar(s)).length;
   const slitage = (s: T) => s.burna.length + (s.forut ?? 0);
+  const narhet = (val: readonly T[]) => resa.vader.filter((v) => !val.some((s) => klararVader(s, v)))
+    .reduce((n, v) => n + Math.max(0, ...val.flatMap((s) => s.vader.map((x) => grannar[v][x as Vaderlage] ?? 0))), 0);
 
-  let basta: { val: T[]; tackt: number; summa: number; slit: number } | null = null;
+  let basta: { val: T[]; matt: number[] } | null = null;
   const prova = (val: T[], fran: number) => {
     if (val.length) {
       const tackt = krav.filter((k) => val.some((s) => k.klarar(s))).length;
-      const summa = val.reduce((n, s) => n + antal(s), 0);
-      const slit = val.reduce((n, s) => n + slitage(s), 0);
-      const battre = !basta || tackt > basta.tackt || (tackt === basta.tackt && (val.length < basta.val.length || (val.length === basta.val.length && (summa > basta.summa || (summa === basta.summa && slit < basta.slit)))));
-      if (tackt > 0 && battre) basta = { val: [...val], tackt, summa, slit };
+      /* Viktigast först. Det första som skiljer avgör. */
+      const matt = [tackt, -val.length, narhet(val), val.reduce((n, s) => n + antal(s), 0), -val.reduce((n, s) => n + slitage(s), 0)];
+      const skiljer = matt.findIndex((m, i) => m !== basta?.matt[i]);
+      if (tackt > 0 && (!basta || (skiljer >= 0 && matt[skiljer]! > basta.matt[skiljer]!))) basta = { val: [...val], matt };
     }
     if (val.length === MAX_PAR) return;
     for (let i = fran; i < skor.length; i++) prova([...val, skor[i]!], i + 1);

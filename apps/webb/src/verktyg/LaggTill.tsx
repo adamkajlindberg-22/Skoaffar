@@ -94,7 +94,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
       </div>
       <div className="falt">
         <label htmlFor="hmat">{t("material")}</label>
-        <select id="hmat" className="inmatning" value={material} onChange={(e) => sattMaterial(e.target.value)}>{(["lader", "mocka", "textil", "annat"] as const).map((m) => <option key={m} value={m}>{alla(`material.${m}`)}</option>)}</select>
+        <select id="hmat" className="inmatning" value={material} onChange={(e) => sattMaterial(e.target.value)}>{(["lader", "mocka", "textil", "gummi", "annat"] as const).map((m) => <option key={m} value={m}>{alla(`material.${m}`)}</option>)}</select>
       </div>
       <Vaderval valda={vader} satt={(x) => { sattVader(x); sattFel(null); }} fel={fel === "vader"} />
       <div className="falt"><label htmlFor="hstorlek">{t("storlekFalt")}</label><input id="hstorlek" className="inmatning" inputMode="decimal" value={storlek} maxLength={5} aria-describedby="hstorlekh" onChange={(e) => sattStorlek(e.target.value)} /><p id="hstorlekh" className="liten tyst">{t("storlekHjalp")}</p></div>

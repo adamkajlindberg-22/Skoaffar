@@ -1,4 +1,4 @@
-import type { Sko } from "@kardua/shopify";
+import { blanda, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useRef, useState, type RefObject } from "react";
 import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance, type TextInputInstance, type ViewInstance } from "react-native";
@@ -77,7 +77,7 @@ function UrButiken() {
   }
   return (
     <View style={stil.rutnat}>
-      {skor.map((s) => (
+      {blanda(skor).map((s) => (
         <Tryck key={s.handle} ner={0.985} accessibilityLabel={s.namn} onPress={() => valj(s)} style={{ width: b, gap: 8 }}>
           <Bild source={bild(s.bilder.kort, b)} style={{ width: b, height: b }} accessible={false} />
           <Text sort="stark">{s.namn}</Text>

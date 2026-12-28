@@ -108,8 +108,74 @@ test("måtten går att skicka till någon annan, som väljer själv om de ska sp
 test("röntgen i 3D visar kundens egen fot", async ({ page }) => {
   test.setTimeout(60_000);
   await med(page, fotter);
+  /* Kängan har ingen bild från sidan. Då visas den i 3D direkt. */
   await page.goto("/sv/skorontgen?sko=trapp");
-  await page.getByRole("radio", { name: "I 3D" }).click();
   await expect(page.locator("main canvas").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("radio", { name: "I 3D" })).toHaveCount(0);
   await expect(page.getByText("42 sitter.").first()).toBeVisible();
+});
+
+test("varje sort har sin egen genomlysning, från sidan och uppifrån", async ({ page }) => {
+  await med(page, fotter);
+  for (const [sko, form] of [["premiar", "pump"], ["pol", "gummistovel"], ["brygga", "sandal"]] as const) {
+    await page.goto(`/sv/skorontgen?sko=${sko}`);
+    await expect(page.locator(`main img[src*="${sko}-rontgen"]`).first()).toBeAttached();
+    await expect(page.locator(`main img[src*="ovan-${form}"]`).first()).toBeAttached();
+    await page.getByRole("button", { name: "Genomlys hela skon" }).click();
+    await expect(page.getByRole("button", { name: "Tillbaka till dagsljus" })).toBeVisible();
+  }
+});
+
+test("lampan ligger på skon och går att dra på produktsidan för en sko från skoväggen", async ({ page }) => {
+  await page.goto("/sv/skor/stovlar/pol");
+  await expect(page.getByRole("button", { name: "Röntgen", exact: true })).toBeVisible();
+  await expect(page.getByText("Dra lampan över skon.")).toBeAttached();
+  /* Skon har ingen 3D-modell, så sidan ska inte lova att den går att ställa på golvet med kameran. */
+  await expect(page.getByText(/Rikta mobilen mot golvet/)).toHaveCount(0);
+  await expect(page.getByText(/Ställ skon i ett foto av ditt golv/)).toBeVisible();
+});
+
+test("gummi får egna råd, utan impregnering", async ({ page }) => {
+  await page.goto("/sv/skovard");
+  await page.getByRole("button", { name: "Naturgummi" }).click();
+  await expect(page.getByRole("heading", { name: "Skölj av leran." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Impregnera" })).toHaveCount(0);
+  for (const n of [1, 2, 3]) await page.getByRole("button", { name: `Klart med steg ${n}` }).click();
+  await expect(page.getByText("Rena stövlar. Mer än så behöver gummi inte.")).toBeVisible();
+});
+
+test("Jämför delar in skorna efter sort och ritar båda i sin egen form", async ({ page }) => {
+  await page.goto("/sv/jamfor?a=premiar&b=stig");
+  await expect(page.locator("#sko-a optgroup")).toHaveCount(10);
+  await expect(page.locator('main img[src*="ovan-pump"]').first()).toBeAttached();
+  await page.getByRole("button", { name: "Byt plats" }).click();
+  await expect(page.locator('main img[src*="ovan-kanga"]').first()).toBeAttached();
+});
+
+/* Byter man app kan telefonen ta tillbaka grafikkortet. Förut var skon borta när man kom tillbaka. */
+test("skon i Studion finns kvar när telefonen har lånat grafikkortet", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/sv/studion");
+  const duk = page.locator("#stall canvas");
+  await expect(duk).toHaveAttribute("data-klar", "true", { timeout: 40_000 });
+  /* Medelljuset i skons bild, och hur stor del av duken som är målad. */
+  const prov = () => duk.evaluate((c: HTMLCanvasElement) => {
+    const liten = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+    const g = liten.getContext("2d")!;
+    g.drawImage(c, 0, 0, 64, 64);
+    const d = g.getImageData(0, 0, 64, 64).data;
+    let ljus = 0, malat = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]! > 200) { malat++; ljus += d[i]! + d[i + 1]! + d[i + 2]!; }
+    return { malat, ljus: malat ? ljus / malat / 3 : 0 };
+  });
+  await expect.poll(async () => (await prov()).malat).toBeGreaterThan(40);
+  await page.waitForTimeout(800);
+  const fore = await prov();
+  await duk.evaluate(async (c: HTMLCanvasElement) => {
+    const lan = c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
+    lan.loseContext();
+    await new Promise((r) => setTimeout(r, 300));
+    lan.restoreContext();
+  });
+  await expect.poll(async () => { const p = await prov(); return Math.abs(p.malat - fore.malat) + Math.abs(p.ljus - fore.ljus); }, { timeout: 15_000 }).toBeLessThan(4);
 });

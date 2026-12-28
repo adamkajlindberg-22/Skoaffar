@@ -35,7 +35,7 @@ export function snabbval(skor: readonly Sko[], { fraga, traffar, minns, brist: s
   const andrar = (text: string) => ny(text).some((x) => !visade.has(x.sko.handle)) || (ny(text).length > 0 && ny(text).length < visade.size);
   const regn = t("fraga.snabb.regn");
   return [
-    ...farger.map((f) => t("fraga.snabb.farg", { farg: tfri(`farg.${f}`).toLowerCase() })).filter(andrar).slice(0, 2),
+    ...farger.map((f) => t("fraga.snabb.farg", { farg: tfri(`sokning.brist.farger.${f}`) })).filter(andrar).slice(0, 2),
     ...[
       t("fraga.snabb.billigare", { pris: visaPris(billigast) }),
       ...(fraga.maxKlack === null && (forst.klackMm ?? 0) > 30 ? [t("fraga.snabb.platt")] : []),

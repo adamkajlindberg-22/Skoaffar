@@ -478,7 +478,8 @@
         "brun": "dark brown",
         "vinrod": "wine red"
       },
-      "iFargen": "We don't have that kind in {farg}. This is the closest."
+      "iFargen": "We don't have that kind in {farg}. This is the closest.",
+      "vegan": "These have no leather or suede. The supplier does not say which glue is used, so we do not promise that they are vegan."
     },
     "sorter": "Kinds of shoes"
   },
@@ -596,7 +597,8 @@
     "lupp": "Zoom",
     "draLuppen": "Drag the magnifier over the shoe.",
     "altLupp": "{namn} through a magnifier. Drag it or move it with the arrow keys.",
-    "nara": "{namn} up close"
+    "nara": "{namn} up close",
+    "provaTextFoto": "Put the shoe in a photo of your own floor, or see it to scale next to another shoe. The pictures never leave your device."
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -932,7 +934,7 @@
   },
   "skovard": {
     "titel": "Shoe care",
-    "beskrivning": "Three steps for leather, suede and textile. You need two things at most.",
+    "beskrivning": "Three steps for leather, suede, textile and rubber. You need two things at most.",
     "rubrik": "Five minutes tonight. Another year in your shoes.",
     "ingress": "Pick what the shoe is made of and we show you three steps.",
     "dinaRubrik": "Waiting on your shelf",
@@ -942,11 +944,12 @@
       "kram": "Cream",
       "impregnering": "Waterproof",
       "borste": "Brush",
-      "rengoring": "Clean"
+      "rengoring": "Clean",
+      "skolj": "Rinse"
     },
     "guide": {
       "kram": {
-        "1": "Take out the laces and brush off the dust.",
+        "1": "Take out the laces if there are any, and brush off the dust.",
         "2": "Put a little cream on a cloth and rub it in with small circles.",
         "3": "Wait ten minutes and brush until the leather shines.",
         "rubrik": "Feed the leather.",
@@ -967,11 +970,18 @@
         "nar": "Do it again when the surface looks flat."
       },
       "rengoring": {
-        "1": "Take out the laces and brush off the dry dirt.",
+        "1": "Take out the laces if there are any, and brush off the dry dirt.",
         "2": "Wipe with a damp cloth and a little cleaner.",
         "3": "Fill the shoes with newspaper and let them dry at room temperature.",
         "rubrik": "Get them clean.",
         "nar": "Waterproof them once they are dry, and less dirt will stick next time."
+      },
+      "skolj": {
+        "rubrik": "Rinse off the mud.",
+        "1": "Rinse off mud and salt with lukewarm water and a soft brush.",
+        "2": "Fill them with newspaper and let them dry at room temperature. Never next to a radiator.",
+        "3": "Keep them somewhere dark and cool. Sun and heat make natural rubber brittle.",
+        "nar": "Do it again after every muddy day. Rubber is already watertight and needs no waterproofing."
       }
     },
     "klar": "Done",
@@ -993,7 +1003,8 @@
       "impregnering": "{namn} also needs waterproofing.",
       "kram": "{namn} also needs shoe cream.",
       "borste": "{namn} also needs brushing."
-    }
+    },
+    "renaGummi": "Clean boots. That is all rubber needs."
   },
   "varukorg": {
     "titel": "Cart"
@@ -1160,7 +1171,9 @@
       "last_normal": "regular last",
       "last_bred": "wide last",
       "klack": "heel {mm} mm",
-      "fint": "for dressier occasions"
+      "fint": "for dressier occasions",
+      "snorlos": "no laces",
+      "utanLader": "no leather or suede"
     },
     "fel": {
       "nat": "We could not answer just now. Try again in a while.",
@@ -1191,7 +1204,8 @@
       "betalning": "The ways to pay are shown at checkout. It is Shopify's checkout, so we never see your card number.",
       "reklamation": "Take a photo of the fault and write your order number. You can complain for three years, and we pay the shipping.",
       "storlek": "Measure your feet, it takes two minutes. Then you see which size fits in every shoe.",
-      "kontakt": "Write to us from Customer service. A person answers."
+      "kontakt": "Write to us from Customer service. A person answers.",
+      "present": "Ask the person getting the shoes to send you their Foot passport as a link, and you see the size right away. If it is still wrong, you have 30 days to return them."
     },
     "vag": {
       "konto": "To your account",
@@ -1398,7 +1412,7 @@
     },
     "skovard": {
       "namn": "Shoe care",
-      "text": "Three steps for leather, suede and textile. We keep the time.",
+      "text": "Three steps for leather, suede, textile and rubber. We keep the time.",
       "har": "{antal, plural, one {# pair is waiting} other {# pairs are waiting}}"
     },
     "grupper": "Jump to",
@@ -1553,7 +1567,7 @@
   },
   "laga": {
     "rubrik": "Can they be saved?",
-    "ingress": "Choose what is broken and we tell you what a cobbler can do.",
+    "ingress": "Choose what happened and we tell you what you can do yourself and what a cobbler can do.",
     "vad": "What happened?",
     "dom": {
       "sjalv": "You can do this yourself.",
@@ -1601,6 +1615,36 @@
         "namn": "The leather has cracked",
         "gor": "A cobbler can fill and colour the crack so that it shows less, but the leather will not be whole again.",
         "nu": "Use cream regularly and the next crack stays away."
+      },
+      "stift": {
+        "namn": "Metal shows through the heel",
+        "gor": "The cobbler pulls out the old pin and fits a new heel tip.",
+        "nu": "Do not wait. Walking on the metal wears down the heel itself and marks the floor."
+      },
+      "kork": {
+        "namn": "The cork is crumbling",
+        "gor": "Brush a thin layer of cork sealer on the edge and let it dry. It holds the cork together.",
+        "nu": "If the footbed has cracked right across, a cobbler can replace it."
+      },
+      "kedja": {
+        "namn": "The zip is broken",
+        "gor": "Often the cobbler only needs to replace the slider. Otherwise the whole zip is replaced.",
+        "nu": "Do not force it. That breaks the teeth as well."
+      },
+      "gummi": {
+        "namn": "A hole in the rubber boot",
+        "gor": "Mend a small hole like a bicycle tube. Clean it, roughen the surface and glue on a rubber patch.",
+        "nu": "Fill the boot with water to find the leak. A patch holds less well where the boot bends."
+      },
+      "hinna": {
+        "namn": "White film on the rubber",
+        "gor": "It is substances from the rubber that have moved to the surface, not mould. Wipe it off with a damp cloth.",
+        "nu": "The film may come back. The boot is just as watertight."
+      },
+      "trang": {
+        "namn": "They pinch across the width",
+        "gor": "A cobbler can stretch leather and suede shoes in the width.",
+        "nu": "Length hardly stretches, and rubber does not stretch at all. Try new lacing first."
       }
     },
     "halen": "Lock your heel with the lace",
@@ -1612,7 +1656,15 @@
       "vilka": "Which shoes?",
       "svar": "Wear them {antal, plural, one {# more time} other {# more times}} and the repair has cost as much per wear as the shoes, {pris}.",
       "saknas": "Enter what the shoes cost on your shelf and we can work it out."
-    }
+    },
+    "grupp": {
+      "sulan": "Sole and heel",
+      "utanpa": "Outside",
+      "inuti": "Inside"
+    },
+    "skolj": "Rinse in three steps",
+    "framfot": "Try new lacing first",
+    "var": "Where is it?"
   },
   "golvet": {
     "knapp": "See it on your floor",

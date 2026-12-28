@@ -1,4 +1,4 @@
-import type { Sko } from "@kardua/shopify";
+import { blanda, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -33,7 +33,7 @@ export default function Studion() {
   }, []);
   const valj = (handle: string) => router.setParams({ sko: handle });
   const oppen = !!adress && status.oppen;
-  const fria = skor.filter(friSko);
+  const fria = blanda(skor.filter(friSko));
   const val = oppen && fria.length > 0 && (
     <Val etikett={t("studion.lage")} val={[["stall", t("studion.lagen.stall")], ["prova", t("studion.lagen.prova")]]} valda={[lage]} valj={sattLage} />
   );
@@ -105,7 +105,7 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
       {/* Ligger direkt under bilden, så att ingen missar vad den är och inte är. */}
       {svar && <View style={[stil.ai, { backgroundColor: ljus.yta }]}><Text sort="stark">{t("app.studion.ai", { sko: svar.sko.namn })}</Text></View>}
 
-      {foto && <Skovaljare skor={skor} vald={sko.handle} valj={valj} av={jobbar} />}
+      {foto && <Skovaljare skor={blanda(skor)} vald={sko.handle} valj={valj} av={jobbar} />}
 
       <View style={[stil.del, { paddingTop: foto ? 8 : 24 }]}>
         {fel && <Text farg="fel" accessibilityRole="alert">{fel === "kamera" ? t("app.studion.nekad") : fel === "prova" ? t("app.studion.provatKlart") : t(`studion.fel.${fel}`)}</Text>}

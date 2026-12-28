@@ -66,9 +66,10 @@ export type Vard = "impregnering" | "kram" | "borste";
 /**
  * Vad skon behöver nu, högst en sak. Karduas egna tumregler:
  * impregnering håller fyra veckor på skor som går i väta, läder vill ha kräm efter ungefär 40 gånger, mocka borstas efter 15.
+ * Gummi behöver ingetdera. Det är redan tätt.
  */
 export function behover(sko: Hyllpar, idag: string): Vard | null {
-  if (sko.paVag) return null;
+  if (sko.paVag || sko.material === "gummi") return null;
   const sedan = sko.vardad ?? sko.tillagd;
   const ganger = sko.vardad ? sko.burna.filter((d) => d > sko.vardad!).length : antalGanger(sko);
   const vat = sko.vader.some((v) => v === "regn" || v === "slask");
@@ -82,7 +83,7 @@ export function behover(sko: Hyllpar, idag: string): Vard | null {
  * Hyllan minns en enda vårddag per sko. Den får bara flyttas av den syssla som skon väntar på,
  * annars försvinner påminnelsen om impregneringen när man har krämat. Att göra rent räknas inte som vård.
  */
-export const raknasSomVard = (gjord: Vard | "rengoring", vantar: Vard | null): boolean => gjord !== "rengoring" && (vantar === null || vantar === gjord);
+export const raknasSomVard = (gjord: Vard | "rengoring" | "skolj", vantar: Vard | null): boolean => gjord !== "rengoring" && gjord !== "skolj" && (vantar === null || vantar === gjord);
 
 /** Alla gånger skon har burits, även innan den ställdes på hyllan. */
 export const antalGanger = (sko: Pick<Hyllpar, "burna" | "forut">): number => sko.burna.length + (sko.forut ?? 0);
@@ -100,7 +101,8 @@ export const gangerForLagning = (lagning: number, sko: Pick<Hyllpar, "pris" | "b
   return !sko.pris || ganger === 0 || !(lagning > 0) ? null : Math.ceil((lagning * ganger) / sko.pris);
 };
 
-const grannar: Record<Vaderlage, Partial<Record<Vaderlage, number>>> = {
+/** Väder som en sko också klarar någorlunda, om den är gjord för grannen. Högre är bättre. */
+export const grannar: Record<Vaderlage, Partial<Record<Vaderlage, number>>> = {
   torrt: { varme: 2, regn: 1, minusgrader: 0.5 },
   varme: { torrt: 2 },
   regn: { slask: 3, minusgrader: 1 },

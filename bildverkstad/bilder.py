@@ -262,6 +262,26 @@ def vaggen(m):
 
 
 @recept
+def genomlysta(m):
+    """Röntgenbilderna. Kör `genomlys.py` och `genomlys_ovan.py` först. Ballerinan står från sidan på skoväggen, så Torg och Vals får sin lampa därifrån."""
+    import skofarg
+    import skovagg as V
+    for namn in V.FORMER:
+        if namn != "ballerina":
+            yield f"{namn}-rontgen", las(m / f"{namn}-rontgen.png"), 93
+    kort = np.clip(las(m / "ballerina-stor.png") * V.VARMT, 0, 255).astype(np.uint8)
+    yield "torg-dag", kort, 86
+    # bara det vinröda färgas om, inte sulan och fodret
+    import konturer as K
+    rott = cv2.GaussianBlur(cv2.morphologyEx(K.vinrott(kort).astype(np.float32), cv2.MORPH_CLOSE, np.ones((25, 25))), (0, 0), 1.6)
+    yield "vals-dag", skofarg.farga(kort, np.clip(V.sko_mask(cv2.cvtColor(kort, cv2.COLOR_RGB2BGR), "ballerina") * rott, 0, 1), "svart"), 86
+    yield "ballerina-rontgen", las(m / "ballerina-rontgen.png"), 93
+    for f in sorted(m.glob("ovan-*.png")):
+        if f.stem not in ("ovan-a", "ovan-b", "ovan-sko", "ovan-fot"):
+            yield f.stem, cv2.cvtColor(cv2.imread(str(f), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA), 84
+
+
+@recept
 def delning(m):
     # Bilden som syns när någon delar en länk. 1200 x 630, beskuren kring skon.
     b = skala(las(m / "hero-a.png"), 1500)

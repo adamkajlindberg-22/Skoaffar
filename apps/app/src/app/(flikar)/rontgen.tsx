@@ -1,5 +1,6 @@
+import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
+import { blanda, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -27,7 +28,7 @@ function Rontgenskarm() {
   const router = useRouter();
   const { width, height, fontScale } = useWindowDimensions();
   const pass = useFotpass();
-  const alla = useSkor();
+  const alla = blanda(useSkor());
   const skor = alla.filter(harMatt);
   const [handle, valjSko] = useState<string | null>(null);
   const [vald, valjStorlek] = useState<number | null>(null);
@@ -58,7 +59,7 @@ function Rontgenskarm() {
       <View style={stil.topp}><Text sort="mellan">{t("rontgen.rubrik")}</Text></View>
       <Skoval skor={skor} vald={sko.handle} valj={(h) => { valjSko(h); valjStorlek(null); }} />
       <View style={stil.bild}>
-        <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(storlek).inreLangd} storlek={storlek.eu} langd={Math.min(470, plats, Math.max(320, height * 0.4))} staende matt ritad={sko.typ !== "sneaker"} />
+        <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(storlek).inreLangd} storlek={storlek.eu} langd={Math.min(470, plats, Math.max(320, height * 0.4))} staende matt form={ovanform(sko.typ, sko.material.ovandel)} />
       </View>
       <Storlekar key={sko.handle} sko={sko} eu={storlek.eu} valj={valjStorlek} sitter={forslag?.passning === "sitter" ? forslag.storlek.eu : null} rad />
       <View style={stil.del}>

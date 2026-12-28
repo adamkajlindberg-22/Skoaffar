@@ -1,10 +1,8 @@
-import { gangerForLagning, kostnadPerGang } from "@kardua/passform";
+import { gangerForLagning, kostnadPerGang, skador, type Skada } from "@kardua/passform";
 import { tolkaPris } from "./form";
 import type { Hyllsko } from "./kund";
 
-/** Skadorna, och vem som kan göra något åt dem. Samma lista som på sajten. */
-export const skador = { klack: "skomakare", hal: "kanske", slapp: "skomakare", som: "skomakare", halkappa: "skomakare", repa: "sjalv", salt: "sjalv", spricka: "sent" } as const;
-export type Skada = keyof typeof skador;
+export { skadegrupper, skador, vidareFran, type Skada } from "@kardua/passform";
 export const skadlista = Object.keys(skador) as Skada[];
 
 export interface Lagkalkyl {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ovanform } from "@kardua/design";
 import { bytStorlek, domProvrundan, langstaFoten, motsager, oppetKop, provfragor, provskal, provstalle, utrymme, type Provsvar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
@@ -68,7 +69,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
     <div ref={runda} className={css.runda}>
       <div className={css.vy} data-ljus="rontgen">
         <div className={css.sko}>
-          <Uppifran fot={Math.min(fot, inre)} sko={inre} storlek={sko?.eu ?? 42} matt={false} sizes="(min-width: 900px) 56vw, 100vw" />
+          <Uppifran fot={Math.min(fot, inre)} sko={inre} form={ovanform(vara?.typ ?? "", vara?.material.ovandel)} storlek={sko?.eu ?? 42} matt={false} sizes="(min-width: 900px) 56vw, 100vw" />
           {zon && <span className={css.skymd} data-zon={zon} />}
           {zon && <span key={zon} className={css.zon} data-zon={zon}><Ogla synlig /></span>}
         </div>

@@ -24,7 +24,7 @@ test("luppen visar skon på nära håll och styrs med piltangenterna", async ({ 
 });
 
 test("skor utan röntgenbild har foto och lupp men ingen lampa", async ({ page }) => {
-  await page.goto("/sv/skor/ballerinor/torg");
+  await page.goto("/sv/skor/kangor/backe");
   await expect(page.getByRole("button", { name: "Foto", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Röntgen" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Lupp" })).toBeVisible();

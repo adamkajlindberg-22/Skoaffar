@@ -1,5 +1,6 @@
 "use client";
 
+import { ovanform } from "@kardua/design";
 import { bedomBredd, bredasteFoten, iAndraLander, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
@@ -94,7 +95,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       </div>
 
       <div className={css.dom} data-ljus="rontgen">
-        <div className={css.vy}><Uppifran fot={langstaFoten(par).fot.langd} sko={dom.storlek.inreLangd} storlek={visad.eu} matt={false} /></div>
+        <div className={css.vy}><Uppifran fot={langstaFoten(par).fot.langd} sko={dom.storlek.inreLangd} form={ovanform(sko.typ, sko.material.ovandel)} storlek={visad.eu} matt={false} /></div>
         <div aria-live="polite">
           {mattfinns || visad.matt ? (
             <>

@@ -1,5 +1,6 @@
 import { utrymme, type Skotyp } from "@kardua/passform";
 import type { Metadata } from "next";
+import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skorontg
 export default async function Skorontgen({ params }: PageProps<"/[locale]/skorontgen">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const [t, typ, skor] = await Promise.all([getTranslations("rontgen"), getTranslations("skotyp"), allaSkor(locale)]);
+  const [t, typ, skor] = await Promise.all([getTranslations("rontgen"), getTranslations("skotyp"), allaSkor(locale).then((s) => blanda(s))]);
   return (
     <Texter namn={["rontgen"]}>
       <div data-ljus="rontgen" data-nattsida="">

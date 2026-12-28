@@ -1089,7 +1089,16 @@
           "alt": ""
         }
       ],
-      "lampbilder": [],
+      "lampbilder": [
+        {
+          "key": "modell_dag",
+          "fil": "torg-dag.webp"
+        },
+        {
+          "key": "modell_rontgen",
+          "fil": "ballerina-rontgen.webp"
+        }
+      ],
       "engelska": {
         "body_html": "<p>No heel and no seam against the toes. It bends where the foot bends.</p>",
         "product_type": "Wine red leather ballet flat, narrow last"

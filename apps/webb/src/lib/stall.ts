@@ -2,10 +2,10 @@
 
 import { ovanifran } from "@kardua/design";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Fotoljus } from "./ljus";
+import { rumsljus } from "./rumsljus";
 import { varm } from "./varm";
 
 /** Var skon står i fotot. x och y är delar av bilden, storlek är skons längd som del av bildens bredd. */
@@ -73,9 +73,7 @@ export function skapaStall(duk: HTMLCanvasElement): Stallvy {
   renderare.shadowMap.type = THREE.PCFShadowMap;
 
   const scen = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderare);
-  const rum = new RoomEnvironment();
-  scen.environment = pmrem.fromScene(rum, 0.03).texture;
+  const slackLjuset = rumsljus(renderare, scen, () => begar());
 
   const sol = new THREE.DirectionalLight(0xffffff, 3);
   const himmel = new THREE.DirectionalLight(0xffffff, 0.5);
@@ -242,9 +240,7 @@ export function skapaStall(duk: HTMLCanvasElement): Stallvy {
       kontakt[0]!.material instanceof THREE.MeshBasicMaterial && kontakt[0]!.material.map?.dispose();
       golv.geometry.dispose();
       skugga.dispose();
-      scen.environment?.dispose();
-      pmrem.dispose();
-      rum.dispose();
+      slackLjuset();
       renderare.dispose();
     },
   };

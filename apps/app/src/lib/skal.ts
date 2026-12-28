@@ -15,6 +15,8 @@ export function varfor(sko: Sko, skal: readonly Skal[]): string {
     (plats.length || vader.length) && t("app.fraga.gjordFor", { vad: rada([...plats, ...vader]) }),
     klack && t("app.fraga.klack", { mm: skrivTal(Number(klack.varde)) }),
     fint && t("fraga.skal.fint"),
+    skal.some((s) => s.typ === "snorlos") && t("fraga.skal.snorlos"),
+    skal.some((s) => s.typ === "utanLader") && t("fraga.skal.utanLader"),
   ].filter((d): d is string => !!d);
   return delar.length ? `${versal(rada(delar))}.` : `${sko.rubrik[sprak]}.`;
 }

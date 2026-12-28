@@ -1,6 +1,6 @@
 "use client";
 
-import { gangerForLagning, kostnadPerGang } from "@kardua/passform";
+import { gangerForLagning, kostnadPerGang, skadegrupper, skador, vidareFran, type Skada, type Syssla, type Vardmaterial } from "@kardua/passform";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -12,12 +12,10 @@ import { useArKlient } from "@/lib/lager";
 import css from "./Verktyg.module.css";
 import egen from "./Vardguide.module.css";
 
-/** Skadorna, och vem som kan göra något åt dem. */
-const skador = { klack: "skomakare", hal: "kanske", slapp: "skomakare", som: "skomakare", halkappa: "skomakare", repa: "sjalv", salt: "sjalv", spricka: "sent" } as const;
-type Skada = keyof typeof skador;
+const grupper = Object.entries(skadegrupper) as [keyof typeof skadegrupper, readonly Skada[]][];
 
 /** Laga. Vad som går att rädda, vem som gör det, och om det är värt pengarna. */
-export function Laga({ krama }: { krama: () => void }) {
+export function Laga({ visaGuide }: { visaGuide: (s: Syssla, material: Vardmaterial) => void }) {
   const t = useTranslations("laga");
   const sprak = useLocale();
   const klient = useArKlient();
@@ -27,6 +25,8 @@ export function Laga({ krama }: { krama: () => void }) {
   useEffect(() => { if (visa !== "laga") return; const id = setTimeout(() => har.current?.scrollIntoView(), 60); return () => clearTimeout(id); }, [visa]);
   const { hylla } = useKund();
   const [skada, sattSkada] = useState<Skada>("klack");
+  const grupp = grupper.find(([, alla]) => alla.includes(skada))![0];
+  const vidare = vidareFran[skada];
   const [text, sattText] = useState("");
   const [vald, sattVald] = useState<string | null>(null);
   const mina = klient ? hylla.filter((s) => !s.paVag) : [];
@@ -40,8 +40,12 @@ export function Laga({ krama }: { krama: () => void }) {
         <h2 className="rubrik">{t("rubrik")}</h2>
         <p className="ingress">{t("ingress")}</p>
         <fieldset className="falt">
+          <legend className="etikett">{t("var")}</legend>
+          <div className={css.val}>{grupper.map(([g, alla]) => <button key={g} type="button" aria-pressed={g === grupp} onClick={() => { if (g !== grupp) sattSkada(alla[0]!); }}>{t(`grupp.${g}`)}</button>)}</div>
+        </fieldset>
+        <fieldset className="falt">
           <legend className="etikett">{t("vad")}</legend>
-          <div className={css.val}>{(Object.keys(skador) as Skada[]).map((s) => <button key={s} type="button" aria-pressed={s === skada} onClick={() => sattSkada(s)}>{t(`skada.${s}.namn`)}</button>)}</div>
+          <div className={css.val}>{skadegrupper[grupp].map((s) => <button key={s} type="button" aria-pressed={s === skada} onClick={() => sattSkada(s)}>{t(`skada.${s}.namn`)}</button>)}</div>
         </fieldset>
       </div>
       <div className={css.hog}>
@@ -49,8 +53,8 @@ export function Laga({ krama }: { krama: () => void }) {
           <h3 className="mellan">{t(`dom.${skador[skada]}`)}</h3>
           <p className="ingress">{t(`skada.${skada}.gor`)}</p>
           <p>{t(`skada.${skada}.nu`)}</p>
-          {skada === "halkappa" && <Link href={{ pathname: "/snorningen", query: { var: "halen" } }}>{t("halen")}</Link>}
-          {(skada === "spricka" || skada === "repa" || skada === "salt") && <button type="button" className="textknapp" onClick={krama}>{t("kram")}</button>}
+          {(vidare === "halen" || vidare === "framfot") && <Link href={{ pathname: "/snorningen", query: { var: vidare } }}>{t(vidare)}</Link>}
+          {(vidare === "kram" || vidare === "skolj") && <button type="button" className="textknapp" onClick={() => visaGuide(vidare, vidare === "skolj" ? "gummi" : "lader")}>{t(vidare)}</button>}
         </div>
         {sko && skador[skada] !== "sjalv" && (
           <div className={egen.vart}>

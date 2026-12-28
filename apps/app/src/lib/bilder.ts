@@ -1,3 +1,4 @@
+import type { Ovanform } from "@kardua/design";
 import type { Snorningsnamn } from "@kardua/passform";
 import type { ImageSource } from "expo-image";
 import { PixelRatio } from "react-native";
@@ -34,6 +35,9 @@ const inbyggda: Record<string, number> = {
   "brygga": require("../../assets/bilder/brygga.webp"), "brygga-liten": require("../../assets/bilder/brygga-liten.webp"), "brygga-fri": require("../../assets/bilder/brygga-fri.webp"),
   "sondag": require("../../assets/bilder/sondag.webp"), "sondag-liten": require("../../assets/bilder/sondag-liten.webp"), "sondag-fri": require("../../assets/bilder/sondag-fri.webp"),
   "ballerina-fri": require("../../assets/bilder/ballerina-fri.webp"),
+  /* Genomlysta, till lampan. Torg och Vals delar bild. */
+  "alle-rontgen": require("../../assets/bilder/alle-rontgen.webp"), "station-rontgen": require("../../assets/bilder/station-rontgen.webp"), "pol-rontgen": require("../../assets/bilder/pol-rontgen.webp"), "stig-rontgen": require("../../assets/bilder/stig-rontgen.webp"), "grus-rontgen": require("../../assets/bilder/grus-rontgen.webp"), "varv-rontgen": require("../../assets/bilder/varv-rontgen.webp"), "foaje-rontgen": require("../../assets/bilder/foaje-rontgen.webp"), "mote-rontgen": require("../../assets/bilder/mote-rontgen.webp"), "premiar-rontgen": require("../../assets/bilder/premiar-rontgen.webp"), "brygga-rontgen": require("../../assets/bilder/brygga-rontgen.webp"), "sondag-rontgen": require("../../assets/bilder/sondag-rontgen.webp"), "ballerina-rontgen": require("../../assets/bilder/ballerina-rontgen.webp"),
+  "torg-dag": require("../../assets/bilder/torg-dag.webp"), "vals-dag": require("../../assets/bilder/vals-dag.webp"),
   "kartong-fri": require("../../assets/bilder/kartong-fri.webp"),
   "sent-fri": require("../../assets/bilder/sent-fri.webp"), "trapp-fri": require("../../assets/bilder/trapp-fri.webp"), "vals-fri": require("../../assets/bilder/vals-fri.webp"), "kaj-fri": require("../../assets/bilder/kaj-fri.webp"),
 };
@@ -41,7 +45,6 @@ const inbyggda: Record<string, number> = {
 export const scener = {
   heroDag: require("../../assets/bilder/hero-dag-mobil.webp"),
   heroRontgen: require("../../assets/bilder/hero-rontgen-mobil.webp"),
-  ovanSko: require("../../assets/bilder/ovan-sko.webp"),
   ovanFot: require("../../assets/bilder/ovan-fot.webp"),
   regn: require("../../assets/bilder/regn.webp"),
   hyllan: require("../../assets/bilder/hyllan.webp"),
@@ -64,6 +67,21 @@ export const scener = {
   skovagg: require("../../assets/bilder/skovagg.webp"),
   verkstad: require("../../assets/bilder/verkstad.webp"),
 } as const satisfies Record<string, number>;
+
+/** Varje sort genomlyst uppifrån, i samma skala som scener.ovanFot. */
+export const ovanbild: Record<Ovanform, number> = {
+  sneaker: require("../../assets/bilder/ovan-sko.webp"),
+  kanga: require("../../assets/bilder/ovan-kanga.webp"),
+  stovel: require("../../assets/bilder/ovan-stovel.webp"),
+  gummistovel: require("../../assets/bilder/ovan-gummistovel.webp"),
+  loafer: require("../../assets/bilder/ovan-loafer.webp"),
+  finsko: require("../../assets/bilder/ovan-finsko.webp"),
+  ballerina: require("../../assets/bilder/ovan-ballerina.webp"),
+  pump: require("../../assets/bilder/ovan-pump.webp"),
+  lopsko: require("../../assets/bilder/ovan-lopsko.webp"),
+  sandal: require("../../assets/bilder/ovan-sandal.webp"),
+  toffla: require("../../assets/bilder/ovan-toffla.webp"),
+};
 
 /** Snöret efter varje steg, som genomskinliga lager ovanpå scener.snorning. Görs med npm run snorning. */
 export const snoren: Record<Snorningsnamn, readonly number[]> = {

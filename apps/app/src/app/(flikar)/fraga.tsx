@@ -25,7 +25,7 @@ const vagar = { packa: "/hyllan/packa", snorningen: "/hyllan/snorning", skovard:
 /** Vart de praktiska frågorna leder. Fotpasset och Provrundan finns i appen, resten är sidor på sajten. */
 const praktiska = {
   order: ["konto", "kundservice"], leverans: ["frakt"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
-  betalning: ["villkor"], reklamation: ["kundservice"], storlek: ["fotpasset"], kontakt: ["kundservice"],
+  betalning: ["villkor"], reklamation: ["kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], kontakt: ["kundservice"],
 } as const satisfies Record<Arende, readonly (Sida | "provrundan" | "fotpasset")[]>;
 const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forslag3")];
 

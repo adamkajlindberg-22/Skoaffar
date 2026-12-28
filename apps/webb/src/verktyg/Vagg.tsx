@@ -24,7 +24,7 @@ export function Vagg({ skor, vald, valj }: { skor: Hyllsko[]; vald: string | nul
   useEffect(() => {
     /* Stående skärm visar en del av väggen. Börja där skorna står. */
     const el = ref.current;
-    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.firstElementChild!.clientWidth * (kolumn[0]! + kolumn[1]!)) / 200 - el.clientWidth / 2;
+    if (el && el.scrollWidth > el.clientWidth && el.scrollLeft === 0 && !el.matches(":active")) el.scrollLeft = (el.firstElementChild!.clientWidth * (kolumn[0]! + kolumn[1]!)) / 200 - el.clientWidth / 2;
   }, []);
   const vaggar = Array.from({ length: Math.max(1, Math.ceil(skor.length / 9)) }, (_, i) => skor.slice(i * 9, i * 9 + 9));
   return (

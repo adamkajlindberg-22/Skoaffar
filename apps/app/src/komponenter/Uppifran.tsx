@@ -1,8 +1,7 @@
-import { ovanifran, rorelse } from "@kardua/design";
+import { ovanform, ovanifran, rorelse, type Ovanform } from "@kardua/design";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, withTiming } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
-import { scener } from "@/lib/bilder";
+import { ovanbild, scener } from "@/lib/bilder";
 import { kurva } from "@/lib/rorelse";
 import { skrivTal, t } from "@/lib/texter";
 import { Bild } from "./Bild";
@@ -19,8 +18,8 @@ interface Props {
   langd: number;
   /** Tårna uppåt, som när man tittar ner på sina egna fötter. */
   staende?: boolean;
-  /** Bilden visar en sneaker. Andra skor ritas som en kontur, så att den inte lovar en sula de inte har. */
-  ritad?: boolean;
+  /** Sorten, så att en pumps har spets och en sandal är öppen. */
+  form?: Ovanform;
   matt?: boolean;
 }
 
@@ -31,7 +30,7 @@ const FOTLANGD = 267;
 const HAL = 20; // mm från bildens kant till hälen
 
 /** Foten i skon, sedd uppifrån och i rätt skala mot varandra. Bilderna är måttsatta: hela längden är 350 mm. */
-export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = false, matt = false }: Props) {
+export function Uppifran({ fot, sko, storlek, langd, staende = false, form = ovanform(""), matt = false }: Props) {
   const ljus = useLjus();
   const lugnt = useReducedMotion();
   const u = langd / BREDD;
@@ -51,12 +50,7 @@ export function Uppifran({ fot, sko, storlek, langd, staende = false, ritad = fa
     <View style={{ width: staende ? h : b, height: staende ? b : h }} accessible accessibilityRole="image" accessibilityLabel={`${t("passning.bild", { storlek: skrivTal(storlek) })}. ${luft >= 0 ? t("app.rontgen.luft", { mm: luft }) : t("app.rontgen.langre", { mm: -luft })}`}>
       <View style={[{ position: "absolute", width: b, height: h }, staende && { left: (h - b) / 2, top: (b - h) / 2, transform: [{ rotate: "-90deg" }] }]}>
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [HAL * u, h / 2, 0] }, skolager]}>
-          {ritad ? (
-            <Svg width={b} height={h} viewBox={`-${HAL} -${HOJD / 2} ${BREDD} ${HOJD}`}>
-              <Path d={ovanifran.yttre} fill={ljus.yta} stroke={ljus.tyst} strokeWidth={2} />
-              <Path d={ovanifran.inre} fill="none" stroke={ljus.tyst} strokeWidth={1} strokeOpacity={0.6} />
-            </Svg>
-          ) : <Bild source={scener.ovanSko} style={StyleSheet.absoluteFill} contentFit="fill" />}
+          <Bild source={ovanbild[form]} style={StyleSheet.absoluteFill} contentFit="fill" />
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [(HAL + 3) * u, h / 2, 0] }, fotlager]}>
           <Bild source={scener.ovanFot} style={StyleSheet.absoluteFill} contentFit="fill" />

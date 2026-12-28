@@ -48,8 +48,15 @@ test("Laga öppnas från Verktyg och ger ett ärligt svar", async ({ page }) => 
   await expect(page).toHaveURL(/visa=laga/);
   const laga = page.locator("#laga");
   await expect(laga).toBeInViewport();
+  await laga.getByRole("button", { name: "Utanpå" }).click();
   await laga.getByRole("button", { name: /spruck|sprick/i }).click();
-  await expect(laga.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  await expect(laga.getByRole("heading", { name: "Det går inte att laga helt." })).toBeVisible();
+  /* Hål i en gummistövel lagar man själv, och en vit hinna leder till guiden för gummi. */
+  await laga.getByRole("button", { name: "Hål i gummistöveln" }).click();
+  await expect(laga.getByRole("heading", { name: "Det klarar du själv." })).toBeVisible();
+  await laga.getByRole("button", { name: "Vit hinna på gummit" }).click();
+  await laga.getByRole("button", { name: "Skölj av i tre steg" }).click();
+  await expect(page.getByRole("heading", { name: "Skölj av leran." })).toBeInViewport();
 });
 
 test("På golvet: datorn visar en kod med storleken i", async ({ page, isMobile }) => {

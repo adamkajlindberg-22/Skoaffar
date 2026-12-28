@@ -22,6 +22,8 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 
 En sort syns i menyn, i sökrutan och på startsidans skovägg så fort det finns en sko i den, och försvinner när den sista är borta. Gummistövlar är `stovel` med `material_ovandel` satt till `gummi`.
 
+**Röntgenbilden ska visa just den skon.** Lägg bara in `modell_rontgen` när bilden är gjord efter skons riktiga delar, till exempel om sulan är sydd eller limmad. Saknas den visar sidan fotot utan lampa. Fotot och röntgenbilden ska vara kvadratiska, tagna från sidan och beskurna exakt lika. Bilden uppifrån behöver du inte göra: den väljs efter sorten.
+
 En vårdvara är en vanlig produkt i en samling med handtaget `skovard`. Den har fältet `for_material`, till exempel `["lader"]`.
 
 Bild 1 är skon ensam från sidan. Den visas också i luppen, så den ska vara minst 3000 punkter bred. Bild 2 är paret. Bild 3 till 5 är närbilder, till exempel tån, snörena och hälen. Texten under dem är bildens alt-text i Shopify, så skriv vad bilden visar. Högst 5000 punkter breda och 20 MB.

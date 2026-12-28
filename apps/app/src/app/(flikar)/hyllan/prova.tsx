@@ -1,3 +1,4 @@
+import { ovanform } from "@kardua/design";
 import { bytStorlek, domProvrundan, langstaFoten, motsager, oppetKop, provfragor, provskal, provstalle, utrymme, type Provdom, type Provsvar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -64,7 +65,7 @@ export default function Prova() {
     <Skarm ref={rulle}>
       <Topprad tillbaka={steg > 0 ? () => ga(steg - 1) : undefined} />
       {steg === 0 ? <Bild source={scener.provrunda} style={{ width, height: width * 0.8 }} accessible={false} /> : (
-        <Ljus namn="rontgen"><Scen><Kannbild var={fraga ?? (dom && provstalle(dom))} fot={langstaFoten(pass?.par ?? exempelfot).fot.langd} sko={inre} storlek={sko?.eu ?? 42} langd={width - 24} /></Scen></Ljus>
+        <Ljus namn="rontgen"><Scen><Kannbild var={fraga ?? (dom && provstalle(dom))} fot={langstaFoten(pass?.par ?? exempelfot).fot.langd} sko={inre} form={ovanform(typ, vara?.material.ovandel)} storlek={sko?.eu ?? 42} langd={width - 24} /></Scen></Ljus>
       )}
       <View style={stil.del} accessibilityLiveRegion="polite">
         {steg === 0 && (

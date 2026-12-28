@@ -1,10 +1,10 @@
 "use client";
 
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { dampaSnore } from "./stall";
+import { rumsljus } from "./rumsljus";
 import { varm } from "./varm";
 
 export type Lage = "dag" | "rontgen";
@@ -41,10 +41,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
   renderare.shadowMap.type = THREE.PCFShadowMap;
 
   const scen = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderare);
-  const rum = new RoomEnvironment();
-  const ljus = pmrem.fromScene(rum, 0.03).texture;
-  scen.environment = ljus;
+  const slackLjuset = rumsljus(renderare, scen, () => begar());
   scen.environmentIntensity = 0.55;
   const sol = new THREE.DirectionalLight(0xfff3e2, 3.4);
   sol.position.set(-2.4, 3.6, 2.2);
@@ -223,9 +220,7 @@ export async function skapaSkovy(duk: HTMLCanvasElement, adress: string, borja: 
       duk.removeEventListener("pointercancel", upp);
       scen.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as THREE.Material[]) m.dispose(); } });
       for (const m of original.values()) for (const x of [m].flat() as THREE.MeshStandardMaterial[]) { x.map?.dispose(); x.normalMap?.dispose(); x.roughnessMap?.dispose(); x.dispose(); }
-      ljus.dispose();
-      pmrem.dispose();
-      rum.dispose();
+      slackLjuset();
       renderare.dispose();
     },
   };

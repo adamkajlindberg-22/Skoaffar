@@ -1,14 +1,15 @@
 "use client";
 
+import { ovanform } from "@kardua/design";
 import { jamforSkor, langstaFoten } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
+import { sorterI, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Uppifran } from "@/komponenter/Uppifran";
-import { visaPris } from "@/lib/form";
+import { rada, visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
 import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
 import { skrivFraga } from "@/lib/skrivfraga";
@@ -45,8 +46,8 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
     skrivFraga(`a=${nyA}&b=${nyB}`);
   };
   const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: n > 0 ? A.namn : B.namn, mm: Math.abs(n) }));
-  const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)} mm${raknat ? ` (${t("raknat")})` : ""}`);
-  const klack = (s: Sko) => (s.klackMm === null ? t("saknas") : `${s.klackMm} mm`);
+  const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)}\u00a0mm${raknat ? ` (${t("raknat")})` : ""}`);
+  const klack = (s: Sko) => (s.klackMm === null ? t("saknas") : `${s.klackMm}\u00a0mm`);
   const rader: [string, string, string, string?][] = [
     [p("storlek"), skriv(sa.eu), skriv(sb.eu)],
     [t("dom"), sa.matt ? p(da.passning, { storlek: skriv(sa.eu) }) : p("saknas"), sb.matt ? p(db.passning, { storlek: skriv(sb.eu) }) : p("saknas")],
@@ -55,7 +56,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
     [t("klack"), klack(A), klack(B), mm(A.klackMm === null || B.klackMm === null ? null : A.klackMm - B.klackMm, "hogre")],
     [t("ovandel"), alla(`material.${A.material.ovandel ?? "saknas"}`), alla(`material.${B.material.ovandel ?? "saknas"}`)],
     [t("sula"), alla(`material.${A.material.yttersula ?? "saknas"}`), alla(`material.${B.material.yttersula ?? "saknas"}`)],
-    [t("vader"), A.vader.map((v) => alla(`vader.${v}`)).join(", ") || t("saknas"), B.vader.map((v) => alla(`vader.${v}`)).join(", ") || t("saknas")],
+    [t("vader"), rada(A.vader.map((v) => alla(`vader.${v}`))) || t("saknas"), rada(B.vader.map((v) => alla(`vader.${v}`))) || t("saknas")],
     [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
   ];
 
@@ -71,7 +72,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
       <div className={egen.val}>
         <div className="falt">
           <label htmlFor={`sko-${vilken}`}>{t(vilken === "a" ? "forsta" : "andra")}</label>
-          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{skor.map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg ?? "saknas"}`).toLowerCase()}</option>)}</select>
+          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{sorterI(skor).map((k) => <optgroup key={k} label={alla(`kategori.${k}`)}>{skor.filter((x) => x.kategori === k).map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg ?? "saknas"}`).toLowerCase()}</option>)}</optgroup>)}</select>
         </div>
         <div className="falt">
           <label htmlFor={`stl-${vilken}`}>{p("storlek")}</label>
@@ -95,7 +96,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
         </div>
       </section>
       <div className={egen.ovan} data-ljus="rontgen">
-        <div className={egen.ritning}><Uppifran fot={fot} sko={mattFor(sa).inreLangd} andra={mattFor(sb).inreLangd} storlek={sa.eu} matt={false} sizes="(min-width: 1100px) 1000px, 100vw" /></div>
+        <div className={egen.ritning}><Uppifran fot={fot} sko={mattFor(sa).inreLangd} form={ovanform(A.typ, A.material.ovandel)} andra={{ sko: mattFor(sb).inreLangd, form: ovanform(B.typ, B.material.ovandel) }} storlek={sa.eu} matt={false} sizes="(min-width: 1100px) 1000px, 100vw" /></div>
         <div className={egen.rad}>
           <p><i data-hel="" /> {A.namn} {skriv(sa.eu)}</p>
           <p><i /> {B.namn} {skriv(sb.eu)}</p>

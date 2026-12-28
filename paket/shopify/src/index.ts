@@ -3,4 +3,5 @@ export { exempelskor, exempelvard } from "./exempel";
 export * from "./storefront";
 export * from "./sok";
 export * from "./sorter";
+export * from "./lampan";
 export * from "./arende";

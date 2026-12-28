@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/jamfor">
 export default async function Jamforsidan({ params }: PageProps<"/[locale]/jamfor">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const [t, skor] = await Promise.all([getTranslations("jamfor"), allaSkor(locale)]);
+  const [t, skor] = await Promise.all([getTranslations("jamfor"), allaSkor(locale).then((s) => blanda(s))]);
   return (
     <Texter namn={["jamfor", "material", "vader", "farg"]}>
       <div className={`innehall ${css.sida}`}>

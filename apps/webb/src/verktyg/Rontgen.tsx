@@ -1,7 +1,8 @@
 "use client";
 
+import { ovanform } from "@kardua/design";
 import { bedomBredd, bredasteFoten, langstaFoten } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
+import { lampan, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
@@ -29,8 +30,11 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const [handle, sattHandle] = useState(start && skor.some((s) => s.handle === start) ? start : skor[0]!.handle);
   const [val, valj] = useState<number | null>(null);
   const [hel, sattHel] = useState(false);
-  const [tre, sattTre] = useState(false);
+  const [valtTre, sattTre] = useState(false);
   const sko = skor.find((s) => s.handle === handle)!;
+  /* Kängorna är fotade snett framifrån. Där är 3D den enda vägen in. */
+  const bara3d = !sko.bilder.rontgen && !!sko.modell;
+  const tre = !!sko.modell && (valtTre || bara3d);
   const par = pass?.par ?? exempelfot;
   const eu = val && sko.storlekar.some((s) => s.eu === val) ? val : narmast(sko, par).eu;
   const storlek = sko.storlekar.find((s) => s.eu === eu)!;
@@ -59,31 +63,32 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
       )}
       <div className={css.tva}>
         <div className={egen.sida}>
-          {sko.modell && (
-            <div className={css.val} role="radiogroup" aria-label={t("visa")} onKeyDown={piltangent}>
-              {([false, true] as const).map((x) => <button key={String(x)} type="button" role="radio" aria-checked={tre === x} tabIndex={tre === x ? 0 : -1} onClick={() => { sattTre(x); sattHel(false); }}>{t(x ? "tre" : "sida")}</button>)}
-            </div>
-          )}
           {tre && sko.modell ? (
             <>
               <Genomlyst sko={sko} fot={fot.fot.langd} inre={dom.storlek.inreLangd} hel={hel} />
               <p className="liten tyst">{t("tre_hjalp")}</p>
-              <button type="button" className="textknapp" aria-pressed={hel} onClick={() => sattHel((h) => !h)}>{t(hel ? "igenom" : "dagsljus3d")}</button>
+              <button type="button" className="knapp knapp-ram" aria-pressed={hel} onClick={() => sattHel((h) => !h)}>{t(hel ? "igenom" : "dagsljus3d")}</button>
             </>
           ) : sko.bilder.rontgen ? (
             <>
-              <Lampa key={handle} className={egen.lampa} dag={bild(sko.bilder.dag, sko.alt[sprak])} rontgen={bild(sko.bilder.rontgen, "")} hel={hel} vila={{ x: 65, y: 51 }} granser={{ x: [14, 86], y: [30, 58] }} storlek={0.36} />
+              <Lampa key={handle} className={egen.lampa} dag={bild(sko.bilder.dag, sko.alt[sprak])} rontgen={bild(sko.bilder.rontgen, "")} hel={hel} {...lampan(sko, true)} vagg={sko.typ !== "sneaker"} storlek={0.36} />
               <button type="button" className="knapp knapp-ram" aria-pressed={hel} onClick={() => sattHel((h) => !h)}>{t(hel ? "dagsljus" : "hela")}</button>
             </>
           ) : (
             <>
-              <div className={egen.lampa}>{bild(sko.bilder.dag, sko.alt[sprak])}</div>
+              <div className={egen.lampa} data-vagg={sko.typ !== "sneaker" || undefined}>{bild(sko.bilder.dag, sko.alt[sprak])}</div>
               <p className="liten tyst">{t("ingenSidobild")}</p>
             </>
           )}
+          {/* Under bilden, så att skon står på samma plats vilken man än väljer. */}
+          {sko.modell && !bara3d && (
+            <div className={css.val} role="radiogroup" aria-label={t("visa")} onKeyDown={piltangent}>
+              {([false, true] as const).map((x) => <button key={String(x)} type="button" role="radio" aria-checked={tre === x} tabIndex={tre === x ? 0 : -1} onClick={() => { sattTre(x); sattHel(false); }}>{t(x ? "tre" : "sida")}</button>)}
+            </div>
+          )}
         </div>
         <div className={css.hog}>
-          <div className={egen.ovan}><Uppifran fot={fot.fot.langd} sko={dom.storlek.inreLangd} storlek={eu} sizes="(min-width: 900px) 45vw, 100vw" /></div>
+          <div className={egen.ovan}><Uppifran fot={fot.fot.langd} sko={dom.storlek.inreLangd} form={ovanform(sko.typ, sko.material.ovandel)} storlek={eu} sizes="(min-width: 900px) 45vw, 100vw" /></div>
           <div aria-live="polite" className={egen.dom}>
             <h2 className="mellan">{p(dom.passning, { storlek: skriv(eu) })}.</h2>
             <p className="ingress">{luft} {bredd && dom.passning !== "smal" && p(`bredd_${bredd}`)}</p>

@@ -29,6 +29,7 @@ describe("Skohyllan", () => {
     expect(raknasSomVard("kram", null)).toBe(true);
     expect(raknasSomVard("rengoring", null)).toBe(false);
   });
+  it("gummistövlar behöver varken impregnering eller kräm", () => expect(behover(sko("g", { material: "gummi", vader: ["regn", "slask"], burna: burna(60, "2026-09-01"), tillagd: "2026-09-01" }), "2026-12-27")).toBeNull());
   it("skor på väg behöver inget", () => expect(behover(sko("d", { burna: burna(60), paVag: true }), "2026-12-27")).toBeNull());
 });
 

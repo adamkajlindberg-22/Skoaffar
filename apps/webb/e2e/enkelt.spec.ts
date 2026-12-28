@@ -180,11 +180,11 @@ test("ett tidigt tryck överlever att sidan byggs om efter adressen", async ({ p
   let slapp = () => {};
   const vakna = new Promise<void>((r) => { slapp = r; });
   await page.route(/_next\/static\/chunks\/.*\.js/, async (r) => { await vakna; await r.continue(); });
-  await page.goto("/sv/skorontgen?sko=trapp", { waitUntil: "commit" });
+  await page.goto("/sv/skorontgen?sko=vals", { waitUntil: "commit" });
   const tre = page.getByRole("radio", { name: "I 3D" });
   await tre.click();
   slapp();
-  await expect(page.getByRole("radio", { name: "Trapp" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Vals" })).toHaveAttribute("aria-checked", "true");
   await expect(tre).toHaveAttribute("aria-checked", "true");
   await expect.poll(() => page.evaluate(() => window.kardua_tidiga?.length)).toBe(0);
 });

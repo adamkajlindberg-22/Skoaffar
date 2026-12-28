@@ -21,7 +21,7 @@
 .reglage { position: absolute; left: var(--sida); right: 24px; bottom: 28px; display: flex; align-items: center; gap: 14px 24px; flex-wrap: wrap; pointer-events: none; }
 .reglage > * { pointer-events: auto; }
 .reglage { color: #FFFFFF; }
-.yta[data-tre]:not([data-mork]) .reglage { color: var(--natt); }
+.yta:is([data-tre], [data-vagg]):not([data-mork]) .reglage { color: var(--natt); }
 /* På en bred skärm följer luppen musen direkt, och väggen bakom är för ljus för text. */
 @media (min-width: 56.25em) { .luppen { display: none; } }
 .knappar { display: flex; gap: 8px; }

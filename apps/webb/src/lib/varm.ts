@@ -25,7 +25,9 @@ const skuggat = new WeakSet<THREE.WebGLRenderer>();
  */
 export async function varm(renderare: THREE.WebGLRenderer, scen: THREE.Scene, kamera: THREE.Camera, avbruten: () => boolean): Promise<void> {
   renderare.debug.checkShaderErrors = false;
-  await renderare.compileAsync(scen, kamera);
+  /* three väntar tills programmen är klara, hur länge som helst. Tar telefonen tillbaka grafikkortet under tiden blir de aldrig det, så efter åtta sekunder går vi vidare. */
+  await Promise.race([renderare.compileAsync(scen, kamera), new Promise((r) => setTimeout(r, 8000))]);
+  if (avbruten()) return;
   const ytor = new Set<THREE.Texture>();
   const delar = new Map<THREE.Material, THREE.Mesh>();
   scen.traverse((o) => {

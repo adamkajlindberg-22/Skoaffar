@@ -59,3 +59,20 @@ test("raden med sorter i butiken visar var man är", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("navigation").first().getByRole("link", { name: "Tofflor", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
 });
+
+/* Raden rullade tillbaka till början när sidan vaknade. Den som redan höll fingret på en sko tappade trycket. */
+test("raden med sorter står kvar där kunden har dragit den när sidan vaknar", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "På datorn ryms hela raden.");
+  let slapp = () => {};
+  const vakna = new Promise<void>((r) => { slapp = r; });
+  await page.route(/_next\/static\/chunks\/.*\.js/, async (r) => { await vakna; await r.continue(); });
+  await page.goto("/sv/skor", { waitUntil: "commit" });
+  const rad = page.getByRole("main").getByRole("navigation").first().getByRole("list");
+  await expect(rad.getByRole("link", { name: "Tofflor", exact: true })).toBeAttached();
+  const lage = await rad.evaluate((ul) => { ul.scrollLeft = 9999; return ul.scrollLeft; });
+  expect(lage).toBeGreaterThan(100);
+  slapp();
+  await expect.poll(() => page.evaluate(() => Object.keys(document).some((n) => n.startsWith("__reactContainer$")))).toBe(true);
+  await page.waitForLoadState("networkidle");
+  expect(await rad.evaluate((ul) => ul.scrollLeft)).toBe(lage);
+});

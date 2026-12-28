@@ -78,6 +78,15 @@ describe("packa för resan", () => {
   const kanga = par("kanga", ["regn", "slask", "minusgrader"], ["gata", "sno", "gras"]);
   const fin = par("fin", ["torrt"], ["inne"]);
   const hylla = [sneaker, kanga, fin];
+  it("tar hellre kängan än sandalen när det blir kallt och inget klarar kylan", () => {
+    const sandal = par("sandal", ["torrt", "varme"], ["gata"]);
+    const boots = par("boots", ["torrt", "regn"], ["gata"], { burna: ["2026-12-01", "2026-12-02"] });
+    for (const hylla of [[sandal, boots], [boots, sandal]]) {
+      const r = packa(hylla, { dagar: 2, vader: ["torrt", "minusgrader"], underlag: ["gata"] });
+      expect(r.par.map((p) => p.id)).toEqual(["boots"]);
+      expect(r.saknas.vader).toEqual(["minusgrader"]);
+    }
+  });
   it("tar så få par som möjligt", () => {
     expect(packa(hylla, { dagar: 1, vader: ["regn"], underlag: ["gata"] }).par.map((p) => p.id)).toEqual(["kanga"]);
   });

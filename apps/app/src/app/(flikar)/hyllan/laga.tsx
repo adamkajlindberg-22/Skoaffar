@@ -13,8 +13,10 @@ import { scener } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { kannVal } from "@/lib/kann";
 import { useHylla, type Hyllsko } from "@/lib/kund";
-import { lagsko, raknaLagning, skador, skadlista, type Skada } from "@/lib/lagning";
+import { lagsko, raknaLagning, skadegrupper, skador, vidareFran, type Skada } from "@/lib/lagning";
 import { t } from "@/lib/texter";
+
+const grupper = Object.entries(skadegrupper) as [keyof typeof skadegrupper, readonly Skada[]][];
 
 /** Laga. Vad som går att rädda, vem som gör det, och om det är värt pengarna. */
 export default function Laga() {
@@ -25,6 +27,8 @@ export default function Laga() {
   const [skada, sattSkada] = useState<Skada>("klack");
   const [vald, sattVald] = useState(id);
   const sko = lagsko(hylla, vald);
+  const grupp = grupper.find(([, alla]) => alla.includes(skada))![0];
+  const vidare = vidareFran[skada];
 
   return (
     <Skarm>
@@ -33,16 +37,19 @@ export default function Laga() {
       <Bild source={scener.verkstad} style={{ width, height: width * 0.5 }} accessible={false} />
       <View style={stil.del}>
         <View style={stil.grupp}>
+          <Text sort="stark">{t("laga.var")}</Text>
+          <Val etikett={t("laga.var")} val={grupper.map(([g]) => [g, t(`laga.grupp.${g}`)] as const)} valda={[grupp]} valj={(g) => { kannVal(); if (g !== grupp) sattSkada(skadegrupper[g][0]); }} />
+        </View>
+        <View style={stil.grupp}>
           <Text sort="stark">{t("laga.vad")}</Text>
-          <Val etikett={t("laga.vad")} val={skadlista.map((s) => [s, t(`laga.skada.${s}.namn`)] as const)} valda={[skada]} valj={(s) => { kannVal(); sattSkada(s); }} />
+          <Val etikett={t("laga.vad")} val={(skadegrupper[grupp] as readonly Skada[]).map((s) => [s, t(`laga.skada.${s}.namn`)] as const)} valda={[skada]} valj={(s) => { kannVal(); sattSkada(s); }} />
         </View>
         <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
           <Text sort="mellan">{t(`laga.dom.${skador[skada]}`)}</Text>
           <Text sort="ingress">{t(`laga.skada.${skada}.gor`)}</Text>
           <Text>{t(`laga.skada.${skada}.nu`)}</Text>
         </View>
-        {skada === "halkappa" && <Knapp sort="text" lank onPress={() => router.push({ pathname: "/hyllan/snorning", params: { var: "halen" } })}>{t("laga.halen")}</Knapp>}
-        {(skada === "spricka" || skada === "repa" || skada === "salt") && <Knapp sort="text" lank onPress={() => router.push({ pathname: "/hyllan/vard", params: { gor: "kram", material: "lader" } })}>{t("laga.kram")}</Knapp>}
+        {vidare && <Knapp sort="text" lank onPress={() => router.push(vidare === "halen" || vidare === "framfot" ? { pathname: "/hyllan/snorning", params: { var: vidare } } : { pathname: "/hyllan/vard", params: { gor: vidare, material: vidare === "skolj" ? "gummi" : "lader" } })}>{t(`laga.${vidare}`)}</Knapp>}
         {sko && skador[skada] !== "sjalv" && <Vart sko={sko} alla={hylla.filter((s) => !s.paVag)} valj={sattVald} />}
       </View>
     </Skarm>

@@ -478,7 +478,8 @@
         "brun": "mörkbrunt",
         "vinrod": "vinrött"
       },
-      "iFargen": "Just den sorten finns inte i {farg}. Det här är det närmaste."
+      "iFargen": "Just den sorten finns inte i {farg}. Det här är det närmaste.",
+      "vegan": "De här har varken läder eller mocka. Vilket lim som används står inte i uppgifterna, så vi lovar inte att de är veganska."
     },
     "sorter": "Sorter"
   },
@@ -596,7 +597,8 @@
     "lupp": "Lupp",
     "draLuppen": "Dra luppen över skon.",
     "altLupp": "{namn} genom en lupp. Dra eller flytta den med piltangenterna.",
-    "nara": "{namn} på nära håll"
+    "nara": "{namn} på nära håll",
+    "provaTextFoto": "Ställ skon i ett foto av ditt golv, eller se den i samma skala som en annan sko. Bilderna lämnar aldrig din enhet."
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -932,7 +934,7 @@
   },
   "skovard": {
     "titel": "Skovård",
-    "beskrivning": "Tre steg för läder, mocka och textil. Högst två saker behövs.",
+    "beskrivning": "Tre steg för läder, mocka, textil och gummi. Högst två saker behövs.",
     "rubrik": "Fem minuter i kväll. Ett år till i skorna.",
     "ingress": "Välj vad skon är gjord av, så visar vi tre steg.",
     "dinaRubrik": "På din hylla väntar",
@@ -942,11 +944,12 @@
       "kram": "Kräma",
       "impregnering": "Impregnera",
       "borste": "Borsta",
-      "rengoring": "Rengöra"
+      "rengoring": "Rengöra",
+      "skolj": "Skölja av"
     },
     "guide": {
       "kram": {
-        "1": "Ta ur snörena och borsta bort dammet.",
+        "1": "Ta ur snörena om skon har några, och borsta bort dammet.",
         "2": "Ta lite kräm på en trasa och gnid in den i små cirklar.",
         "3": "Vänta tio minuter och borsta tills lädret blänker.",
         "rubrik": "Ge lädret fett.",
@@ -967,11 +970,18 @@
         "nar": "Gör om det när ytan ser platt ut."
       },
       "rengoring": {
-        "1": "Ta ur snörena och borsta bort den torra smutsen.",
+        "1": "Ta ur snörena om skon har några, och borsta bort den torra smutsen.",
         "2": "Torka av med en fuktig trasa och lite medel.",
         "3": "Fyll skorna med tidningspapper och låt dem torka i rumsvärme.",
         "rubrik": "Få dem rena.",
         "nar": "Impregnera när de är torra, så fastnar mindre smuts nästa gång."
+      },
+      "skolj": {
+        "rubrik": "Skölj av leran.",
+        "1": "Skölj av lera och salt med ljummet vatten och en mjuk borste.",
+        "2": "Fyll dem med tidningspapper och låt dem torka i rumsvärme. Aldrig vid ett element.",
+        "3": "Ställ dem mörkt och svalt. Sol och värme gör naturgummi sprött.",
+        "nar": "Gör om det efter varje lerig dag. Gummi är redan tätt och behöver ingen impregnering."
       }
     },
     "klar": "Klart",
@@ -993,7 +1003,8 @@
       "impregnering": "{namn} behöver också impregneras.",
       "kram": "{namn} behöver också kräm.",
       "borste": "{namn} behöver också borstas."
-    }
+    },
+    "renaGummi": "Rena stövlar. Mer än så behöver gummi inte."
   },
   "varukorg": {
     "titel": "Varukorg"
@@ -1160,7 +1171,9 @@
       "last_normal": "normal läst",
       "last_bred": "bred läst",
       "klack": "klack {mm} mm",
-      "fint": "för finare tillfällen"
+      "fint": "för finare tillfällen",
+      "snorlos": "utan snören",
+      "utanLader": "varken läder eller mocka"
     },
     "fel": {
       "nat": "Det gick inte att svara just nu. Försök igen om en stund.",
@@ -1191,7 +1204,8 @@
       "betalning": "Betalsätten visas i kassan. Det är Shopifys kassa, så vi ser aldrig ditt kortnummer.",
       "reklamation": "Ta ett foto på felet och skriv ditt ordernummer. Du kan reklamera i tre år, och vi betalar frakten.",
       "storlek": "Mät fötterna, det tar två minuter. Sedan ser du vilken storlek som sitter i varje sko.",
-      "kontakt": "Skriv till oss från Kundservice. En människa svarar."
+      "kontakt": "Skriv till oss från Kundservice. En människa svarar.",
+      "present": "Be den som ska få skorna att skicka sitt Fotpass som en länk, så ser du storleken direkt. Blir det fel ändå har du öppet köp i 30 dagar."
     },
     "vag": {
       "konto": "Till ditt konto",
@@ -1398,7 +1412,7 @@
     },
     "skovard": {
       "namn": "Skovård",
-      "text": "Tre steg för läder, mocka och textil. Vi håller klockan.",
+      "text": "Tre steg för läder, mocka, textil och gummi. Vi håller klockan.",
       "har": "{antal, plural, one {# par väntar} other {# par väntar}}"
     },
     "grupper": "Hoppa till",
@@ -1553,7 +1567,7 @@
   },
   "laga": {
     "rubrik": "Går de att rädda?",
-    "ingress": "Välj det som är trasigt, så säger vi vad en skomakare kan göra.",
+    "ingress": "Välj vad som har hänt, så säger vi vad du klarar själv och vad en skomakare kan göra.",
     "vad": "Vad har hänt?",
     "dom": {
       "sjalv": "Det klarar du själv.",
@@ -1601,6 +1615,36 @@
         "namn": "Lädret har spruckit",
         "gor": "En skomakare kan fylla och färga sprickan så att den syns mindre, men lädret blir inte helt igen.",
         "nu": "Kräma regelbundet, så kommer inte nästa spricka."
+      },
+      "stift": {
+        "namn": "Metallen sticker ut i klacken",
+        "gor": "Skomakaren drar ut det gamla stiftet och sätter dit en ny klacklapp.",
+        "nu": "Vänta inte. Går du på metallen slits själva klacken, och golvet får märken."
+      },
+      "kork": {
+        "namn": "Korken smular",
+        "gor": "Stryk ett tunt lager korklack på kanten och låt det torka. Då håller korken ihop.",
+        "nu": "Har fotbädden spruckit tvärs över kan en skomakare byta den."
+      },
+      "kedja": {
+        "namn": "Dragkedjan har gått sönder",
+        "gor": "Ofta räcker det att skomakaren byter löparen. Annars byts hela dragkedjan.",
+        "nu": "Dra inte med våld. Då går tänderna sönder också."
+      },
+      "gummi": {
+        "namn": "Hål i gummistöveln",
+        "gor": "Ett litet hål lagar du som en cykelslang. Gör rent, rugga upp ytan och limma på en gummilapp.",
+        "nu": "Fyll stöveln med vatten för att hitta läckan. Där stöveln böjs håller lappen sämre."
+      },
+      "hinna": {
+        "namn": "Vit hinna på gummit",
+        "gor": "Det är ämnen ur gummit som har vandrat ut, inte mögel. Torka av med en fuktig trasa.",
+        "nu": "Hinnan kan komma tillbaka. Stöveln är lika tät för det."
+      },
+      "trang": {
+        "namn": "De klämmer på bredden",
+        "gor": "En skomakare kan lästa ut skor av läder och mocka på bredden.",
+        "nu": "På längden går det nästan inte, och gummi töjer sig inte alls. Prova att snöra om först."
       }
     },
     "halen": "Lås hälen med snöret",
@@ -1612,7 +1656,15 @@
       "vilka": "Vilka skor?",
       "svar": "Gå i dem {antal, plural, one {# gång} other {# gånger}} till, så har lagningen kostat lika mycket per gång som skorna, {pris}.",
       "saknas": "Skriv in vad skorna kostade på hyllan, så kan vi räkna."
-    }
+    },
+    "grupp": {
+      "sulan": "Sulan och klacken",
+      "utanpa": "Utanpå",
+      "inuti": "Inuti"
+    },
+    "skolj": "Skölj av i tre steg",
+    "framfot": "Snöra om först",
+    "var": "Var sitter det?"
   },
   "golvet": {
     "knapp": "Se den på ditt golv",

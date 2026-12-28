@@ -13,12 +13,12 @@ import { Val } from "@/komponenter/Val";
 import { Vardklar } from "@/komponenter/Vardklar";
 import { Verktygsrad } from "@/komponenter/Verktygsrad";
 import { avbokaKlocka } from "@/lib/avisering";
-import { scener } from "@/lib/bilder";
+import { bild, scener } from "@/lib/bilder";
 import { idag } from "@/lib/datum";
 import { kannVal } from "@/lib/kann";
 import { useHyllsko } from "@/lib/kund";
 import { t } from "@/lib/texter";
-import { andraPagaende, arVardmaterial, harKlocka, syslor, usePagaende, vardmaterial, type Syssla, type Vardmaterial } from "@/lib/vard";
+import { andraPagaende, arVardmaterial, harKlocka, syslor, sysslaFor, usePagaende, vardmaterial, type Syssla, type Vardmaterial } from "@/lib/vard";
 
 type Vag = { id?: string; gor?: string; material?: string };
 
@@ -27,12 +27,12 @@ export default function Vard() {
   const vag = useLocalSearchParams<Vag>();
   const router = useRouter();
   const sko = useHyllsko(vag.id) ?? null;
-  const kant = [sko?.material, vag.material].find((m): m is Vardmaterial => !!m && arVardmaterial(m));
-  const [valt, sattMaterial] = useState<Vardmaterial>(kant ?? (vag.gor === "borste" ? "mocka" : "lader"));
-  /* Är skon på hyllan av läder, mocka eller textil vet vi det redan och frågar inte. */
+  const kant = [sko?.material, vag.material].find((m) => arVardmaterial(m));
+  const [valt, sattMaterial] = useState<Vardmaterial>(kant ?? (vag.gor === "borste" ? "mocka" : vag.gor === "skolj" ? "gummi" : "lader"));
+  /* Är skon på hyllan av läder, mocka, textil eller gummi vet vi det redan och frågar inte. */
   const material = sko && arVardmaterial(sko.material) ? sko.material : valt;
   const [val, sattVal] = useState<string | undefined>(vag.gor ?? (sko && behover(sko, idag())) ?? undefined);
-  const syssla = syslor[material].find((s) => s === val) ?? syslor[material][0]!;
+  const syssla = sysslaFor(material, val);
   const ljus = useLjus();
   const { width } = useWindowDimensions();
 
@@ -41,17 +41,21 @@ export default function Vard() {
       <Topprad>{sko && <Text sort="liten" farg="tyst">{sko.namn}</Text>}</Topprad>
       <View style={stil.del}>
         <Text sort="rubrik">{t(`skovard.guide.${syssla}.rubrik`)}</Text>
-        <Bild source={scener.skovard} style={{ width, height: width * 0.56, marginHorizontal: -SIDA }} accessible={false} />
+        {material === "gummi"
+          ? <Bild source={bild("/bilder/pol.webp", width)} style={{ width, height: width * 0.72, marginHorizontal: -SIDA }} contentPosition="bottom" accessible={false} />
+          : <Bild source={scener.skovard} style={{ width, height: width * 0.56, marginHorizontal: -SIDA }} accessible={false} />}
         {!(sko && arVardmaterial(sko.material)) && (
           <View style={stil.grupp}>
             <Text sort="stark">{t("skovard.material")}</Text>
             <Val etikett={t("skovard.material")} val={vardmaterial.map((m) => [m, t(`material.${m}`)] as const)} valda={[material]} valj={sattMaterial} />
           </View>
         )}
-        <View style={stil.grupp}>
-          <Text sort="stark">{t("skovard.vad")}</Text>
-          <Val etikett={t("skovard.vad")} val={syslor[material].map((s) => [s, t(`skovard.syssla.${s}`)] as const)} valda={[syssla]} valj={sattVal} />
-        </View>
+        {syslor[material].length > 1 && (
+          <View style={stil.grupp}>
+            <Text sort="stark">{t("skovard.vad")}</Text>
+            <Val etikett={t("skovard.vad")} val={(syslor[material] as readonly Syssla[]).map((s) => [s, t(`skovard.syssla.${s}`)] as const)} valda={[syssla]} valj={sattVal} />
+          </View>
+        )}
         <Steg syssla={syssla} nyckel={`${sko?.id ?? material}:${syssla}`} sok={`${sko ? `id=${encodeURIComponent(sko.id)}` : `material=${material}`}&gor=${syssla}`} kant={ljus.kant}>
           <Vardklar sko={sko} material={material} syssla={syssla} byt={sattVal} />
         </Steg>

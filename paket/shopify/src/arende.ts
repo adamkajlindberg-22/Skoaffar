@@ -1,5 +1,5 @@
 /** Praktiska frågor som inte handlar om att välja sko. Svaren står i texterna under fraga.arende och säger samma sak som infosidorna. */
-export const arenden = ["order", "leverans", "frakt", "land", "retur", "byte", "angra", "betalning", "reklamation", "storlek", "kontakt"] as const;
+export const arenden = ["order", "leverans", "frakt", "land", "retur", "byte", "angra", "betalning", "reklamation", "present", "storlek", "kontakt"] as const;
 export type Arende = (typeof arenden)[number];
 
 /* Första träffen gäller, så det mest exakta står först. Texten är redan utan prickar och i små bokstäver. */
@@ -13,6 +13,7 @@ const monster: [Arende, RegExp][] = [
   ["leverans", /\b(leverans\w*|leverera\w*|hur snabbt|delivery|deliver|dispatch\w*)\b/],
   ["frakt", /\b(frakt\w*|fraktfritt|porto|shipping|postage)\b/],
   ["betalning", /\b(swish|klarna|faktura|delbetala\w*|avbetalning|kortbetalning|betalsatt|apple pay|google pay|paypal|invoice|(?:hur|kan (?:jag|man)) betala\w*|betala med|how (?:do|can) i pay|pay (?:with|by)|payment\w*)\b/],
+  ["present", /\b(present\w*|julklapp\w*|fodelsedags\w*|overraska\w*|gifts?|birthday|surprise|(?:till|for) (?:min |mitt |my )?(?:mamma|pappa|mom|mum|dad|mother|father|fru|sambo|flickvan|pojkvan|girlfriend|boyfriend|wife|husband|partner)\w*)\b/],
   ["storlek", /\b(vilken storlek|ratt storlek|min storlek\b.*\b(?:ar|blir)|stora i storleken|sma i storleken|storleksguide|storlekstabell|mata (?:fot\w*|mina)|(?:which|what) size|(?:find|know|is) my size|size guide|size chart|(?:run|fit) (?:small|large|big|true)|measure my)\b/],
   ["kontakt", /\b(kontakta?|telefonnummer|ringa (?:er|ni)|mejla|mejladress|oppettider|prata med (?:en |nagon|er)|fysisk butik|contact|phone number|email you|opening hours|(?:talk|speak) to (?:a |some))\b/],
 ];
@@ -21,4 +22,4 @@ const vik = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u0
 export const tolkaArende = (text: string): Arende | null => monster.find(([, m]) => m.test(vik(text)))?.[0] ?? null;
 
 /** De här kan stå bredvid ett önskemål om en sko: "svarta sneakers med snabb leverans". Då visas både svaret och skorna. */
-export const gaBredvid: ReadonlySet<Arende> = new Set(["leverans", "frakt", "land", "betalning"]);
+export const gaBredvid: ReadonlySet<Arende> = new Set(["leverans", "frakt", "land", "betalning", "present"]);

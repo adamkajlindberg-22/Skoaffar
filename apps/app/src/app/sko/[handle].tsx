@@ -1,5 +1,6 @@
+import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
+import { lampan, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Share, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
@@ -21,7 +22,7 @@ import { Uppgifter } from "@/komponenter/Uppgifter";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
-import { skons } from "@/lib/foten";
+import { fotkant } from "@/lib/foten";
 import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
 import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
@@ -104,7 +105,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
     >
       <View>
         {rontgen ? (
-          <Lampa bredd={width} hojd={width} hel={hel} vila={{ x: 65, y: 50 }} granser={{ x: [14, 86], y: [24, 60] }} fot={skons} dag={dagbild} rontgen={rontgen} altRontgen={t("produkt.altRontgen", { namn: sko.namn })} />
+          <Lampa bredd={width} hojd={width} hel={hel} {...lampan(sko)} fot={fotkant(sko.typ)} dag={dagbild} rontgen={rontgen} altRontgen={t("produkt.altRontgen", { namn: sko.namn })} />
         ) : dagbild}
         <Tillbaka topp={kant.top} />
         <Gilla sko={sko} topp={kant.top} />
@@ -138,7 +139,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
 
       <Ljus namn="rontgen">
         <Panel>
-          {visad.matt && <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(visad).inreLangd} storlek={visad.eu} langd={width} ritad={sko.typ !== "sneaker"} />}
+          {visad.matt && <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(visad).inreLangd} storlek={visad.eu} langd={width} form={ovanform(sko.typ, sko.material.ovandel)} />}
           <View style={stil.dom}>
             <Domtext sko={sko} storlek={visad} par={par} exempel={!pass} />
             {egen && <Text>{t(`passning.egen_${egen.mm > 0 ? "langre" : egen.mm < 0 ? "kortare" : "lika"}`, { mm: Math.abs(egen.mm), namn: egen.namn, eu: skrivTal(egen.eu), svar: egen.svar })}{egen.raknad ? ` ${t("passning.egen_raknad", { namn: egen.namn })}` : ""}</Text>}

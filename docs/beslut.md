@@ -61,3 +61,11 @@
 | Säger foten och måttet emot varandra litar vi på foten | Provrundan visar vad fotpasset säger, och att mäta om blir huvudknappen. |
 | Storlekstabellen gäller andra märken | Den räknar på standardmåttet. I butiken räknar vi på skons eget innermått, och då kan siffran bli en annan. |
 | Piltangenter väljer direkt | I en grupp med ett enda val följer valet med fokus, som i webbläsarens egna. |
+| Varje sort har sin egen genomlysning | En pumps ritad som en sneaker visade fel luft framför tån. Bilderna är uträknade ur fotona och samma fot som i den första röntgenbilden. Backe och Trapp är fotade snett framifrån och visas i 3D i stället. |
+| Gummi får inga råd om impregnering eller kräm | Det är redan tätt. Rådet är att skölja, torka i rumsvärme och förvara mörkt. Reglerna står i `paket/passform/src/vard.ts` och delas av sajten och appen. |
+| Laga frågar först var, sedan vad | Fjorton skador på rad gick inte att överblicka i en telefon, och svaret hamnade utanför skärmen. |
+| Packa tar det par som är närmast att klara vädret | Klarar inget på hyllan kylan ska rådet ändå inte bli sandaler. |
+| Ingen sko kallas vegansk | Leverantören lämnar material men inte vilket lim som används. Vi visar skor utan läder och mocka och säger vad vi inte vet. |
+| Liknande skor följer det man ska göra | Gummistöveln fick sandaler bredvid sig när bara priset avgjorde. Nu väger sorten, släkten, vädret och klacken. Andra färger av samma modell räknas inte. |
+| 3D-skorna klarar att bli av med grafikkortet | Telefonen kan ta tillbaka det när man byter app. Ljuset räknas om och skon ritas igen när vi får det. Se `apps/webb/src/lib/rumsljus.ts`. |
+| Raden med sorter flyttar sig aldrig under fingret | Den ställde sig vid vald sort när sidan vaknade, även om kunden redan hade dragit den. Då hamnade trycket bredvid. |

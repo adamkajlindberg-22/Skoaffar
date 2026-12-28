@@ -1,24 +1,12 @@
-import type { Vard } from "@kardua/passform";
+import type { Syssla } from "@kardua/passform";
 import { idag } from "./datum";
 import { skapaForrad, useForrad } from "./forrad";
 
-export type Syssla = Vard | "rengoring";
-export type Vardmaterial = "lader" | "mocka" | "textil";
-
-/** Vad varje material behöver, viktigast först. Samma ordning som på sajten. */
-export const syslor: Record<Vardmaterial, readonly Syssla[]> = {
-  lader: ["kram", "impregnering", "rengoring"],
-  mocka: ["borste", "impregnering"],
-  textil: ["rengoring", "impregnering"],
-};
-export const vardmaterial = Object.keys(syslor) as Vardmaterial[];
-export const arVardmaterial = (m: string): m is Vardmaterial => m in syslor;
+export { arVardmaterial, raknasSomVard, syslor, sysslaFor, vardmaterial, type Syssla, type Vardmaterial } from "@kardua/passform";
 
 /** Krämen ska torka i tio minuter innan man borstar. Det är steg tre. */
 export const TORKTID = 10 * 60_000;
 export const harKlocka = (syssla: Syssla, steg: number) => syssla === "kram" && steg === 3;
-
-export { raknasSomVard } from "@kardua/passform";
 
 /** Tiden som är kvar som 9:05, avrundat uppåt så att klockan börjar på 10:00 och slutar på 0:00. */
 export function visaTid(ms: number): string {

@@ -255,10 +255,10 @@ export const exempelskor: Sko[] = rader.map((r) => ({
   ansvarigEu: null,
   skovard: r.skovard,
   syskon: r.syskon,
-  /* Sneakersen är samma modell i fyra färger och delar röntgenbild. Övriga har bara foton. */
+  /* Samma modell i flera färger delar röntgenbild. Backe och Trapp är fotade snett framifrån och har 3D i stället. */
   bilder: r.vagg
-    ? { kort: `/bilder/${r.handle}.webp`, dag: `/bilder/${r.handle}.webp`, rontgen: "", par: `/bilder/${r.handle}.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.vagg, nara: [] }
-    : { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.kategori === "kangor" ? "hog" : r.kategori === "ballerinor" ? "ballerina" : "lag", nara: narbilder[r.kategori]!.map((text, i) => ({ src: `/bilder/${r.handle}-nara-${i + 1}.webp`, text })) },
+    ? { kort: `/bilder/${r.handle}.webp`, dag: `/bilder/${r.handle}.webp`, rontgen: `/bilder/${r.handle}-rontgen.webp`, par: `/bilder/${r.handle}.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.vagg, nara: [] }
+    : { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "kangor" ? `/bilder/${r.handle}.webp` : `/bilder/${r.handle}-dag.webp`, rontgen: r.kategori === "kangor" ? "" : `/bilder/${r.kategori === "sneakers" ? "omvag" : "ballerina"}-rontgen.webp`, par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.kategori === "kangor" ? "hog" : r.kategori === "ballerinor" ? "ballerina" : "lag", nara: narbilder[r.kategori]!.map((text, i) => ({ src: `/bilder/${r.handle}-nara-${i + 1}.webp`, text })) },
   modell: r.vagg ? null : `/3d/${r.handle}.glb`,
   granser: null,
   omdomen: null,

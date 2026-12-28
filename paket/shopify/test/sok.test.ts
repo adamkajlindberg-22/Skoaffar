@@ -1,7 +1,10 @@
+import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
 import { bristFor, exempelskor, finnArende, kategoriAv, saknadLast, samtala, sok, sokLista, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
+
+const { sv, en } = texter;
 
 describe("tolkaFraga", () => {
   it("förstår en hel mening", () => {
@@ -26,7 +29,7 @@ describe("tolkaFraga", () => {
     expect(tolkaFraga("balerina").kategori).toEqual(["ballerinor"]);
   });
   it("inte svarta", () => expect(tolkaFraga("sneakers, inte svarta")).toMatchObject({ farg: [], inteFarg: ["svart"], kategori: ["sneakers"] }));
-  it("engelska", () => expect(tolkaFraga("brown boots for rain and cobblestone")).toMatchObject({ kategori: ["kangor", "stovlar"], vader: ["regn"], underlag: ["kullersten"], farg: ["brun"] }));
+  it("engelska", () => expect(tolkaFraga("brown boots for rain and cobblestone")).toMatchObject({ kategori: ["kangor", "stovlar"], vader: ["regn"], underlag: ["kullersten"], farg: ["brun", "konjak"] }));
   it("mörkt är flera färger", () => {
     expect(tolkaFraga("Något mörkt till kontoret").farg).toEqual(["svart", "marin", "brun"]);
     expect(tolkaFraga("something dark for the office")).toMatchObject({ farg: ["svart", "marin", "brun"], underlag: ["inne"], ord: [] });
@@ -243,5 +246,57 @@ describe("en färg som inte finns i sorten", () => {
   it("ändrar inget när färgen finns", () => {
     expect(sokLista(exempelskor, "gröna stövlar").map((s) => s.namn)).toEqual(["Pöl"]);
     expect(sokLista(exempelskor, "barnskor")).toEqual([]);
+  });
+});
+
+describe("frågor från riktiga kunder", () => {
+  const svar = (text: string) => samtala(exempelskor, [text]);
+  const skorna = (text: string) => svar(text).traffar.map((t) => t.sko.handle);
+  it("sommarbröllop på gräs ger aldrig gummistövlar, tofflor eller löpskor", () => {
+    const s = skorna("något till sommarbröllop på gräs");
+    expect(s[0]).toBe("torg");
+    for (const h of ["pol", "sondag", "varv"]) expect(s).not.toContain(h);
+  });
+  it("vandringskängor ska klara skogen, så ökenkängan kommer sist", () => expect(skorna("vandringskängor").at(-1)).toBe("grus"));
+  it("snabbvalens färger går att läsa på båda språken, och ger bara den färgen", () => {
+    for (const s of [sv, en]) for (const [f, ord] of Object.entries(s.sokning.brist.farger)) {
+      const t = tolkaFraga(s.fraga.snabb.farg.replace("{farg}", ord));
+      expect(t.okandFarg ?? t.farg, `${ord}`).toEqual(t.okandFarg ? f : [f]);
+    }
+  });
+  it("skogen är inget skäl i sig, men skor som inte klarar den hamnar sist", () => {
+    expect(svar("vandringskängor").traffar.flatMap((t) => t.skal)).toEqual([]);
+    expect(skorna("skor till svampskogen")).toContain("stig");
+    expect(skorna("skor till svampskogen")).not.toContain("premiar");
+  });
+  it("brunt är också konjak, men mörkbrunt är det inte", () => {
+    expect(svar("bruna stövlar")).toMatchObject({ brist: null });
+    expect(skorna("bruna stövlar")).toEqual(["alle"]);
+    expect(tolkaFraga("mörkbruna kängor").farg).toEqual(["brun"]);
+  });
+  it("utan snören är ett krav", () => {
+    for (const text of ["skor som går att ta på utan snören", "slip-on shoes", "stövlar utan att knyta"]) {
+      expect(skorna(text).length, text).toBeGreaterThan(0);
+      for (const t of svar(text).traffar) expect(t.sko.material.snoren, t.sko.handle).toBeNull();
+    }
+  });
+  it("veganskt lovas aldrig, men skor utan läder visas", () => {
+    expect(svar("veganska skor").brist).toEqual({ typ: "vegan" });
+    for (const t of svar("skor utan läder").traffar) expect(Object.values(t.sko.material)).not.toContain("lader");
+  });
+  it("hela dagen på fötterna ger låg klack", () => {
+    for (const text of ["shoes for standing all day", "bekväma skor", "jag går hela dagen på jobbet"]) {
+      expect(skorna(text).length, text).toBeGreaterThan(0);
+      for (const t of svar(text).traffar) expect(t.sko.klackMm).toBeLessThanOrEqual(40);
+    }
+    expect(skorna("bekväma pumps")).toEqual(["premiar"]);
+  });
+  it("en present börjar med storleken", () => {
+    expect(finnArende("present till mamma")).toEqual({ arende: "present", ensam: true });
+    expect(finnArende("svarta pumps till min fru")).toEqual({ arende: "present", ensam: false });
+  });
+  it("delar bara ord där båda delarna är kända", () => {
+    expect(tolkaFraga("höstpromenad")).toMatchObject({ vader: ["regn"], underlag: ["gata"] });
+    expect(tolkaFraga("sommarstuga").fint).toBe(false);
   });
 });

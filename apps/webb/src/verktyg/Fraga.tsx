@@ -19,7 +19,7 @@ import css from "./Fraga.module.css";
 /** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
 const vagar = {
   order: ["konto", "kundservice"], leverans: ["frakt"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
-  betalning: ["villkor"], reklamation: ["kundservice"], storlek: ["fotpasset"], kontakt: ["kundservice"],
+  betalning: ["villkor"], reklamation: ["kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], kontakt: ["kundservice"],
 } as const satisfies Record<Arende, readonly (keyof typeof sidor)[]>;
 const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", provrundan: "/provrundan", fotpasset: "/fotpasset" } as const;
 /** Det nästa fråga bygger vidare på. En fråga utan svar glöms, annars blir nästa också tom. */
@@ -132,7 +132,7 @@ function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (t
   const visade = new Set(sista.rad.skor.map((s) => s.handle));
   const farger = [...new Set(finns.filter((s) => s.kategori === bast.kategori && s.farg !== bast.farg).flatMap((s) => s.farg ?? []))].filter((f) => !nu.farg.includes(f)).slice(0, 2);
   const val = [
-    ...farger.map((f) => t("snabb.farg", { farg: alla(`farg.${f}`).toLowerCase() })),
+    ...farger.map((f) => t("snabb.farg", { farg: alla(`sokning.brist.farger.${f}`) })),
     t("snabb.billigare", { pris: visaPris(bast.pris, sprak) }),
     ...(nu.vader.includes("regn") ? [] : [t("snabb.regn")]),
     ...(nu.fint ? [] : [t("snabb.fint")]),
@@ -191,6 +191,8 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
       case "last": return t(`skal.last_${s.varde}`);
       case "klack": return t("skal.klack", { mm: s.varde });
       case "fint": return t("skal.fint");
+      case "snorlos": return t("skal.snorlos");
+      case "utanLader": return t("skal.utanLader");
       case "pris": return visaPris({ belopp: s.varde, valuta: "SEK" }, sprak);
       default: return "";
     }

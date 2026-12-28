@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
-import { exempelskor, kategoriAv, sok, tolkaFraga } from "@kardua/shopify";
+import { ovanform, ovanformer } from "@kardua/design";
+import { exempelskor, kategoriAv, liknar, sok, tolkaFraga } from "@kardua/shopify";
 import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
 import { blanda, sortbild, sorter, sorterI, tillfallen } from "@/lib/sorter";
@@ -37,4 +38,27 @@ describe("verktygen", () => {
     expect(alla.filter((n) => !verktygsvag(n))).toEqual(["golvet"]);
     for (const l of ["sv", "en"] as const) for (const n of alla) expect(texter[l].verktyg[n].text).toBeTruthy();
   });
+});
+
+describe("liknande skor", () => {
+  const nara = (h: string) => liknar(exempelskor.find((s) => s.handle === h)!, exempelskor).map((s) => s.handle);
+  it("stannar i samma sort eller släkt först", () => {
+    expect(nara("pol").slice(0, 2).sort()).toEqual(["alle", "station"]);
+    expect(nara("premiar").slice(0, 4).sort()).toEqual(["foaje", "mote", "torg", "vals"]);
+    expect(nara("sondag")[0]).toBe("brygga");
+  });
+  it("visar aldrig skon själv eller samma modell i en annan färg", () => {
+    expect(nara("omvag")).not.toContain("omvag");
+    for (const h of ["kvarter", "sent", "kaj"]) expect(nara("omvag")).not.toContain(h);
+  });
+});
+
+it("varje sko har en egen form uppifrån, och bilderna finns", () => {
+  const finns = (v: string) => existsSync(new URL(`../public${v}`, import.meta.url));
+  for (const s of exempelskor) {
+    const form = ovanform(s.typ, s.material.ovandel);
+    if (s.typ !== "sneaker") expect(form, s.handle).not.toBe("sneaker");
+    for (const v of [s.bilder.kort, s.bilder.dag, s.bilder.par, s.bilder.fri, s.bilder.rontgen, s.modell]) if (v) expect(finns(v), v).toBe(true);
+  }
+  for (const f of Object.keys(ovanformer)) expect(finns(`/bilder/ovan-${f === "sneaker" ? "sko" : f}.webp`), f).toBe(true);
 });
