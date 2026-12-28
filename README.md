@@ -10,7 +10,7 @@ Skobutik på nätet som visar hur skon sitter på dina fötter innan du köper d
 
 Sidan byggs om av sig själv när något läggs på `main`, se `.github/workflows/pages.yml`. Den är samma sajt, byggd ur samma kod men utan server (`apps/webb/visning`). Den riktiga butiken behöver en server och får enligt GitHubs regler inte drivas på Pages.
 
-Utan nycklar visas exempelbutiken, som inte går att handla i. Alla tretton verktyg fungerar ändå: Fotpasset, Skoröntgen, Jämför, Svep, Fråga, På golvet, Studion, Skohyllan, Dagens skor, Snörningen, Packa, Skovård och Laga. De är samlade på sidan Verktyg.
+Utan nycklar visas exempelbutiken, som inte går att handla i. Alla fjorton verktyg fungerar ändå: Fotpasset, Skoröntgen, Jämför, Svep, Fråga, På golvet, Studion, Provrundan, Skohyllan, Dagens skor, Snörningen, Packa, Skovård och Laga. De är samlade på sidan Verktyg.
 
 ![Regnet, på dator](docs/bilder/regn.jpg)
 ![En produktsida](docs/bilder/produkt.jpg)

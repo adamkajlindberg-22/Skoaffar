@@ -21,6 +21,8 @@ export interface Hyllsko {
   /** Vilken form bilden har: en friställd sko, eller ett eget foto när form saknas. */
   form: Hyllform | null;
   eu: number | null;
+  /** Skons längd inuti i mm, när den är uppmätt. Saknas för skor som inte är köpta här. */
+  inre?: number | null;
   pris: number | null;
   material: string;
   vader: string[];

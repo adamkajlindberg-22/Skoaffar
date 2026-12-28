@@ -10,7 +10,7 @@ type Fel = "halen" | "framfot";
 export function vadSnoretKan(passning: string, bredd: string | null): Fel | null {
   if (passning === "rymlig" || passning === "lite_stor") return "halen";
   /* En sko som är tajt på längden blir inte längre av ett snöre. Bara bredden går att ge efter på. */
-  if (passning === "lite_liten" || ((passning === "sitter" || passning === "tajt") && bredd === "smal")) return "framfot";
+  if (passning === "lite_liten" || passning === "smal" || (passning === "tajt" && bredd === "smal")) return "framfot";
   return null;
 }
 

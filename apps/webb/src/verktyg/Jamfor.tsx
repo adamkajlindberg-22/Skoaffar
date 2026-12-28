@@ -6,10 +6,11 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Dela } from "@/komponenter/Dela";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
-import { basta, doma, exempelfot, mattFor } from "@/lib/passa";
+import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
 import { skrivFraga } from "@/lib/skrivfraga";
 import css from "./Verktyg.module.css";
 import egen from "./Jamfor.module.css";
@@ -28,7 +29,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const [stl, sattStl] = useState<{ a?: number; b?: number }>({});
   const A = skor.find((s) => s.handle === ha)!;
   const B = skor.find((s) => s.handle === hb)!;
-  const vald = (s: Sko, eu?: number) => s.storlekar.find((x) => x.eu === eu) ?? s.storlekar.find((x) => x.eu === basta(s, par, { raknade: true, slut: true })?.storlek.eu) ?? s.storlekar[0]!;
+  const vald = (s: Sko, eu?: number) => s.storlekar.find((x) => x.eu === eu) ?? narmast(s, par);
   const sa = vald(A, stl.a);
   const sb = vald(B, stl.b);
   const da = doma(A, sa, par);
@@ -48,7 +49,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const klack = (s: Sko) => (s.klackMm === null ? t("saknas") : `${s.klackMm} mm`);
   const rader: [string, string, string, string?][] = [
     [p("storlek"), skriv(sa.eu), skriv(sb.eu)],
-    [t("dom"), p(da.passning, { storlek: skriv(sa.eu) }), p(db.passning, { storlek: skriv(sb.eu) })],
+    [t("dom"), sa.matt ? p(da.passning, { storlek: skriv(sa.eu) }) : p("saknas"), sb.matt ? p(db.passning, { storlek: skriv(sb.eu) }) : p("saknas")],
     [t("langd"), inre(mattFor(sa).inreLangd, !sa.matt), inre(mattFor(sb).inreLangd, !sb.matt), mm(skillnad.langd, "langre")],
     [t("bredd"), inre(sa.matt?.inreBredd, false), inre(sb.matt?.inreBredd, false), mm(skillnad.bredd, "bredare")],
     [t("klack"), klack(A), klack(B), mm(A.klackMm === null || B.klackMm === null ? null : A.klackMm - B.klackMm, "hogre")],
@@ -58,10 +59,12 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
     [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
   ];
 
-  const luft = (s: Sko, mm: number) => t(mm < 0 ? "kort" : "luft", { namn: s.namn, mm: Math.abs(mm) });
-  const sitterA = da.passning === "sitter";
-  const sitterB = db.passning === "sitter";
-  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada") : sitterA || sitterB ? t("domRubrik.a", { a: (sitterA ? A : B).namn }) : t("domRubrik.ingen");
+  /* Saknas måttet säger vi det. Ritningen är då räknad från storleken, och det räcker inte till en dom. */
+  const luft = (s: Sko, matt: boolean, mm: number) => t(!matt ? "utanMatt" : mm < 0 ? "kort" : "luft", { namn: s.namn, mm: Math.abs(mm) });
+  const sitterA = !!sa.matt && da.passning === "sitter";
+  const sitterB = !!sb.matt && db.passning === "sitter";
+  const utan = !sa.matt || !sb.matt;
+  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada") : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: (sitterA ? A : B).namn }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn }) : t("domRubrik.ingen");
   const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
     <div className={egen.sko}>
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Image src={s.bilder.dag} alt={s.alt[sprak]} fill sizes="50vw" quality={86} preload /></Link>
@@ -84,10 +87,11 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
       <div className={egen.par}>{Kolumn("a", A, sa.eu)}{Kolumn("b", B, sb.eu)}</div>
       <section className={egen.dom} aria-live="polite">
         <h2 className="mellan">{rubrik}</h2>
-        <p className="ingress">{luft(A, da.luft)} {luft(B, db.luft)}{!pass && <> {p("exempelfot")}</>}</p>
+        <p className="ingress">{luft(A, !!sa.matt, da.luft)} {luft(B, !!sb.matt, db.luft)}{!pass && <> {p("exempelfot")}</>}</p>
         <div className={css.rad}>
           {!pass && <Link href="/fotpasset" className="knapp">{t("mat")}</Link>}
           <button type="button" className="textknapp" onClick={() => { sattA(hb); sattB(ha); sattStl((x) => ({ a: x.b, b: x.a })); skrivFraga(`a=${hb}&b=${ha}`); }}>{t("byt")}</button>
+          <Dela titel={t("titel")} text={`${A.namn}, ${B.namn}`} href={{ pathname: "/jamfor", query: { a: ha, b: hb } }} />
         </div>
       </section>
       <div className={egen.ovan} data-ljus="rontgen">

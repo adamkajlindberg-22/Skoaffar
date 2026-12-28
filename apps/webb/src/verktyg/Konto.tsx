@@ -11,6 +11,7 @@ import { kundforrad, tomKund, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { tomBas } from "@/lib/slaihop";
 import { sparaFil } from "@/lib/sparafil";
+import { Flytta, Flyttat } from "./Flytta";
 import css from "./Konto.module.css";
 import v from "./Verktyg.module.css";
 
@@ -47,6 +48,7 @@ export function Konto() {
 
   return (
     <div className={css.konto}>
+      <Flyttat />
       {fel && <p className="fel" role="alert">{t(fel === "avbruten" ? "fel.avbruten" : fel === "stangt" ? "fel.stangt" : "fel.nat")}</p>}
       {!svar && !fel && <Tradning text={t("hamtar")} />}
       {svar?.inloggad ? (
@@ -133,6 +135,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
           {inloggad && <button type="button" className="textknapp" onClick={() => void sparaIKontot()}>{t("sparaNu")}</button>}
         </div>
       ))}
+      {klient && !tomt && !inloggad && <Flytta />}
       <p role="status">{klart && t(klart === "fel" ? "fel.nat" : "raderat")}</p>
     </section>
   );

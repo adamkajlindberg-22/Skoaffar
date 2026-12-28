@@ -15,14 +15,14 @@ from form import Yta, norm, steg, gauss, brus
 
 DELAR = ['ovandel', 'foder', 'plos', 'snoren', 'hal', 'innersula', 'yttersula']
 
-# Färger som sRGB-hex. 'trad' = sömtråd.
+# Färger som sRGB-hex, satta efter fotot av varje sko. 'trad' = sömtråd.
 SKOR = {
     'omvag':   dict(typ='sneaker', lader='#803D22', sula='#E9E2D3', snore='#2342E0', trad='#A8683F', sultrad='#D3CBBB', foder='#A5683E', innersula='#A8703F', metall='emalj', emalj='#2440C4'),
-    'kvarter': dict(typ='sneaker', lader='#D8D7D3', sula='#DAD8D2', snore='#D6D4CF', trad='#DEDCD5', sultrad='#CFCCC4', foder='#DCD3C4', innersula='#D9CDB9', metall='emalj', emalj='#E9E7E1'),
-    'sent':    dict(typ='sneaker', lader='#1D1D1F', sula='#1B1B1D', snore='#19191C', trad='#3A3A3D', sultrad='#303033', foder='#2C2B2C', innersula='#343231', metall='emalj', emalj='#161618'),
-    'kaj':     dict(typ='sneaker', lader='#18213F', sula='#ECE9E1', snore='#F0EFEB', trad='#3D4B74', sultrad='#D9D5CA', foder='#A8805A', innersula='#B0885E', metall='emalj', emalj='#E9E7E1'),
+    'kvarter': dict(typ='sneaker', lader='#D8D7D3', sula='#E9E2D3', snore='#2342E0', trad='#DEDCD5', sultrad='#D3CBBB', foder='#DCD3C4', innersula='#D9CDB9', metall='emalj', emalj='#2440C4'),
+    'sent':    dict(typ='sneaker', lader='#1D1D1F', sula='#E9E2D3', snore='#2342E0', trad='#5A5A5E', sultrad='#D3CBBB', foder='#2C2B2C', innersula='#343231', metall='emalj', emalj='#2440C4'),
+    'kaj':     dict(typ='sneaker', lader='#121A38', sula='#E9E2D3', snore='#2342E0', trad='#5A688E', sultrad='#D3CBBB', foder='#A8805A', innersula='#B0885E', metall='emalj', emalj='#2440C4'),
     'backe':   dict(typ='kanga', lader='#42251B', sula='#18181A', rand='#4E3022', snitt='#553925', snore='#46332B', trad='#6B4733', sultrad='#7E5C43', foder='#4C3225', innersula='#664633', metall='massing'),
-    'trapp':   dict(typ='kanga', lader='#75401F', sula='#8C6742', rand='#5E3B24', snitt='#83593A', snore='#5E3720', trad='#B07A4E', sultrad='#C39A6C', foder='#A27B55', innersula='#BB9266', metall='massing'),
+    'trapp':   dict(typ='kanga', lader='#80461F', sula='#18181A', rand='#5E3B24', snitt='#83593A', snore='#3F2618', trad='#B07A4E', sultrad='#C39A6C', foder='#A27B55', innersula='#BB9266', metall='massing'),
     'torg':    dict(typ='ballerina', lader='#693039', sula='#7A5438', band='#642733', snore=None, trad='#8A3444', foder='#A78763', innersula='#AD8C66', metall=None),
     'vals':    dict(typ='ballerina', lader='#1C1B1D', sula='#664631', band='#1F1E20', snore=None, trad='#2E2D30', foder='#A78763', innersula='#AD8C66', metall=None),
 }

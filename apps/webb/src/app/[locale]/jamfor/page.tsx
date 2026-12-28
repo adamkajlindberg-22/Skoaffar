@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
-import { JamforUrAdressen } from "@/verktyg/UrAdressen";
+import { JamforUrAdressen } from "@/verktyg/JamforUrAdressen";
 import css from "@/verktyg/Verktyg.module.css";
 
 export const revalidate = 600;

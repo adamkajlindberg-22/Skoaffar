@@ -65,8 +65,11 @@ export const hamtaKorg = async (): Promise<boolean> => (adress ? anropa() : loka
 export const laggIKorgen = async (variantId: string): Promise<boolean> =>
   adress ? anropa({ method: "POST", body: JSON.stringify({ variantId }) }) : lokalt((r) => (r.some((x) => x[0] === variantId) ? r.map(([v, n]) => [v, v === variantId ? Math.min(10, n + 1) : n]) : [...r, [variantId, 1]]));
 
-export const andraAntal = async (radId: string, antal: number): Promise<boolean> =>
-  adress ? anropa({ method: "PATCH", body: JSON.stringify({ radId, antal }) }) : lokalt((r) => r.flatMap(([v, n]): Lokalrad[] => (v !== radId ? [[v, n]] : antal > 0 ? [[v, Math.min(10, antal)]] : [])));
+/** Byter antal eller storlek. Noll tar bort raden. */
+export const andraRader = (rader: readonly Lokalrad[], radId: string, antal: number, variantId = radId): Lokalrad[] =>
+  rader.flatMap(([v, n]): Lokalrad[] => (v !== radId ? [[v, n]] : antal > 0 ? [[variantId, Math.min(10, antal)]] : []));
+export const andraAntal = async (radId: string, antal: number, variantId?: string): Promise<boolean> =>
+  adress ? anropa({ method: "PATCH", body: JSON.stringify({ radId, antal, variantId }) }) : lokalt((r) => andraRader(r, radId, antal, variantId));
 
 /** Efter köpet ställs skorna på hyllan med texten "På väg". */
 export function kopKlart(korg: Korg): void {

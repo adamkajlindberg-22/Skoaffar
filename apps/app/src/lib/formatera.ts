@@ -1,5 +1,5 @@
 /**
- * Läser samma textformat som sajten: {namn} och {antal, plural, =0 {…} one {# …} other {# …}}.
+ * Läser samma textformat som sajten: {namn}, {antal, plural, =0 {…} one {# …} other {# …}} och {svar, select, ja {…} other {…}}.
  * Egen liten tolk, eftersom Hermes på iPhone inte har alla delar av Intl som de färdiga biblioteken kräver.
  */
 export type Varden = Record<string, string | number>;
@@ -48,6 +48,9 @@ export function formatera(text: string, varden: Varden = {}, tal: (n: number) =>
       const n = Number(varde ?? 0);
       const val = grenar(rest.join(","));
       ut += formatera((val[`=${n}`] ?? val[form(n)] ?? val.other ?? "").replace(/#/g, tal(n)), varden, tal);
+    } else if (typ?.trim() === "select") {
+      const val = grenar(rest.join(","));
+      ut += formatera(val[String(varde)] ?? val.other ?? "", varden, tal);
     } else ut += typeof varde === "number" ? tal(varde) : (varde ?? "");
     i = slut + 1;
   }

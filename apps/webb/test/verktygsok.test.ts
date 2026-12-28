@@ -21,10 +21,11 @@ describe("sökningen bland verktygen", () => {
   it("Fråga pekar på verktyget när det gäller skor man har", () => {
     expect(namn(forEgnaSkor("Hälen glider i mina sneakers", ord(sv)))).toEqual(["snorningen"]);
     expect(namn(forEgnaSkor("Går det att laga ett hål i sulan?", ord(sv)))).toEqual(["laga"]);
+    expect(namn(forEgnaSkor("Ska jag byta storlek eller behålla dem?", ord(sv)))).toContain("provrundan");
     expect(namn(forEgnaSkor("Can a cobbler fix them?", ord(en)))).toEqual(["laga"]);
   });
   it("men inte när man letar efter nya", () => {
-    for (const f of ["Något vitt till ett bröllop på gräs, under 1 500 kronor", "Kängor som klarar slask", "Svarta sneakers i 42", "Ballerina med låg klack", "Hållbara skor till jobbet"]) expect(forEgnaSkor(f, ord(sv)), f).toEqual([]);
+    for (const f of ["Något vitt till ett bröllop på gräs, under 1 500 kronor", "Kängor som klarar slask", "Svarta sneakers i 42", "Ballerina med låg klack", "Hållbara skor till jobbet", "Vill prova vita sneakers hemma"]) expect(forEgnaSkor(f, ord(sv)), f).toEqual([]);
     for (const f of ["Something white for a wedding on grass", "Boots for slush", "Black sneakers in 42", "Ballet flats with a low heel"]) expect(forEgnaSkor(f, ord(en)), f).toEqual([]);
   });
 });

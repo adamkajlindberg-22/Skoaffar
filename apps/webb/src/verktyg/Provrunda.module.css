@@ -1,0 +1,30 @@
+.runda { scroll-margin-block: 24px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); gap: clamp(32px, 5vw, 96px); align-items: center; min-height: min(34rem, 70vh); }
+.vy { overflow: hidden; padding: clamp(28px, 4vw, 72px) clamp(12px, 2vw, 36px); margin-left: calc(var(--sida) * -1); }
+.sko { position: relative; }
+/* Resten av skon skyms, och snöret slår en ögla där man ska känna efter. Lägena är delar av bilden, som är 350 gånger 140 mm. */
+.skymd { position: absolute; inset: -12%; background: radial-gradient(ellipse var(--rx) var(--ry) at var(--x) 50%, transparent 82%, rgba(5, 15, 51, .74) 128%); }
+.skymd[data-zon="tarna"] { --x: 72%; --rx: 11%; --ry: 32%; }
+.skymd[data-zon="bredden"] { --x: 60%; --rx: 11%; --ry: 42%; }
+.skymd[data-zon="vristen"] { --x: 48%; --rx: 11%; --ry: 30%; }
+.skymd[data-zon="halen"] { --x: 20%; --rx: 11%; --ry: 32%; }
+.zon { position: absolute; --snore: var(--kalk); }
+/* Strecket räknas i skärmens mått, så det måste vara längre än öglan även när den är stor. */
+.zon path { stroke-width: 4; stroke-dasharray: 9; animation: sla var(--rorelse-snore) var(--kurva) both; }
+@keyframes sla { from { stroke-dashoffset: 9; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .zon path { animation: none; stroke-dashoffset: 0; } }
+.zon[data-zon="tarna"] { left: 68%; top: 12%; width: 24%; height: 76%; }
+.zon[data-zon="bredden"] { left: 50.5%; top: 1%; width: 24%; height: 98%; }
+.zon[data-zon="vristen"] { left: 35.5%; top: 14%; width: 24%; height: 72%; }
+.zon[data-zon="halen"] { left: .5%; top: 12%; width: 24%; height: 76%; }
+.text { align-content: center; }
+.text h2:focus { outline: none; }
+.vilken { align-items: baseline; }
+.forst { display: grid; counter-reset: nr; }
+.forst li { counter-increment: nr; display: grid; grid-template-columns: 2.25rem 1fr; padding: 12px 0; border-bottom: 1px solid var(--kant); }
+.forst li::before { content: counter(nr); font-stretch: 110%; font-weight: 600; }
+.svar { display: grid; gap: 10px; justify-items: stretch; }
+.svar button { justify-content: flex-start; text-align: left; }
+@media (max-width: 56.1875em) {
+  .runda { grid-template-columns: minmax(0, 1fr); align-items: start; scroll-margin-block: 0 calc(76px + env(safe-area-inset-bottom)); }
+  .vy { margin-inline: calc(var(--sida) * -1); padding: 20px var(--sida); }
+}

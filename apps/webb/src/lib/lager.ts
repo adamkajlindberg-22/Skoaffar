@@ -10,7 +10,9 @@ export interface Forrad<T> {
   start: T;
 }
 
-export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<T> {
+/** `besok` glöms när fliken stängs. Det räcker för det man håller på med just nu. */
+export function skapaForrad<T extends object>(nyckel: string, start: T, besok = false): Forrad<T> {
+  const minne = () => (besok ? sessionStorage : localStorage);
   let varde: T | null = null;
   const lyssnare = new Set<() => void>();
   const full = `kardua.${nyckel}`;
@@ -30,7 +32,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
   };
   const las = () => {
     if (varde === null) {
-      try { varde = fran(localStorage.getItem(full)); } catch { varde = start; }
+      try { varde = fran(minne().getItem(full)); } catch { varde = start; }
     }
     return varde;
   };
@@ -47,7 +49,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
     skriv(andra) {
       varde = typeof andra === "function" ? (andra as (nu: T) => T)(las()) : andra;
       /* Privat läge eller fullt minne: valet gäller ändå tills sidan stängs. */
-      try { localStorage.setItem(full, JSON.stringify(varde)); } catch {}
+      try { minne().setItem(full, JSON.stringify(varde)); } catch {}
       ropa();
     },
     lyssna(f) {

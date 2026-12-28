@@ -20,7 +20,7 @@ test("måtten följer med från fotpasset till butiken", async ({ page }) => {
   await expect(page.getByText("42 sitter.").first()).toBeVisible();
   await page.goto("/sv/skor");
   await expect(page.getByText("42 sitter").first()).toBeVisible();
-  await expect(page.getByText("1 saknar innermått.")).toBeVisible();
+  await expect(page.getByText(/1 (sko )?saknar innermått/)).toBeVisible();
 });
 
 test("ett orimligt mått stoppas med en förklaring", async ({ page }) => {

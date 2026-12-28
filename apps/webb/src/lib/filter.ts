@@ -12,6 +12,8 @@ export interface Filter {
   sitter: boolean | null;
   /** Bara skor kunden har gillat. */
   gillade: boolean;
+  /** Några utvalda skor, ur Svep eller en länk någon har skickat. */
+  urval: string[];
   listor: Record<Listfalt, string[]>;
   storlek: number | null;
   maxPris: number | null;
@@ -29,6 +31,7 @@ export function lasFilter(p: URLSearchParams): Filter {
     q: (p.get("q") ?? "").slice(0, 300),
     sitter: p.has("sitter") ? p.get("sitter") === "1" : null,
     gillade: p.get("gillade") === "1",
+    urval: (p.get("urval") ?? "").split(",").filter(Boolean).slice(0, 24),
     listor: Object.fromEntries(listfalt.map((f) => [f, (p.get(f) ?? "").split(",").filter(Boolean).slice(0, 12)])) as Filter["listor"],
     storlek: tal(p.get("storlek")), maxPris: tal(p.get("pris")), maxKlack: tal(p.get("klack")), maxDagar: tal(p.get("dagar")),
     sort: sorteringar.includes(sort) ? sort : "valda",
@@ -40,6 +43,7 @@ export function skrivFilter(f: Filter): string {
   if (f.q) p.set("q", f.q);
   if (f.sitter !== null) p.set("sitter", f.sitter ? "1" : "0");
   if (f.gillade) p.set("gillade", "1");
+  if (f.urval.length) p.set("urval", f.urval.join(","));
   for (const l of listfalt) if (f.listor[l].length) p.set(l, f.listor[l].join(","));
   if (f.storlek) p.set("storlek", String(f.storlek));
   if (f.maxPris) p.set("pris", String(f.maxPris));
@@ -64,6 +68,7 @@ export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gi
   const bas = f.q ? sok(alla, tolkaFraga(f.q)).map((t) => t.sko) : [...alla];
   const kvar = bas.filter((s) =>
     (!f.gillade || gillade.includes(s.handle)) &&
+    (!f.urval.length || f.urval.includes(s.handle)) &&
     listfalt.every((l) => !f.listor[l].length || varden[l](s).some((v) => f.listor[l].includes(v))) &&
     (!f.storlek || s.storlekar.some((x) => x.eu === f.storlek && x.iLager)) &&
     (!f.maxPris || s.pris.belopp <= f.maxPris) &&
@@ -74,7 +79,9 @@ export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gi
   if (f.sort === "pris") visa.sort((a, b) => a.pris.belopp - b.pris.belopp);
   if (f.sort === "prisner") visa.sort((a, b) => b.pris.belopp - a.pris.belopp);
   if (f.sort === "snabbast") visa.sort((a, b) => (a.leveransdagar?.[1] ?? 999) - (b.leveransdagar?.[1] ?? 999));
-  return { skor: visa, dolda: kvar.length - visa.length, utanMatt: par && f.sitter !== false ? kvar.filter((s) => !harMatt(s)).length : 0 };
+  /* Saknas måttet vet vi inte om skon sitter. Den räknas för sig, så att samma sko aldrig räknas två gånger. */
+  const utanMatt = par && f.sitter !== false ? kvar.filter((s) => !harMatt(s)).length : 0;
+  return { skor: visa, dolda: kvar.length - visa.length - utanMatt, utanMatt };
 }
 
 /** De val som finns i sortimentet, så att inget filter leder till en tom sida. */

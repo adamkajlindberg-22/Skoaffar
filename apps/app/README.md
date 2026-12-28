@@ -8,6 +8,7 @@ Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och 
 | Svep | `src/app/svep.tsx` | Sveper själv eller två tillsammans. De gillade skorna finns under Gillade i Skor. |
 | Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
 | Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt och ändrar namn, pris och antal gånger. |
+| Provrundan | `src/app/(flikar)/hyllan/prova.tsx` | Svarar på fyra frågor när skorna har kommit, och får veta om de ska behållas, snöras om eller bytas. Svaret sparas på hyllan. |
 | Snörningen | `src/app/(flikar)/hyllan/snorning.tsx` | Säger var skon känns fel och ser den omsnörd, ett steg i taget. |
 | Packa | `src/app/(flikar)/hyllan/packa.tsx` | Väljer väder, underlag och dagar, och får så få par som möjligt ur sin egen hylla. |
 | Laga | `src/app/(flikar)/hyllan/laga.tsx` | Väljer skadan och ser vem som lagar den, vad man gör nu och om det är värt skomakarens pris. |

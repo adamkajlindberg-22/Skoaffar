@@ -1,16 +1,47 @@
-import { packa, type Fotpar } from "@kardua/passform";
+import { domProvrundan, packa, provfragor, provskal, type Fotpar, type Provsvar } from "@kardua/passform";
 import { exempelskor } from "@kardua/shopify";
 import { texter as delade } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
 import { fotUrSko, langdrad, mattsatta, sakerhet, storleksrader } from "@/lib/fotmatt";
 import type { Hyllsko } from "@/lib/kund";
 import { lagsko, raknaLagning, skadlista } from "@/lib/lagning";
+import { motHyllan } from "@/lib/passa";
 import { arKrav, exempelhylla, klarar, somKlarar, tillResa, underlagsval, vaderval } from "@/lib/resa";
-import { mattblad, pagolvet } from "@/lib/sajten";
+import { mattblad, pagolvet, skolank } from "@/lib/sajten";
 import { antalSteg, arSnorning, ordning } from "@/lib/snorning";
 
 const hyllsko = (over: Partial<Hyllsko> = {}): Hyllsko => ({ id: "a", handle: null, namn: "Sommarskorna", foto: null, eu: null, pris: 1000, material: "lader", vader: ["torrt"], burna: [], forut: 50, vardad: null, paVag: false, tillagd: "2026-10-01", ...over });
 const minsko = { sko: null, typ: "sneaker", eu: "", inner: "", satt: "sitter" } as const;
+
+describe("Provrundan", () => {
+  it("har en text för varje svar, råd och skäl, på båda språken", () => {
+    for (const { provrundan, hyllan } of [delade.sv, delade.en]) {
+      for (const [fraga, svar] of Object.entries(provfragor)) for (const s of ["rubrik", "hjalp", ...svar]) expect((provrundan as unknown as Record<string, Record<string, string>>)[fraga]?.[s], `${fraga}.${s}`).toBeTruthy();
+      for (const tarna of provfragor.tarna) for (const bredden of provfragor.bredden) for (const vristen of provfragor.vristen) for (const halen of provfragor.halen) for (const snoren of [true, false]) {
+        const svar: Provsvar = { tarna, bredden, vristen, halen };
+        const dom = domProvrundan(svar, snoren);
+        expect((provrundan.dom as Record<string, string>)[dom.rad], dom.rad).toBeTruthy();
+        expect((provrundan.varfor as Record<string, string>)[provskal(dom, svar)], provskal(dom, svar)).toBeTruthy();
+        expect((hyllan.svar as Record<string, string>)[dom.svar], dom.svar).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe("mot skorna på hyllan", () => {
+  const omvag = exempelskor.find((s) => s.handle === "omvag")!;
+  const kvarter = exempelskor.find((s) => s.handle === "kvarter")!;
+  const i43 = kvarter.storlekar.find((s) => s.eu === 43)!;
+  it("jämför med innermåttet i butiken när skon kommer därifrån", () => {
+    const egen = hyllsko({ handle: "omvag", namn: "Omväg", eu: 42, svar: "perfekt" });
+    const inre = omvag.storlekar.find((s) => s.eu === 42)!.matt!.inreLangd;
+    expect(motHyllan([egen], exempelskor, kvarter, i43)).toEqual({ namn: "Omväg", eu: 42, svar: "perfekt", mm: Math.round(i43.matt!.inreLangd - inre), raknad: false });
+  });
+  it("säger till när den egna skon bara är räknad, och tiger om skor utan svar", () => {
+    expect(motHyllan([hyllsko({ eu: 42, svar: "perfekt" })], exempelskor, kvarter, i43)?.raknad).toBe(true);
+    expect(motHyllan([hyllsko({ eu: 42 }), hyllsko({ svar: "perfekt" }), hyllsko({ eu: 42, svar: "perfekt", paVag: true })], exempelskor, kvarter, i43)).toBeNull();
+  });
+});
 
 describe("Snörningen", () => {
   it("har en bild och en text för varje steg, på båda språken", async () => {
@@ -125,6 +156,9 @@ describe("det som bara finns på sajten", () => {
   it("öppnar rätt sida och storlek när adressen finns", () => {
     expect(mattblad("https://exempel.invalid")).toBe("https://exempel.invalid/matt/mattblad-sv.pdf");
     expect(pagolvet(sko, 42, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}?golv=42`);
+    expect(skolank(sko, null, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}`);
+    expect(skolank(sko, 43, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}?storlek=43`);
+    expect(skolank(sko, 43, null)).toBeNull();
     expect(pagolvet({ ...sko, modell: null }, 42, "https://exempel.invalid")).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
 /** Vägen till ett annat verktyg: namnet, och vad man får veta där. */
-export function Verktygsrad({ namn, gor }: { namn: "skovard" | "laga" | "packa" | "snorningen"; gor: () => void }) {
+export function Verktygsrad({ namn, gor }: { namn: "skovard" | "laga" | "packa" | "snorningen" | "provrundan"; gor: () => void }) {
   const ljus = useLjus();
   const [titel, text] = [t(`verktyg.${namn}.namn`), t(`verktyg.${namn}.text`)];
   return (

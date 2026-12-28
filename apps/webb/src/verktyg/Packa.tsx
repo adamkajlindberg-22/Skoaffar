@@ -4,12 +4,12 @@ import { behover, packa, type Vaderlage } from "@kardua/passform";
 import type { Sko, Underlag } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import { bcp } from "@/lib/form";
 import { exempelhylla, somPar, tillResa } from "@/lib/hylla";
 import { idag, useKund, type Hyllsko } from "@/lib/kund";
-import { useArKlient } from "@/lib/lager";
+import { skapaForrad, useArKlient, useForrad } from "@/lib/lager";
 import { piltangent } from "@/lib/rorelse";
 import delat from "./Verktyg.module.css";
 import css from "./Packa.module.css";
@@ -21,15 +21,19 @@ const underlagsval: Underlag[] = ["gata", "kullersten", "gras", "sno", "inne"];
 const platser = [58, 42.5, 27];
 const matt = { lag: { b: 16.6, fot: 20 }, hog: { b: 13.2, fot: 8.4 }, ballerina: { b: 14.6, fot: 17.4 } };
 
+/** Resan ligger kvar under besöket. */
+const resan = skapaForrad<{ dagar: number; vader: Vaderlage[]; underlag: Underlag[] }>("resa.v1", { dagar: 2, vader: ["torrt", "minusgrader"], underlag: ["gata"] }, true);
+
 /** Packa. Resan bestämmer, och skorna ställs fram på bänken bredvid väskan. */
 export function Packa({ skor }: { skor: Sko[] }) {
   const t = useTranslations("packa");
   const sprak = useLocale();
   const klient = useArKlient();
   const { hylla } = useKund();
-  const [dagar, sattDagar] = useState<number>(2);
-  const [vader, sattVader] = useState<Vaderlage[]>(["torrt", "minusgrader"]);
-  const [underlag, sattUnderlag] = useState<Underlag[]>(["gata"]);
+  const { dagar, vader, underlag } = useForrad(resan);
+  const sattDagar = (d: number) => resan.skriv((r) => ({ ...r, dagar: d }));
+  const sattVader = (f: (a: Vaderlage[]) => Vaderlage[]) => resan.skriv((r) => ({ ...r, vader: f(r.vader) }));
+  const sattUnderlag = (f: (a: Underlag[]) => Underlag[]) => resan.skriv((r) => ({ ...r, underlag: f(r.underlag) }));
   const exempel = useMemo(() => exempelhylla(skor), [skor]);
   const egna = klient && hylla.length > 0;
   const mina = useMemo(() => (egna ? hylla : exempel).map(tillResa), [egna, hylla, exempel]);

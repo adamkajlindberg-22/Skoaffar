@@ -53,7 +53,7 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | paket, svep, kontor, dans, disk | 7ac3a9f1, cabc49f6, 60b31782, 84018ecf, 33a0c772 |
 | horn (golvet bakom 3D-skorna) | dea111cf |
 | Tomma platser till Studion: plats-kullersten, -sno, -tra, -trappa | 33b393d4, e2e328c3, f2ca6a07, 278f66d7 |
-| snorning, packa | 13f26add, 9771721c |
+| snorning, packa, provrunda | 13f26add, 9771721c, d45e3582 |
 | Filmer: vaggen-bred, vaggen-hog | 71ac7bf3, 7ace9e99 |
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |

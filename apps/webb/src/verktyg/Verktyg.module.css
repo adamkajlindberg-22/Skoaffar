@@ -8,7 +8,7 @@
 .hog > * { width: 100%; }
 .hog > :is(a, :global(.textknapp), :global(.knapp)) { width: auto; }
 .rad { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-.steg { display: flex; justify-content: space-between; gap: 16px; font-size: 1rem; color: var(--text-tyst); }
+.steg { scroll-margin-top: 92px; display: flex; justify-content: space-between; gap: 16px; font-size: 1rem; color: var(--text-tyst); }
 .siffra { font-size: clamp(3.5rem, 7vw, 8rem); font-stretch: 125%; font-weight: 640; line-height: 1; letter-spacing: -.012em; }
 .siffra small { font-size: .32em; font-stretch: 105%; font-weight: 560; letter-spacing: 0; }
 .mork { padding: clamp(20px, 3vw, 48px); }

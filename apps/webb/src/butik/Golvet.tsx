@@ -5,7 +5,7 @@ import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { renderSVG } from "uqr";
-import { getPathname, Link } from "@/i18n/navigation";
+import { getPathname, Link, useRouter } from "@/i18n/navigation";
 import { Ruta } from "@/komponenter/Ruta";
 import { Tradning } from "@/komponenter/Snore";
 import { Storlekar } from "@/komponenter/Storlekar";
@@ -13,6 +13,7 @@ import { useAdress } from "@/lib/adress";
 import type { Rum, Rumssko } from "@/lib/golvet";
 import { skrivTal } from "@/lib/form";
 import { golvsatt, type Golvsatt } from "@/lib/golvkoll";
+import { katalog } from "@/lib/katalog";
 import { horRop, ropa } from "@/lib/ropa";
 import css from "./Golvet.module.css";
 
@@ -37,6 +38,8 @@ export function Golvet({ sko, eu, valj }: { sko: Pick<Sko, "handle" | "kategori"
   const [fas, sattFas] = useState<Fas | null>(null);
   const [kopierad, sattKopierad] = useState(false);
   const [omgang, sattOmgang] = useState(0);
+  const [andra, sattAndra] = useState<Pick<Sko, "handle" | "namn" | "kategori">[]>([]);
+  const router = useRouter();
   const tre = useRef<{ kod: typeof import("@/lib/golvet"); sko: Rumssko } | null>(null);
   const rum = useRef<Rum | null>(null);
   const ovanpa = useRef<HTMLDivElement>(null);
@@ -83,6 +86,8 @@ export function Golvet({ sko, eu, valj }: { sko: Pick<Sko, "handle" | "kategori"
     return () => { borta = true; if (adress) URL.revokeObjectURL(adress); };
   }, [oppen, satt, eu, sko.modell, omgang]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* De andra skorna som finns i 3D. Går de inte att hämta går det fortfarande att visa den här. */
+  useEffect(() => { if (oppen) katalog().then((s) => sattAndra(s.filter((x) => x.modell)), () => {}); }, [oppen]);
   useEffect(() => () => rum.current?.stang(), []);
   /* Storleken går att ändra även när kameran är på. */
   useEffect(() => { rum.current?.storlek(inre(eu)); }, [eu]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -105,6 +110,12 @@ export function Golvet({ sko, eu, valj }: { sko: Pick<Sko, "handle" | "kategori"
     <>
       <Ruta oppen={oppen} stang={() => sattOppen(false)} rubrik={t("rubrik")} form="mitt">
         <div className={css.ruta}>
+          {andra.length > 1 && (
+            <div className="falt">
+              <label htmlFor="golvsko">{t("byt")}</label>
+              <select id="golvsko" className="inmatning" value={sko.handle} onChange={(e) => { const ny = andra.find((s) => s.handle === e.target.value); if (ny) router.replace({ pathname: "/skor/[kategori]/[sko]", params: { kategori: ny.kategori, sko: ny.handle }, query: { golv: "" } }); }}>{andra.map((s) => <option key={s.handle} value={s.handle}>{s.namn}</option>)}</select>
+            </div>
+          )}
           <div>
             <h3 id="golvstorlek" className="etikett">{t("storlek")}</h3>
             <Storlekar sko={sko} eu={eu} valj={valj} etikett="golvstorlek" />

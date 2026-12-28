@@ -12,11 +12,24 @@ describe("filter", () => {
     expect(skrivFilter(f(text))).toBe(text);
     expect(antalFilter(f(text))).toBe(4);
   });
+  it("ett urval visar bara de skorna, och går att skicka som länk", () => {
+    expect(skrivFilter(f("sitter=0&urval=backe%2Ckaj"))).toBe("sitter=0&urval=backe%2Ckaj");
+    expect(filtrera(exempelskor, f("sitter=0&urval=backe,kaj,finnsinte"), exempelfot).skor.map((s) => s.handle).sort()).toEqual(["backe", "kaj"]);
+  });
+  it("en bred fot får inte se smala skor under Sitter på mig", () => {
+    const bred = { ...exempelfot, vanster: { ...exempelfot.vanster, bredd: 112 }, hoger: { ...exempelfot.hoger, bredd: 112 } };
+    const vanlig = filtrera(exempelskor, f(""), exempelfot).skor.map((s) => s.handle);
+    const kvar = filtrera(exempelskor, f(""), bred);
+    expect(vanlig).toContain("omvag");
+    expect(kvar.skor.map((s) => s.handle)).not.toContain("omvag");
+    expect(kvar.skor.length + kvar.dolda + kvar.utanMatt).toBe(exempelskor.length);
+  });
   it("skräp i adressen ignoreras", () => expect(f("storlek=abc&sort=hej&pris=-4")).toMatchObject({ storlek: null, maxPris: null, sort: "valda" }));
   it("Sitter på mig är på när måtten finns och visar hur många som döljs", () => {
     const u = filtrera(exempelskor, f(""), exempelfot);
     expect(u.skor).toHaveLength(7);
-    expect(u).toMatchObject({ dolda: 1, utanMatt: 1 });
+    /* Skon utan mått räknas inte som en som inte sitter. Det vet vi ju inte. */
+    expect(u).toMatchObject({ dolda: 0, utanMatt: 1 });
     expect(filtrera(exempelskor, f("sitter=0"), exempelfot).skor).toHaveLength(8);
     expect(filtrera(exempelskor, f(""), null).dolda).toBe(0);
   });

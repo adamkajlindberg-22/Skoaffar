@@ -20,7 +20,8 @@ Upp till 5 mm utanför blir det "tajt" eller "rymlig". Längre bort blir det "kl
 4. **Skiljer fötterna mer än 5 mm** föreslås en innersula i den kortare fotens sko.
 5. **Mätfelet syns alltid:** ±2 mm med linjal, ±4 mm från en uppmätt innersula och ±5 mm räknat från storleken i en annan sko. Kan mätfelet ändra domen visas två storlekar.
 6. **Saknas innermåttet** räknas längden från storleken (EU-storlek × 20/3) och märks "uträknat". I listan står "Innermått saknas", och skon räknas inte till dem som sitter.
-7. **Bredden** bedöms bara när både foten och skon är uppmätta.
+7. **Bredden** bedöms bara när både foten och skon är uppmätta. Är skon smalare än foten säger vi inte "sitter", även om längden stämmer. Samma dom visas på kortet, skosidan, i Jämför och i varukorgen (`bedomPar`).
+8. **Är storleken som sitter slut** säger vi det, och visar den närmaste som finns. "42 eller 43" sägs bara när storlekarna ligger bredvid varandra (`valjStorlek`, `slutsald`).
 
 ## Storlekar i andra länder
 
@@ -37,6 +38,12 @@ Skon skalas så att innersulan i 3D-modellen blir lika lång som skons innermåt
 ## Snöret
 
 Sajten föreslår en annan snörning bara när den hjälper: om hälen glider i en sko som är rymlig, eller om det tar emot på bredden. En sko som klämmer eller glappar har fel storlek, och då säger vi ingenting om snören.
+
+## Provrundan
+
+När skorna har kommit svarar kunden på fyra frågor: tårna, bredden, vristen och hälen. Tårna väger tyngst. Tar de i ska skon bytas till en större, vad de andra svaren än är. Är det för mycket luft och hälen inte sitter blir det en mindre. Annars räcker det oftast att snöra om, om skon har snören. Utan snören blir det en bredare läst om den trycker, och en mindre storlek om hälen åker ur. Reglerna och gränserna ligger i `paket/passform/src/provrunda.ts`.
+
+Nästa storlek är nästa som finns i modellen, med riktiga innermått när de finns. Säger rådet emot fotpasset ber sidan kunden mäta om först.
 
 ## När kunderna har svarat
 

@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skohylla
 export default async function Skohyllan({ params }: PageProps<"/[locale]/skohyllan">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  return <Texter namn={["hyllan", "skotyp", "farg", "material"]}><Hylla skor={await allaSkor(locale)} /></Texter>;
+  return <Texter namn={["hyllan", "skotyp", "farg", "material", "vader"]}><Hylla skor={await allaSkor(locale)} /></Texter>;
 }

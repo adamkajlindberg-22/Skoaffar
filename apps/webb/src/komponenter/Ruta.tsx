@@ -32,6 +32,12 @@ export function Ruta({ oppen, stang, rubrik, form = "hoger", children }: Props) 
     if (!oppen) return;
     return () => { document.documentElement.style.overflow = ""; document.documentElement.style.scrollbarGutter = ""; };
   }, [oppen]);
+  /* Går man bakåt byter sidan bakom. Då ska rutan inte ligga kvar ovanpå. */
+  useEffect(() => {
+    if (!oppen) return;
+    addEventListener("popstate", stang);
+    return () => removeEventListener("popstate", stang);
+  }, [oppen, stang]);
   return (
     <dialog ref={ref} className={css.ruta} data-form={form} aria-label={rubrik} onClose={stang} onCancel={(e) => { e.preventDefault(); stang(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) stang(); }}>
       {oppen && (

@@ -1,4 +1,4 @@
-import type { Fotpar, Vaderlage } from "@kardua/passform";
+import type { Fotpar, Passvar, Vaderlage } from "@kardua/passform";
 import { idag } from "./datum";
 import { skapaForrad, useForrad } from "./forrad";
 import type { Stad } from "./stader";
@@ -28,6 +28,8 @@ export interface Hyllsko {
   vardad: string | null;
   paVag: boolean;
   tillagd: string;
+  /** Hur den satt, ur Provrundan. Saknas på skor som lades till innan frågan fanns. */
+  svar?: Passvar | null;
 }
 
 /** Ett svar i Svep, eller Gilla på skons sida. Samma form som på sajten. */

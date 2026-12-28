@@ -2,7 +2,7 @@ import { langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { Linking, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { Linking, Share, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DeladBild } from "@/komponenter/DeladBild";
@@ -21,18 +21,18 @@ import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { skons } from "@/lib/foten";
 import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
-import { gilla, useArGillad, useFotpass } from "@/lib/kund";
+import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
-import { basta, exempelfot, mattFor } from "@/lib/passa";
-import { pagolvet } from "@/lib/sajten";
+import { basta, exempelfot, mattFor, motHyllan, narmast } from "@/lib/passa";
+import { pagolvet, skolank } from "@/lib/sajten";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
 export default function Skosida() {
-  const { handle } = useLocalSearchParams<{ handle: string }>();
+  const { handle, storlek } = useLocalSearchParams<{ handle: string; storlek?: string }>();
   const router = useRouter();
   const sko = useSkor().find((s) => s.handle === handle);
-  if (sko) return <Skon key={sko.handle} sko={sko} />;
+  if (sko) return <Skon key={sko.handle} sko={sko} fran={sko.storlekar.find((s) => String(s.eu) === storlek)?.eu ?? null} />;
   return (
     <Skarm utanFlikar>
       <Topprad />
@@ -44,18 +44,20 @@ export default function Skosida() {
   );
 }
 
-function Skon({ sko }: { sko: Sko }) {
+function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran: number | null }) {
   const router = useRouter();
   const kant = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const lugnt = useReducedMotion();
   const pass = useFotpass();
+  const hylla = useHylla();
+  const butiken = useSkor();
   const jobbar = useKorgenJobbar();
   const rulle = useRef<ScrollViewInstance>(null);
   const storlekarna = useRef(0);
   const [hel, sattHel] = useState(false);
   /* Valet gäller fötterna det gjordes för. Mäter kunden sig efteråt är det förslaget efter de riktiga måtten som visas. */
-  const [val, sattVal] = useState<{ eu: number; pass: typeof pass; korgen: "klar" | "fel" | null } | null>(null);
+  const [val, sattVal] = useState<{ eu: number; pass: typeof pass; korgen: "klar" | "fel" | null } | null>(fran === null ? null : { eu: fran, pass, korgen: null });
   const giltigt = val?.pass === pass ? val : null;
   const korgen = giltigt?.korgen ?? null;
 
@@ -64,10 +66,12 @@ function Skon({ sko }: { sko: Sko }) {
   const eu = giltigt?.eu ?? forslag?.storlek.eu ?? null;
   const storlek = sko.storlekar.find((s) => s.eu === eu) ?? null;
   /* Utan vald storlek visas den som passar foten, så att bilden aldrig är tom. */
-  const visad = storlek ?? sko.storlekar.find((s) => s.eu === basta(sko, par, { raknade: true, slut: true })?.storlek.eu) ?? sko.storlekar[0]!;
+  const visad = storlek ?? narmast(sko, par);
   const rontgen = bild(sko.bilder.rontgen, width);
   /* Kameran finns på sajten. Skon ställs på golvet i den storlek som visas här. */
   const golv = pagolvet(sko, visad.eu);
+  const lank = skolank(sko, storlek?.eu ?? null);
+  const egen = motHyllan(hylla, butiken, sko, visad);
   const slut = storlek !== null && !storlek.iLager;
   const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skrivTal(storlek.eu) }) : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
   const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
@@ -133,6 +137,7 @@ function Skon({ sko }: { sko: Sko }) {
           {visad.matt && <Uppifran fot={langstaFoten(par).fot.langd} sko={mattFor(visad).inreLangd} storlek={visad.eu} langd={width} ritad={sko.typ !== "sneaker"} />}
           <View style={stil.dom}>
             <Domtext sko={sko} storlek={visad} par={par} exempel={!pass} />
+            {egen && <Text>{t(`passning.egen_${egen.mm > 0 ? "langre" : egen.mm < 0 ? "kortare" : "lika"}`, { mm: Math.abs(egen.mm), namn: egen.namn, eu: skrivTal(egen.eu), svar: egen.svar })}{egen.raknad ? ` ${t("passning.egen_raknad", { namn: egen.namn })}` : ""}</Text>}
             {!pass && <Knapp sort="ram" onPress={() => router.push({ pathname: "/fotpass", params: { fran: "skon" } })}>{t("produkt.matDig")}</Knapp>}
           </View>
         </Panel>
@@ -140,10 +145,11 @@ function Skon({ sko }: { sko: Sko }) {
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         <Text>{sko.beskrivning[sprak]}</Text>
-        {(sko.bilder.fri || golv) && (
+        {(sko.bilder.fri || golv || lank) && (
           <View>
             {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
             {golv && <Knapp sort="text" lank onPress={() => void Linking.openURL(golv)}>{t("golvet.knapp")}</Knapp>}
+            {lank && <Knapp sort="text" etikett={`${t("gemensamt.dela")} ${sko.namn}`} onPress={() => void Share.share(process.env.EXPO_OS === "ios" ? { message: `${sko.namn}, ${sko.rubrik[sprak]}`, url: lank } : { message: `${sko.namn}, ${sko.rubrik[sprak]}\n${lank}` }).catch(() => {})}>{t("gemensamt.dela")}</Knapp>}
           </View>
         )}
         <Fakta sko={sko} />

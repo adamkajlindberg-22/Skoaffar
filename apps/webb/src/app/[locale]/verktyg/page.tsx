@@ -16,7 +16,5 @@ export default async function Verktyg({ params }: PageProps<"/[locale]/verktyg">
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
   const skor = await allaSkor(locale);
-  /* Skon som står på golvet i fotot, om den finns i butiken. */
-  const sko = skor.find((s) => s.modell && s.handle === "torg") ?? skor.find((s) => s.modell);
-  return <Texter namn={["verktyg"]}><Verktygslada sko={sko ? { kategori: sko.kategori, handle: sko.handle } : null} /></Texter>;
+  return <Texter namn={["verktyg"]}><Verktygslada skor={skor.filter((s) => s.modell).map((s) => ({ kategori: s.kategori, handle: s.handle }))} /></Texter>;
 }

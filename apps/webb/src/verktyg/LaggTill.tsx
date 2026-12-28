@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
-import { garPa, franButik, krympFoto, sorter, type Sort } from "@/lib/hylla";
+import { franButik, gar, krympFoto, sorter, tolkaStorlek, type Sort } from "@/lib/hylla";
 import { laggPaHyllan } from "@/lib/kund";
+import { Vaderval } from "./Vaderval";
 import css from "./LaggTill.module.css";
 import v from "./Verktyg.module.css";
 
@@ -44,10 +45,12 @@ function Egen({ klar }: { klar: (id: string) => void }) {
   const [sort, sattSort] = useState<Sort>("sneaker");
   const [farg, sattFarg] = useState<Fargnyckel>("konjak");
   const [material, sattMaterial] = useState("lader");
+  const [storlek, sattStorlek] = useState("");
   const [pris, sattPris] = useState("");
   const [ganger, sattGanger] = useState("");
   const [foto, sattFoto] = useState<string | null>(null);
-  const [fel, sattFel] = useState<"namn" | "foto" | null>(null);
+  const [fel, sattFel] = useState<"namn" | "foto" | "vader" | null>(null);
+  const [vader, sattVader] = useState<string[]>([]);
   const foton = sorter[sort].foto as Partial<Record<Fargnyckel, string>>;
   const farger = Object.keys(foton) as Fargnyckel[];
   const vald = foton[farg] ? farg : farger[0]!;
@@ -55,8 +58,9 @@ function Egen({ klar }: { klar: (id: string) => void }) {
   return (
     <form className={css.form} noValidate onSubmit={(e) => {
       e.preventDefault();
-      if (!namn.trim()) { sattFel("namn"); return; }
-      klar(laggPaHyllan({ namn: namn.trim(), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader: [...sorter[sort].vader], underlag: [...garPa[sorter[sort].form]] }));
+      if (!namn.trim()) { sattFel("namn"); document.getElementById("hnamn")?.focus(); return; }
+      if (!vader.length) { sattFel("vader"); return; }
+      klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader, underlag: gar(sorter[sort].form, vader) }));
     }}>
       <div className="falt">
         <label htmlFor="hnamn">{t("namn")}</label>
@@ -92,6 +96,8 @@ function Egen({ klar }: { klar: (id: string) => void }) {
         <label htmlFor="hmat">{t("material")}</label>
         <select id="hmat" className="inmatning" value={material} onChange={(e) => sattMaterial(e.target.value)}>{(["lader", "mocka", "textil", "annat"] as const).map((m) => <option key={m} value={m}>{alla(`material.${m}`)}</option>)}</select>
       </div>
+      <Vaderval valda={vader} satt={(x) => { sattVader(x); sattFel(null); }} fel={fel === "vader"} />
+      <div className="falt"><label htmlFor="hstorlek">{t("storlekFalt")}</label><input id="hstorlek" className="inmatning" inputMode="decimal" value={storlek} maxLength={5} aria-describedby="hstorlekh" onChange={(e) => sattStorlek(e.target.value)} /><p id="hstorlekh" className="liten tyst">{t("storlekHjalp")}</p></div>
       <div className={css.tva}>
         <div className="falt"><label htmlFor="hgang">{t("ganger")}</label><input id="hgang" className="inmatning" inputMode="numeric" value={ganger} onChange={(e) => sattGanger(e.target.value)} /></div>
         <div className="falt"><label htmlFor="hpris">{t("pris")}</label><input id="hpris" className="inmatning" inputMode="numeric" value={pris} aria-describedby="hprish" onChange={(e) => sattPris(e.target.value)} /></div>

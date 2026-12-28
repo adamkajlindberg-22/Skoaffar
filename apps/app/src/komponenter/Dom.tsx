@@ -1,7 +1,7 @@
 import type { Fotpar } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 import { View } from "react-native";
-import { basta, doma, domaBredd } from "@/lib/passa";
+import { basta, doma, domaBredd, slutsaldFor } from "@/lib/passa";
 import { skrivTal, t } from "@/lib/texter";
 import { Text } from "./Text";
 
@@ -14,13 +14,16 @@ export function luftrad(luft: number, sida: "vanster" | "hoger" | "lika"): strin
 export function Domtext({ sko, storlek, par, exempel }: { sko: Sko; storlek: Storlek; par: Fotpar; exempel: boolean }) {
   if (!storlek.matt) return <Text sort="stark" accessibilityLiveRegion="polite">{t("produkt.saknasMatt")}</Text>;
   const dom = doma(sko, storlek, par);
-  const bredd = domaBredd(sko, storlek.matt, par);
+  /* Är skon smal står det redan i domen. */
+  const bredd = dom.passning === "smal" ? null : domaBredd(sko, storlek.matt, par);
+  const slut = exempel ? null : slutsaldFor(sko, par);
   const forslag = basta(sko, par);
   const kalla = { uppmatt: "passning.uppmatt", tabell: "passning.tabell", leverantor: "passning.leverantor", raknad: "passning.raknad" } as const;
   return (
     <View style={{ gap: 6 }}>
       <Text sort="stark" accessibilityLiveRegion="polite">{t(`passning.${dom.passning}`, { storlek: skrivTal(storlek.eu) })}. {luftrad(dom.luft, dom.sida)}</Text>
       {bredd && <Text>{t(`passning.bredd_${bredd}`)}</Text>}
+      {slut && slut.eu !== storlek.eu && <Text>{t("passning.slutBast", { storlek: skrivTal(slut.eu) })}</Text>}
       {forslag?.alternativ && forslag.storlek.eu === storlek.eu && <Text>{t("passning.tvaStorlekar", { a: skrivTal(forslag.storlek.eu), b: skrivTal(forslag.alternativ.eu) })}</Text>}
       <Text sort="liten" farg="tyst">{exempel ? `${t("passning.exempelfot")} ` : ""}{t(kalla[storlek.matt.kalla])}.</Text>
     </View>

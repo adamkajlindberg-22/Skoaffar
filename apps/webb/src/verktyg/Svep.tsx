@@ -6,14 +6,21 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
+import { Dela } from "@/komponenter/Dela";
 import { klass, visaPris } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
+import { skapaForrad, useForrad } from "@/lib/lager";
 import { blanda, smak } from "@/lib/smak";
 import css from "./Svep.module.css";
 import v from "./Verktyg.module.css";
 
 type Fas = "start" | "svep" | "byt" | "klart";
 type Svar = Record<string, boolean>;
+interface Omgang { fas: Fas; tva: boolean; vem: 0 | 1; svar: [Svar, Svar] }
+
+/** Omgången ligger kvar under besöket. Man kan titta på en sko och komma tillbaka, eller ladda om, utan att börja om. */
+const omgang = skapaForrad<Omgang>("svep.v1", { fas: "start", tva: false, vem: 0, svar: [{}, {}] }, true);
+const andra = (f: (o: Omgang) => Partial<Omgang>) => omgang.skriv((o) => ({ ...o, ...f(o) }));
 
 /** Svep. Fotona ligger på gatan. Höger för gilla, vänster för nästa. Två kan svepa ihop. */
 export function Svep({ skor }: { skor: Sko[] }) {
@@ -21,37 +28,35 @@ export function Svep({ skor }: { skor: Sko[] }) {
   const sprak = useLocale() as "sv" | "en";
   const kort = useMemo(() => blanda(skor), [skor]);
   const pass = useFotpass();
-  const [fas, sattFas] = useState<Fas>("start");
-  const [tva, sattTva] = useState(false);
-  const [vem, sattVem] = useState<0 | 1>(0);
-  const [svar, sattSvar] = useState<[Svar, Svar]>([{}, {}]);
+  const { tva, vem, svar, ...sparad } = useForrad(omgang);
   const [ut, sattUt] = useState<"ja" | "nej" | null>(null);
   const kortet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; dx: number } | null>(null);
   const mina = svar[vem];
-  const index = Object.keys(mina).length;
-  const sko = kort[index];
+  const index = kort.filter((x) => x.handle in mina).length;
+  const sko = kort.find((x) => !(x.handle in mina));
+  /* Har sortimentet ändrats sedan sist kan alla kort redan vara svarade. */
+  const fas: Fas = sparad.fas === "svep" && !sko ? "klart" : sparad.fas;
 
-  const borja = (par: boolean) => { sattTva(par); sattVem(0); sattSvar([{}, {}]); sattUt(null); sattFas("svep"); };
+  const borja = (par: boolean) => { sattUt(null); omgang.skriv({ fas: "svep", tva: par, vem: 0, svar: [{}, {}] }); };
   const svara = (ja: boolean) => {
     if (!sko || ut) return;
     sattUt(ja ? "ja" : "nej");
     const lugn = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => {
       const nytt = { ...mina, [sko.handle]: ja };
-      sattSvar((s) => (vem === 0 ? [nytt, s[1]] : [s[0], nytt]));
+      const sista = index + 1 >= kort.length;
+      andra((o) => ({ svar: vem === 0 ? [nytt, o.svar[1]] : [o.svar[0], nytt], ...(sista && { fas: tva && vem === 0 ? "byt" : "klart" }) }));
       sattUt(null);
       /* Varje svep sparas direkt, så att inget försvinner om man slutar mitt i. */
       if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== sko.handle), { handle: sko.handle, ja }] }));
-      if (index + 1 < kort.length) return;
-      sattFas(tva && vem === 0 ? "byt" : "klart");
     }, lugn ? 0 : 260);
   };
   const angra = () => {
-    const sista = kort[index - 1];
+    const sista = kort.filter((x) => x.handle in mina).at(-1);
     if (!sista) return;
     const { [sista.handle]: _, ...kvar } = mina;
-    sattSvar((s) => (vem === 0 ? [kvar, s[1]] : [s[0], kvar]));
+    andra((o) => ({ svar: vem === 0 ? [kvar, o.svar[1]] : [o.svar[0], kvar] }));
     if (vem === 0) sparaGillad(sista.handle, false);
   };
 
@@ -116,9 +121,10 @@ export function Svep({ skor }: { skor: Sko[] }) {
           {!tva && visa.length === 0 && <p>{t("ingaGillade")}</p>}
           <div className={v.rad}>
             {visa.length === 0 ? <button type="button" className="knapp" onClick={() => borja(tva)}>{t("omIgen")}</button>
-              : pass ? <Link href={{ pathname: "/skor", query: { gillade: 1, sitter: 0 } }} className="knapp">{t("tillButiken")}</Link>
+              : pass || tva ? <Link href={{ pathname: "/skor", query: tva ? { urval: visa.map((s) => s.handle).join(","), sitter: 0 } : { gillade: 1, sitter: 0 } }} className="knapp">{t("tillButiken")}</Link>
                 : <Link href="/fotpasset" className="knapp">{t("matSen")}</Link>}
             {visa.length > 1 && <Link href={{ pathname: "/jamfor", query: { a: visa[0]!.handle, b: visa[1]!.handle } }} className="textknapp">{t("jamfor", { a: visa[0]!.namn, b: visa[1]!.namn })}</Link>}
+            {tva && visa.length > 0 && <Dela titel={t("dela")} text={t("dela")} href={{ pathname: "/skor", query: { urval: visa.map((s) => s.handle).join(","), sitter: 0 } }} />}
             {visa.length === 0 ? <Link href="/skor" className="textknapp">{t("allaSkor")}</Link> : <button type="button" className="textknapp" onClick={() => borja(tva)}>{t("omIgen")}</button>}
           </div>
         </header>
@@ -128,7 +134,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
     );
   }
 
-  const nasta = kort[index + 1];
+  const nasta = kort.find((x) => x !== sko && !(x.handle in mina));
   return (
     <section className={css.gata} data-miljo="mork" data-fas={fas}>
       <div className={css.foto}><Image src="/bilder/svep.webp" alt="" fill preload sizes="(max-aspect-ratio: 1/1) 180vh, 190vw" quality={86} /></div>
@@ -149,7 +155,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
           <div className="innehall">
             <h1 className="hero-rubrik">{t("lamnaOver")}</h1>
             <p className="ingress">{t("lamnaText")}</p>
-            <button type="button" className="knapp knapp-kalk" onClick={() => { sattVem(1); sattFas("svep"); }}>{t("minTur")}</button>
+            <button type="button" className="knapp knapp-kalk" onClick={() => andra(() => ({ vem: 1, fas: "svep" }))}>{t("minTur")}</button>
           </div>
         </div>
       )}

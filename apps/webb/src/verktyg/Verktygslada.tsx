@@ -10,23 +10,25 @@ import { idag, useFotpass, useGillade, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import css from "./Verktygslada.module.css";
 
-type Namn = "fotpasset" | "rontgen" | "jamfor" | "svep" | "fraga" | "golvet" | "studion" | "hyllan" | "dagens" | "packa" | "snorningen" | "skovard" | "laga";
+type Namn = "fotpasset" | "rontgen" | "jamfor" | "svep" | "fraga" | "golvet" | "studion" | "provrundan" | "hyllan" | "dagens" | "packa" | "snorningen" | "skovard" | "laga";
 interface Verktyg {
   namn: Namn;
   href: ComponentProps<typeof Link>["href"];
   /** Fotot, och den punkt i det som alltid ska synas. Jämför visar två skor bredvid varandra. */
   bilder: [src: string, fokus: string][];
   /** Hur många av tolv kolumner fotot får på dator. */
-  bredd: 4 | 5 | 7 | 8;
+  bredd: 4 | 5 | 7 | 8 | 12;
 }
 type Grupp = "hitta" | "prova" | "ha";
 
 /** Alla verktyg på en sida, efter vad man behöver just nu, med det kunden redan har sparat i vart och ett. */
-export function Verktygslada({ sko }: { /** Skon som ställs på golvet när man provar kameran. */ sko: { kategori: string; handle: string } | null }) {
+export function Verktygslada({ skor }: { /** Skorna som finns i 3D. Den första ställs på golvet om kunden inte har gillat någon. */ skor: { kategori: string; handle: string }[] }) {
   const t = useTranslations("verktyg");
   const klient = useArKlient();
   const pass = useFotpass();
-  const gillade = useGillade().length;
+  const gillat = useGillade();
+  const gillade = gillat.length;
+  const sko = (klient && skor.find((s) => gillat.includes(s.handle))) || skor[0];
   const { hylla } = useKund();
   const vantar = hylla.filter((s) => behover(somPar(s), idag())).length;
   const mitt: Partial<Record<Namn, string>> = !klient ? {} : {
@@ -46,6 +48,7 @@ export function Verktygslada({ sko }: { /** Skon som ställs på golvet när man
     prova: [
       ...(sko ? [{ namn: "golvet", href: { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, query: { golv: "" } }, bilder: [["/bilder/torg-par.webp", "62% 78%"]], bredd: 7 } satisfies Verktyg] : []),
       { namn: "studion", href: "/studion", bilder: [["/bilder/studio.webp", "50% 70%"]], bredd: 5 },
+      { namn: "provrundan", href: "/provrundan", bilder: [["/bilder/provrunda.webp", "72% 78%"]], bredd: 12 },
     ],
     ha: [
       { namn: "hyllan", href: "/skohyllan", bilder: [["/bilder/hyllan-fylld.webp", "46% 50%"]], bredd: 7 },

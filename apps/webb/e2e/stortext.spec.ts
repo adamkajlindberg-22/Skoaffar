@@ -1,7 +1,7 @@
 import { chromium, expect, test } from "@playwright/test";
 
 /* En kund med dubbel textstorlek i webbläsarens inställningar. Inget får sticka utanför skärmen. */
-const vagar = ["", "/skor", "/skor/sneakers/omvag", "/verktyg", "/fotpasset", "/skorontgen", "/jamfor", "/skohyllan", "/dagens-skor", "/svep", "/skovard", "/snorningen", "/packa", "/skor/kangor/backe?golv=43", "/varukorg", "/studion", "/fraga", "/konto", "/guider", "/angra", "/kundservice", "/kopvillkor", "/kakor", "/om-oss"];
+const vagar = ["", "/skor", "/skor/sneakers/omvag", "/verktyg", "/fotpasset", "/skorontgen", "/jamfor", "/skohyllan", "/dagens-skor", "/svep", "/skovard", "/snorningen", "/packa", "/provrundan", "/skor/kangor/backe?golv=43", "/varukorg", "/studion", "/fraga", "/konto", "/guider", "/angra", "/kundservice", "/kopvillkor", "/kakor", "/om-oss"];
 
 test("sidorna håller ihop med dubbel textstorlek", async ({ baseURL }, info) => {
   test.skip(info.project.name !== "mobil", "Provas en gång, på telefonens bredd.");

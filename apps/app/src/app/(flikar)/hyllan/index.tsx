@@ -87,6 +87,7 @@ function Verktygen() {
   return (
     <View>
       <Text sort="mellan" style={stil.verktyg}>{t("verktyg.grupp.ha")}</Text>
+      <Verktygsrad namn="provrundan" gor={() => router.push("/hyllan/prova")} />
       <Verktygsrad namn="packa" gor={() => router.push("/hyllan/packa")} />
       <Verktygsrad namn="skovard" gor={() => router.push("/hyllan/vard")} />
       <Verktygsrad namn="laga" gor={() => router.push("/hyllan/laga")} />

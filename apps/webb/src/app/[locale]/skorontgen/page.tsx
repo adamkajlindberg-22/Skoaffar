@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
-import { RontgenUrAdressen } from "@/verktyg/UrAdressen";
+import { RontgenUrAdressen } from "@/verktyg/RontgenUrAdressen";
 import css from "@/verktyg/Verktyg.module.css";
 
 export const revalidate = 600;

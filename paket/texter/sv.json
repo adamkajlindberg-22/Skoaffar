@@ -24,7 +24,10 @@
     "pausaFilm": "Pausa filmen",
     "spelaFilm": "Spela filmen",
     "trassel": "Nu blev det trassel.",
-    "trasselText": "Sidan gick inte att visa. Dina sparade mått och skor finns kvar."
+    "trasselText": "Sidan gick inte att visa. Dina sparade mått och skor finns kvar.",
+    "dela": "Dela",
+    "delad": "Länken är kopierad",
+    "delaFel": "Länken gick inte att kopiera."
   },
   "meny": {
     "namn": "Huvudmeny",
@@ -75,7 +78,8 @@
     "engelska": "English",
     "allaVerktyg": "Alla verktyg",
     "packa": "Packa",
-    "snorningen": "Snörningen"
+    "snorningen": "Snörningen",
+    "provrundan": "Provrundan"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -109,7 +113,14 @@
     "snora_halen": "Glider hälen kan snöret hålla kvar den.",
     "snora_framfot": "Tar det emot över framfoten kan snöret ge mer plats.",
     "snoraOm": "Se hur",
-    "andraLander": "EU {eu} är ungefär UK {uk}, US herr {herr} och US dam {dam}."
+    "andraLander": "EU {eu} är ungefär UK {uk}, US herr {herr} och US dam {dam}.",
+    "egen_langre": "{mm} mm längre inuti än {namn} i {eu}, som {svar, select, perfekt {sitter perfekt} lite_liten {är lite liten} for_liten {är för liten} lite_stor {är lite stor} other {är för stor}}.",
+    "egen_kortare": "{mm} mm kortare inuti än {namn} i {eu}, som {svar, select, perfekt {sitter perfekt} lite_liten {är lite liten} for_liten {är för liten} lite_stor {är lite stor} other {är för stor}}.",
+    "egen_lika": "Lika lång inuti som {namn} i {eu}, som {svar, select, perfekt {sitter perfekt} lite_liten {är lite liten} for_liten {är för liten} lite_stor {är lite stor} other {är för stor}}.",
+    "egen_raknad": "Måttet på {namn} är räknat från storleken.",
+    "smal": "{storlek} är smalare än din fot",
+    "sitterSlut": "{storlek} hade suttit, men är slut",
+    "slutBast": "{storlek} hade suttit bäst, men är slut."
   },
   "start": {
     "hero": {
@@ -309,7 +320,10 @@
     "exempel": "Det här är en exempelbutik. Kassan öppnar när de riktiga skorna finns på plats.",
     "oppetKop": "Öppet köp i 30 dagar.",
     "gillat": "Du har gillat",
-    "valt": "Skor vi själva hade valt"
+    "valt": "Skor vi själva hade valt",
+    "storlek": "Storlek på {namn}",
+    "borta": "{namn} togs bort.",
+    "angra": "Ångra"
   },
   "sokning": {
     "rubrik": "Sök",
@@ -343,7 +357,8 @@
       "snorningen": "Snörningen",
       "skovard": "Skovård",
       "laga": "Laga",
-      "frakt": "Frakt och retur"
+      "frakt": "Frakt och retur",
+      "provrundan": "Provrundan"
     },
     "verktygsord": {
       "fotpasset": "mäta mått måttblad fot fötter storlek storlekar storleksguide",
@@ -358,7 +373,12 @@
       "snorningen": "snöre snören snöra snörning knyta hälen glider trycker skav skaver skavsår klämmer",
       "skovard": "putsa rengöra fläck kräm impregnera borsta vårda",
       "laga": "laga lagas skomakare klack hål trasig trasiga sula sulan sulor reparera",
-      "frakt": "returnera byta byte leverans ångra"
+      "frakt": "returnera byta byte leverans ångra",
+      "provrundan": "prova hemma behålla byta storlek trånga returnera"
+    },
+    "brist": {
+      "bred": "Ingen av dem har bred läst. Det närmaste vi har visas här.",
+      "smal": "Ingen av dem har smal läst. Det närmaste vi har visas här."
     }
   },
   "butik": {
@@ -378,7 +398,7 @@
     },
     "antal": "{antal, plural, =0 {Inga skor} one {# sko} other {# skor}}.",
     "dolda": "{antal, plural, one {# sko är dold för att den} other {# skor är dolda för att de}} inte sitter på dig.",
-    "utanMatt": "{antal, plural, one {# saknar} other {# saknar}} innermått.",
+    "utanMatt": "{antal} till saknar innermått.",
     "visaAlla": "Visa dem också",
     "inga": "Inget i butiken stämmer på allt du valt.",
     "rensa": "Rensa filtren",
@@ -405,7 +425,9 @@
     },
     "gillade": "Gillade, {antal}",
     "ingaGillade": "Du har inte gillat någon sko än.",
-    "tillSvep": "Svep och hitta dem"
+    "tillSvep": "Svep och hitta dem",
+    "utanMattBara": "{antal, plural, one {# sko} other {# skor}} saknar innermått, så vi vet inte om {antal, plural, one {den} other {de}} sitter.",
+    "urval": "Utvalda, {antal}"
   },
   "lastord": {
     "smal": "Smal",
@@ -459,7 +481,9 @@
       "tra": "På trägolv"
     },
     "gilla": "Gilla",
-    "gillad": "Gillad"
+    "gillad": "Gillad",
+    "sitterOcksa": "Ta {storlek}, den sitter också.",
+    "finnsI": "Se skor som finns i {storlek}"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -637,13 +661,17 @@
       "bada": "Båda sitter på dig.",
       "a": "{a} sitter bäst på dig.",
       "ingen": "Ingen av dem sitter på dig.",
-      "exempel": "Vilken sitter på dig?"
+      "exempel": "Vilken sitter på dig?",
+      "en": "{a} sitter på dig.",
+      "inte": "{a} sitter inte på dig.",
+      "vetInte": "Måtten saknas."
     },
     "mat": "Mät dina fötter",
     "tillSkon": "Till {namn}",
     "byt": "Byt plats",
     "luft": "{namn} har {mm} mm framför tån.",
-    "kort": "{namn} är {mm} mm för kort."
+    "kort": "{namn} är {mm} mm för kort.",
+    "utanMatt": "Innermåttet på {namn} saknas, så vi kan inte säga hur den sitter."
   },
   "hyllan": {
     "titel": "Skohyllan",
@@ -711,7 +739,16 @@
     "andraSpara": "Spara",
     "summa": "{antal, plural, one {# par} other {# par}} på hyllan. Mest går du i {namn}, {ganger} gånger.",
     "gangerForut": "Gånger innan hyllan",
-    "packa": "Packa för en resa"
+    "packa": "Packa för en resa",
+    "storlek": "Storlek {eu}",
+    "vilkenStorlek": "Vilken storlek har du?",
+    "storlekFalt": "Storlek",
+    "storlekHjalp": "Frivilligt. Då kan vi jämföra nya skor med de här.",
+    "prova": "Prova dem hemma",
+    "osaker": "Osäker?",
+    "klarar": "Vad klarar de?",
+    "klararHjalp": "Dagens skor och Packa väljer efter det här.",
+    "klararFel": "Välj minst ett väder."
   },
   "svep": {
     "titel": "Svep",
@@ -761,7 +798,8 @@
     "tips": "Dra kortet, eller använd knapparna.",
     "ingaGillade": "Du gillade ingen av dem. Det är också en smak.",
     "du": "Du gillar {ord}skor.",
-    "duSnorlosa": "Du gillar {ord}skor utan snören."
+    "duSnorlosa": "Du gillar {ord}skor utan snören.",
+    "dela": "Skor vi båda gillar"
   },
   "skovard": {
     "titel": "Skovård",
@@ -841,7 +879,8 @@
     "tillHyllan": "Till Skohyllan",
     "hjalp": "Något som inte stämmer?",
     "tomt": "Inget köp att visa här.",
-    "tomtText": "Har du handlat på en annan enhet finns allt i mejlet från oss."
+    "tomtText": "Har du handlat på en annan enhet finns allt i mejlet från oss.",
+    "prova": "Prova dem när de har kommit"
   },
   "studion": {
     "titel": "Studion",
@@ -1067,7 +1106,28 @@
     },
     "gillade": "{antal, plural, one {# gillad sko} other {# gillade skor}}",
     "mat": "Mät fötterna",
-    "hyllan": "Till Skohyllan"
+    "hyllan": "Till Skohyllan",
+    "flytta": {
+      "rubrik": "Ta med det till en annan enhet",
+      "text": "Måtten, hyllan och skorna du gillar följer med till telefonen eller datorn. Du behöver inget konto.",
+      "visa": "Visa koden",
+      "kod": "Kod som öppnar Kardua med dina sparade uppgifter",
+      "skanna": "Rikta den andra enhetens kamera mot koden och öppna länken.",
+      "forLang": "Du har så många skor att de inte ryms i en kod. Skicka länken till dig själv i stället.",
+      "skicka": "Skicka som länk",
+      "delaText": "Mina mått och skor i Kardua",
+      "kopierad": "Länken är kopierad.",
+      "fel": "Länken gick inte att kopiera.",
+      "privat": "Allt ligger i själva länken och skickas aldrig till oss. Den som har länken kan läsa det. Egna foton följer inte med.",
+      "kom": "Det här kom med länken",
+      "innehall": "{pass, plural, =0 {Inget fotpass} one {# fotpass} other {# fotpass}}, {skor, plural, one {# par på hyllan} other {# par på hyllan}} och {gillade, plural, one {# gillad sko} other {# gillade skor}}.",
+      "spara": "Spara här",
+      "nej": "Nej tack",
+      "klart": "Nu finns det här också",
+      "klartText": "Måtten, hyllan och skorna du gillar ligger i den här webbläsaren. Det som redan fanns här är kvar.",
+      "trasig": "Länken gick inte att läsa",
+      "trasigText": "Den kan ha blivit avklippt på vägen. Visa koden igen på den andra enheten och försök en gång till."
+    }
   },
   "textsidor": {
     "paSidan": "På den här sidan",
@@ -1145,9 +1205,9 @@
   },
   "verktyg": {
     "titel": "Verktyg",
-    "beskrivning": "Tretton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "beskrivning": "Fjorton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
     "rubrik": "Prova dig fram.",
-    "ingress": "Tretton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "ingress": "Fjorton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
     "fotpasset": {
       "namn": "Fotpasset",
       "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
@@ -1209,6 +1269,10 @@
     "laga": {
       "namn": "Laga",
       "text": "Går de att rädda, vem gör det och är det värt pengarna?"
+    },
+    "provrundan": {
+      "namn": "Provrundan",
+      "text": "Skorna har kommit. Fyra frågor, så vet du om du ska behålla, snöra om eller byta."
     }
   },
   "snorningen": {
@@ -1424,6 +1488,93 @@
     "stang": "Stäng",
     "mindre": "En storlek mindre",
     "storre": "En storlek större",
-    "nuStorlek": "Storlek {eu}"
+    "nuStorlek": "Storlek {eu}",
+    "byt": "Visa en annan sko"
+  },
+  "provrundan": {
+    "titel": "Provrundan",
+    "beskrivning": "Skorna har kommit. Fyra frågor hemma på golvet, så vet du om du ska behålla dem, snöra om dem eller byta storlek.",
+    "rubrik": "Behålla eller byta?",
+    "ingress": "Skorna har kommit. Ta på dem och svara på fyra frågor.",
+    "innan": "Innan du börjar",
+    "forst": {
+      "kvall": "Vänta till kvällen. Fötterna är som störst då.",
+      "strumpor": "Ta strumporna du ska ha i skorna.",
+      "golv": "Gå inne på ett rent golv. Då går skorna att lämna tillbaka.",
+      "bada": "Ta på och knyt båda. Den längsta foten bestämmer."
+    },
+    "vilka": "Vilka skor provar du?",
+    "annat": "Ett annat par",
+    "snoren": "Har de snören?",
+    "borja": "Börja prova",
+    "fraga": "Fråga {nr} av 4",
+    "tarna": {
+      "rubrik": "Stå rakt. Hur har tårna det?",
+      "hjalp": "Tryck med tummen framför den längsta tån. Där ska det vara {min} till {max} mm luft.",
+      "tar_i": "De tar i",
+      "lagom": "Lagom med luft",
+      "langt": "För mycket luft"
+    },
+    "bredden": {
+      "rubrik": "Stå på ett ben. Trycker det på sidorna?",
+      "hjalp": "Känn där foten är som bredast, strax bakom tårna. Skon ska hålla om foten utan att göra ont.",
+      "lagom": "Nej, det känns bra",
+      "trycker": "Ja, det trycker"
+    },
+    "vristen": {
+      "rubrik": "Trycker det ovanpå foten?",
+      "hjalp": "Känn under snöret. Domnar foten när du står still trycker det för mycket.",
+      "utan": "Skär kanten in ovanpå foten?",
+      "utanHjalp": "Böj foten som när du går i en trappa och känn längs kanten.",
+      "lagom": "Nej, det känns bra",
+      "trycker": "Ja, det trycker"
+    },
+    "halen": {
+      "rubrik": "Gå tjugo steg. Stannar hälen?",
+      "hjalp": "Gå som vanligt. En ny sko kan röra sig lite, men hälen ska inte åka ur.",
+      "sitter": "Den stannar",
+      "glider": "Den glider lite",
+      "ur": "Den åker ur"
+    },
+    "dom": {
+      "behall": "Behåll dem.",
+      "snora": "Snöra om dem först.",
+      "byt": "Byt till {storlek}.",
+      "storre": "Byt till en större.",
+      "mindre": "Byt till en mindre.",
+      "bredare": "Välj en bredare sko."
+    },
+    "varfor": {
+      "perfekt": "Tårna har plats, hälen stannar och inget trycker.",
+      "langt": "Det är lite mer luft än foten behöver. Men hälen stannar, och då gör det inget.",
+      "glider": "Hälen glider lite, och det finns inget snöre att dra åt. En tunn innersula brukar räcka.",
+      "halen": "Längden är rätt, men hälen följer inte med. Ett hällås håller kvar den. Gå tjugo steg till. Hjälper det inte är skon för stor.",
+      "vrist": "Storleken är rätt. Låt snöret hoppa över stället där det trycker.",
+      "framfot": "Börja snöret högre upp, så kan lädret ge efter där foten är som bredast. Trycker det ändå är skon för smal.",
+      "storre": "Tårna tar i när du står. När du går glider foten framåt, så det blir inte bättre.",
+      "mindre": "Det är för mycket luft framför tårna, och hälen följer inte med.",
+      "ur": "Hälen åker ur, och det finns inget snöre att dra åt.",
+      "bredare": "Skon trycker på foten, och det finns inget snöre att släppa på. En längre storlek hjälper inte, för då glappar hälen."
+    },
+    "langre": "{ny} är {mm} mm längre inuti än {nu} {lager, select, true {och finns i lager} other {men är slut just nu}}.",
+    "kortare": "{ny} är {mm} mm kortare inuti än {nu} {lager, select, true {och finns i lager} other {men är slut just nu}}.",
+    "finnsInte": "Det finns ingen sådan storlek av den här skon. {eu} är den sista.",
+    "tillHyllan": "Till Skohyllan",
+    "visaSnorning": "Visa hur",
+    "tillStorleken": "Till skon i {ny}",
+    "somSitter": "Se skor som sitter på dig",
+    "mat": "Mät dina fötter",
+    "bredLast": "Se skor med bred läst",
+    "lamna": "Så lämnar du tillbaka dem",
+    "dagar": "Du har 30 dagar på dig från dagen du fick skorna.",
+    "annanButik": "Är de köpta någon annanstans gäller den butikens regler.",
+    "gaIn": "Ha dem inne en timme om dagen den första veckan, så formar de sig efter foten.",
+    "sparat": "Sparat på Skohyllan: {svar}.",
+    "omigen": "Prova ett annat par",
+    "lager": "{ny} {lager, select, true {finns i lager} other {är slut just nu}}.",
+    "blir": "På dina mått blir det {mm} mm framför tån.",
+    "krock": "Enligt ditt fotpass borde {nu} sitta.",
+    "matOm": "Mät om fötterna innan du byter",
+    "forra": "Förra frågan"
   }
 }

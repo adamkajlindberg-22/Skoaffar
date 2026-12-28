@@ -43,6 +43,7 @@ export default function Hyllskon() {
   const iDag = sko.burna.includes(dag);
   const ur = finnSko(sko.handle);
   const visaHur = () => router.push({ pathname: "/hyllan/vard", params: { id: sko.id } });
+  const prova = () => router.push({ pathname: "/hyllan/prova", params: { id: sko.id } });
   const taBort = () => {
     const bort = () => { taBortFoto(sko.foto); router.back(); taBortHyllsko(sko.id); };
     if (process.env.EXPO_OS === "web") return bort();
@@ -50,6 +51,7 @@ export default function Hyllskon() {
   };
   const rader: [string, string][] = [
     ...(sko.eu ? [[t("passning.storlek"), skrivTal(sko.eu)] as [string, string]] : []),
+    ...(sko.svar ? [[t("hyllan.hurSatt"), t(`hyllan.svar.${sko.svar}`)] as [string, string]] : []),
     [t("hyllan.material"), tfri(`material.${sko.material}`)],
     [t("app.hyllan.klarar"), versal(rada(sko.vader.map((v) => tfri(`vader.${v}`).toLowerCase())))],
   ];
@@ -61,7 +63,7 @@ export default function Hyllskon() {
       <View style={stil.del}>
         <Text sort="rubrik">{sko.namn}</Text>
         {sko.paVag ? (
-          <><Text sort="ingress">{t("hyllan.paVag")}</Text><Knapp onPress={() => andraHyllsko(sko.id, () => ({ paVag: false, tillagd: dag }))}>{t("hyllan.framme")}</Knapp></>
+          <><Text sort="ingress">{t("hyllan.paVag")}</Text><Knapp onPress={prova}>{t("hyllan.prova")}</Knapp><Knapp sort="text" onPress={() => andraHyllsko(sko.id, () => ({ paVag: false, tillagd: dag }))}>{t("hyllan.framme")}</Knapp></>
         ) : (
           <>
             <View style={{ gap: 4 }}>
@@ -84,6 +86,7 @@ export default function Hyllskon() {
         )}
         {!sko.paVag && (
           <View>
+            <Verktygsrad namn="provrundan" gor={prova} />
             {(!ur || snoras.has(ur.typ)) && <Verktygsrad namn="snorningen" gor={() => router.push("/hyllan/snorning")} />}
             <Verktygsrad namn="laga" gor={() => router.push({ pathname: "/hyllan/laga", params: { id: sko.id } })} />
           </View>

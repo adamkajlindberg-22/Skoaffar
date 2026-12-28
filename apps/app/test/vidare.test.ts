@@ -69,6 +69,7 @@ describe("frågor om skor man redan har", () => {
     expect(forEgnaSkor("Går det att laga ett hål i sulan?")).toEqual(["laga"]);
     expect(forEgnaSkor("Vad ska jag packa till resan?")).toEqual(["packa"]);
     expect(forEgnaSkor("Can a cobbler fix them?", en)).toEqual(["laga"]);
+    expect(forEgnaSkor("Ska jag behålla eller byta skorna som kom?")).toContain("provrundan");
   });
   it("men inte när man letar efter nya", () => {
     for (const f of ["Något vitt till ett bröllop på gräs, under 1 500 kronor", "Kängor som klarar slask", "Svarta sneakers i 42", "Ballerina med låg klack", "Hållbara skor till jobbet"]) expect(forEgnaSkor(f, sv), f).toEqual([]);
@@ -81,4 +82,6 @@ it("tal i texterna skrivs som språket vill ha dem", () => {
   expect(formatera("{mm} mm", { mm: 2.5 }, komma)).toBe("2,5 mm");
   expect(formatera("{antal, plural, one {# par} other {# par i {eu}}}", { antal: 2, eu: 42.5 }, komma)).toBe("2 par i 42,5");
   expect(formatera("{storlek} sitter", { storlek: "10.5" }, komma)).toBe("10.5 sitter");
+  const lager = "{ny} {lager, select, true {finns} other {är slut}}.";
+  expect([formatera(lager, { ny: 43, lager: "true" }), formatera(lager, { ny: 43, lager: "false" })]).toEqual(["43 finns.", "43 är slut."]);
 });

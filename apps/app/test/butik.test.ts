@@ -3,7 +3,7 @@ import { exempelskor, sok, tolkaFraga } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
 import { iFoten, skons } from "@/lib/foten";
 import { leveransdag, visaPris } from "@/lib/form";
-import { byggExempelkorg } from "@/lib/korg";
+import { andraRader, byggExempelkorg } from "@/lib/korg";
 import { basta, delaUpp, exempelfot, harMatt } from "@/lib/passa";
 import { arVardfraga, varfor } from "@/lib/skal";
 
@@ -53,6 +53,11 @@ describe("exempelkorgen", () => {
     const k = byggExempelkorg([[variant, 2]]);
     expect(k.summa.belopp).toBe(exempelskor[0]!.pris.belopp * 2);
     expect(k).toMatchObject({ exempel: true, kassa: null });
+  });
+  it("byter storlek på samma plats i korgen, och tar bort vid noll", () => {
+    expect(andraRader([["a", 1], ["b", 2]], "a", 1, "c")).toEqual([["c", 1], ["b", 2]]);
+    expect(andraRader([["a", 1], ["b", 2]], "b", 99)).toEqual([["a", 1], ["b", 10]]);
+    expect(andraRader([["a", 1], ["b", 2]], "a", 0)).toEqual([["b", 2]]);
   });
   it("hoppar över skor som inte finns", () => expect(byggExempelkorg([["borta", 1]]).rader).toEqual([]));
 });

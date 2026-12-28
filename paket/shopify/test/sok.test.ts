@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exempelskor, sok, tolkaFraga, tolkaSamtal } from "../src";
+import { exempelskor, saknadLast, sok, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 
@@ -43,6 +43,34 @@ describe("sok", () => {
   it("namn på en sko", () => expect(namn("omväg")[0]).toBe("Omväg"));
   it("visar aldrig en storlek som är slut", () => expect(namn("omväg storlek 45")).not.toContain("Omväg"));
   it("berättar varför", () => expect(sok(exempelskor, tolkaFraga("kängor för slask"))[0]?.skal).toEqual(expect.arrayContaining([{ typ: "vader", varde: "slask" }])));
+});
+
+describe("breda och smala fötter", () => {
+  const namn = (q: string) => sok(exempelskor, tolkaFraga(q)).map((t) => t.sko.handle);
+  it("den som ber om bred läst får bara breda, när det finns någon", () => {
+    expect(namn("Skor för regn och slask, breda fötter, under 2000 kronor")).toEqual(["trapp"]);
+    expect(namn("breda fötter regn")).toEqual(["trapp"]);
+  });
+  it("annars visas de närmaste, och sidan får veta att lästen saknas", () => {
+    const f = tolkaFraga("breda ballerinor");
+    const skor = sok(exempelskor, f).map((t) => t.sko);
+    expect(skor.length).toBeGreaterThan(0);
+    expect(saknadLast(f, skor)).toBe(skor.some((s) => s.last === "bred") ? null : "bred");
+    expect(saknadLast(tolkaFraga("breda sneakers"), exempelskor)).toBeNull();
+    expect(saknadLast(tolkaFraga("svarta sneakers"), exempelskor)).toBeNull();
+  });
+});
+
+describe("sammansatta ord", () => {
+  it("delas när vi kan den första delen", () => {
+    expect(tolkaFraga("regnskor").vader).toEqual(["regn"]);
+    expect(tolkaFraga("sommarskor").vader).toEqual(["varme"]);
+    expect(tolkaFraga("kontorsskor").underlag).toEqual(["inne"]);
+    expect(tolkaFraga("bröllopsskor").fint).toBe(true);
+    expect(tolkaFraga("regnstövlar")).toMatchObject({ vader: ["regn"], kategori: ["kangor"] });
+    expect(tolkaFraga("vinterskor").kategori).toEqual(["kangor"]);
+  });
+  it("och låter bli annars", () => expect(tolkaFraga("barnskor")).toMatchObject({ tom: true }));
 });
 
 describe("väder är ett krav", () => {

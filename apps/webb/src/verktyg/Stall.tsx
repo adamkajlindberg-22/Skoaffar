@@ -38,12 +38,16 @@ function iKvadrat(p: Plats): Lage {
 }
 const mellan = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
+/* Fotot och skons plats ligger kvar medan man tittar på andra sidor. De sparas aldrig, så de är borta när sidan laddas om. */
+let minne: { plats: Plats | "ditt"; foto: string | null; lage: Lage } | null = null;
+
 /** Skon i 3D i kundens eget foto, eller på en av våra platser. Allt händer i webbläsaren. */
 export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; valjare: ReactNode }) {
   const t = useTranslations("studion.stall");
-  const [plats, sattPlats] = useState<Plats | "ditt">("kullersten");
-  const [foto, sattFoto] = useState<string | null>(null);
-  const [lage, sattLage] = useState<Lage>(platser.kullersten.lage);
+  const [plats, sattPlats] = useState<Plats | "ditt">(minne?.plats ?? "kullersten");
+  const [foto, sattFoto] = useState<string | null>(minne?.foto ?? null);
+  const [lage, sattLage] = useState<Lage>(minne?.lage ?? platser.kullersten.lage);
+  useEffect(() => { minne = { plats, foto, lage }; }, [plats, foto, lage]);
   const [status, sattStatus] = useState<"vantar" | "klar" | "fel">("vantar");
   const [sparar, sattSparar] = useState(false);
   const [fotofel, sattFotofel] = useState(false);
@@ -164,7 +168,7 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
   const reglage = (falt: "vrid" | "luta" | "storlek" | "sol", min: number, max: number, etikett: string, hjalp?: string) => (
     <label className={css.reglage}>
       <span>{etikett}{hjalp && <span className="dold"> {hjalp}</span>}</span>
-      <input type="range" min={min} max={max} step={(max - min) / 200} value={lage[falt]} onChange={(e) => andra({ [falt]: Number(e.target.value) })} />
+      <input type="range" min={min} max={max} step={(max - min) / 200} value={lage[falt]} aria-valuetext={falt === "vrid" || falt === "luta" ? `${Math.round((lage[falt] * 180) / Math.PI)}°` : `${Math.round(lage[falt] * 100)} %`} onChange={(e) => andra({ [falt]: Number(e.target.value) })} />
     </label>
   );
   const bredd = plats === "ditt" ? null : getImageProps({ src: platser[plats].src, alt: "", width: 3840, height: 2160, sizes: "(min-width: 900px) 55vw, 178vw", quality: 86 }).props;

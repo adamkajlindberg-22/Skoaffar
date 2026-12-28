@@ -14,7 +14,7 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass } from "@/lib/kund";
 import { langdrad, sakerhet } from "@/lib/fotmatt";
 import { kannVal } from "@/lib/kann";
-import { basta, exempelfot, harMatt, mattFor } from "@/lib/passa";
+import { basta, exempelfot, harMatt, mattFor, narmast } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
 
@@ -43,7 +43,7 @@ function Rontgenskarm() {
     );
   }
   const forslag = basta(sko, par, { slut: true });
-  const storlek = sko.storlekar.find((s) => s.eu === (vald ?? forslag?.storlek.eu)) ?? sko.storlekar[0]!;
+  const storlek = sko.storlekar.find((s) => s.eu === vald) ?? narmast(sko, par);
   /* Måttet står till höger om skon och ska få plats där, även på en smal telefon. */
   const plats = ((width / 2 - 16 - 84 * Math.min(fontScale, 1.2)) / 0.67) * 2.5;
   const saknas = alla.length - skor.length;

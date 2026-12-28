@@ -15,7 +15,7 @@ import { forEgnaSkor } from "@/lib/verktygsok";
 import { iLager } from "@/lib/rad";
 import css from "./Fraga.module.css";
 
-interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
+interface Rad { ai: boolean; typ: "skor" | "vard" | "manniska"; svar: string | null; brist?: "bred" | "smal" | null; skor: { handle: string; varfor: string | null; skal: Skal[] }[] }
 interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
 
 /** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
@@ -179,6 +179,7 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
   return (
     <>
       <p className="ingress">{rad.svar ?? t(traffar.length ? "utanAi" : "inga", { antal: traffar.length })}</p>
+      {rad.brist && <p>{alla(`sokning.brist.${rad.brist}`)}</p>}
       {traffar.length > 0 && (
         <ol className={css.skor} data-antal={traffar.length}>
           {traffar.map(({ sko, varfor, skal }) => (

@@ -1,4 +1,4 @@
-import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
+import { saknadLast, sok, tolkaFraga, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
@@ -59,7 +59,8 @@ export default function Skor() {
   const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter);
   const data = rader(visas, fontScale > 1.4 || width < 340);
   const svepEfter = bara || fraga || krav ? -1 : Math.min(1, data.length - 1);
-  const rad = [pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
+  const brist = fraga ? saknadLast(tolkaFraga(fraga), visas) : null;
+  const rad = [brist && t(`sokning.brist.${brist}`), pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
   const rensa = () => { sattText(""); if (krav) router.setParams({ klarar: undefined }); };
   useEffect(() => { if (pass) visaAppen(); }, [pass]);
 

@@ -27,7 +27,8 @@
     "korg": {
       "exempelknapp": "Exempelskor går inte att köpa",
       "storlek": "Storlek {storlek}",
-      "utanNat": "Varukorgen behöver nät. Den hämtas så fort du är uppkopplad."
+      "utanNat": "Varukorgen behöver nät. Den hämtas så fort du är uppkopplad.",
+      "bytStorlek": "Byt storlek"
     },
     "fotpass": {
       "bada": "Mät båda fötterna. De är nästan aldrig lika långa.",

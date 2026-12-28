@@ -11,7 +11,7 @@ import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass, useKund, valjPerson } from "@/lib/kund";
-import { basta, doma, exempelfot } from "@/lib/passa";
+import { doma, exempelfot, narmast } from "@/lib/passa";
 import { piltangent } from "@/lib/rorelse";
 import { skrivFraga } from "@/lib/skrivfraga";
 import { Genomlyst } from "./Genomlyst";
@@ -32,7 +32,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const [tre, sattTre] = useState(false);
   const sko = skor.find((s) => s.handle === handle)!;
   const par = pass?.par ?? exempelfot;
-  const eu = val && sko.storlekar.some((s) => s.eu === val) ? val : (basta(sko, par, { raknade: true, slut: true })?.storlek.eu ?? sko.storlekar[0]!.eu);
+  const eu = val && sko.storlekar.some((s) => s.eu === val) ? val : narmast(sko, par).eu;
   const storlek = sko.storlekar.find((s) => s.eu === eu)!;
   const dom = doma(sko, storlek, par);
   const fot = langstaFoten(par);
@@ -86,7 +86,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
           <div className={egen.ovan}><Uppifran fot={fot.fot.langd} sko={dom.storlek.inreLangd} storlek={eu} sizes="(min-width: 900px) 45vw, 100vw" /></div>
           <div aria-live="polite" className={egen.dom}>
             <h2 className="mellan">{p(dom.passning, { storlek: skriv(eu) })}.</h2>
-            <p className="ingress">{luft} {bredd && p(`bredd_${bredd}`)}</p>
+            <p className="ingress">{luft} {bredd && dom.passning !== "smal" && p(`bredd_${bredd}`)}</p>
             {pass && <Snorhjalp typ={sko.typ} passning={dom.passning} bredd={bredd} />}
             <p className="liten tyst">{p(storlek.matt?.kalla === "uppmatt" ? "uppmatt" : storlek.matt?.kalla === "tabell" ? "tabell" : storlek.matt ? "leverantor" : "raknad")}. {!pass && p("exempelfot")}</p>
           </div>

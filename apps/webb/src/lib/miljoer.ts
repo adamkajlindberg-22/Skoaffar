@@ -13,6 +13,7 @@ export const miljoer = {
   verkstad: { ljus: "mork", fokus: [38, 72], film: "verkstad" },
   konto: { ljus: "ljus", fokus: [26, 80], film: "konto" },
   disk: { ljus: "ljus", fokus: [52, 70], film: "disk", engang: true },
+  provrunda: { ljus: "mork", fokus: [66, 66] },
   borta: { ljus: "ljus", fokus: [72, 66], film: "borta" },
   /* Dagens skor byter miljö efter vädret. */
   torrt: { ljus: "mork", fokus: [50, 60], mobil: true, film: "steg-kullersten", fil: "underlag-kullersten" },

@@ -1,4 +1,4 @@
-import type { Sko } from "@kardua/shopify";
+import { saknadLast, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View, type ScrollViewInstance } from "react-native";
@@ -17,7 +17,7 @@ import { t } from "@/lib/texter";
 import { snabbval, svara } from "@/lib/vidare";
 
 /** Verktygens skärmar. */
-const vagar = { packa: "/hyllan/packa", snorningen: "/hyllan/snorning", skovard: "/hyllan/vard", laga: "/hyllan/laga" } as const satisfies Record<Eget, string>;
+const vagar = { packa: "/hyllan/packa", snorningen: "/hyllan/snorning", skovard: "/hyllan/vard", laga: "/hyllan/laga", provrundan: "/hyllan/prova" } as const satisfies Record<Eget, string>;
 const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forslag3")];
 
 export default function Fraga() {
@@ -57,6 +57,7 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
   const svar = svara(skor, samtal);
   const { vard, traffar, minns } = svar;
   const val = snabbval(skor, svar);
+  const brist = saknadLast(svar.fraga, traffar.map((x) => x.sko));
   const senast = samtal.at(-1)!;
   const forut = samtal.slice(0, -1);
   const skicka = () => { fraga(mer); sattMer(""); };
@@ -70,6 +71,7 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
       {traffar.length ? (
         <View style={{ gap: 24 }}>
           <Text sort="mellan" accessibilityLiveRegion="polite">{t("fraga.utanAi", { antal: traffar.length })}</Text>
+          {brist && <Text>{t(`sokning.brist.${brist}`)}</Text>}
           {traffar.map(({ sko, skal }) => <Skorad key={sko.handle} sko={sko} varfor={varfor(sko, skal)} saknar={saknar(sko, svar.fraga)} />)}
         </View>
       ) : (

@@ -1,0 +1,7 @@
+.flytta { display: grid; gap: 12px; justify-items: start; padding-top: 20px; border-top: 1px solid var(--kant); }
+.flytta > p:empty { display: none; }
+.kod { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 24px; align-items: center; width: 100%; }
+.kod svg { display: block; width: 100%; height: auto; }
+.kom { grid-column: 1 / -1; scroll-margin-top: 96px; display: grid; gap: 14px; justify-items: start; padding-block: 24px; border-block: 2px solid var(--text); }
+/* På telefonen är det enklast att skicka länken. Koden behövs när den här skärmen ska läsas av en annan. */
+@media (max-width: 47.49875em) { .kod { grid-template-columns: minmax(0, 1fr); } .kod > [role="img"] { max-width: 260px; } }

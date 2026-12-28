@@ -13,6 +13,9 @@
 .rad i[data-hel] { border-top: 5px solid var(--sken); }
 @media (max-width: 47.49875em) {
   .par { margin-inline: calc(var(--sida) * -1); gap: 4px; }
-  .val { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
-  .till { margin-inline: 12px; }
+  .val { grid-template-columns: minmax(0, 1fr); padding-inline: var(--sida) 6px; }
+  .till { margin-inline: var(--sida) 6px; }
+  /* Den andra kolumnen slutar i linje med sidans högra kant. */
+  .sko + .sko .val { padding-inline: 6px var(--sida); }
+  .sko + .sko .till { margin-inline: 6px var(--sida); }
 }

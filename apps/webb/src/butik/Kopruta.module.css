@@ -3,10 +3,13 @@
 .namn + p { margin-top: -14px; }
 .pris { font-size: clamp(1.375rem, 1.8vw, 1.875rem); font-weight: 580; font-stretch: 108%; }
 .pris s { color: var(--text-tyst); font-weight: 420; }
-.farger { display: flex; gap: 10px; }
-.farger a { width: 46px; height: 46px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--ram); background: var(--f) content-box; padding: 5px; transition: border-color var(--rorelse-knapp) ease-out; }
-.farger a:hover { border-color: var(--ram); }
-.farger a[aria-current] { border-color: var(--patio); box-shadow: none; }
+.farger { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+/* Namnet står bredvid färgen, för en annan färg är ofta en annan sko med en egen läst. */
+.farger a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; text-decoration: none; }
+.farger i { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1.5px var(--ram); background: var(--f) content-box; padding: 4px; transition: border-color var(--rorelse-knapp) ease-out; }
+.farger a:hover i { border-color: var(--ram); }
+.farger a[aria-current] { font-weight: 560; }
+.farger a[aria-current] i { border-color: var(--patio); box-shadow: none; }
 .farger a[data-farg="konjak"] { --f: #9C4A17; } .farger a[data-farg="vit"] { --f: #FFFFFF; } .farger a[data-farg="svart"] { --f: #17181C; }
 .farger a[data-farg="marin"] { --f: #14244F; } .farger a[data-farg="brun"] { --f: #3B2418; } .farger a[data-farg="vinrod"] { --f: #6A1626; }
 .storleksrad { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
@@ -23,6 +26,7 @@
 }
 /* Stor text på en smal skärm: foten och domen under varandra. */
 @media (max-width: 17em) { .dom { grid-template-columns: minmax(0, 1fr); } }
+.val { display: flex; gap: 0 20px; }
 .underrad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; }
 .golv { justify-self: start; }
 .andra { margin-top: 10px; }

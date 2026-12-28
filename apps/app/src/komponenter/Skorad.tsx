@@ -17,7 +17,7 @@ export function Skorad({ sko, varfor, saknar }: { sko: Sko; varfor: string; sakn
     <Tryck
       ner={0.985}
       accessibilityRole="link"
-      accessibilityLabel={[sko.namn, visaPris(sko.pris), varfor, saknar, sitt?.text, sitt?.smal].filter(Boolean).join(". ")}
+      accessibilityLabel={[sko.namn, visaPris(sko.pris), varfor, saknar, sitt?.text].filter(Boolean).join(". ")}
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={stil.rad}
     >
@@ -30,7 +30,6 @@ export function Skorad({ sko, varfor, saknar }: { sko: Sko; varfor: string; sakn
         <Text sort="liten">{varfor}</Text>
         {saknar && <Text sort="liten" farg="tyst">{saknar}</Text>}
         {sitt && <Text sort={sitt.sitter ? "knapp" : "liten"} farg={sitt.sitter ? "lank" : "tyst"}>{sitt.text}</Text>}
-        {sitt?.smal && <Text sort="liten">{sitt.smal}</Text>}
       </View>
     </Tryck>
   );

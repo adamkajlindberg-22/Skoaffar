@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Sprakkod } from "@/i18n/routing";
+import { dela } from "@/lib/dela";
 import { lasMatt, skrivMatt, type DeladeMatt } from "@/lib/delamatt";
 import { GRANS_UTAN_KONTO, sparaPerson, useKund, type Person } from "@/lib/kund";
 import { useFullt } from "@/lib/oppet";
@@ -20,9 +21,7 @@ export function DelaMatt({ person }: { person: Person }) {
   const skicka = async () => {
     const vag = getPathname({ locale: sprak, href: "/fotpasset" });
     const url = new URL(`${vag}${vag.startsWith("#") ? "?" : "#matt?"}${skrivMatt(person)}`, location.href).href;
-    const dela = { title: t("titel"), text: t("skickaText", { namn: person.namn }), url };
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) return void navigator.share(dela).catch(() => {});
-    try { await navigator.clipboard.writeText(url); sattSvar("kopierad"); } catch { sattSvar("fel"); }
+    sattSvar(await dela({ title: t("titel"), text: t("skickaText", { namn: person.namn }), url }));
   };
   const bild = async () => {
     const { ritaFotkort } = await import("@/lib/fotkort");

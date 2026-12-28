@@ -27,7 +27,8 @@
     "korg": {
       "exempelknapp": "Example shoes cannot be bought",
       "storlek": "Size {storlek}",
-      "utanNat": "The cart needs a connection. It loads as soon as you are online."
+      "utanNat": "The cart needs a connection. It loads as soon as you are online.",
+      "bytStorlek": "Change size"
     },
     "fotpass": {
       "bada": "Measure both feet. They are almost never the same length.",

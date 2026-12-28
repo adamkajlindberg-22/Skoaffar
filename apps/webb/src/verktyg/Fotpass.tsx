@@ -39,9 +39,15 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
   const [namn, sattNamn] = useState("");
   const [par, sattPar] = useState<Fotpar | null>(null);
   const falt = useRef<HTMLInputElement>(null);
+  const steget = useRef<HTMLParagraphElement>(null);
   const nu: Fas = fas ?? (klient && pass ? "visa" : "vanster");
 
-  const ga = (f: Fas) => { sattFel(null); sattBreddfel(false); sattFas(f); requestAnimationFrame(() => falt.current?.focus({ preventScroll: true })); };
+  const ga = (f: Fas) => { sattFel(null); sattBreddfel(false); sattFas(f); requestAnimationFrame(() => {
+    falt.current?.focus({ preventScroll: true });
+    /* Knappen Nästa sitter längst ner. Utan det här hamnar nästa steg ovanför skärmen. */
+    const topp = steget.current?.getBoundingClientRect().top;
+    if (topp !== undefined && (topp < 72 || topp > innerHeight * 0.6)) steget.current!.scrollIntoView({ block: "start" });
+  }); };
   const borja = (person?: typeof pass) => {
     sattId(person?.id);
     sattNamn(person?.namn ?? "");
@@ -77,13 +83,13 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
       <form className={css.tva} onSubmit={(e) => { e.preventDefault(); spara(); }}>
         <Fotbild par={par} />
         <div className={css.hog}>
-          <p className={css.steg}>{t("steg", { nu: 3 })}</p>
+          <p ref={steget} className={css.steg}>{t("steg", { nu: 3 })}</p>
           <h2 className="mellan">{t("vems")}</h2>
           <div className="falt">
             <label htmlFor="fotnamn">{t("namn")}</label>
             <input id="fotnamn" ref={falt} className="inmatning" value={namn} maxLength={40} autoComplete="given-name" placeholder={t("du")} onChange={(e) => sattNamn(e.target.value)} />
           </div>
-          <button type="submit" className="knapp">{t("spara")}</button>
+          <div className={css.rad}><button type="submit" className="knapp">{t("spara")}</button><button type="button" className="textknapp" onClick={() => ga(par.metod === "linjal" ? "hoger" : "sko")}>{g("tillbaka")}</button></div>
           <p className="liten tyst">{t(oppet?.konto ? "sparasHar" : "sparasBara")}</p>
         </div>
       </form>
@@ -99,7 +105,7 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
     <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); matt(sida); }}>
       <div className={css.mork} data-ljus="rontgen"><Matband langd={langd} sida={sida} text={t("bild", { mm: langd })} /></div>
       <div className={css.hog}>
-        <p className={css.steg}>{t("steg", { nu: sida === "vanster" ? 1 : 2 })}</p>
+        <p ref={steget} className={css.steg}>{t("steg", { nu: sida === "vanster" ? 1 : 2 })}</p>
         <h2 className="mellan">{t(`fraga.${sida}`)}</h2>
         <ol className={css.lista}>{(["papper", "streck", "linjal"] as const).map((s) => <li key={s}>{t(`gor.${s}`)}</li>)}</ol>
         {sida === "vanster" && <p>{t("ingenLinjal")} <a href={sprak === "sv" ? "/matt/mattblad-sv.pdf" : "/matt/mattblad-en.pdf"} download={`kardua-${sprak === "sv" ? "mattblad" : "foot-measure"}.pdf`}>{t("mattblad")}</a>. <span className="tyst">{t("mattbladText")}</span></p>}

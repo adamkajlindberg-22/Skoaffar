@@ -10,6 +10,7 @@
 .lada li[data-bredd="5"] { grid-column: span 5; }
 .lada li[data-bredd="7"] { grid-column: span 7; }
 .lada li[data-bredd="8"] { grid-column: span 8; }
+.lada li[data-bredd="12"] { grid-column: 1 / -1; }
 .lada a { display: grid; gap: 18px; color: inherit; text-decoration: none; }
 .bild { position: relative; display: flex; gap: 4px; height: clamp(260px, 33vw, 720px); }
 .bild > span { position: relative; flex: 1; overflow: hidden; background: var(--skugga); }

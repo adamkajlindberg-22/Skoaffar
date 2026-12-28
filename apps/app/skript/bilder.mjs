@@ -30,6 +30,7 @@ const jobb = [
   ["hyllplan", 1200, 80, { x: 0.2229, y: 0.075, b: 0.2342, h: 0.289 }, "hyllan"],
   /* Skor utan foto får stå i sin kartong. */
   ["kartong-fri", 700, 84],
+  ["provrunda", 1290, 82, { x: 0.33, y: 0.12, b: 0.6, h: 0.86 }],
   ["paket", 1290, 80, { x: 0.33, y: 0.2, b: 0.56, h: 0.797 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
   ["fotpass", 1440, 78, { x: 0.4, y: 0, b: 0.6, h: 1 }],

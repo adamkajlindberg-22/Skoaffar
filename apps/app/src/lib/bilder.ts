@@ -27,6 +27,7 @@ export const scener = {
   hyllvagg: require("../../assets/bilder/hyllvagg.webp"),
   hyllplan: require("../../assets/bilder/hyllplan.webp"),
   paket: require("../../assets/bilder/paket.webp"),
+  provrunda: require("../../assets/bilder/provrunda.webp"),
   studio: require("../../assets/bilder/studio.webp"),
   fotpass: require("../../assets/bilder/fotpass.webp"),
   gata: require("../../assets/bilder/svep-gata.webp"),

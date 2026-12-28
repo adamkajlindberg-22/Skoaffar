@@ -9,6 +9,10 @@
 .antal { display: flex; align-items: center; gap: 4px; margin: 6px 0 0 -12px; }
 .antal button { width: 44px; height: 44px; font-size: 1.375rem; line-height: 1; }
 .antal button:hover { color: var(--lank); }
+.antal select { margin-left: 10px; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--ram); border-radius: var(--radie); background: var(--botten); color: var(--text); font: inherit; }
+.borta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.rader p a { text-decoration: none; }
+.rader p a:hover { text-decoration: underline; }
 .antal span { min-width: 20px; text-align: center; font-weight: 560; }
 .hjalp { padding: 16px 18px; background: var(--yta); line-height: 1.45; }
 .summa { margin-top: auto; padding-top: 18px; border-top: 2px solid var(--text); display: grid; gap: 10px; }

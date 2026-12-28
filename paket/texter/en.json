@@ -24,7 +24,10 @@
     "pausaFilm": "Pause the film",
     "spelaFilm": "Play the film",
     "trassel": "This got tangled.",
-    "trasselText": "The page could not be shown. Your saved measurements and shoes are still there."
+    "trasselText": "The page could not be shown. Your saved measurements and shoes are still there.",
+    "dela": "Share",
+    "delad": "The link is copied",
+    "delaFel": "The link could not be copied."
   },
   "meny": {
     "namn": "Main menu",
@@ -75,7 +78,8 @@
     "engelska": "English",
     "allaVerktyg": "All tools",
     "packa": "Pack",
-    "snorningen": "Lacing"
+    "snorningen": "Lacing",
+    "provrundan": "Home fitting"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -109,7 +113,14 @@
     "snora_halen": "If your heel slips, the lace can hold it in place.",
     "snora_framfot": "If it is tight over the forefoot, the lace can give you more room.",
     "snoraOm": "See how",
-    "andraLander": "EU {eu} is about UK {uk}, US men {herr} and US women {dam}."
+    "andraLander": "EU {eu} is about UK {uk}, US men {herr} and US women {dam}.",
+    "egen_langre": "{mm} mm longer inside than {namn} in {eu}, which {svar, select, perfekt {fits perfectly} lite_liten {is a little small} for_liten {is too small} lite_stor {is a little big} other {is too big}}.",
+    "egen_kortare": "{mm} mm shorter inside than {namn} in {eu}, which {svar, select, perfekt {fits perfectly} lite_liten {is a little small} for_liten {is too small} lite_stor {is a little big} other {is too big}}.",
+    "egen_lika": "Same length inside as {namn} in {eu}, which {svar, select, perfekt {fits perfectly} lite_liten {is a little small} for_liten {is too small} lite_stor {is a little big} other {is too big}}.",
+    "egen_raknad": "The length of {namn} is worked out from the size.",
+    "smal": "{storlek} is narrower than your foot",
+    "sitterSlut": "{storlek} would fit, but is sold out",
+    "slutBast": "{storlek} would have been the best fit, but is sold out."
   },
   "start": {
     "hero": {
@@ -309,7 +320,10 @@
     "exempel": "This is an example shop. Checkout opens when the real shoes are in place.",
     "oppetKop": "30 days to return.",
     "gillat": "You liked",
-    "valt": "Shoes we would have picked ourselves"
+    "valt": "Shoes we would have picked ourselves",
+    "storlek": "Size of {namn}",
+    "borta": "{namn} was removed.",
+    "angra": "Undo"
   },
   "sokning": {
     "rubrik": "Search",
@@ -343,7 +357,8 @@
       "snorningen": "Lacing",
       "skovard": "Shoe care",
       "laga": "Repair",
-      "frakt": "Delivery and returns"
+      "frakt": "Delivery and returns",
+      "provrundan": "Home fitting"
     },
     "verktygsord": {
       "fotpasset": "measure measuring sheet foot feet size sizes guide",
@@ -358,7 +373,12 @@
       "snorningen": "lace laces lacing tie heel slips slip slipping pressure pinch pinches rub rubs blister blisters",
       "skovard": "clean cleaning stain cream waterproof brush",
       "laga": "repair cobbler heel hole broken worn sole resole fix",
-      "frakt": "return exchange shipping cancel"
+      "frakt": "return exchange shipping cancel",
+      "provrundan": "try home keep exchange size tight return"
+    },
+    "brist": {
+      "bred": "None of them has a wide last. The closest we have is shown here.",
+      "smal": "None of them has a narrow last. The closest we have is shown here."
     }
   },
   "butik": {
@@ -378,7 +398,7 @@
     },
     "antal": "{antal, plural, =0 {No shoes} one {# shoe} other {# shoes}}.",
     "dolda": "{antal, plural, one {# shoe is hidden because it does} other {# shoes are hidden because they do}} not fit you.",
-    "utanMatt": "{antal, plural, one {# has} other {# have}} no inner measurement.",
+    "utanMatt": "{antal} more without inside measurements.",
     "visaAlla": "Show those too",
     "inga": "Nothing in the shop matches everything you chose.",
     "rensa": "Clear the filters",
@@ -405,7 +425,9 @@
     },
     "gillade": "Liked, {antal}",
     "ingaGillade": "You haven’t liked any shoes yet.",
-    "tillSvep": "Swipe to find them"
+    "tillSvep": "Swipe to find them",
+    "utanMattBara": "{antal, plural, one {# shoe has} other {# shoes have}} no inside measurements, so we can't tell if {antal, plural, one {it fits} other {they fit}}.",
+    "urval": "Selected, {antal}"
   },
   "lastord": {
     "smal": "Narrow",
@@ -459,7 +481,9 @@
       "tra": "On a wooden floor"
     },
     "gilla": "Like",
-    "gillad": "Liked"
+    "gillad": "Liked",
+    "sitterOcksa": "Take {storlek}, it fits too.",
+    "finnsI": "See shoes available in {storlek}"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -637,13 +661,17 @@
       "bada": "Both fit you.",
       "a": "{a} fits you best.",
       "ingen": "Neither of them fits you.",
-      "exempel": "Which one fits you?"
+      "exempel": "Which one fits you?",
+      "en": "{a} fits you.",
+      "inte": "{a} doesn't fit you.",
+      "vetInte": "No measurements."
     },
     "mat": "Measure your feet",
     "tillSkon": "Go to {namn}",
     "byt": "Swap",
     "luft": "{namn} has {mm} mm in front of the toes.",
-    "kort": "{namn} is {mm} mm too short."
+    "kort": "{namn} is {mm} mm too short.",
+    "utanMatt": "{namn} has no inside measurements, so we can't say how it fits."
   },
   "hyllan": {
     "titel": "The shelf",
@@ -711,7 +739,16 @@
     "andraSpara": "Save",
     "summa": "{antal, plural, one {# pair} other {# pairs}} on the shelf. You wear {namn} the most, {ganger} times.",
     "gangerForut": "Times before the shelf",
-    "packa": "Pack for a trip"
+    "packa": "Pack for a trip",
+    "storlek": "Size {eu}",
+    "vilkenStorlek": "Which size do you have?",
+    "storlekFalt": "Size",
+    "storlekHjalp": "Optional. Then we can compare new shoes with these.",
+    "prova": "Try them on at home",
+    "osaker": "Not sure?",
+    "klarar": "What can they handle?",
+    "klararHjalp": "Today's shoes and Pack choose from this.",
+    "klararFel": "Choose at least one kind of weather."
   },
   "svep": {
     "titel": "Swipe",
@@ -761,7 +798,8 @@
     "tips": "Drag the card, or use the buttons.",
     "ingaGillade": "You liked none of them. That is a taste too.",
     "du": "You like {ord}shoes.",
-    "duSnorlosa": "You like {ord}shoes without laces."
+    "duSnorlosa": "You like {ord}shoes without laces.",
+    "dela": "Shoes we both like"
   },
   "skovard": {
     "titel": "Shoe care",
@@ -841,7 +879,8 @@
     "tillHyllan": "Go to the shelf",
     "hjalp": "Something not right?",
     "tomt": "No purchase to show here.",
-    "tomtText": "If you bought something on another device, everything is in the e-mail from us."
+    "tomtText": "If you bought something on another device, everything is in the e-mail from us.",
+    "prova": "Try them on when they arrive"
   },
   "studion": {
     "titel": "The Studio",
@@ -1067,7 +1106,28 @@
     },
     "gillade": "{antal, plural, one {# liked shoe} other {# liked shoes}}",
     "mat": "Measure your feet",
-    "hyllan": "Go to the shelf"
+    "hyllan": "Go to the shelf",
+    "flytta": {
+      "rubrik": "Take it to another device",
+      "text": "Your measurements, your shelf and the shoes you like come along to your phone or computer. You don't need an account.",
+      "visa": "Show the code",
+      "kod": "Code that opens Kardua with your saved details",
+      "skanna": "Point the other device's camera at the code and open the link.",
+      "forLang": "You have so many shoes that they don't fit in a code. Send yourself the link instead.",
+      "skicka": "Send as a link",
+      "delaText": "My measurements and shoes in Kardua",
+      "kopierad": "The link is copied.",
+      "fel": "The link could not be copied.",
+      "privat": "Everything is in the link itself and is never sent to us. Anyone who has the link can read it. Your own photos don't come along.",
+      "kom": "This came with the link",
+      "innehall": "{pass, plural, =0 {No foot passport} one {# foot passport} other {# foot passports}}, {skor, plural, one {# pair on the shelf} other {# pairs on the shelf}} and {gillade, plural, one {# liked shoe} other {# liked shoes}}.",
+      "spara": "Save here",
+      "nej": "No thanks",
+      "klart": "Now it is here too",
+      "klartText": "Your measurements, your shelf and the shoes you like are in this browser. Everything that was already here is still here.",
+      "trasig": "The link could not be read",
+      "trasigText": "It may have been cut off on the way. Show the code on the other device again and try once more."
+    }
   },
   "textsidor": {
     "paSidan": "On this page",
@@ -1145,9 +1205,9 @@
   },
   "verktyg": {
     "titel": "Tools",
-    "beskrivning": "Thirteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
+    "beskrivning": "Fourteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
     "rubrik": "Try things out.",
-    "ingress": "Thirteen tools for finding the right pair and keeping it for a long time. All of them are free.",
+    "ingress": "Fourteen tools for finding the right pair and keeping it for a long time. All of them are free.",
     "fotpasset": {
       "namn": "Foot passport",
       "text": "Measure your feet once. Then see your size in every shoe.",
@@ -1209,6 +1269,10 @@
     "laga": {
       "namn": "Repair",
       "text": "Can they be saved, who does it and is it worth the money?"
+    },
+    "provrundan": {
+      "namn": "Home fitting",
+      "text": "Your shoes have arrived. Four questions tell you whether to keep them, lace them again or exchange them."
     }
   },
   "snorningen": {
@@ -1424,6 +1488,93 @@
     "stang": "Close",
     "mindre": "One size down",
     "storre": "One size up",
-    "nuStorlek": "Size {eu}"
+    "nuStorlek": "Size {eu}",
+    "byt": "Show another shoe"
+  },
+  "provrundan": {
+    "titel": "Home fitting",
+    "beskrivning": "Your shoes have arrived. Four questions at home on the floor tell you whether to keep them, lace them again or change size.",
+    "rubrik": "Keep or exchange?",
+    "ingress": "Your shoes have arrived. Put them on and answer four questions.",
+    "innan": "Before you start",
+    "forst": {
+      "kvall": "Wait until the evening. That is when your feet are at their largest.",
+      "strumpor": "Wear the socks you will have in the shoes.",
+      "golv": "Walk indoors on a clean floor. Then the shoes can be returned.",
+      "bada": "Put on and tie both. The longer foot decides."
+    },
+    "vilka": "Which shoes are you trying?",
+    "annat": "Another pair",
+    "snoren": "Do they have laces?",
+    "borja": "Start",
+    "fraga": "Question {nr} of 4",
+    "tarna": {
+      "rubrik": "Stand straight. How are your toes?",
+      "hjalp": "Press your thumb in front of the longest toe. There should be {min} to {max} mm of room.",
+      "tar_i": "They touch the front",
+      "lagom": "There is enough room",
+      "langt": "Too much room"
+    },
+    "bredden": {
+      "rubrik": "Stand on one leg. Does it press on the sides?",
+      "hjalp": "Feel where the foot is widest, just behind the toes. The shoe should hold the foot without hurting.",
+      "lagom": "No, it feels good",
+      "trycker": "Yes, it presses"
+    },
+    "vristen": {
+      "rubrik": "Does it press on top of the foot?",
+      "hjalp": "Feel under the laces. If your foot goes numb when you stand still, it presses too much.",
+      "utan": "Does the edge cut into the top of the foot?",
+      "utanHjalp": "Bend your foot as if walking up stairs and feel along the edge.",
+      "lagom": "No, it feels good",
+      "trycker": "Yes, it presses"
+    },
+    "halen": {
+      "rubrik": "Walk twenty steps. Does the heel stay?",
+      "hjalp": "Walk as usual. A new shoe can move a little, but the heel should not come out.",
+      "sitter": "It stays",
+      "glider": "It slips a little",
+      "ur": "It comes out"
+    },
+    "dom": {
+      "behall": "Keep them.",
+      "snora": "Lace them again first.",
+      "byt": "Change to {storlek}.",
+      "storre": "Go up a size.",
+      "mindre": "Go down a size.",
+      "bredare": "Choose a wider shoe."
+    },
+    "varfor": {
+      "perfekt": "Your toes have room, the heel stays and nothing presses.",
+      "langt": "There is a little more room than the foot needs. But the heel stays, so it does no harm.",
+      "glider": "The heel slips a little, and there are no laces to tighten. A thin insole is usually enough.",
+      "halen": "The length is right, but the heel doesn't follow. A heel lock holds it. Walk twenty more steps. If it doesn't help, the shoe is too big.",
+      "vrist": "The size is right. Let the lace skip the spot where it presses.",
+      "framfot": "Start the lace higher up, so the leather can give where the foot is widest. If it still presses, the shoe is too narrow.",
+      "storre": "Your toes touch the front when you stand. When you walk the foot slides forward, so it won't get better.",
+      "mindre": "There is too much room in front of the toes, and the heel doesn't follow.",
+      "ur": "The heel comes out, and there are no laces to tighten.",
+      "bredare": "The shoe presses on the foot, and there are no laces to loosen. A longer size won't help, because then the heel will slip."
+    },
+    "langre": "{ny} is {mm} mm longer inside than {nu} {lager, select, true {and is in stock} other {but is sold out right now}}.",
+    "kortare": "{ny} is {mm} mm shorter inside than {nu} {lager, select, true {and is in stock} other {but is sold out right now}}.",
+    "finnsInte": "This shoe doesn't come in that size. {eu} is the last one.",
+    "tillHyllan": "To the shoe shelf",
+    "visaSnorning": "Show me how",
+    "tillStorleken": "To the shoe in {ny}",
+    "somSitter": "See shoes that fit you",
+    "mat": "Measure your feet",
+    "bredLast": "See shoes with a wide last",
+    "lamna": "How to return them",
+    "dagar": "You have 30 days from the day you got the shoes.",
+    "annanButik": "If you bought them somewhere else, that shop's rules apply.",
+    "gaIn": "Wear them indoors for an hour a day the first week, so they shape to your foot.",
+    "sparat": "Saved on the shoe shelf: {svar}.",
+    "omigen": "Try another pair",
+    "lager": "{ny} {lager, select, true {is in stock} other {is sold out right now}}.",
+    "blir": "With your measurements that leaves {mm} mm in front of the toe.",
+    "krock": "According to your foot passport, {nu} should fit.",
+    "matOm": "Measure your feet again before you exchange",
+    "forra": "Previous question"
   }
 }

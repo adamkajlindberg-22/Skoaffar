@@ -61,7 +61,7 @@ const lexikon: [Faltnamn, string, string][] = [
   ["underlag", "kullersten", "kullersten gatsten cobble cobblestone cobblestones"],
   ["underlag", "sno", "sno snow is halka isigt vinter vintern winter"],
   ["underlag", "gata", "asfalt gata stan staden stad street city promenad promenader walking"],
-  ["underlag", "inne", "inne inomhus kontor kontoret office indoors dansa dansgolv jobbet"],
+  ["underlag", "inne", "inne inomhus kontor kontoret office indoors dansa dansgolv jobbet jobb"],
   ["vader", "regn", "regn regnar regnet regnigt rain rainy vatten blott vattentat vattentata waterproof host hosten autumn"],
   ["vader", "slask", "slask slaskigt slush slushy november"],
   ["vader", "minusgrader", "minusgrader kallt kyla cold freezing vinter vintern winter fryser januari februari"],
@@ -105,6 +105,14 @@ function sla(ord: string): [Faltnamn, string][] {
   return bast;
 }
 
+/** "Regnskor" är regn och skor. Delas bara när den första delen är ett ord vi kan. */
+function dela(ord: string): string[] {
+  if (uppslag.has(ord) || fina.has(ord)) return [ord];
+  const m = ord.match(/^(.{3,}?)(s?)(skor|skorna|sko|skon|kangor|kanga|stovlar|stovel|sneakers)$/);
+  const forst = m && [m[1]!, m[1]! + m[2]!].find((o) => uppslag.has(o) || fina.has(o));
+  return forst ? [forst, m[3]!] : [ord];
+}
+
 const TAL = "(\\d{1,2}[ .,\\u00a0\\u202f]\\d{3}|\\d{3,5})";
 const tal = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
@@ -132,7 +140,7 @@ export function tolkaFraga(text: string): Fraga {
   ta(/(?:utan|inte ut i|ingen|inga|slippa|hatar|no|without|can.?t stand|flat)\s+(?:hog\s+|high\s+)?(?:klack(?:ar)?|heels?)/, () => { f.maxKlack = 30; });
   ta(/(?:lag|laga|low)\s+(?:klack|heels?)|\bplatta?\b/, () => { f.maxKlack = 40; });
 
-  const ord = rest.split(/[^a-z0-9]+/).filter(Boolean);
+  const ord = rest.split(/[^a-z0-9]+/).filter(Boolean).flatMap(dela);
   ord.forEach((o, i) => {
     if (fina.has(o)) { f.fint = true; return; }
     const nej = nekande.has(ord[i - 1] ?? "") || nekande.has(ord[i - 2] ?? "");
@@ -176,6 +184,12 @@ export function tolkaSamtal(texter: readonly string[]): Fraga {
 
 const iLager = (s: Sko, eu: number | null) => (eu === null ? s.storlekar.some((x) => x.iLager) : s.storlekar.some((x) => x.eu === eu && x.iLager));
 
+/** Lästen kunden bad om, när ingen av skorna har den. */
+export function saknadLast(f: Fraga, skor: readonly Sko[]): "bred" | "smal" | null {
+  const vill = f.last.find((l) => l === "bred" || l === "smal");
+  return vill && skor.length && !skor.some((s) => s.last === vill) ? vill : null;
+}
+
 /** Skor som klarar frågans gränser, bäst först. Pris, storlek, typ och klack är gränser. Resten är önskemål. */
 export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
   const traffar: Traff[] = [];
@@ -200,7 +214,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (f.kategori.length) betyg += 2;
     for (const u of f.underlag) if (sko.underlag.includes(u)) { betyg += 3; skal.push({ typ: "underlag", varde: u }); } else missar += 1;
     for (const v of f.vader) if (sko.vader.includes(v)) { betyg += 3; skal.push({ typ: "vader", varde: v }); } else missar += 2;
-    if (f.last.length) { if (sko.last && f.last.includes(sko.last)) { betyg += 3; skal.push({ typ: "last", varde: sko.last }); } else missar += 2; }
+    if (f.last.length) { if (sko.last && f.last.includes(sko.last)) { betyg += 3; skal.push({ typ: "last", varde: sko.last }); } else missar += 1; }
     if (f.material.length && !(sko.material.ovandel && f.material.includes(sko.material.ovandel))) missar += 3;
     if (f.fint) { if (sko.kategori === "ballerinor" || sko.kategori === "loafers" || sko.kategori === "pumps") betyg += 2; else if (sko.farg === "vit" || sko.farg === "svart") betyg += 1; else missar += 2; }
     if (f.maxKlack !== null && sko.klackMm !== null) { betyg += 1; skal.push({ typ: "klack", varde: sko.klackMm }); }
@@ -209,7 +223,8 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (bara || (!namntraff && betyg - missar <= 0 && missar > 0)) continue;
     traffar.push({ sko, betyg: betyg - missar, skal });
   }
-  /* Regn och slask på samma gång: finns det skor som klarar båda visas bara de. */
-  const klararAllt = traffar.filter((t) => f.vader.every((v) => t.sko.vader.includes(v)) || t.skal.some((x) => x.typ === "namn"));
-  return (klararAllt.length ? klararAllt : traffar).sort((a, b) => b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
+  /* Regn och slask på samma gång: finns det skor som klarar båda visas bara de. Lästen likaså, för en bred fot får inte plats i en smal sko. */
+  const bara = (lista: Traff[], ok: (s: Sko) => boolean) => { const kvar = lista.filter((t) => ok(t.sko) || t.skal.some((x) => x.typ === "namn")); return kvar.length ? kvar : lista; };
+  const klararAllt = bara(traffar, (s) => f.vader.every((v) => s.vader.includes(v)));
+  return bara(klararAllt, (s) => !f.last.length || f.last.includes(s.last)).sort((a, b) => b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
 }

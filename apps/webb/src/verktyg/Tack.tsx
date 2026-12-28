@@ -24,7 +24,7 @@ export function Tack({ skor }: { skor: Sko[] }) {
     if (!betalt) return;
     for (const r of rader) {
       const sko = r.eu ? skor.find((s) => s.handle === r.handle) : undefined;
-      if (sko) laggPaHyllan({ ...franButik(sko), eu: r.eu, pris: r.pris.belopp, paVag: true });
+      if (sko) laggPaHyllan({ ...franButik(sko, r.eu), pris: r.pris.belopp, paVag: true });
     }
     kopforrad.skriv({ rader: [], klara: rader });
   }, [betalt, rader, skor]);
@@ -43,6 +43,7 @@ export function Tack({ skor }: { skor: Sko[] }) {
           ) : <><h2 className="mellan">{t("tomt")}</h2><p>{t("tomtText")}</p></>}
           <div className={css.rad}>
             <Link href="/skohyllan" className="knapp">{t("tillHyllan")}</Link>
+            {kopta.length > 0 && <Link href="/provrundan" className="textknapp">{t("prova")}</Link>}
             <Link href="/kundservice" className="textknapp">{t("hjalp")}</Link>
           </div>
         </div>

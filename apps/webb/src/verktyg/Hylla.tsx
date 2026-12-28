@@ -6,8 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
-import { bcp, visaPris } from "@/lib/form";
-import { exempelhylla, somPar } from "@/lib/hylla";
+import { bcp, skrivTal, visaPris } from "@/lib/form";
+import { exempelhylla, innermatt, somPar } from "@/lib/hylla";
 import { andraHyllsko, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
@@ -75,7 +75,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
   return (
     <section className={css.tva} data-topp="" aria-live="polite">
       <div className={css.hog}>
-        <h2 className="mellan">{sko.namn}</h2>
+        <div><h2 className="mellan">{sko.namn}</h2>{sko.eu !== null && <p className="tyst">{t("storlek", { eu: skrivTal(sko.eu, sprak) })}</p>}</div>
         <p className={css.siffra}>{sko.paVag ? t("paVag") : ganger}{!sko.paVag && <small> {t("burna", { antal: ganger }).replace(/^\D*\d+\s*/, "")}</small>}</p>
       </div>
       <div className={css.hog}>
@@ -84,7 +84,12 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
           <Rad>{vard ? <><span className="stark">{t(`vard.${vard}`)}</span> <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("seHur")}</Link></> : t("bra")}</Rad>
         </dl>
         {!exempel && (sko.paVag
-          ? <button type="button" className="knapp knapp-ram" onClick={() => andraHyllsko(sko.id, { paVag: false })}>{t("framme")}</button>
+          ? (
+            <div className={css.rad}>
+              <Link href={{ pathname: "/provrundan", query: { sko: sko.id } }} className="knapp knapp-ram">{t("prova")}</Link>
+              <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, { paVag: false })}>{t("framme")}</button>
+            </div>
+          )
           : (
             <>
               <div className={css.rad}>
@@ -92,10 +97,17 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
                 {vard && <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, { vardad: nu })}>{t("skott")}</button>}
               </div>
               <Dagarna sko={sko} nu={nu} />
+              {vara && sko.eu === null && (
+                <div>
+                  <p className="stark" id="vilkenstorlek">{t("vilkenStorlek")}</p>
+                  <p className="liten tyst">{t("storlekHjalp")}</p>
+                  <div className={css.val} role="group" aria-labelledby="vilkenstorlek" style={{ marginTop: 8 }}>{vara.storlekar.map((s) => <button key={s.eu} type="button" onClick={() => andraHyllsko(sko.id, { eu: s.eu, inre: innermatt(vara, s.eu) })}>{skrivTal(s.eu, sprak)}</button>)}</div>
+                </div>
+              )}
               <div>
                 <p className="stark" id="hursatt">{t("hurSatt")}</p>
                 <div className={css.val} role="group" aria-labelledby="hursatt" style={{ marginTop: 8 }}>{svaren.map((s) => <button key={s} type="button" aria-pressed={sko.svar === s} onClick={() => andraHyllsko(sko.id, { svar: s })}>{t(`svar.${s}`)}</button>)}</div>
-                {sko.svar && <Snorhjalp className={egen.snora} typ={sko.form ?? ""} passning={sko.svar} />}
+                {sko.svar ? <Snorhjalp className={egen.snora} typ={sko.form ?? ""} passning={sko.svar} /> : <p className={egen.snora}>{t("osaker")} <Link href={{ pathname: "/provrundan", query: { sko: sko.id } }}>{t("prova")}</Link></p>}
               </div>
             </>
           ))}
@@ -104,7 +116,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
           {!exempel && <button type="button" className="textknapp" onClick={() => andra(true)}>{t("andra")}<span className="dold"> {sko.namn}</span></button>}
           {!exempel && !fragar && <button type="button" className="textknapp" onClick={() => fraga(true)}>{t("taBort")}</button>}
         </div>
-        {!exempel && <AndraSko sko={sko} oppen={andrar} stang={() => andra(false)} />}
+        {!exempel && <AndraSko sko={sko} vara={vara} oppen={andrar} stang={() => andra(false)} />}
         {fragar && (
           <div role="alertdialog" aria-label={t("taBort")} className={css.hog}>
             <p>{t("sakert", { namn: sko.namn })}</p>
