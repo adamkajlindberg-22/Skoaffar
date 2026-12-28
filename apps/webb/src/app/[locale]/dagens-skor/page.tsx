@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
@@ -15,5 +16,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dagens-s
 export default async function DagensSkor({ params }: PageProps<"/[locale]/dagens-skor">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  return <Texter namn={["dagens", "hyllan", "vader"]}><Dagenssida skor={await allaSkor(locale)} /></Texter>;
+  return <Texter namn={["dagens", "hyllan", "vader"]}><Dagenssida skor={await allaSkor(locale)} /><Sedan fran="dagens" /></Texter>;
 }

@@ -4,10 +4,9 @@ import { antalGanger } from "@kardua/passform";
 import { blanda, fargUrBild, forKlader, grad, hoppskal, matcha, matchskal, plaggen, plaggton, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
-import { Konstbild } from "@/komponenter/Konstbild";
 import { Skokort } from "@/komponenter/Skokort";
 import { useAdress } from "@/lib/adress";
 import { klass } from "@/lib/form";
@@ -18,16 +17,12 @@ import type { Kortsko } from "@/lib/kort";
 import { piltangent } from "@/lib/rorelse";
 import { skrivFraga } from "@/lib/skrivfraga";
 import delat from "./Verktyg.module.css";
+import { battre, Byxfoto, fargen, iFotot, type Fotosko } from "./Byxfoto";
 import css from "./Matcha.module.css";
 import { Plaggfoto } from "./Plaggfoto";
 import { Tyg } from "./Tyg";
 
 type Matchsko = Kortsko & Pick<Sko, "farg">;
-/** Skorna som finns i fotot, i den ordning vi föredrar dem när flera går lika bra. */
-const iFotot = [["omvag", "konjak"], ["kvarter", "vit"], ["sent", "svart"], ["kaj", "marin"]] as const;
-type Fotosko = (typeof iFotot)[number][0];
-const fargen = Object.fromEntries(iFotot) as Record<Fotosko, (typeof iFotot)[number][1]>;
-const battre = (p: Plagg): Fotosko => iFotot.reduce((a, b) => (grad(p, b[1]) > grad(p, a[1]) ? b : a))[0];
 const kladval: Klader[] = ["alla", "vardag", "fint"];
 const FLEST = 8;
 /** Så många skor i bredd att sista raden blir full, eller nästan. */
@@ -58,10 +53,7 @@ export function Matcha({ skor }: { skor: Matchsko[] }) {
           <h1 className="rubrik">{t("rubrik")}</h1>
           <p className="ingress">{t("ingress")}</p>
         </header>
-        <div className={css.foto} role="img" aria-label={t("scen", { plagg: t(`byxor.${plagg}`), sko: t(`skor.${fargen[sko]}`) })} style={{ "--ton": ton } as CSSProperties}>
-          <Skolager sko={sko} />
-          <div className={css.byxor}><Lager fil="matcha-mask" /></div>
-        </div>
+        <Byxfoto className={css.foto} ton={ton} sko={sko} text={t("scen", { plagg: t(`byxor.${plagg}`), sko: t(`skor.${fargen[sko]}`) })} />
         <div className={css.farger}>
           <div className={css.rad}>
             <p className="stark" id="plaggfarg">{t("farger")}<span className={css.valt}>: {paEgen ? t("dinFarg") : t(`plagg.${plagg}`)}</span></p>
@@ -90,20 +82,6 @@ export function Matcha({ skor }: { skor: Matchsko[] }) {
       <Plaggfoto oppen={foto} stang={() => sattFoto(false)} klar={(p, farg) => { sattEgen({ ton: farg, plagg: p }); sattPlagg(p); sattPaEgen(true); sattFoto(false); skrivFraga(`farg=${p}`); }} />
     </>
   );
-}
-
-const Lager = ({ fil, forst, klar }: { fil: string; forst?: boolean; klar?: () => void }) => (
-  <Konstbild forst={forst} bred={{ src: `/bilder/${fil}.webp`, b: 5120, h: 2880 }} hog={{ src: `/bilder/${fil}-telefon.webp`, b: 2000, h: 2000 }} alt="" sizes="max(100vw, 120vh)" hogSizes="100vw" klar={klar} />
-);
-
-/** Den nya skon hämtas färdigt innan den gamla tonas bort, så att golvet aldrig blinkar. */
-function Skolager({ sko }: { sko: Fotosko }) {
-  const [hamtade, hamta] = useState<Fotosko[]>([sko]);
-  const [laddade, ladda] = useState<Fotosko[]>([sko]);
-  if (!hamtade.includes(sko)) hamta([...hamtade, sko]);
-  const [visas, visa] = useState<Fotosko>(sko);
-  if (visas !== sko && laddade.includes(sko)) visa(sko);
-  return hamtade.map((h, i) => <div key={h} className={css.lager} data-syns={h === visas || undefined}><Lager fil={`matcha-${h}`} forst={!i} klar={() => ladda((l) => (l.includes(h) ? l : [...l, h]))} /></div>);
 }
 
 function Svaret({ skor, plagg, klader, sattKlader }: { skor: Matchsko[]; plagg: Plagg; klader: Klader; sattKlader: (k: Klader) => void }) {
@@ -174,7 +152,7 @@ function Grupp({ rubrik, text, lista }: { rubrik: string; text?: string; lista: 
     <section className={css.grupp}>
       <div><h3 className="mellan">{rubrik}</h3>{text && <p>{text}</p>}</div>
       <div className={css.kort} data-kol={iBredd(visas.length)}>
-        {visas.map((s) => <Skokort key={s.handle} sko={s} stor={ensam} sizes={ensam ? "(min-width: 900px) 66vw, 100vw" : "(min-width: 1100px) 22vw, (min-width: 700px) 30vw, 50vw"} />)}
+        {visas.map((s) => <Skokort key={s.handle} sko={s} stor={ensam} sizes={ensam ? "(min-width: 900px) 66vw, 100vw" : "(min-width: 1100px) 22vw, 50vw"} />)}
         {!hela && lista.length > FLEST && <button type="button" className={klass("knapp knapp-ram", css.fler)} onClick={() => visaHela(true)}>{t("fler", { antal: lista.length - FLEST })}</button>}
       </div>
     </section>

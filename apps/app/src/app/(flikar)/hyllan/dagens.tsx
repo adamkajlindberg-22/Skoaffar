@@ -7,6 +7,7 @@ import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
 import { Reglage } from "@/komponenter/Reglage";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Tradning } from "@/komponenter/Snore";
 import { Text } from "@/komponenter/Text";
@@ -112,6 +113,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
           ? <View><Knapp sort="text" onPress={bytStad}>{t("dagens.bytStad")}</Knapp><Text sort="liten" farg="tyst">{t("dagens.kalla")}</Text></View>
           : <View><Text sort="liten" farg="tyst">{t("app.dagens.sjalv")}</Text><Knapp sort="text" onPress={() => valjVader(null)}>{t("app.dagens.bytVader")}</Knapp></View>}
       </View>
+      <View style={{ backgroundColor: ljus.botten }}><Sedan fran="dagens" /></View>
     </Skarm>
   );
 }

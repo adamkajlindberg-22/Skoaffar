@@ -10,7 +10,8 @@ Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och 
 | Jämför | `src/app/jamfor.tsx` | Lägger två skor under varandra i samma skala, med samma fot i, och ser skillnaden i millimeter. |
 | Matcha | `src/app/matcha.tsx` | Väljer färgen på plagget eller läser den ur ett foto. Byxorna i fotot byter färg och skorna som går till visas med skälet, det egna paret först. Reglerna delas med sajten. |
 | Ditt skoår | `src/app/skoaret.tsx` | Bläddrar bland årets siffror ur hyllan och sparar en bild. Nås från Hyllan när något par har varit ute. |
-| Alla verktyg | `src/app/verktyg.tsx` | Samma tre grupper som på sajten. Nås från Hyllan och från Skor. |
+| Hjälp mig välja | `src/app/valj.tsx` | Svarar på fyra frågor och får ett par med skälen. Nås från Skor, Fråga och Alla verktyg. |
+| Alla verktyg | `src/app/verktyg.tsx` | Samma tre grupper som på sajten, med ett foto var. Nås från Hyllan och från Skor. |
 | Dina uppgifter | `src/app/uppgifter.tsx` | Ser vad telefonen har sparat, flyttar det till eller från sajten med en länk, eller raderar allt. |
 | Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
 | Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt, ser vilka andra par som var ute samma dag och ändrar namn, pris och antal gånger. |

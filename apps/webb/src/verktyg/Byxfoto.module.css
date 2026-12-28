@@ -1,0 +1,8 @@
+.foto { position: relative; overflow: hidden; isolation: isolate; background: #A9A297; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.lager { opacity: 0; transition: opacity var(--rorelse-delad) ease-out; }
+.lager[data-syns] { opacity: 1; z-index: 1; }
+/* Byxorna i fotot är vita. Här ligger färgen: masken gör allt utom byxorna vitt, och vitt ändrar ingenting i multiply. */
+.byxor { position: absolute; inset: 0; z-index: 2; isolation: isolate; background: var(--ton); mix-blend-mode: multiply; transition: background-color var(--rorelse-delad) ease-out; }
+.byxor:not([data-klar]) { visibility: hidden; }
+.byxor img { mix-blend-mode: screen; }

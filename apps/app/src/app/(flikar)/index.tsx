@@ -16,15 +16,18 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Sortrad } from "@/komponenter/Sortrad";
 import { Skovagg } from "@/komponenter/Skovagg";
 import { Text } from "@/komponenter/Text";
+import { Tryck } from "@/komponenter/Tryck";
 import { Val } from "@/komponenter/Val";
-import { scener } from "@/lib/bilder";
+import { bild, scener } from "@/lib/bilder";
 import { listbrist } from "@/lib/brist";
 import { sockelns } from "@/lib/foten";
+import { visaPris } from "@/lib/form";
 import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
 import { arKrav, somKlarar } from "@/lib/resa";
 import { onskelank } from "@/lib/sajten";
+import { useNyss } from "@/lib/senast";
 import { useSkor } from "@/lib/skor";
 import { visaAppen } from "@/lib/start";
 import { t } from "@/lib/texter";
@@ -108,6 +111,7 @@ export default function Skor() {
               <View style={stil.rubrikrad}>
                 <Text sort={pass ? "rubrik" : "mellan"}>{t("butik.rubrik")}</Text>
                 <View style={stil.genvag}>
+                  {!bara && <Knapp sort="text" onPress={() => router.push("/valj")}>{t("valj.titel")}</Knapp>}
                   {!bara && gillade.length > 0 && <Knapp sort="text" onPress={() => router.setParams({ visa: "gillade", urval: undefined })}>{t("app.skor.gillade", { antal: gillade.length })}</Knapp>}
                   {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
                 </View>
@@ -122,6 +126,7 @@ export default function Skor() {
                   </ScrollView>
                 </View>
               )}
+              {hela && !sort && <Nyss skor={skor} />}
               {(fraga !== "" || krav || utvalda.length > 0) && traffar.length > 0 && (
                 <View style={stil.svar}>
                   <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{[utvalda.length ? t("butik.urval", { antal: visas.length }) : t("sokning.antal", { antal: visas.length }), krav && !utvalda.length && t("packa.klarar", { vad: t(`packa.ord.${krav}`) })].filter(Boolean).join(". ")}</Text>
@@ -168,6 +173,28 @@ function Rad({ skor, bredd, svep }: { skor: readonly Sko[]; bredd: number; svep:
       </View>
       {svep && <Svepbild bredd={bredd} />}
     </>
+  );
+}
+
+/** Skorna man tittade på nyss, så att vägen tillbaka till dem är ett tryck. */
+function Nyss({ skor }: { skor: readonly Sko[] }) {
+  const router = useRouter();
+  const { fontScale } = useWindowDimensions();
+  const visas = useNyss().flatMap((h) => skor.find((s) => s.handle === h) ?? []);
+  const bredd = 104 * Math.min(fontScale, 1.5);
+  if (!visas.length) return null;
+  return (
+    <View style={stil.gora}>
+      <Text sort="stark" accessibilityRole="header">{t("app.skor.nyss")}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={stil.rulle} contentContainerStyle={stil.genvagar}>
+        {visas.map((s) => (
+          <Tryck key={s.handle} accessibilityRole="link" accessibilityLabel={`${s.namn}. ${visaPris(s.pris)}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: s.handle } })} style={{ width: bredd, gap: 6 }}>
+            <Bild source={bild(s.bilder.kort, bredd)} style={{ width: bredd, height: bredd }} accessible={false} />
+            <Text sort="liten">{s.namn}</Text>
+          </Tryck>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 

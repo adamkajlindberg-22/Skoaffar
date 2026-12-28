@@ -9,7 +9,7 @@ import { Rosett } from "./Snore";
 
 const spalter: { namn: "handla" | "verktyg" | "hjalp" | "kardua"; lankar: [EnkelVag, string][] }[] = [
   { namn: "handla", lankar: [["/skor", "meny.skor"], ["/skovard", "meny.skovard"], ["/varukorg", "meny.varukorg"], ["/konto", "meny.konto"]] },
-  { namn: "verktyg", lankar: [["/verktyg", "sidfot.allaVerktyg"], ["/fotpasset", "sidfot.fotpasset"], ["/skorontgen", "meny.rontgen"], ["/matcha", "sidfot.matcha"], ["/studion", "meny.studion"], ["/provrundan", "sidfot.provrundan"], ["/skohyllan", "meny.hyllan"], ["/fraga", "meny.fraga"]] },
+  { namn: "verktyg", lankar: [["/verktyg", "sidfot.allaVerktyg"], ["/hjalp-mig-valja", "sidfot.valj"], ["/fotpasset", "sidfot.fotpasset"], ["/skorontgen", "meny.rontgen"], ["/matcha", "sidfot.matcha"], ["/provrundan", "sidfot.provrundan"], ["/skohyllan", "meny.hyllan"], ["/fraga", "meny.fraga"]] },
   { namn: "hjalp", lankar: [["/frakt-och-retur", "sidfot.frakt"], ["/angra", "sidfot.angra"], ["/kundservice", "sidfot.kundservice"], ["/guider", "sidfot.guider"]] },
   { namn: "kardua", lankar: [["/om-oss", "sidfot.om"], ["/kopvillkor", "sidfot.villkor"], ["/integritet", "sidfot.integritet"], ["/kakor", "sidfot.kakor"], ["/tillganglighet", "sidfot.tillganglighet"]] },
 ];

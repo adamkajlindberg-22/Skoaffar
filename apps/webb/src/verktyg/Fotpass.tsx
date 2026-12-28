@@ -9,7 +9,8 @@ import { Sparfel } from "@/komponenter/Sparfel";
 import { bcp, skrivTal } from "@/lib/form";
 import { aterstallPerson, GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson, type Person } from "@/lib/kund";
 import type { Kortsko } from "@/lib/kort";
-import { useArKlient } from "@/lib/lager";
+import { useArKlient, useForrad } from "@/lib/lager";
+import { valjstegen } from "@/lib/valjstegen";
 import { useFullt, useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
 import { DelaMatt, Mottagna } from "./DelaMatt";
@@ -164,6 +165,9 @@ function Klart({ skor, pass, personer, angra, taBort, mat, ny, sko }: { skor: Ko
   const storlek = (s: Skotyp) => bastaStorlek(pass.par, heltal, s)?.storlek.eu;
   const fler = useFullt(personer.length, GRANS_UTAN_KONTO.personer);
   const kontoOppet = useOppet()?.konto;
+  /* Kom hon hit från Hjälp mig välja väntar frågorna på henne. */
+  const v = useTranslations("valj");
+  const { fraga: fragor } = useForrad(valjstegen);
   return (
     <>
       <Mottagna />
@@ -181,7 +185,9 @@ function Klart({ skor, pass, personer, angra, taBort, mat, ny, sko }: { skor: Ko
           {bred && <p>{t("breddVisad", { mm: bred })}</p>}
           {inlagg && <p className="stark">{t(`inlagg.${inlagg}`)}</p>}
           <div className={css.rad}>
-            <Link href="/skor" className="knapp">{t("seSkor")}</Link>
+            {fragor
+              ? <Link href={{ pathname: "/hjalp-mig-valja", query: Object.fromEntries(new URLSearchParams(fragor)) }} className="knapp">{v("tillbaka")}</Link>
+              : <Link href="/skor" className="knapp">{t("seSkor")}</Link>}
             <button type="button" className="textknapp" onClick={mat}>{t("matOm")}</button>
           </div>
           <DelaMatt person={pass} />

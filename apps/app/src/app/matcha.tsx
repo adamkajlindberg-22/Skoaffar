@@ -8,6 +8,7 @@ import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
 import { Plaggfoto } from "@/komponenter/Plaggfoto";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skokort } from "@/komponenter/Skokort";
 import { Bild } from "@/komponenter/Bild";
@@ -81,6 +82,7 @@ export default function Matcha() {
         </View>
       </View>
       <Svaret key={plagg} plagg={plagg} namn={namn} skor={skor} klader={klader} sattKlader={sattKlader} bredd={width} />
+      <Sedan fran="matcha" utanFoto />
     </Skarm>
   );
 }

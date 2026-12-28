@@ -75,6 +75,12 @@ export function skrivFraga(fraga: string) {
   las(null);
 }
 
+/** Samma sak, men som ett eget steg i historiken. */
+export function skrivSteg(fraga: string) {
+  history.pushState({ fraga, nyckel: nyNyckel() }, "");
+  las(null);
+}
+
 export function lyssna(f: typeof lyssnare) {
   lyssnare = f;
   history.scrollRestoration = "manual";

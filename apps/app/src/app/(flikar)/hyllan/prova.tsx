@@ -9,6 +9,7 @@ import { Kannbild } from "@/komponenter/Kannbild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Oppetkop } from "@/komponenter/Oppetkop";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -99,6 +100,7 @@ export default function Prova() {
         {dom && <Domen dom={dom} svar={svar as Provsvar} sko={sko} vara={vara} />}
         {dom && <Knapp sort="text" onPress={() => { sattSvar({}); ga(0); }}>{t("provrundan.omigen")}</Knapp>}
       </View>
+      {!fraga && <Sedan fran="provrundan" />}
     </Skarm>
   );
 }

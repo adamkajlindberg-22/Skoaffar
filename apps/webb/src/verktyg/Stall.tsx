@@ -196,7 +196,7 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
             </button>
             {platsnamn.map((p) => (
               <button key={p} type="button" role="radio" aria-checked={p === plats} tabIndex={p === plats ? 0 : -1} onClick={() => valj(p)}>
-                <span><Image src={platser[p].src} alt="" fill sizes="160px" quality={75} /></span>{t(`plats.${p}`)}
+                <span><Image src={platser[p].src} alt="" fill sizes="256px" quality={75} /></span>{t(`plats.${p}`)}
               </button>
             ))}
           </div>

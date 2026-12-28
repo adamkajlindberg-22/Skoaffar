@@ -4,6 +4,8 @@
 .topp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); gap: 24px 48px; align-items: end; }
 .rubrik { display: grid; gap: 12px; }
 .rubrik p { max-width: 34rem; }
+.hrad { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; }
+@media (min-width: 56.25em) { .hrad { justify-content: flex-start; gap: 4px 32px; } }
 .sok { display: flex; gap: 10px; }
 .sok .inmatning { flex: 1; }
 .sok input { min-width: 0; }

@@ -115,7 +115,8 @@
     "packa": "Pack",
     "snorningen": "Lacing",
     "provrundan": "Home fitting",
-    "matcha": "Match"
+    "matcha": "Match",
+    "valj": "Help me choose"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -176,7 +177,8 @@
       "rubrik": "From the ground up.",
       "ingress": "Shoes for everything you do, and tools that show how they fit your own feet.",
       "mat": "Measure your feet",
-      "seSkorna": "See all shoes"
+      "seSkorna": "See all shoes",
+      "valj": "Help me choose"
     },
     "film": {
       "mitt": "Every shoe looks good on the wall.",
@@ -225,7 +227,7 @@
       "rubrik": "Tie. Go."
     },
     "verktyg": {
-      "rubrik": "Fifteen tools for your feet.",
+      "rubrik": "Sixteen tools for your feet.",
       "alla": "See all the tools",
       "text": "Free, and no account needed. Measure at home, see your foot inside the shoe and find out if it can be repaired."
     },
@@ -261,6 +263,15 @@
         "text": "The shelf remembers your pairs and what they cost per wear. We show how to care for them and when they are worth repairing.",
         "lank": "Open the shelf"
       }
+    },
+    "fortsatt": {
+      "rubrik": "Pick up where you left off.",
+      "korg": "{antal, plural, one {# pair in your cart} other {# pairs in your cart}}",
+      "fotter": "{namn}, {mm} mm. {antal, plural, =0 {No pairs fit} one {# pair fits} other {# pairs fit}}.",
+      "fotterDu": "Your foot is {mm} mm. {antal, plural, =0 {No pairs fit} one {# pair fits} other {# pairs fit}}.",
+      "vard": "{antal, plural, one {{namn} is due for shoe care} other {# pairs are due for shoe care}}",
+      "hylla": "{antal, plural, one {# pair on your shelf} other {# pairs on your shelf}}",
+      "gillade": "{antal, plural, one {# shoe you like} other {# shoes you like}}"
     }
   },
   "underlag": {
@@ -446,7 +457,8 @@
       "laga": "Repair",
       "frakt": "Shipping and returns",
       "provrundan": "Home fitting",
-      "matcha": "Match"
+      "matcha": "Match",
+      "valj": "Help me choose"
     },
     "verktygsord": {
       "fotpasset": "measure measuring sheet foot feet size sizes guide",
@@ -463,7 +475,8 @@
       "laga": "repair cobbler heel hole broken worn sole resole fix",
       "frakt": "return exchange shipping cancel parcel package order track shipping",
       "provrundan": "try home keep exchange size tight return",
-      "matcha": "match clothes trousers jeans suit dress skirt colour color outfit"
+      "matcha": "match clothes trousers jeans suit dress skirt colour color outfit",
+      "valj": "help choose unsure not sure advice recommend recommendation tips guide suggestion pick"
     },
     "brist": {
       "bred": "None of them has a wide last. The closest we have is shown here.",
@@ -1280,7 +1293,8 @@
       "skor": "All shoes"
     },
     "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe.",
-    "matcha": "See the shoes with {plagg} in a photo"
+    "matcha": "See the shoes with {plagg} in a photo",
+    "guide": "Answer four questions instead"
   },
   "konto": {
     "titel": "Account",
@@ -1441,9 +1455,9 @@
   },
   "verktyg": {
     "titel": "Tools",
-    "beskrivning": "Fifteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
+    "beskrivning": "Sixteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
     "rubrik": "Try things out.",
-    "ingress": "Fifteen tools for finding the right pair and keeping it for a long time. All of them are free.",
+    "ingress": "Sixteen tools for finding the right pair and keeping it for a long time. All of them are free.",
     "fotpasset": {
       "namn": "Foot passport",
       "text": "Measure your feet once. Then see your size in every shoe.",
@@ -1513,6 +1527,10 @@
     "matcha": {
       "namn": "Match",
       "text": "Pick the colour of your trousers and see which shoes go with them."
+    },
+    "valj": {
+      "namn": "Help me choose",
+      "text": "Four questions. Then we say which shoes to take, and why."
     }
   },
   "snorningen": {
@@ -1983,5 +2001,132 @@
     "gartillFler": "See shoes for more colours",
     "och": "and",
     "fler": "{antal, plural, one {Show # more shoe} other {Show # more shoes}}"
+  },
+  "valj": {
+    "titel": "Help me choose",
+    "beskrivning": "Answer four questions about where you are going, what you are wearing, your feet and the price. Then we say which shoes to take, and why.",
+    "steg": "Question {nr} of {antal}",
+    "forra": "Previous question",
+    "for": {
+      "rubrik": "Where are the shoes going?",
+      "alt": "Choose where you are going"
+    },
+    "till": {
+      "rubrik": "What are you wearing?",
+      "text": "Choose the colour of your trousers, skirt or dress.",
+      "hoppa": "Not sure yet",
+      "scen": "Someone at a table in {plagg} trousers and {sko} sneakers"
+    },
+    "storlek": {
+      "rubrik": "What size do you usually wear?",
+      "text": "We convert it to millimetres and compare it with the inside of every shoe.",
+      "hoppa": "Not sure",
+      "mat": "Measure my feet instead"
+    },
+    "max": {
+      "rubrik": "What can they cost?",
+      "text": "This is how many pairs match your answers.",
+      "hogst": "Up to {pris}",
+      "fritt": "Price doesn’t matter",
+      "antal": "{antal, plural, =0 {no pairs} one {# pair} other {# pairs}}"
+    },
+    "svar": {
+      "rubrik": "Take {namn}.",
+      "narmast": "No pair matches everything. This is the closest.",
+      "se": "See {namn}",
+      "seI": "See {namn} in {storlek}",
+      "eller": "{antal, plural, one {Or this pair} other {Or one of these}}",
+      "dina": "Your answers",
+      "andra": "Change: {svar}",
+      "storlek": "Size {storlek}",
+      "fler": "See more in the shop",
+      "fraga": "Describe it in your own words",
+      "omigen": "Start again",
+      "sitter": "How it fits",
+      "tomt": "We have no shoe for that right now.",
+      "fritt": "Any price",
+      "klader": "Clothes not decided",
+      "fotter": "Size not known",
+      "sokPlagg": "with {plagg} trousers",
+      "sokPris": "under {pris} SEK",
+      "sort": "Stick to one kind",
+      "allaSorter": "All kinds"
+    },
+    "skal": {
+      "klarar": "Handles {lista}.",
+      "gjord": "Made for {lista}.",
+      "klarargjord": "Handles {vader}. Made for {underlag}.",
+      "kontor_fin": "Smart enough for the office, with a suit too.",
+      "kontor_ledig": "A relaxed shoe. Fine at an office without suits.",
+      "fest_fin": "Smart enough for a party.",
+      "fest_ledig": "A simple shoe. Works when there is no dress code.",
+      "fargen": "The colour with {plagg}: {dom}",
+      "brukar": "{storlek} should fit. Based on you usually wearing {eu}.",
+      "brukarNara": "{storlek} is closest, but {dom}. Based on you usually wearing {eu}.",
+      "tajt": "a little tight",
+      "rymlig": "a little roomy",
+      "ingenBrukar": "No size fits someone who usually wears {eu}.",
+      "vetInte": "We don’t know how it fits you yet.",
+      "saknas": "The supplier hasn’t given the inside length, so we don’t know how it fits.",
+      "over": "That is {pris} over your limit."
+    },
+    "tillbaka": "Back to the questions"
+  },
+  "sedan": {
+    "fotpasset": {
+      "rubrik": "Which ones should you take?",
+      "text": "Say where you are going and what you are wearing. We already have your measurements, so we suggest a pair that fits.",
+      "knapp": "Help me choose"
+    },
+    "rontgen": {
+      "rubrik": "Torn between two?",
+      "text": "Lay one on top of the other at the same scale and see which is longer inside.",
+      "knapp": "Compare two shoes"
+    },
+    "matcha": {
+      "rubrik": "See them at home.",
+      "text": "Place the shoe in a photo of your own, in the hall or on the street. The photo stays with you.",
+      "knapp": "Open the Studio"
+    },
+    "jamfor": {
+      "rubrik": "Hard to decide?",
+      "text": "Four questions about where you are going, your clothes, your feet and the price. Then we say which to take, and why.",
+      "knapp": "Help me choose"
+    },
+    "studion": {
+      "rubrik": "Do they go with your clothes?",
+      "text": "Choose the colour of your trousers and see which shoes go with them, and why.",
+      "knapp": "Open Match"
+    },
+    "provrundan": {
+      "rubrik": "Are they staying?",
+      "text": "Put them on your shelf. It shows your last day to return them and what they cost per wear.",
+      "knapp": "To the shelf"
+    },
+    "hyllan": {
+      "rubrik": "What goes with them?",
+      "text": "Choose the colour of your trousers. The shoes on your shelf come first.",
+      "knapp": "Open Match"
+    },
+    "dagens": {
+      "rubrik": "Did they get wet?",
+      "text": "Shoe care shows how to dry, clean and protect them.",
+      "knapp": "To Shoe care"
+    },
+    "snorningen": {
+      "rubrik": "Do they still pinch?",
+      "text": "Four questions in the Home fitting tell you whether to keep them, lace them differently or change size.",
+      "knapp": "Start the Home fitting"
+    },
+    "packa": {
+      "rubrik": "Polish them before you go.",
+      "text": "Three steps for leather, suede, textile and rubber.",
+      "knapp": "To Shoe care"
+    },
+    "skovard": {
+      "rubrik": "We keep track.",
+      "text": "Put your shoes on the shelf. It shows when they need care again.",
+      "knapp": "To the shelf"
+    }
   }
 }

@@ -6,6 +6,7 @@ import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
 import { forifyllt, Matning } from "@/komponenter/Matning";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skomatt } from "@/komponenter/Skomatt";
 import { Rosett } from "@/komponenter/Snore";
@@ -26,8 +27,8 @@ type Steg = 1 | 2 | 3;
 export default function Fotpass() {
   const router = useRouter();
   const pass = useFotpass();
-  /* Den som kom från en sko vill tillbaka till just den. */
-  const { fran } = useLocalSearchParams<{ fran?: "skon" }>();
+  /* Den som kom från en sko, eller från frågorna i Hjälp mig välja, vill tillbaka dit. */
+  const { fran } = useLocalSearchParams<{ fran?: "skon" | "valj" }>();
   const rulle = useRef<ScrollViewInstance>(null);
   const [steg, sattSteg] = useState<Steg>(1);
   /* Linjalen är säkrast. En sko som sitter duger för den som inte har någon. */
@@ -43,7 +44,8 @@ export default function Fotpass() {
       <Topprad tillbaka={steg === 2 ? () => ga(1) : undefined}><Text sort="liten" farg="tyst">{t("fotpasset.steg", { nu: steg })}</Text></Topprad>
       {steg === 1 && <Forbered franSko={() => mat(true)} />}
       {steg === 2 && (franSko ? <Skomatt klart={klar} medLinjal={() => mat(false)} /> : <Matning skrivet={skrivet} satt={sattSkrivet} klart={klar} />)}
-      {steg === 3 && pass && <Resultat klart={klart} text={t(fran ? "app.fotpass.tillSkon" : "fotpasset.seSkor")} om={() => mat(false)} />}
+      {steg === 3 && pass && <Resultat klart={klart} text={t(fran === "valj" ? "valj.tillbaka" : fran ? "app.fotpass.tillSkon" : "fotpasset.seSkor")} om={() => mat(false)} />}
+      {steg === 3 && pass && !fran && <Sedan fran="fotpasset" />}
     </Skarm>
   );
 }

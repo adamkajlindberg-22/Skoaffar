@@ -2,7 +2,7 @@ import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
 import { lampan, plaggTill, plaggton, type Fargnyckel, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Linking, Share, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,6 +29,7 @@ import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, harMatt, mattFor, motHyllan, narmast } from "@/lib/passa";
 import { pagolvet, skolank } from "@/lib/sajten";
+import { sag } from "@/lib/senast";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
@@ -60,6 +61,9 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const rulle = useRef<ScrollViewInstance>(null);
   const storlekarna = useRef(0);
   const [hel, sattHel] = useState(false);
+  /* På fotot har knapparna egen botten. När fotot är förbi får hela raden det, annars ligger de mitt i texten. */
+  const [forbi, sattForbi] = useState(false);
+  useEffect(() => sag(sko.handle), [sko.handle]);
   /* Valet gäller fötterna det gjordes för. Mäter kunden sig efteråt är det förslaget efter de riktiga måtten som visas. */
   const [val, sattVal] = useState<{ eu: number; pass: typeof pass; korgen: "klar" | "fel" | null } | null>(fran === null ? null : { eu: fran, pass, korgen: null });
   const giltigt = val?.pass === pass ? val : null;
@@ -97,7 +101,8 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
       ref={rulle}
       utanTopp
       utanFlikar
-      over={<><Tillbaka topp={kant.top} /><Gilla sko={sko} topp={kant.top} /></>}
+      rullad={(y) => sattForbi(y > width - kant.top - 64)}
+      over={<>{forbi && <Rad namn={sko.namn} topp={kant.top} />}<Tillbaka topp={kant.top} /><Gilla sko={sko} topp={kant.top} /></>}
       fot={
         korgen === "klar"
           ? <View style={stil.knappar}><Text sort="stark" accessibilityLiveRegion="polite" style={stil.vaxer}>{t("produkt.iKorgen")}</Text><Knapp onPress={() => router.push("/korg")}>{t("app.sko.oppnaKorg")}</Knapp></View>
@@ -177,6 +182,12 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   );
 }
 
+/** Raden överst när fotot är förbi, med skons namn mellan knapparna. */
+function Rad({ namn, topp }: { namn: string; topp: number }) {
+  const ljus = useLjus();
+  return <View style={[stil.toppen, { height: topp + 64, paddingTop: topp, backgroundColor: ljus.botten, borderBottomColor: ljus.kant }]}><Text sort="stark" numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">{namn}</Text></View>;
+}
+
 /** Vägen tillbaka ligger på bilden, på egen botten så att den alltid går att läsa. */
 function Tillbaka({ topp }: { topp: number }) {
   const router = useRouter();
@@ -254,5 +265,6 @@ const stil = StyleSheet.create({
   prover: { flexDirection: "row", flexWrap: "wrap", columnGap: 18, rowGap: 12 },
   prov: { minWidth: 64, minHeight: 48, gap: 4 },
   dom: { paddingHorizontal: SIDA, gap: 16 },
+  toppen: { position: "absolute", left: 0, right: 0, top: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: 118, borderBottomWidth: StyleSheet.hairlineWidth },
   platta: { position: "absolute", minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: 6 },
 });

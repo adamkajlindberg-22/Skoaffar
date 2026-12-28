@@ -1,29 +1,35 @@
 .scen { padding-block: var(--luft); display: grid; gap: clamp(28px, 3.4vw, 56px); }
 .topp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px clamp(32px, 6vw, 112px); align-items: end; }
 .sida { display: grid; gap: 20px; justify-items: start; }
-.tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-/* Fotot fyller det som listan inte behöver. Då slutar alla tre jämnt, och gruppen med minst verktyg får störst foto. */
-.tre > * { display: flex; flex-direction: column; }
-.bild { position: relative; flex: 1 1 auto; min-height: clamp(260px, 22vw, 620px); overflow: hidden; background: var(--skugga); }
-.bild img { object-fit: cover; }
-.text { padding: clamp(20px, 2vw, 36px) clamp(16px, 1.8vw, 32px) 0; }
-.text ul { margin-top: 10px; }
-.text li + li { border-top: 1px solid var(--kant); }
-.text a { display: grid; gap: 3px; padding-block: 14px; color: inherit; text-decoration: none; }
-.text a > :last-child { color: var(--text-tyst); max-width: 30rem; }
-.text a:hover > :first-child { color: var(--lank); text-decoration: underline; text-underline-offset: 4px; }
-.tre > :first-child .text { padding-left: var(--sida); }
-.tre > :last-child .text { padding-right: var(--sida); }
+.bord { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.stor { position: relative; overflow: hidden; background: var(--skugga); }
+.stor > div { position: absolute; inset: 0; opacity: 0; transition: opacity var(--rorelse-delad) ease-out; }
+.stor > div[data-syns] { opacity: 1; z-index: 1; }
+.stor img { object-fit: cover; }
+/* Mörkret nederst finns bara för att raden ska gå att läsa. */
+.stor::after { content: ""; position: absolute; z-index: 2; inset: 50% 0 0; background: linear-gradient(rgba(5, 15, 51, 0), rgba(5, 15, 51, .6) 70%, rgba(5, 15, 51, .82)); }
+.stor > p { position: absolute; z-index: 3; left: var(--sida); right: 28px; bottom: clamp(20px, 2.4vw, 48px); max-width: 30rem; color: #FFFFFF; }
+.grupper { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: clamp(20px, 2vw, 40px); padding: clamp(4px, 1vw, 24px) var(--sida) clamp(4px, 1vw, 24px) clamp(28px, 4vw, 80px); }
+.grupper h3 { margin-bottom: 4px; color: var(--text-tyst); font-size: 1rem; font-weight: 500; }
+.grupper a { position: relative; display: block; padding-block: clamp(3px, .35vw, 8px); color: inherit; text-decoration: none; }
+.kort { display: none; }
+.namn { font-size: clamp(1.375rem, 1.85vw, 2.5rem); font-stretch: 112%; font-weight: 600; line-height: 1.25; transition: color var(--rorelse-knapp) ease-out; }
+.grupper a:hover .namn, .grupper a[data-nu] .namn { color: var(--lank); }
+/* Raden står på fotot. Här är den för skärmläsare. */
+.vad { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @media (max-width: 56.1875em) {
-  .topp { grid-template-columns: minmax(0, 1fr); }
-  .tre { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .bild { flex: none; min-height: 0; aspect-ratio: 16 / 9; }
-  .tre > * > .text { padding: 20px var(--sida) 0; }
-  .text a { padding-block: 11px; }
-}
-/* Platta: fotot bredvid listan i stället för en bild över hela skärmen. */
-@media (min-width: 40em) and (max-width: 56.1875em) {
-  .tre > * { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-  .bild { aspect-ratio: auto; min-height: 280px; }
-  .tre > * > .text { padding: 0 var(--sida) 0 24px; }
+  .topp, .bord { grid-template-columns: minmax(0, 1fr); }
+  .stor { display: none; }
+  .grupper { gap: 36px; padding: 0; }
+  .grupper h3 { margin: 0 var(--sida) 14px; color: inherit; font-size: 1.375rem; font-stretch: 108%; font-weight: 600; }
+  .grupper ul { display: flex; gap: 10px; padding-inline: var(--sida); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--sida); scrollbar-width: none; }
+  .grupper ul::-webkit-scrollbar { display: none; }
+  .grupper li { flex: 0 0 min(62%, 300px); scroll-snap-align: start; }
+  .grupper a { display: grid; align-content: start; gap: 3px; padding: 0; }
+  .kort { position: relative; display: block; aspect-ratio: 1; margin-bottom: 9px; overflow: hidden; background: var(--skugga); }
+  .kort img { object-fit: cover; }
+  .namn { font-size: 1.125rem; font-stretch: 103%; line-height: 1.35; }
+  .grupper a[data-nu] .namn { color: inherit; }
+  .vad { position: static; width: auto; height: auto; clip-path: none; white-space: normal; color: var(--text-tyst); font-size: .9375rem; line-height: 1.4; }
 }

@@ -17,6 +17,7 @@ export const routing = defineRouting({
     "/snorningen": { en: "/lacing" },
     "/packa": { en: "/pack" },
     "/provrundan": { en: "/home-fitting" },
+    "/hjalp-mig-valja": { en: "/help-me-choose" },
     "/matcha": { en: "/match" },
     "/fraga": { en: "/ask" },
     "/svep": { en: "/swipe" },

@@ -13,5 +13,5 @@ const kant = [
 
 /** Ett tygprov. Väven är densamma, färgen läggs på med multiply som på byxorna i fotot. */
 export const Tyg = ({ ton }: { ton: string }) => (
-  <span className={css.tyg} style={{ background: ton, clipPath: `polygon(${kant})` }}><Image src="/bilder/tyg.webp" alt="" fill sizes="112px" quality={86} /></span>
+  <span className={css.tyg} style={{ background: ton, clipPath: `polygon(${kant})` }}><Image src="/bilder/tyg.webp" alt="" fill sizes="(min-width: 640px) 220px, 112px" quality={86} /></span>
 );

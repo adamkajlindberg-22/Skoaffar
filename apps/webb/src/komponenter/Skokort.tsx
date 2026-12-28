@@ -1,7 +1,7 @@
 "use client";
 
 import type { Fotpar } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
+import { utanLast, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { Foto } from "@/komponenter/Foto";
 import { ViewTransition } from "react";
@@ -17,6 +17,7 @@ interface Props {
   sko: Kortsko;
   stor?: boolean;
   forst?: boolean;
+  /** Ett brett foto i en hög ruta beskärs, och då räknas fotots bredd, inte rutans. */
   sizes?: string;
   className?: string;
   /** Någon annans fötter, ur en önskelista. Då öppnas skon i storleken som sitter på dem. */
@@ -25,8 +26,8 @@ interface Props {
   storlek?: number | null;
 }
 
-/** Kortet visar bild, namn, pris och hur den bästa storleken sitter. Inget annat. */
-export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw", className, andras, storlek }: Props) {
+/** Kortet visar bild, namn, pris och hur den bästa storleken sitter. Den som inte har mätt fötterna ser vad det är för sko. */
+export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width: 1100px) 25vw, 50vw", className, andras, storlek }: Props) {
   const t = useTranslations("passning");
   const sprak = useLocale() as "sv" | "en";
   const pass = useFotpass();
@@ -50,7 +51,7 @@ export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width:
           <span className="stark">{sko.namn}</span>
           <span className={css.pris}>{sko.forePris && <s>{visaPris(sko.forePris, sprak)}</s>} {visaPris(sko.pris, sprak)}</span>
         </span>
-        <span className={klass(css.dom, b?.passning === "sitter" && css.sitter)}>{dom ?? " "}</span>
+        <span className={klass(css.dom, b?.passning === "sitter" && css.sitter)}>{dom ?? utanLast(sko.rubrik[sprak])}</span>
       </Link>
     </article>
   );

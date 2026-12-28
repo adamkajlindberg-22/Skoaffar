@@ -34,6 +34,8 @@ const jobb = [
   ["hyllan", 1440, 78, { x: 0.05, y: 0, b: 0.9, h: 1 }],
   /* Tre hyllplan med två skor på varje, som väggen ser ut i en stående telefon. Måtten står i komponenter/Vagg.tsx. */
   ["hyllvagg", 1290, 80, { x: 0.2208, y: 0.075, b: 0.4332, h: 0.925 }, "hyllan"],
+  /* Samma vägg med skorna på plats, som bild av Skohyllan. */
+  ["hyllan-fylld", 1290, 78, { x: 0.2208, y: 0.06, b: 0.4332, h: 0.77 }],
   /* Ett av planen, för den enda skon i Dagens skor. */
   ["hyllplan", 1200, 80, { x: 0.2229, y: 0.075, b: 0.2342, h: 0.289 }, "hyllan"],
   /* Skor utan foto får stå i sin kartong. */
@@ -41,6 +43,9 @@ const jobb = [
   ["provrunda", 1290, 82, { x: 0.33, y: 0.12, b: 0.6, h: 0.86 }],
   ["paket", 1290, 80, { x: 0.33, y: 0.2, b: 0.56, h: 0.797 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
+  /* Tillfällena i Hjälp mig välja: dansen och kontoret. */
+  ["dans", 1290, 78, { x: 0.42, y: 0.1, b: 0.56, h: 0.88 }],
+  ["kontor", 1290, 78, { x: 0.4, y: 0.12, b: 0.58, h: 0.88 }],
   ["fotpass", 1440, 78, { x: 0.4, y: 0, b: 0.6, h: 1 }],
   /* Gatan bredvid skorna, där korten ligger, och de två paren som möts. */
   ["svep-gata", 1000, 72, { x: 0.24, y: 0, b: 0.28, h: 1 }, "svep"],

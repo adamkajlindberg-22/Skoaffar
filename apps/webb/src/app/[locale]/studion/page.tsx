@@ -3,6 +3,7 @@ import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Foto } from "@/komponenter/Foto";
 import { Miljo } from "@/komponenter/Miljo";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
@@ -47,13 +48,14 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
         <div className={s.galleri}>
           {galleri.map(({ plats, src, lage }) => (
             <figure key={plats}>
-              <Foto src={src} alt={t(`galleriAlt.${plats}`)} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} style={{ objectPosition: lage }} />
+              <Foto src={src} alt={t(`galleriAlt.${plats}`)} fill sizes="(min-width: 900px) 70vw, 134vw" quality={86} style={{ objectPosition: lage }} />
               <figcaption>{t(`platser.${plats}`)}</figcaption>
             </figure>
           ))}
         </div>
         <p className="liten tyst">{t("galleriMarkning")}</p>
       </section>
+      <Sedan fran="studion" />
     </Texter>
   );
 }

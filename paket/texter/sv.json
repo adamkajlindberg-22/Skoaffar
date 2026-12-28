@@ -115,7 +115,8 @@
     "packa": "Packa",
     "snorningen": "Snörningen",
     "provrundan": "Provrundan",
-    "matcha": "Matcha"
+    "matcha": "Matcha",
+    "valj": "Hjälp mig välja"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -176,7 +177,8 @@
       "rubrik": "Börja nerifrån.",
       "ingress": "Skor för allt du gör, och verktyg som visar hur de sitter på just dina fötter.",
       "mat": "Mät dina fötter",
-      "seSkorna": "Se alla skor"
+      "seSkorna": "Se alla skor",
+      "valj": "Hjälp mig välja"
     },
     "film": {
       "mitt": "Alla skor ser bra ut på väggen.",
@@ -225,7 +227,7 @@
       "rubrik": "Knyt. Gå."
     },
     "verktyg": {
-      "rubrik": "Femton verktyg för dina fötter.",
+      "rubrik": "Sexton verktyg för dina fötter.",
       "alla": "Se alla verktyg",
       "text": "Gratis och utan konto. Mät hemma, se foten inuti skon och få veta om den går att laga."
     },
@@ -261,6 +263,15 @@
         "text": "Skohyllan minns dina par och vad de kostar per gång. Vi visar hur de vårdas och när de är värda att laga.",
         "lank": "Öppna Skohyllan"
       }
+    },
+    "fortsatt": {
+      "rubrik": "Fortsätt där du var.",
+      "korg": "{antal, plural, one {# par i varukorgen} other {# par i varukorgen}}",
+      "fotter": "{namn}, {mm} mm. {antal, plural, =0 {Inget par sitter} one {# par sitter} other {# par sitter}}.",
+      "fotterDu": "Din fot är {mm} mm. {antal, plural, =0 {Inget par sitter} one {# par sitter} other {# par sitter}}.",
+      "vard": "{antal, plural, one {{namn} väntar på skovård} other {# par väntar på skovård}}",
+      "hylla": "{antal, plural, one {# par på din hylla} other {# par på din hylla}}",
+      "gillade": "{antal, plural, one {# sko du gillar} other {# skor du gillar}}"
     }
   },
   "underlag": {
@@ -446,7 +457,8 @@
       "laga": "Laga",
       "frakt": "Frakt och retur",
       "provrundan": "Provrundan",
-      "matcha": "Matcha"
+      "matcha": "Matcha",
+      "valj": "Hjälp mig välja"
     },
     "verktygsord": {
       "fotpasset": "mäta mått måttblad fot fötter storlek storlekar storleksguide",
@@ -463,7 +475,8 @@
       "laga": "laga lagas skomakare klack hål trasig trasiga sula sulan sulor reparera",
       "frakt": "returnera byta byte leverans ångra paket order spåra frakt",
       "provrundan": "prova hemma behålla byta storlek trånga returnera",
-      "matcha": "matcha kläder byxor jeans kostym klänning kjol färg färger outfit"
+      "matcha": "matcha kläder byxor jeans kostym klänning kjol färg färger outfit",
+      "valj": "hjälp välja osäker vet inte råd rekommendera rekommendation tips guide förslag passar"
     },
     "brist": {
       "bred": "Ingen av dem har bred läst. Det närmaste vi har visas här.",
@@ -1280,7 +1293,8 @@
       "skor": "Alla skor"
     },
     "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått.",
-    "matcha": "Se skorna till {plagg} i ett foto"
+    "matcha": "Se skorna till {plagg} i ett foto",
+    "guide": "Svara på fyra frågor i stället"
   },
   "konto": {
     "titel": "Konto",
@@ -1441,9 +1455,9 @@
   },
   "verktyg": {
     "titel": "Verktyg",
-    "beskrivning": "Femton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "beskrivning": "Sexton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
     "rubrik": "Prova dig fram.",
-    "ingress": "Femton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "ingress": "Sexton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
     "fotpasset": {
       "namn": "Fotpasset",
       "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
@@ -1513,6 +1527,10 @@
     "matcha": {
       "namn": "Matcha",
       "text": "Välj färgen på byxorna, så ser du vilka skor som går till."
+    },
+    "valj": {
+      "namn": "Hjälp mig välja",
+      "text": "Fyra frågor. Sedan säger vi vilka skor du ska ta, och varför."
     }
   },
   "snorningen": {
@@ -1983,5 +2001,132 @@
     "gartillFler": "Se skor till fler färger",
     "och": "och",
     "fler": "{antal, plural, one {Visa # sko till} other {Visa # skor till}}"
+  },
+  "valj": {
+    "titel": "Hjälp mig välja",
+    "beskrivning": "Svara på fyra frågor om vart du ska, vad du har på dig, dina fötter och priset. Sedan säger vi vilka skor du ska ta, och varför.",
+    "steg": "Fråga {nr} av {antal}",
+    "forra": "Förra frågan",
+    "for": {
+      "rubrik": "Vart ska skorna?",
+      "alt": "Välj vart du ska"
+    },
+    "till": {
+      "rubrik": "Vad har du på dig?",
+      "text": "Välj färgen på byxorna, kjolen eller klänningen.",
+      "hoppa": "Vet inte än",
+      "scen": "Någon vid ett bord i {plagg} byxor och {sko} sneakers"
+    },
+    "storlek": {
+      "rubrik": "Vilken storlek brukar du ha?",
+      "text": "Vi räknar om den till millimeter och jämför med varje sko inuti.",
+      "hoppa": "Vet inte",
+      "mat": "Mät fötterna i stället"
+    },
+    "max": {
+      "rubrik": "Vad får de kosta?",
+      "text": "Så många par stämmer med det du har svarat.",
+      "hogst": "Högst {pris}",
+      "fritt": "Priset spelar ingen roll",
+      "antal": "{antal, plural, =0 {inget par} one {# par} other {# par}}"
+    },
+    "svar": {
+      "rubrik": "Ta {namn}.",
+      "narmast": "Inget par stämmer på allt. Det här är närmast.",
+      "se": "Se {namn}",
+      "seI": "Se {namn} i {storlek}",
+      "eller": "{antal, plural, one {Eller det här paret} other {Eller ett av de här}}",
+      "dina": "Dina svar",
+      "andra": "Ändra: {svar}",
+      "storlek": "Storlek {storlek}",
+      "fler": "Se fler i butiken",
+      "fraga": "Beskriv med egna ord",
+      "omigen": "Börja om",
+      "sitter": "Så sitter den",
+      "tomt": "Vi har ingen sko till det just nu.",
+      "fritt": "Alla priser",
+      "klader": "Vet inte plagget",
+      "fotter": "Vet inte storleken",
+      "sokPlagg": "till {plagg} byxor",
+      "sokPris": "under {pris} kr",
+      "sort": "Håll dig till en sort",
+      "allaSorter": "Alla sorter"
+    },
+    "skal": {
+      "klarar": "Klarar {lista}.",
+      "gjord": "Gjord för {lista}.",
+      "klarargjord": "Klarar {vader}. Gjord för {underlag}.",
+      "kontor_fin": "Klädd nog för kontoret, också med kostym.",
+      "kontor_ledig": "Ledig sko. Går på kontor utan kostym.",
+      "fest_fin": "Klädd nog för fest.",
+      "fest_ledig": "Enkel sko. Går när klädseln är fri.",
+      "fargen": "Färgen till {plagg}: {dom}",
+      "brukar": "{storlek} borde sitta. Räknat på att du brukar ha {eu}.",
+      "brukarNara": "{storlek} är närmast, men {dom}. Räknat på att du brukar ha {eu}.",
+      "tajt": "lite tajt",
+      "rymlig": "lite rymlig",
+      "ingenBrukar": "Ingen storlek sitter på den som brukar ha {eu}.",
+      "vetInte": "Vi vet inte hur den sitter på dig än.",
+      "saknas": "Leverantören har inte lämnat innermåttet, så vi vet inte hur den sitter.",
+      "over": "Det är {pris} över din gräns."
+    },
+    "tillbaka": "Tillbaka till frågorna"
+  },
+  "sedan": {
+    "fotpasset": {
+      "rubrik": "Vilka ska du ta?",
+      "text": "Säg vart du ska och vad du har på dig. Dina mått har vi redan, så vi föreslår ett par som sitter.",
+      "knapp": "Hjälp mig välja"
+    },
+    "rontgen": {
+      "rubrik": "Står du mellan två?",
+      "text": "Lägg dem ovanpå varandra i samma skala och se vilken som är längst inuti.",
+      "knapp": "Jämför två skor"
+    },
+    "matcha": {
+      "rubrik": "Se dem hemma hos dig.",
+      "text": "Ställ skon i ett eget foto, i hallen eller på gatan. Fotot stannar hos dig.",
+      "knapp": "Öppna Studion"
+    },
+    "jamfor": {
+      "rubrik": "Svårt att bestämma dig?",
+      "text": "Fyra frågor om vart du ska, kläderna, fötterna och priset. Sedan säger vi vilka du ska ta, och varför.",
+      "knapp": "Hjälp mig välja"
+    },
+    "studion": {
+      "rubrik": "Går de till dina kläder?",
+      "text": "Välj färgen på byxorna, så ser du vilka skor som går till och varför.",
+      "knapp": "Öppna Matcha"
+    },
+    "provrundan": {
+      "rubrik": "Ska de stanna?",
+      "text": "Ställ dem på Skohyllan. Där ser du sista dagen för öppet köp och vad de kostar per gång.",
+      "knapp": "Till Skohyllan"
+    },
+    "hyllan": {
+      "rubrik": "Vad går till dem?",
+      "text": "Välj färgen på byxorna. Skorna på din hylla kommer först.",
+      "knapp": "Öppna Matcha"
+    },
+    "dagens": {
+      "rubrik": "Blev de blöta?",
+      "text": "Skovård visar hur du torkar, rengör och skyddar dem.",
+      "knapp": "Till Skovård"
+    },
+    "snorningen": {
+      "rubrik": "Trycker de fortfarande?",
+      "text": "Fyra frågor i Provrundan visar om du ska behålla dem, snöra om eller byta storlek.",
+      "knapp": "Gör Provrundan"
+    },
+    "packa": {
+      "rubrik": "Putsa dem före resan.",
+      "text": "Tre steg för läder, mocka, textil och gummi.",
+      "knapp": "Till Skovård"
+    },
+    "skovard": {
+      "rubrik": "Vi håller klockan.",
+      "text": "Ställ skorna på Skohyllan. Där ser du när de behöver vård igen.",
+      "knapp": "Till Skohyllan"
+    }
   }
 }

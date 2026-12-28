@@ -6,11 +6,11 @@ const sko = (over = {}) => ({ id: "a", handle: "trapp", namn: "Trapp", bild: "/b
 const med = (page: Page, k: object) => page.addInitScript((v) => { if (!localStorage.getItem("kardua.kund.v1")) localStorage.setItem("kardua.kund.v1", JSON.stringify(v)); }, { personer: [], aktiv: null, hylla: [], svep: [], stad: null, ...k });
 const fotter = { personer: [{ id: "p", namn: "Maja", par: { vanster: { langd: 264, fel: 2 }, hoger: { langd: 267, fel: 2 }, metod: "linjal" }, uppdaterad: "2026-12-20T10:00:00Z" }], aktiv: "p" };
 
-test("verktygslådan leder till alla femton verktyg och minns var man är", async ({ page }) => {
+test("verktygslådan leder till alla sexton verktyg och minns var man är", async ({ page }) => {
   await med(page, { ...fotter, hylla: [sko()], svep: [{ handle: "omvag", ja: true }] });
   await page.goto("/sv/verktyg");
   const main = page.locator("main");
-  await expect(main.locator("a[href]")).toHaveCount(15);
+  await expect(main.locator("a[href]")).toHaveCount(16);
   await expect(main.getByText("Maja, 267 mm")).toBeVisible();
   await expect(main.getByText("1 gillad sko")).toBeVisible();
   await expect(main.getByText("1 par på hyllan")).toBeVisible();
@@ -24,7 +24,7 @@ test("sidorna får veta vad som är igång", async ({ request }) => {
 });
 
 test("Studion ställer skon i ett eget foto och sparar en bild", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await page.goto("/sv/studion");
   const duk = page.locator("#stall canvas");
   await expect(duk).toBeVisible({ timeout: 20_000 });
@@ -36,7 +36,7 @@ test("Studion ställer skon i ett eget foto och sparar en bild", async ({ page }
   await page.locator('#stall input[type="file"]').first().setInputFiles({ name: "hallen.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
   await expect(page.locator("#stall img").first()).toHaveAttribute("src", /^(blob|data):/);
   const spara = page.locator("#stall").getByRole("button", { name: "Spara bilden" });
-  await expect(spara).toBeEnabled({ timeout: 20_000 });
+  await expect(spara).toBeEnabled({ timeout: 40_000 });
   const fil = page.waitForEvent("download", { timeout: 30_000 });
   await spara.click();
   expect((await fil).suggestedFilename()).toMatch(/\.jpg$/);

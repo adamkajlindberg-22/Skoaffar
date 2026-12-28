@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import { Bank } from "@/komponenter/Bank";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -72,6 +73,7 @@ export default function Packa() {
           {([1, 2, 3] as const).map((n) => <Text key={n}>{t(`packa.tips.${n}`)}</Text>)}
         </View>
       </View>
+      <Sedan fran="packa" utanFoto />
     </Skarm>
   );
 }

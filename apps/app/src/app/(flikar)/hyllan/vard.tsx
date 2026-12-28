@@ -6,6 +6,7 @@ import { Bild } from "@/komponenter/Bild";
 import { Klocka } from "@/komponenter/Klocka";
 import { Kryss } from "@/komponenter/Kryss";
 import { useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -61,6 +62,7 @@ export default function Vard() {
         </Steg>
         <Verktygsrad namn="laga" gor={() => router.push(sko ? { pathname: "/hyllan/laga", params: { id: sko.id } } : "/hyllan/laga")} />
       </View>
+      <Sedan fran="skovard" />
     </Skarm>
   );
 }

@@ -34,6 +34,7 @@ const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forsla
 export default function Fraga() {
   const skor = useSkor();
   const ljus = useLjus();
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const rulle = useRef<ScrollViewInstance>(null);
   const [text, sattText] = useState("");
@@ -59,6 +60,7 @@ export default function Fraga() {
           <Tryck key={f} ner={0.985} onPress={() => fraga(f)} style={[stil.forslag, { borderTopColor: ljus.kant }]}><Text>{f}</Text></Tryck>
         ))}
       </View>
+      <Knapp sort="text" onPress={() => router.push("/valj")}>{t("fraga.guide")}</Knapp>
     </Skarm>
   );
 }

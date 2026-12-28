@@ -13,7 +13,8 @@
       "gillade": "Liked{antal, plural, =0 {} other {, #}}",
       "ingetSitter": "No shoe in the shop fits your feet. We would rather say so than sell you the wrong one.",
       "visaIgen": "Show all shoes",
-      "rensa": "Clear"
+      "rensa": "Clear",
+      "nyss": "Recently viewed"
     },
     "sko": {
       "exempel": "This shoe is an example and cannot be bought. Feel free to put it in the cart and see how it works.",
@@ -174,7 +175,7 @@
       "delaFel": "The picture could not be made. Take a screenshot instead."
     },
     "verktyg": {
-      "ingress": "Fifteen tools to help you find the right pair and keep it for years.",
+      "ingress": "Sixteen tools to help you find the right pair and keep it for years.",
       "alla": "All tools"
     },
     "jamfor": {

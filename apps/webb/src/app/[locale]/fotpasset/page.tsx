@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Miljo } from "@/komponenter/Miljo";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { kort } from "@/lib/kort";
@@ -21,7 +22,7 @@ export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpass
   setRequestLocale(locale);
   const [t, skor] = await Promise.all([getTranslations("fotpasset"), allaSkor(locale)]);
   return (
-    <Texter namn={["fotpasset", "skotyp"]}>
+    <Texter namn={["fotpasset", "skotyp", "valj"]}>
       <Miljo bild="fotpass">
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
@@ -30,6 +31,7 @@ export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpass
       <div id="mat" className={`innehall ${css.under}`}>
         <Fotpass skor={skor.map(kort)} />
       </div>
+      <Sedan fran="fotpasset" />
     </Texter>
   );
 }

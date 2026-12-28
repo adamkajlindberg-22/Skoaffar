@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
@@ -24,6 +25,7 @@ export default async function Jamforsidan({ params }: PageProps<"/[locale]/jamfo
         <h1 className="rubrik">{t("rubrik")}</h1>
         <JamforUrAdressen skor={skor} />
       </div>
+      <Sedan fran="jamfor" />
     </Texter>
   );
 }

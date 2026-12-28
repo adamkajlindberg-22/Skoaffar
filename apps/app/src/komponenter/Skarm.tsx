@@ -27,11 +27,13 @@ interface Props {
   /** Vilket av barnen som stannar överst när resten rullar, till exempel en bild som ändras av valen under den. */
   stannar?: number;
   botten?: "botten" | "yta";
+  /** Hur långt sidan är rullad, för sådant som ligger ovanpå. */
+  rullad?: (y: number) => void;
   style?: StyleProp<ViewStyle>;
   ref?: RefObject<ScrollViewInstance | null>;
 }
 
-export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", style, ref }: Props) {
+export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", rullad, style, ref }: Props) {
   const ljus = useLjus();
   const kant = useSafeAreaInsets();
   const egen = useRef<ScrollViewInstance>(null);
@@ -43,6 +45,8 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
       <Statusrad ljus={ljusStatus} />
       <ScrollView
         ref={rulle}
+        onScroll={rullad && ((e) => rullad(e.nativeEvent.contentOffset.y))}
+        scrollEventThrottle={rullad ? 32 : undefined}
         /* Det som stannar överst ska ligga under klockan, inte bakom den. */
         style={[stil.full, stannar !== undefined && { marginTop: kant.top }]}
         stickyHeaderIndices={stannar === undefined ? undefined : [stannar]}

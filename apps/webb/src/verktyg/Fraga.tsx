@@ -84,6 +84,7 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
           <h1 className="hero-rubrik">{t("rubrik")}</h1>
           <Skriv etikett={t("etikett")} platshallare={t("platshallare")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
           {turer.length === 0 && <ul className={css.exempel}>{exempel.map((e) => <li key={e}><button type="button" onClick={() => void fraga(e, null)}>{e}</button></li>)}</ul>}
+          {turer.length === 0 && <Link href="/hjalp-mig-valja" className="textknapp">{t("guide")}</Link>}
         </div>
       </section>
       <div className={`innehall ${css.samtal}`} aria-live="polite">

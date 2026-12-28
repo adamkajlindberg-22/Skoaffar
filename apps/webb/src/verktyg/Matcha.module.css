@@ -1,12 +1,5 @@
 /* Fotot går från kant till kant. På en bred skärm ligger tygproverna på golvet till vänster, där det är tomt. */
 .scen { position: relative; display: grid; color: #0B1330; }
-.foto { position: relative; overflow: hidden; isolation: isolate; background: #A9A297; }
-.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.lager { opacity: 0; transition: opacity var(--rorelse-delad) ease-out; }
-.lager[data-syns] { opacity: 1; z-index: 1; }
-/* Byxorna i fotot är vita. Här ligger färgen: masken gör allt utom byxorna vitt, och vitt ändrar ingenting i multiply. */
-.byxor { position: absolute; inset: 0; z-index: 2; isolation: isolate; background: var(--ton); mix-blend-mode: multiply; transition: background-color var(--rorelse-delad) ease-out; }
-.byxor img { mix-blend-mode: screen; }
 .topp { display: grid; gap: 10px; padding-inline: var(--sida); }
 .farger { display: grid; gap: 10px; padding-inline: var(--sida); align-content: start; }
 .rad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
@@ -49,8 +42,8 @@
 /* Telefon på bredden: fotot står kvar till vänster medan valen rullar till höger. */
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) and (max-width: 59.99em) {
   .scen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px 16px; padding-top: calc(72px + env(safe-area-inset-top)); }
-  .foto { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 72px; aspect-ratio: auto; height: calc(100vh - 121px); height: calc(100svh - 121px - env(safe-area-inset-bottom)); }
-  .foto img { object-position: 96% 100%; }
+  .scen .foto { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 72px; aspect-ratio: auto; height: calc(100vh - 121px); height: calc(100svh - 121px - env(safe-area-inset-bottom)); }
+  .scen .foto img { object-position: 96% 100%; }
   .topp, .farger, .skon { grid-column: 2; padding-left: 0; }
   .topp h1 { font-size: 1.75rem; }
 }

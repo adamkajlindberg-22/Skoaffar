@@ -54,7 +54,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
   };
   return (
     <section className={css.band}>
-      <div className={css.bandfoto}><Foto src={foto(mest.sko.rad)} alt="" fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} unoptimized={foto(mest.sko.rad).startsWith("data:")} /></div>
+      <div className={css.bandfoto}><Foto src={foto(mest.sko.rad)} alt="" fill sizes="(min-width: 900px) 70vw, 134vw" quality={86} unoptimized={foto(mest.sko.rad).startsWith("data:")} /></div>
       <div className={css.bandtext}>
         <h2 className="rubrik">{t("rubrik")}</h2>
         <p className="ingress">{t("ingress", { ganger: skrivTal(ar.ganger, sprak) })}</p>

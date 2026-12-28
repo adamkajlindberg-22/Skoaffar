@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import { Domtext } from "@/komponenter/Dom";
 import { Knapp } from "@/komponenter/Knapp";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Text } from "@/komponenter/Text";
@@ -82,6 +83,7 @@ function Rontgenskarm() {
         {saknas > 0 && <Text sort="liten" farg="tyst">{t("app.rontgen.saknas", { antal: saknas })}</Text>}
         <Text sort="liten" farg="tyst">{t("rontgen.ansvar")}</Text>
       </View>
+      <Sedan fran="rontgen" />
     </Skarm>
   );
 }

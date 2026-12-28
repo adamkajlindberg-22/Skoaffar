@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Snorbild } from "@/komponenter/Snorbild";
 import { Text } from "@/komponenter/Text";
@@ -72,6 +73,7 @@ export default function Snorning() {
           <Knapp sort="text" lank onPress={() => router.push("/fotpass")}>{t("snorningen.mat")}</Knapp>
         </View>
       </View>
+      <Sedan fran="snorningen" utanFoto />
     </Skarm>
   );
 }

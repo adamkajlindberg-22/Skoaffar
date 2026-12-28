@@ -1,4 +1,4 @@
-import type { Sko } from "@kardua/shopify";
+import { utanLast, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
@@ -23,7 +23,7 @@ export function useSittrad(sko: Sko): { text: string; sitter: boolean } | null {
   return b ? { text: t(`passning.${b.passning}`, { storlek: skrivTal(b.storlek.eu) }), sitter: b.passning === "sitter" } : { text: t("passning.ingenSitter"), sitter: false };
 }
 
-/** Kortet visar bild, namn, pris och hur den bästa storleken sitter. Inget annat. */
+/** Kortet visar bild, namn, pris och hur den bästa storleken sitter. Den som inte har mätt fötterna ser vad det är för sko. */
 export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number; plats?: "hel" | "vanster" | "hoger" }) {
   const router = useRouter();
   const rad = useSittrad(sko);
@@ -47,7 +47,7 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
             <Text farg={halvt ? "tyst" : "text"}>{pris}</Text>
           </View>
         </View>
-        {rad && <Text sort={rad.sitter ? "knapp" : "liten"} farg={rad.sitter ? "lank" : "tyst"}>{rad.text}</Text>}
+        <Text sort={rad?.sitter ? "knapp" : "liten"} farg={rad?.sitter ? "lank" : "tyst"}>{rad?.text ?? utanLast(sko.rubrik[sprak])}</Text>
       </View>
     </Tryck>
   );

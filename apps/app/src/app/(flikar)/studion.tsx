@@ -6,6 +6,7 @@ import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Kryss } from "@/komponenter/Kryss";
 import { useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skovaljare } from "@/komponenter/Skovaljare";
 import { Tradning } from "@/komponenter/Snore";
@@ -124,6 +125,7 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
         <Text sort="liten" farg="tyst">{t("studion.integritet")}{kvar !== null ? ` ${t("studion.kvar", { antal: kvar })}` : ""}</Text>
         {sko.exempel && foto && <Text sort="liten" farg="tyst">{t("gemensamt.exempel")}</Text>}
       </View>
+      <Sedan fran="studion" utanFoto />
     </Skarm>
   );
 }

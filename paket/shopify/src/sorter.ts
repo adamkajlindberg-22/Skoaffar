@@ -48,3 +48,6 @@ export const vaggplatser = [
   plats("sneakers", 1, 246, 1108, 130), plats("lopskor", 1, 1126, 1404, 130), plats("ballerinor", 1, 1424, 1692, 130),
   plats("loafers", 2, 236, 512, 140), plats("finskor", 2, 540, 826, 140), plats("pumps", 2, 848, 1108, 140), plats("sandaler", 2, 1126, 1404, 140), plats("tofflor", 2, 1420, 1692, 140),
 ];
+
+/** Vad det är för sko, utan lästen: "Löpsko i ljusgrå stickad väv". Står på kortet när vi inte vet hur skon sitter. */
+export const utanLast = (rubrik: string) => rubrik.replace(/, [^,]+ (läst|last)$/, "");

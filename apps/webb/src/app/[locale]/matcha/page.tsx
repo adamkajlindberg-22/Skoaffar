@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
@@ -18,5 +19,5 @@ export default async function Matchasidan({ params }: PageProps<"/[locale]/match
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
   const skor = (await allaSkor(locale)).map((s) => ({ ...kort(s), farg: s.farg }));
-  return <Texter namn={["matcha", "farg", "fraga"]}><UrAdressen><Matcha skor={skor} /></UrAdressen></Texter>;
+  return <Texter namn={["matcha", "farg", "fraga"]}><UrAdressen><Matcha skor={skor} /></UrAdressen><Sedan fran="matcha" /></Texter>;
 }

@@ -26,7 +26,7 @@ test("startsidan visar åtta olika sorter, alla verktyg och vad vi lovar", async
   const kort = page.getByRole("main").getByRole("article").getByRole("link");
   const vagar = await kort.evaluateAll((l) => [...new Set(l.map((a) => (a as HTMLAnchorElement).pathname.split("/")[3]))]);
   expect(vagar).toHaveLength(8);
-  await expect(page.getByRole("heading", { name: "Femton verktyg för dina fötter." })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Sexton verktyg för dina fötter." })).toHaveCount(1);
   const lofte = page.getByRole("region", { name: "Vi är med längre än till kassan." });
   await expect(lofte.getByRole("listitem")).toHaveCount(4);
 });

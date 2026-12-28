@@ -13,7 +13,8 @@
       "gillade": "Gillade{antal, plural, =0 {} other {, #}}",
       "ingetSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel.",
       "visaIgen": "Visa alla skor",
-      "rensa": "Rensa"
+      "rensa": "Rensa",
+      "nyss": "Nyss sedda"
     },
     "sko": {
       "exempel": "Skon är ett exempel och går inte att köpa. Lägg den gärna i korgen och se hur det fungerar.",
@@ -174,7 +175,7 @@
       "delaFel": "Bilden gick inte att göra. Ta en skärmbild i stället."
     },
     "verktyg": {
-      "ingress": "Femton verktyg för att hitta rätt par och ha det länge.",
+      "ingress": "Sexton verktyg för att hitta rätt par och ha det länge.",
       "alla": "Alla verktyg"
     },
     "jamfor": {

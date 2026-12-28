@@ -14,6 +14,7 @@ export async function GET() {
     "> Svensk skobutik på nätet med tio sorter: sneakers, stövlar, kängor, loafers, finskor, ballerinor, pumps, löpskor, sandaler och tofflor. Kunden mäter fötterna en gång och ser hur varje sko sitter, i millimeter, innan köp.", "",
     "Europeisk storlek är två tredjedels centimeter. Skons innermått kommer från leverantören eller från vår egen mätning. Saknas det står det på produktsidan.", "",
     "## Verktyg", "",
+    `- [Hjälp mig välja](${bas}/sv/hjalp-mig-valja): fyra frågor om vart man ska, kläderna, fötterna och priset, och sedan ett par med skälen`,
     `- [Fotpasset](${bas}/sv/fotpasset): mät fötterna och få rätt storlek per skotyp`,
     `- [Skoröntgen](${bas}/sv/skorontgen): se hur en sko sitter på en fot med ett visst mått`,
     `- [Studion](${bas}/sv/studion): ställ en sko i ett eget foto, utan att fotot lämnar webbläsaren`,

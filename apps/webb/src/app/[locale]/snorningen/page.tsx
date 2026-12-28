@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { sidmeta } from "@/lib/meta";
@@ -12,5 +13,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/snorning
 
 export default async function Snorningen({ params }: PageProps<"/[locale]/snorningen">) {
   setRequestLocale((await params).locale as "sv" | "en");
-  return <Texter namn={["snorningen"]}><UrAdressen><Snorning /></UrAdressen></Texter>;
+  return <Texter namn={["snorningen"]}><UrAdressen><Snorning /></UrAdressen><Sedan fran="snorningen" /></Texter>;
 }

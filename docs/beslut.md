@@ -30,7 +30,7 @@
 | Visningen på GitHub Pages byggs ur samma kod, utan server | Sajten går att öppna med en länk. `apps/webb/visning` byter bara ut det som kräver Next eller en server. Samma bygge utan `KARDUA_PAGES=1` ryms på claude.ai. |
 | Skor utan foto står i en fotograferad kartong | En tom plats eller en tecknad ruta ser ofärdig ut. Kartongen kommer ur `paket.webp`, se `bildverkstad/kartong.py`. |
 | Appens hylla är samma fotograferade vägg som sajtens | Tre plan i en bild. Fler skor än sex upprepar de två nedersta planen, se `apps/app/src/lib/vagg.ts`. |
-| Skokorten säger inget om storlek förrän kunden har mätt | Ett omdöme om någon annans fot hjälper ingen. |
+| Skokorten säger vad det är för sko tills kunden har mätt, och sedan hur den sitter | Ett omdöme om någon annans fot hjälper ingen. "Löpsko i ljusgrå stickad väv" gör det. |
 | 3D-skorna värms upp del för del i en osynlig bild | Allt på en gång frös sidan när skon dök upp. Nu tar varje del ett litet steg, se `apps/webb/src/lib/varm.ts`. |
 | Tryck innan sidan har vaknat sparas och utförs sedan | På en långsam telefon försvann de annars, också när sidan byggdes om efter en länk med en vald sko. Se `apps/webb/src/lib/tidigatryck.ts`. Knappar som öppnar en ruta på ett annat ställe ropar genom `ropa.ts`, som väntar tills rutan hör. |
 | Skon på kundens golv visas med telefonens egen kameravisare | iPhone får en USDZ-fil som görs i telefonen, Android använder WebXR. Datorn visar en kod att fotografera. Inget kostar något och inga kamerabilder lämnar enheten. Se `apps/webb/src/lib/golvet.ts`. |
@@ -38,7 +38,14 @@
 | Snöret ritas i webbläsaren ovanpå ett foto | Sex snörningar steg för steg skulle annars kräva över 50 bilder, och de skulle inte stämma med varandra. Väven kommer ur fotot av skovården. |
 | Packa tar högst tre par | Fler än så bär ingen. Från tre dagar läggs ett par till så att läder hinner torka. |
 | Laga räknar på kundens egna siffror | Vi gissar aldrig vad en skomakare tar. Kunden skriver priset, och sidan räknar ut hur många gånger till skorna måste användas. |
-| Femton verktyg i tre grupper | Nio i rad gick att överblicka, inte femton. Sökningen hittar dem också på det man känner, som "hälen glider". |
+| Sexton verktyg i tre grupper | Nio i rad gick att överblicka, inte sexton. Sökningen hittar dem också på det man känner, som "hälen glider". |
+| Hjälp mig välja är vägen in för den som inte vet var man börjar | Fyra frågor, en i taget, och sedan ett par med skälen. Den bygger på samma sökning som Fråga och butiken, så att de aldrig säger emot varandra. Regeln finns i `paket/shopify/src/valj.ts`. |
+| En sko som inte sitter väger tyngst, sedan priset, sedan färgen | Färgen är smak, priset är en gräns, och en sko som inte sitter är inget förslag. Stämmer inget par på allt sägs det, och skillnaden står på skon. |
+| Svaren i Hjälp mig välja står i adressen | Bakåt i webbläsaren går till förra frågan, och svaret går att skicka till någon. Appen håller svaren i minnet. |
+| Den som inte har mätt får säga sin vanliga storlek | Det räcker för att sålla, men sidan skriver "borde sitta" och säger vad det är räknat på. Fotpasset går alltid före. |
+| Varje verktyg slutar med ett nästa steg | Sidorna tog förut slut i sidfoten. Steget är det kunden oftast behöver sedan, och samma på sajten och i appen. Se `Sedan.tsx`. |
+| Startsidans andra knapp är Hjälp mig välja, inte Mät dina fötter | Den som är ny vill ha skor, inte mäta. Mätningen erbjuds i tredje frågan, i röntgenscenen och i butiken. |
+| "Fortsätt där du var" visas bara för den som har något sparat | En ny kund ser ingenting. Raden byggs i webbläsaren av det som redan finns där och skickas ingenstans. |
 | Matcha följer en tabell, inte en AI | Sexton plaggfärger mot nio skofärger, från "går bäst" till "hade vi hoppat över", med ett skäl i en mening. Det är vår smak och det står på sidan. Tabellen finns i `paket/shopify/src/matcha.ts`. |
 | Byxorna i Matcha är ett foto som färgas | Fotot har vita byxor. Plaggets färg läggs på med multiply, så att veck och skuggor är de riktiga. Appen gör samma sak med två genomskinliga lager, se `apps/app/src/komponenter/Byxor.tsx`. |
 | Färgen ur kundens foto läses på enheten | Mitten av en liten ruta där kunden trycker, så att en knapp eller ett veck inte ändrar färgen. Fotot skickas aldrig. Skorna väljs efter den närmaste av de sexton färgerna. |
@@ -47,6 +54,7 @@
 | "Du tittade nyss på" glöms när fliken stängs | Skorna sparas i webbläsarens minne för besöket, inte på någon server. Se `apps/webb/src/lib/senast.ts`. |
 | Loggan står till vänster i telefonen | Mitt i menyn hängde snöret i startsidans foto rakt över den. Över mörka foton är loggans eget snöre ljust, annars försvinner k:et. |
 | Startsidans foto sänks på låga telefoner | I Safari på en liten iPhone låg texten över skon. Fotot och filmen sänks lika mycket: `--sank` i `Vaggen.module.css` och `sankt()` i `Film.tsx`. |
+| Ett foto hämtas efter fotots bredd, inte rutans | Ett brett foto i en hög ruta beskärs. Räknar `sizes` på rutan blir fotot mjukt, och det syns först på en riktig skärm. `e2e/skarpa.spec.ts` säger till. |
 | Fotots egen färg syns tills det har laddat | En grå ruta ser trasig ut. Tonerna räknas ut med `npm run toner` i `apps/webb` när en bild byts, och ett test säger till om någon saknas. |
 | Provrundan frågar i stället för att gissa | När skorna har kommit vet foten mer än måttet. Fyra frågor ger ett råd: behåll, snöra om eller byt. Säger måttet emot foten ber sidan kunden mäta om innan bytet. |
 | Nya skor jämförs med ett par kunden redan har | "7 mm längre inuti än dina Omväg i 42" säger mer än en siffra. Det visas bara när kunden själv har sagt hur det gamla paret sitter, och sidan säger till om innermåttet är räknat. |

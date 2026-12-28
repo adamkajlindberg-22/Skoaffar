@@ -6,3 +6,4 @@ export * from "./sorter";
 export * from "./lampan";
 export * from "./matcha";
 export * from "./arende";
+export * from "./valj";

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Miljo } from "@/komponenter/Miljo";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allVard } from "@/lib/butik";
@@ -26,6 +27,7 @@ export default async function Skovard({ params }: PageProps<"/[locale]/skovard">
         <p className="ingress">{t("ingress")}</p>
       </Miljo>
       <div className={`innehall ${css.under}`}><UrAdressen><Vardguide varor={varor} /></UrAdressen></div>
+      <Sedan fran="skovard" />
     </Texter>
   );
 }

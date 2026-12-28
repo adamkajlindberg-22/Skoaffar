@@ -2,6 +2,7 @@ import { utrymme, type Skotyp } from "@kardua/passform";
 import type { Metadata } from "next";
 import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
@@ -41,6 +42,7 @@ export default async function Skorontgen({ params }: PageProps<"/[locale]/skoron
           </section>
         </div>
       </div>
+      <Sedan fran="rontgen" />
     </Texter>
   );
 }

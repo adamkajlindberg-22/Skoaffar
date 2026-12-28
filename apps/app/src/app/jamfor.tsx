@@ -7,6 +7,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
+import { Sedan } from "@/komponenter/Sedan";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skovaljare } from "@/komponenter/Skovaljare";
 import { Text } from "@/komponenter/Text";
@@ -95,6 +96,7 @@ export default function Jamfor() {
       <View style={stil.del}>
         {skorna.map((r) => <Knapp key={r.sko.handle} sort="ram" etikett={`${t("jamfor.tillSkon", { namn: r.sko.namn })}, ${r.sko.rubrik[sprak]}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: r.sko.handle, storlek: String(r.storlek.eu) } })}>{t("jamfor.tillSkon", { namn: r.sko.namn })}</Knapp>)}
       </View>
+      <Sedan fran="jamfor" />
     </Skarm>
   );
 }

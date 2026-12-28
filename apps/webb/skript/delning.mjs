@@ -37,6 +37,15 @@ await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#fff
   .composite(await Promise.all([1, 2, 3].map(async (i) => ({ left: (i - 1) * 402, top: 0, input: await sharp(`${bilder}matcha-${i}.webp`).extract({ left: 0, top: 260, width: 850, height: 1340 }).resize(396, 630, { position: "bottom" }).toBuffer() }))))
   .jpeg({ quality: 80, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(`${ut}matcha.jpg`);
 
+/* Tre platser att gå till säger vad Hjälp mig välja gör. */
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#ffffff" } })
+  .composite(await Promise.all([["regn", 50, 66], ["dans", 72, 78], ["backe-par", 66, 56]].map(async ([fil, x, y], i) => {
+    const { width, height } = await sharp(`${bilder}${fil}.webp`).metadata(), h = Math.round(height * 0.7), w = Math.round((h * 396) / 630);
+    const left = Math.round(Math.min(width - w, Math.max(0, (width * x) / 100 - w / 2))), top = Math.round(Math.min(height - h, Math.max(0, (height * y) / 100 - h / 2)));
+    return { left: i * 402, top: 0, input: await sharp(`${bilder}${fil}.webp`).extract({ left, top, width: w, height: h }).resize(396, 630).toBuffer() };
+  })))
+  .jpeg({ quality: 80, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(`${ut}valj.jpg`);
+
 /* Paren som är fotade för sig. */
 for (const s of ["omvag", "kvarter", "sent", "kaj"]) await skar(`${s}-par`, `${s}-par`, 63, 71, 0.56);
 for (const s of ["backe", "trapp"]) await skar(`${s}-par`, `${s}-par`, 67, 52, 0.72);

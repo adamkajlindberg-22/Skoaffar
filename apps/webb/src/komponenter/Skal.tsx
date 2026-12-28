@@ -53,7 +53,7 @@ function useGomd() {
 }
 
 /* Verktygen som inte har en egen plats i menyn. Där lyser Verktyg. */
-const underVerktyg = new Set(["/fotpasset", "/skorontgen", "/svep", "/jamfor", "/dagens-skor", "/snorningen", "/packa", "/provrundan", "/matcha"]);
+const underVerktyg = new Set(["/fotpasset", "/skorontgen", "/svep", "/jamfor", "/dagens-skor", "/snorningen", "/packa", "/provrundan", "/matcha", "/hjalp-mig-valja"]);
 const hor = (vag: string, href: string) => vag === href || vag.startsWith(`${href}/`);
 const har = (vag: string, href: string) => (hor(vag, href) ? "page" : href === "/verktyg" && underVerktyg.has(vag) ? "true" : undefined);
 

@@ -82,7 +82,10 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
     <div className={`innehall ${css.sida}`} data-under={rubrik ? undefined : ""}>
       <header className={css.topp}>
         {rubrik && <div className={css.rubrik}>
-          <h1 className="rubrik">{!lista ? rubrik : lista.namn ? t("onskelista.fran", { namn: lista.namn }) : t("onskelista.utanNamn")}</h1>
+          <div className={css.hrad}>
+            <h1 className="rubrik">{!lista ? rubrik : lista.namn ? t("onskelista.fran", { namn: lista.namn }) : t("onskelista.utanNamn")}</h1>
+            {!lista && <Link href="/hjalp-mig-valja" className="textknapp">{t("sokning.verktygsnamn.valj")}</Link>}
+          </div>
           {lista ? <p className="ingress">{lista.par ? t("onskelista.fotter", { v: lista.par.vanster.langd, h: lista.par.hoger.langd }) : t("onskelista.ingaFotter")}</p> : ingress && <p className="ingress">{ingress}</p>}
         </div>}
         <form role="search" className={css.sok} data-tom={!filter.q || undefined} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
@@ -133,7 +136,7 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
           <div className={css.rutnat} data-fa={fa || undefined}>
             {visa.map((s, i) => {
               const stor = arStor(i);
-              return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} andras={lista?.par} storlek={filter.storlek} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 760px) 50vw, 100vw" : undefined} />;
+              return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} andras={lista?.par} storlek={filter.storlek} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 900px) 98vw, 136vw" : undefined} />;
             })}
             {/* Sista raden blir aldrig halv: rutan fyller det som är över, olika mycket beroende på hur många skor som får plats i bredd. */}
             <Fragaruta className={css.fyll} over={{ r4: rest(fa ? 2 : 4, 3), r3: rest(fa ? 2 : 3, 3), r2: fa ? 1 : rest(2, -1) }} />
