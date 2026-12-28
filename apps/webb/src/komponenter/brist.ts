@@ -20,6 +20,8 @@ export function useBristtext(skor: readonly Sko[]) {
       case "storlek": return t("storlek", { eu: skrivTal(b.varde, sprak) });
       case "pris": return t("pris");
       case "vegan": return t("vegan");
+      case "halkfri": return t("halkfri");
+      case "damherr": return t("damherr");
       case "sort": {
         const har = [...new Set(skor.filter(iLager).map((s) => s.kategori))].map((x) => k(x).toLocaleLowerCase(sprak));
         const sort = b.varde === "barn" ? t("sorter.barn") : k(b.varde);

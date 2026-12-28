@@ -58,6 +58,7 @@ test("en slut storlek går inte att köpa", async ({ page }) => {
 test("en sko på hyllan räknar dagarna man haft den", async ({ page }) => {
   await page.goto("/sv/skohyllan");
   await page.getByRole("button", { name: "Lägg till skor" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Från Kardua" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Omväg" }).click();
   await expect.poll(async () => (await kund(page))?.hylla.length).toBe(1);
   await page.getByRole("button", { name: "Jag hade dem i dag" }).click();

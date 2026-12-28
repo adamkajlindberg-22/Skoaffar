@@ -7,6 +7,9 @@ Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och 
 | Skor | `src/app/(flikar)/index.tsx` | Väljer sort på skoväggen eller i raden med tio sorter, eller trycker på vad man ska göra. Sist står vad alla kunder får, med vägar till verktygen. |
 | Fotpasset | `src/app/fotpass.tsx` | Mäter längden på båda fötterna, och bredden om man vill. Bredden döms på den bredaste foten. Utan linjal räknas längden från en sko som sitter, helst från innersulans mått. Storleken visas även i UK, US och centimeter. |
 | Svep | `src/app/svep.tsx` | Sveper själv eller två tillsammans. De gillade skorna finns under Gillade i Skor. |
+| Jämför | `src/app/jamfor.tsx` | Lägger två skor under varandra i samma skala, med samma fot i, och ser skillnaden i millimeter. |
+| Alla verktyg | `src/app/verktyg.tsx` | Samma tre grupper som på sajten. Nås från Hyllan och från Skor. |
+| Dina uppgifter | `src/app/uppgifter.tsx` | Ser vad telefonen har sparat, flyttar det till eller från sajten med en länk, eller raderar allt. |
 | Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
 | Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt och ändrar namn, pris och antal gånger. |
 | Provrundan | `src/app/(flikar)/hyllan/prova.tsx` | Svarar på fyra frågor när skorna har kommit, och får veta om de ska behållas, snöras om eller bytas. Svaret sparas på hyllan. |

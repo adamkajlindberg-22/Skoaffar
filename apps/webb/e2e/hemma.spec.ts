@@ -43,7 +43,7 @@ test("köprutan jämför med en sko man redan har, och delar storleken", async (
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: /^Dela/ }).click();
   await expect(page.getByRole("button", { name: /^Länken är kopierad/ })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sv\/skor\/kangor\/backe\?storlek=43$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sv\/skor\/kangor\/backe\?delad=43$/);
 });
 
 test("en slutsåld storlek leder vidare", async ({ page }) => {
@@ -95,9 +95,9 @@ test("sidfoten är kort överallt utom på startsidan", async ({ page }) => {
 test("en bred fot får samma besked på kortet och på skosidan", async ({ page }) => {
   await med(page, { ...fotter, personer: [{ ...fotter.personer[0], par: { ...fotter.personer[0]!.par, vanster: { langd: 270, fel: 1, bredd: 110 }, hoger: { langd: 270, fel: 1, bredd: 110 } } }] });
   await page.goto("/sv/skor?sitter=0");
-  await expect(page.getByRole("link", { name: /Omväg/ }).filter({ hasText: "smalare än din fot" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Omväg/ }).filter({ hasText: "smalare än foten" })).toBeVisible();
   await page.goto("/sv/skor/sneakers/omvag");
-  await expect(page.getByText("42 är smalare än din fot").first()).toBeVisible();
+  await expect(page.getByText("42 är smalare än foten").first()).toBeVisible();
 });
 
 test("Jämför dömer aldrig en sko utan innermått", async ({ page }) => {

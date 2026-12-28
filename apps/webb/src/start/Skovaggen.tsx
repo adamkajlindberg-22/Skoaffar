@@ -10,10 +10,13 @@ export function Skovaggen({ skor }: { skor: Pick<Sko, "kategori" | "material">[]
   const t = useTranslations();
   const finns = sorterI(skor);
   const gummi = skor.some((s) => s.material.ovandel === "gummi");
+  const platser = vaggplatser.filter((p) => finns.includes(p.sort) && (!p.gummi || gummi));
+  const vag = (p: (typeof platser)[number]) => ({ pathname: "/skor/[kategori]", params: { kategori: p.sort }, ...(p.gummi && { query: { material: "gummi" } }) }) as const;
+  const namn = (p: (typeof platser)[number]) => (p.gummi ? t("start.skovaggen.gummistovlar") : t(`kategori.${p.sort}`));
   return (
     <section className={css.scen} aria-labelledby="skovaggen">
       <div className={`innehall ${css.topp}`}>
-        <h2 id="skovaggen" className="rubrik">{t("start.skovaggen.rubrik", { antal: finns.length })}</h2>
+        <h2 id="skovaggen" className="rubrik">{t("start.skovaggen.rubrik")}</h2>
         <div className={css.text}>
           <p className="ingress">{t("start.skovaggen.text")}</p>
           <Link href="/skor" className="knapp knapp-ram">{t("start.skovaggen.alla", { antal: skor.length })}</Link>
@@ -23,16 +26,19 @@ export function Skovaggen({ skor }: { skor: Pick<Sko, "kategori" | "material">[]
         <div className={css.vagg}>
           <Image src="/bilder/skovagg.webp" alt={t("start.skovaggen.alt")} fill sizes="max(100vw, 64rem)" quality={86} />
           <ul>
-            {vaggplatser.filter((p) => finns.includes(p.sort) && (!p.gummi || gummi)).map((p) => (
+            {platser.map((p) => (
               <li key={p.sort + p.gummi} style={{ left: `${p.x}%`, width: `${p.b}%`, top: `${p.y}%`, height: `${p.h}%` }}>
-                <Link href={{ pathname: "/skor/[kategori]", params: { kategori: p.sort }, ...(p.gummi && { query: { material: "gummi" } }) }}>
-                  <span>{p.gummi ? t("start.skovaggen.gummistovlar") : t(`kategori.${p.sort}`)}</span>
-                </Link>
+                <Link href={vag(p)}><span>{namn(p)}</span></Link>
               </li>
             ))}
           </ul>
         </div>
       </div>
+      {/* På telefonen syns bara en del av väggen. Här står allt som finns på den. */}
+      <nav className={`innehall ${css.tillfallen} ${css.sorter}`} aria-labelledby="sorterna">
+        <h3 id="sorterna" className="stark">{t("start.skovaggen.sorter")}</h3>
+        <ul>{platser.map((p) => <li key={p.sort + p.gummi}><Link href={vag(p)}>{namn(p)}</Link></li>)}</ul>
+      </nav>
       <nav className={`innehall ${css.tillfallen}`} aria-labelledby="tillfallen">
         <h3 id="tillfallen" className="stark">{t("meny.tillfallen")}</h3>
         <ul>{tillfallen.map((n) => <li key={n}><Link href={{ pathname: "/skor", query: { q: t(`meny.tillfalle.${n}.sok`) } }}>{t(`meny.tillfalle.${n}.namn`)}</Link></li>)}</ul>

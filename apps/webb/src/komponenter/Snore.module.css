@@ -4,6 +4,8 @@
 .ogla[data-synlig] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--rorelse-rontgen) var(--kurva), opacity 1ms; }
 
 @media (min-width: 2000px) { .ogla { --lang: 1.7; } }
+/* Telefon med stor text: siffrorna står två i bredd, och då är öglan nästan dubbelt så bred. */
+@media (max-width: 17em) { .ogla { --lang: 2.4; } }
 
 .tradning { display: flex; align-items: center; gap: 16px; color: var(--text-tyst); font-size: 1rem; }
 .tradning svg { width: 128px; overflow: visible; flex: none; }

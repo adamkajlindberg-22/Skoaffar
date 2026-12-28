@@ -43,7 +43,7 @@ export function Vagg({ skor, vald, valj }: { skor: Hyllsko[]; vald: string | nul
                     /* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */
                     ? <img src={s.bild!} alt="" className={css.foto} />
                     : <Image src={s.bild!} alt="" width={800} height={1000} sizes="(max-aspect-ratio: 1/1) 26vh, 20vw" quality={86} className={css.foto} />}
-                <span className={css.namn}>{s.namn}<Ogla synlig={s.id === vald} /></span>
+                <span className={css.namn}><span>{s.namn}</span><Ogla synlig={s.id === vald} /></span>
               </button>
             );
           })}

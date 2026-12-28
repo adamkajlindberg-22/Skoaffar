@@ -1,4 +1,4 @@
-import { antalGanger, type Vaderlage } from "@kardua/passform";
+import { antalGanger, oppetKop, type Vaderlage } from "@kardua/passform";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -64,6 +64,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
   const [hoppade, hoppa] = useState<string[]>([]);
   const val = valjDagens(hylla, vader.lage, dag, hoppade);
   const { sko } = val;
+  const retur = sko && oppetKop(sko, dag);
   const ur = finnSko(sko?.handle);
   const rubrik = `${vaderrad(vader)} ${sko ? parrad(val) : ""}`.trim();
   const vat = vader.lage === "regn" || vader.lage === "slask";
@@ -95,10 +96,13 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
                 <Knapp sort="text" onPress={() => angraTaPa(sko.id, dag)}>{t("hyllan.angraIdag")}</Knapp>
               </View>
             ) : (
+              <>
+              {retur && <Text sort="stark">{t("dagens.gallerRetur", { dag: visaKortDag(new Date(`${retur}T12:00:00`)) })}</Text>}
               <View style={stil.knappar}>
                 <Knapp style={stil.fyll} onPress={() => { taPa(sko.id, dag); avbokaRetur(sko.id).catch(() => {}); hoppa([]); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>
                 {val.fler && <Knapp style={stil.fyll} sort="ram" onPress={() => hoppa((h) => (h.length + 1 >= hylla.length ? [] : [...h, sko.id]))}>{t("dagens.annat")}</Knapp>}
               </View>
+              </>
             )}
           </>
         )}

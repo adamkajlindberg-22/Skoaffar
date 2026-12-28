@@ -37,7 +37,7 @@ export default function Varukorg() {
         {borta && !korg?.rader.some((r) => r.variantId === borta.variantId) && (
           <View style={stil.borta}>
             <Text accessibilityLiveRegion="polite">{t("korg.borta", { namn: rubrik(borta) })}</Text>
-            <Knapp sort="text" av={jobbar} onPress={() => { void laggIKorgen(borta.variantId); sattBorta(null); }}>{t("korg.angra")}</Knapp>
+            <Knapp sort="text" av={jobbar} onPress={() => { void laggIKorgen(borta.variantId, borta.antal); sattBorta(null); }}>{t("korg.angra")}</Knapp>
           </View>
         )}
         {tom && jobbar && <Tradning text={t("korg.hamtar")} />}

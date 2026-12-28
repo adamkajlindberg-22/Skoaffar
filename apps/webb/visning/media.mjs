@@ -26,6 +26,8 @@ export async function media() {
     for (const f of await readdir(fran + m, { withFileTypes: true })) if (f.isFile() && (pages || !f.name.includes("-av1"))) await kopiera(m, f.name);
   }
 
+  if (pages) await copyFile(`${fran}delning.jpg`, `${ut}delning.jpg`);
+
   const bilder = {};
   for (const f of await readdir(`${fran}bilder`)) {
     const kalla = `${fran}bilder/${f}`;

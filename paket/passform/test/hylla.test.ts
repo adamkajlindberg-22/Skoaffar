@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { antalGanger, behover, kostnadPerGang, oppetKop, raknasSomVard, sammanfatta, valjPar, type Hyllpar } from "../src";
+import { antalGanger, behover, gaIn, kostnadPerGang, oppetKop, raknasSomVard, sammanfatta, type Hyllpar, valjPar } from "../src";
 
 const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
 const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
@@ -53,6 +53,17 @@ describe("gånger innan hyllan", () => {
     expect(behover(s, "2026-12-04")).toBe("kram");
   });
   it("räknas inte när skon har skötts om", () => expect(behover(sko("a", { forut: 90, vardad: "2026-12-01", burna: ["2026-12-02"] }), "2026-12-04")).toBeNull());
+  it("föreslår aldrig skor som kunden har sagt inte sitter", () => {
+    for (const svar of ["for_liten", "for_stor"] as const) expect(valjPar([sko("x", { svar })], "torrt", "2026-12-27")).toBeNull();
+    expect(valjPar([sko("x", { svar: "lite_liten" })], "torrt", "2026-12-27")?.id).toBe("x");
+  });
+  it("sparar skor som går att lämna tillbaka till sist, tills kunden har bestämt sig", () => {
+    const ny = sko("ny", { kom: "2026-12-20" });
+    const bra = sko("bra", { forut: 150, burna: ["2026-12-26"] });
+    expect(valjPar([ny, bra], "torrt", "2026-12-27")?.id).toBe("bra");
+    expect(valjPar([ny], "torrt", "2026-12-27")?.id).toBe("ny");
+    expect(valjPar([{ ...ny, svar: "perfekt" }, bra], "torrt", "2026-12-27")?.id).toBe("ny");
+  });
   it("den mindre slitna väljs när två passar lika bra", () => expect(valjPar([sko("sliten", { forut: 112 }), sko("nyare", { forut: 31 })], "torrt", "2026-12-04")?.id).toBe("nyare"));
 });
 
@@ -68,5 +79,25 @@ describe("öppet köp", () => {
     expect(oppetKop({ ...kom, burna: ["2026-12-12"] }, "2026-12-28")).toBeNull();
     expect(oppetKop({ ...kom, paVag: true }, "2026-12-28")).toBeNull();
     expect(oppetKop({ burna: [] }, "2026-12-28")).toBeNull();
+  });
+});
+
+describe("gå in nya skor", () => {
+  const sko = { kom: "2026-12-01", burna: [], forut: 0, material: "lader" };
+  it("kommer från andra dagen och tre veckor framåt", () => {
+    expect(gaIn(sko, "2026-12-02")).toBeNull();
+    expect(gaIn(sko, "2026-12-03")).toBe("skinn");
+    expect(gaIn(sko, "2026-12-22")).toBe("skinn");
+    expect(gaIn(sko, "2026-12-23")).toBeNull();
+  });
+  it("bara läder och mocka formar sig efter foten", () => {
+    expect(gaIn({ ...sko, material: "mocka" }, "2026-12-05")).toBe("skinn");
+    for (const material of ["textil", "gummi"]) expect(gaIn({ ...sko, material }, "2026-12-05")).toBe("mjukt");
+  });
+  it("råder ingen att gå in skor som är för små", () => expect(gaIn({ ...sko, svar: "for_liten" }, "2026-12-05")).toBeNull());
+  it("tiger när skorna är på väg, ingångna eller köpta någon annanstans", () => {
+    expect(gaIn({ ...sko, paVag: true }, "2026-12-05")).toBeNull();
+    expect(gaIn({ ...sko, forut: 10 }, "2026-12-05")).toBeNull();
+    expect(gaIn({ ...sko, kom: null }, "2026-12-05")).toBeNull();
   });
 });

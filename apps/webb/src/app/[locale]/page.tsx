@@ -23,7 +23,6 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
   setRequestLocale(locale as "sv");
   const t = await getTranslations();
   const skor = await allaSkor(locale as "sv" | "en");
-  const matt = Object.fromEntries(filmsko.storlekar.flatMap((s) => (s.matt ? [[s.eu, s.matt.inreLangd]] : [])));
   const golv = (g: "kullersten" | "sno" | "tra") => (
     <Konstbild bred={{ src: `/bilder/underlag-${g}.webp`, b: 5120, h: 2880 }} hog={{ src: `/bilder/underlag-${g}-mobil.webp`, b: 2160, h: 3840 }} alt={t("start.provning.alt", { underlag: t(`start.provning.${g}`).toLowerCase() })} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 57vh)" />
   );
@@ -35,7 +34,7 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
       />
       <Skovaggen skor={skor} />
       <Skorna skor={blanda(skor, 8).map(kort)} />
-      <Rontgenscen skor={matt} />
+      <Rontgenscen sko={kort(filmsko)} />
       <Isar
         rubrik={t("start.isar.rubrik")}
         alt={t("start.isar.alt")}

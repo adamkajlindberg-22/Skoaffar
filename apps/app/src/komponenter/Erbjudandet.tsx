@@ -34,6 +34,7 @@ export function Erbjudandet({ bredd }: { bredd: number }) {
             <Knapp sort="text" farg="lank" onPress={() => router.push(vag)} style={{ alignSelf: "flex-start" }}>{namn === "hemma" ? t("verktyg.provrundan.namn") : t(`start.erbjudande.${namn}.lank`)}</Knapp>
           </View>
         ))}
+        <Knapp sort="ram" onPress={() => router.push("/verktyg")} style={{ marginTop: 14 }}>{t("app.verktyg.alla")}</Knapp>
       </View>
     </View>
   );

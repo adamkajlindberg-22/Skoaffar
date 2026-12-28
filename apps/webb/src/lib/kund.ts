@@ -58,16 +58,24 @@ export const useFotpass = (): Person | null => {
   return personer.find((p) => p.id === aktiv) ?? personer[0] ?? null;
 };
 
+/** Namnet när det finns fler än en att välja på. Med ett enda fotpass är det alltid kundens eget. */
+export const useVems = (): string => {
+  const flera = useKund().personer.length > 1;
+  const pass = useFotpass();
+  return flera && pass ? pass.namn : "Du"; // "You" när passet gjordes på engelska
+};
+
 export const nyttId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 export const idag = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Utan konto ryms ett fotpass och tre skor på hyllan. */
 export const GRANS_UTAN_KONTO = { personer: 1, hylla: 3 } as const;
 
-export function sparaPerson(person: Omit<Person, "id" | "uppdaterad"> & { id?: string }): string {
+/** valj: false sparar en väns mått utan att de tar över. Butiken fortsätter att räkna på kundens egna fötter. */
+export function sparaPerson(person: Omit<Person, "id" | "uppdaterad"> & { id?: string }, { valj = true } = {}): string {
   const id = person.id ?? nyttId();
   const ny: Person = { ...person, id, uppdaterad: new Date().toISOString() };
-  kundforrad.skriv((k) => ({ ...k, aktiv: id, personer: k.personer.some((p) => p.id === id) ? k.personer.map((p) => (p.id === id ? ny : p)) : [...k.personer, ny] }));
+  kundforrad.skriv((k) => ({ ...k, aktiv: valj ? id : (k.aktiv ?? k.personer[0]?.id ?? id), personer: k.personer.some((p) => p.id === id) ? k.personer.map((p) => (p.id === id ? ny : p)) : [...k.personer, ny] }));
   return id;
 }
 
@@ -76,6 +84,9 @@ export const taBortPerson = (id: string) =>
     const personer = k.personer.filter((p) => p.id !== id);
     return { ...k, personer, aktiv: k.aktiv === id ? (personer[0]?.id ?? null) : k.aktiv };
   });
+
+/** Lägger tillbaka ett fotpass som togs bort av misstag. */
+export const aterstallPerson = (p: Person) => kundforrad.skriv((k) => (k.personer.some((x) => x.id === p.id) ? k : { ...k, aktiv: p.id, personer: [...k.personer, p] }));
 
 export const valjPerson = (id: string) => kundforrad.skriv((k) => ({ ...k, aktiv: id }));
 

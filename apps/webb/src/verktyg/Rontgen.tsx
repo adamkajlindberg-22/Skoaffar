@@ -41,7 +41,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
   const dom = doma(sko, storlek, par);
   const fot = langstaFoten(par);
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
-  const luft = dom.luft < 0 ? p("ingenLuft", { mm: -dom.luft }) : p(dom.sida === "hoger" ? "luftHoger" : dom.sida === "vanster" ? "luftVanster" : "luftLika", { mm: dom.luft });
+  const luft = dom.luft < 0 ? p("ingenLuft", { mm: -dom.luft }) : p(!pass ? "luftLika" : dom.sida === "hoger" ? "luftHoger" : dom.sida === "vanster" ? "luftVanster" : "luftLika", { mm: dom.luft });
   const bredd = storlek.matt ? bedomBredd(bredasteFoten(par), storlek.matt, sko.typ) : null;
   const byt = (h: string) => {
     sattHandle(h);
@@ -90,10 +90,10 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
         <div className={css.hog}>
           <div className={egen.ovan}><Uppifran fot={fot.fot.langd} sko={dom.storlek.inreLangd} form={ovanform(sko.typ, sko.material.ovandel)} storlek={eu} sizes="(min-width: 900px) 45vw, 100vw" /></div>
           <div aria-live="polite" className={egen.dom}>
-            <h2 className="mellan">{p(dom.passning, { storlek: skriv(eu) })}.</h2>
+            <h2 className="mellan">{!pass && `${p("paExempel", { mm: fot.fot.langd })} `}{p(dom.passning, { storlek: skriv(eu) })}.</h2>
             <p className="ingress">{luft} {bredd && dom.passning !== "smal" && p(`bredd_${bredd}`)}</p>
             {pass && <Snorhjalp snoren={skonHarSnoren(sko)} passning={dom.passning} bredd={bredd} />}
-            <p className="liten tyst">{p(storlek.matt?.kalla === "uppmatt" ? "uppmatt" : storlek.matt?.kalla === "tabell" ? "tabell" : storlek.matt ? "leverantor" : "raknad")}. {!pass && p("exempelfot")}</p>
+            <p className="liten tyst">{p(storlek.matt?.kalla === "uppmatt" ? "uppmatt" : storlek.matt?.kalla === "tabell" ? "tabell" : storlek.matt ? "leverantor" : "raknad")}.</p>
           </div>
           <div>
             <p id="rstorlek" className="stark">{p("storlek")} <span className="liten tyst">{p(`last_${sko.last ?? "saknas"}`)}</span></p>

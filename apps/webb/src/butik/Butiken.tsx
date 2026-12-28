@@ -1,18 +1,20 @@
 "use client";
 
-import { bristFor, type Sko } from "@kardua/shopify";
+import { bristFor, sokNara, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useBristtext } from "@/komponenter/brist";
 import { Fragaruta } from "@/komponenter/Fragaruta";
+import { Onskelista, useOnskan } from "@/komponenter/Onskelista";
 import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
 import { Sorter } from "@/komponenter/Sorter";
+import { Vems } from "@/komponenter/Vems";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
-import { visaPris } from "@/lib/form";
-import { useFotpass, useGillade } from "@/lib/kund";
+import { skrivTal, visaPris } from "@/lib/form";
+import { useFotpass, useGillade, useVems } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { skrivFraga } from "@/lib/skrivfraga";
 import { sorterI, type Sort } from "@/lib/sorter";
@@ -27,6 +29,7 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
   const sprak = useLocale();
   const params = useAdress();
   const pass = useFotpass();
+  const vems = useVems();
   const sparade = useGillade();
   const klient = useArKlient();
   const gillade = klient ? sparade.filter((h) => skor.some((s) => s.handle === h)) : [];
@@ -47,6 +50,8 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
   const vaxla = (l: Listfalt, v: string) => andra({ listor: { ...filter.listor, [l]: filter.listor[l].includes(v) ? filter.listor[l].filter((x) => x !== v) : [...filter.listor[l], v] } });
   const rensa = () => andra({ listor: { kategori: [], underlag: [], vader: [], material: [], farg: [], last: [] }, storlek: null, maxPris: null, maxKlack: null, maxDagar: null });
   const antal = antalFilter(filter);
+  const onskan = useOnskan();
+  const lista = filter.urval.length > 0 ? onskan : null;
   /* Bad kunden om en sort, färg eller läst som vi inte har? Då säger vi det, i stället för att visa andra utan ett ord. */
   const brist = useMemo(() => bristFor(skor, filter.q, visa), [skor, filter.q, visa]);
   const bristtext = useBristtext(skor);
@@ -56,6 +61,16 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
   const dyrast = Math.max(...mina.map((s) => s.pris.belopp), 0);
   const prissteg = [1000, 1200, 1500, 2000].filter((p) => p < dyrast + 300);
 
+  /** Det som är valt, ett i taget, så att det syns och går att ta bort utan att öppna rutan. */
+  const valda: [namn: string, bort: () => void][] = [
+    ...(filter.storlek ? [[`${t("butik.storlek")} ${skrivTal(filter.storlek, sprak)}`, () => andra({ storlek: null })] as [string, () => void]] : []),
+    ...listfalt.flatMap((l) => filter.listor[l].map((v): [string, () => void] => [t(`${ordbok[l]}.${v}` as "farg.vit"), () => vaxla(l, v)])),
+    ...(filter.maxPris ? [[t("butik.hogst", { varde: visaPris({ belopp: filter.maxPris, valuta: "SEK" }, sprak) }), () => andra({ maxPris: null })] as [string, () => void]] : []),
+    ...(filter.maxKlack ? [[`${t("butik.klack")} ${t("butik.hogst", { varde: `${filter.maxKlack} mm` }).toLowerCase()}`, () => andra({ maxKlack: null })] as [string, () => void]] : []),
+    ...(filter.maxDagar ? [[t("butik.dagar", { antal: filter.maxDagar }), () => andra({ maxDagar: null })] as [string, () => void]] : []),
+  ];
+  const nara = useMemo(() => (visa.length || !filter.q ? null : sokNara(mina, filter.q)), [visa, mina, filter.q]);
+
   const fa = visa.length < 3;
   const storaKort = visa.length > 4 ? Math.ceil(visa.length / 9) : 0;
   /** Hur många rutor som är tomma på sista raden. extra: hur många fler rutor ett stort kort tar. På telefon står det på en egen rad. */
@@ -64,8 +79,11 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
   return (
     <div className={`innehall ${css.sida}`} data-under={rubrik ? undefined : ""}>
       <header className={css.topp}>
-        {rubrik && <div className={css.rubrik}><h1 className="rubrik">{rubrik}</h1>{ingress && <p className="ingress">{ingress}</p>}</div>}
-        <form role="search" className={css.sok} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
+        {rubrik && <div className={css.rubrik}>
+          <h1 className="rubrik">{!lista ? rubrik : lista.namn ? t("onskelista.fran", { namn: lista.namn }) : t("onskelista.utanNamn")}</h1>
+          {lista ? <p className="ingress">{lista.par ? t("onskelista.fotter", { v: lista.par.vanster.langd, h: lista.par.hoger.langd }) : t("onskelista.ingaFotter")}</p> : ingress && <p className="ingress">{ingress}</p>}
+        </div>}
+        <form role="search" className={css.sok} data-tom={!filter.q || undefined} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
           <label htmlFor="butiksok" className="dold">{t("sokning.etikett")}</label>
           <input ref={falt} id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
           <button type="submit" className="knapp knapp-ram">{t("meny.sok")}</button>
@@ -78,12 +96,19 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
 
       <div className={css.vanster}>
         {pass
-          ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter")}</button>
+          ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter", { namn: vems })}</button>
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
         {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
         {filter.urval.length > 0 && <button type="button" className="knapp knapp-ram" aria-pressed="true" onClick={() => andra({ urval: [] })}>{t("butik.urval", { antal: skor.filter((s) => filter.urval.includes(s.handle)).length })}</button>}
         <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
+        <Vems />
       </div>
+
+      {valda.length > 0 && (
+        <ul className={css.valda} aria-label={t("butik.valda")}>
+          {valda.map(([namn, bort]) => <li key={namn}><button type="button" onClick={bort} aria-label={t("butik.taBort", { namn })}>{namn}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg></button></li>)}
+        </ul>
+      )}
 
       <div className={css.rad}>
         <p className={css.antal} role="status">{t("butik.antal", { antal: visa.length })}</p>
@@ -95,9 +120,10 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
         </label>
       </div>
 
+      {filter.gillade && gillade.length > 0 && <Onskelista skor={gillade} />}
       {brist && <p className={`${css.antal} ${css.dolda}`}>{bristtext(brist)}</p>}
       {sitterPa && dolda + utanMatt > 0 && (
-        <p className={`${css.antal} ${css.dolda}`}>{dolda > 0 && `${t("butik.dolda", { antal: dolda })} `}{utanMatt > 0 && t(dolda ? "butik.utanMatt" : "butik.utanMattBara", { antal: utanMatt })} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></p>
+        <p className={`${css.antal} ${css.dolda}`}>{dolda > 0 && `${t("butik.dolda", { antal: dolda, namn: vems })} `}{utanMatt > 0 && t(dolda ? "butik.utanMatt" : "butik.utanMattBara", { antal: utanMatt })} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></p>
       )}
 
       {visa.length > 0 ? (
@@ -105,7 +131,7 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
           <div className={css.rutnat} data-fa={fa || undefined}>
             {visa.map((s, i) => {
               const stor = !!storaKort && i % 9 === 0;
-              return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 760px) 50vw, 100vw" : undefined} />;
+              return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} andras={lista?.par} storlek={filter.storlek} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 760px) 50vw, 100vw" : undefined} />;
             })}
             {/* Sista raden blir aldrig halv: rutan fyller det som är över, olika mycket beroende på hur många skor som får plats i bredd. */}
             <Fragaruta className={css.fyll} over={{ r4: rest(fa ? 2 : 4, 3), r3: rest(fa ? 2 : 3, 3), r2: fa ? 1 : rest(2, -1) }} />
@@ -119,6 +145,7 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
             {(antal > 0 || filter.q || filter.urval.length > 0 || (filter.gillade && gillade.length > 0)) && <button type="button" className="knapp" onClick={() => { rensa(); skrivFraga(""); }}>{t("butik.rensa")}</button>}
             <Link href={{ pathname: "/fraga", query: filter.q ? { q: filter.q } : {} }} className="knapp knapp-ram">{t("sokning.fragaOss")}</Link>
           </div>
+          {nara && <div className={css.nara}><p className="stark">{t("sokning.nara")}</p><Skokort sko={nara} sizes="(min-width: 700px) 340px, 80vw" /></div>}
         </div>
       )}
       {skor.some((s) => s.exempel) && <p className="liten tyst">{t("gemensamt.exempel")}</p>}

@@ -1,6 +1,6 @@
 import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
-import { bristFor, exempelskor, finnArende, kategoriAv, saknadLast, samtala, sok, sokLista, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
+import { bristFor, exempelskor, finnArende, fotIText, kategoriAv, saknadLast, samtala, sok, sokLista, sokNara, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 
@@ -224,10 +224,11 @@ describe("praktiska frågor", () => {
     ["Hur lämnar jag tillbaka dem?", "retur"], ["Can I return them?", "retur"], ["Kan jag byta storlek?", "byte"], ["Jag vill ångra köpet", "angra"],
     ["Kan jag betala med Swish?", "betalning"], ["Vilken storlek ska jag ha?", "storlek"], ["What size am I?", "storlek"],
     ["Jag vill reklamera mina kängor", "reklamation"], ["Kan jag prata med någon?", "kontakt"],
+    ["Jag vill radera mina uppgifter", "uppgifter"], ["Delete my account", "uppgifter"], ["Hur flyttar jag till ny telefon?", "flytta"], ["I have a new phone", "flytta"],
   ] as const)("%s", (fraga, arende) => expect(tolkaArende(fraga)).toBe(arende));
   it.each([
     "Bröllop på gräs i juni. Jag står inte ut i klack. Under 1 500 kronor.", "Jag går till jobbet i regn och slask varje dag.", "Något mörkt som fungerar både på kontoret och på middag.",
-    "Svarta sneakers i storlek 42", "Jag vill inte betala mer än 1000 kronor", "Samma, men i svart", "Kängor som klarar slask", "Shoes for a return to the office", "Do you have boots in my size 43?",
+    "Svarta sneakers i storlek 42", "Jag vill inte betala mer än 1000 kronor", "Samma, men i svart", "Kängor som klarar slask", "Shoes for a return to the office", "Do you have boots in my size 43?", "Jag ska flytta till Norrland och behöver kängor", "Nya kängor till en annan årstid",
   ])("är inget ärende: %s", (fraga) => expect(tolkaArende(fraga)).toBeNull());
   it("skorna visas bredvid svaret när kunden också beskriver en sko", () => {
     expect(finnArende("Svarta sneakers med snabb leverans")).toEqual({ arende: "leverans", ensam: false });
@@ -298,5 +299,34 @@ describe("frågor från riktiga kunder", () => {
   it("delar bara ord där båda delarna är kända", () => {
     expect(tolkaFraga("höstpromenad")).toMatchObject({ vader: ["regn"], underlag: ["gata"] });
     expect(tolkaFraga("sommarstuga").fint).toBe(false);
+  });
+});
+
+describe("frågor som butiken får varje dag", () => {
+  const rad = (text: string) => { const s = samtala(exempelskor, [text]); return { brist: s.brist?.typ ?? null, namn: s.traffar.map((t) => t.sko.handle), oklar: s.oklar }; };
+  it.each([
+    ["När kommer skorna?", "leverans"], ["Hur lång tid tar det?", null], ["When will they arrive?", "leverans"],
+    ["Kan jag byta om de är för små?", "byte"], ["Skorna är för stora", "byte"], ["The shoes are too small", "byte"], ["Kan jag byta sulan?", null],
+    ["Min fot är 26 cm, vilken storlek ska jag ha?", "storlek"], ["Mina fötter är 264 mm", "storlek"],
+    ["Har ni damskor?", "damherr"], ["Do you have women's shoes?", "damherr"], ["Tack!", "tack"], ["Tack så mycket", "tack"], ["Hej", "hej"], ["Hej, jag letar efter kängor", null],
+    ["Hur raderar jag mina uppgifter?", "uppgifter"], ["Vad sparar ni om mig?", "uppgifter"], ["Kan jag ta bort en fläck?", null],
+  ] as const)("%s", (text, arende) => expect(finnArende(text)?.arende ?? null).toBe(arende));
+  it("läser fotens längd ur meningen", () => {
+    expect(["Min fot är 26 cm", "26,5 centimeter", "264 mm", "41", "klack 30 mm", "12 cm"].map(fotIText)).toEqual([260, 265, 264, null, null, null]);
+  });
+  it("damskor visar alla skor och säger varför, och damsneakers bara sneakers", () => {
+    expect(rad("damskor")).toMatchObject({ brist: "damherr", oklar: false });
+    expect(rad("damskor").namn.length).toBe(exempelskor.length);
+    expect(new Set(sokLista(exempelskor, "svarta herrsneakers").map((s) => s.kategori))).toEqual(new Set(["sneakers"]));
+    expect(finnArende("svarta damsneakers")).toEqual({ arende: "damherr", ensam: false });
+  });
+  it("halkfritt lovas aldrig", () => { const r = rad("halkfria skor för is"); expect(r.brist).toBe("halkfri"); expect(r.namn.length).toBeGreaterThan(0); });
+  it("något billigare ger det billigaste först", () => { const p = samtala(exempelskor, ["Har ni något billigare?"]).traffar.map((t) => t.sko.pris.belopp); expect(p[0]).toBe(Math.min(...exempelskor.map((s) => s.pris.belopp))); });
+  it("visar den närmaste skon när inget stämmer på allt", () => {
+    const fraga = "stövlar för regn, storlek 41, bred fot, under 700";
+    expect(sokLista(exempelskor, fraga)).toEqual([]);
+    expect(sokNara(exempelskor, fraga)?.handle).toBe("pol");
+    expect(sokNara(exempelskor, "hälen glider")).toBeNull();
+    expect(sokNara(exempelskor, "vita sneakers")).toBeNull();
   });
 });

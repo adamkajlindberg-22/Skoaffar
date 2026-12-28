@@ -27,7 +27,8 @@
     "trasselText": "Sidan gick inte att visa. Dina sparade mått och skor finns kvar.",
     "dela": "Dela",
     "delad": "Länken är kopierad",
-    "delaFel": "Länken gick inte att kopiera."
+    "delaFel": "Länken gick inte att kopiera.",
+    "sparfel": "Webbläsaren kunde inte spara. Minnet är fullt eller så är lagring avstängd. Det du har lagt in försvinner när du stänger sidan."
   },
   "meny": {
     "namn": "Huvudmeny",
@@ -130,12 +131,12 @@
     "uppmatt": "Uppmätt av oss",
     "tabell": "Från märkets storlekstabell",
     "raknad": "Uträknat från storleken, inte uppmätt",
-    "tvaStorlekar": "{a} eller {b}. Mätfelet är större än skillnaden mellan storlekarna.",
+    "tvaStorlekar": "{a} eller {b}. Du ligger nära gränsen mellan dem, så ett par millimeter avgör.",
     "ingenSitter": "Ingen storlek sitter på dig",
     "bild": "Foten sedd uppifrån, inuti skon i storlek {storlek}",
-    "bredd_smal": "Skon är smalare än din fot.",
+    "bredd_smal": "Skon är smalare än foten.",
     "bredd_lagom": "Bredden stämmer.",
-    "bredd_bred": "Skon är bredare än din fot.",
+    "bredd_bred": "Skon är bredare än foten.",
     "exempelfot": "Så här ser det ut för en fot på 267 mm.",
     "ingenRontgen": "Bilden är uträknad från mått. Ingen röntgen används.",
     "storlek": "Storlek",
@@ -152,9 +153,17 @@
     "egen_kortare": "{mm} mm kortare inuti än {namn} i {eu}, som {svar, select, perfekt {sitter perfekt} lite_liten {är lite liten} for_liten {är för liten} lite_stor {är lite stor} other {är för stor}}.",
     "egen_lika": "Lika lång inuti som {namn} i {eu}, som {svar, select, perfekt {sitter perfekt} lite_liten {är lite liten} for_liten {är för liten} lite_stor {är lite stor} other {är för stor}}.",
     "egen_raknad": "Måttet på {namn} är räknat från storleken.",
-    "smal": "{storlek} är smalare än din fot",
+    "smal": "{storlek} är smalare än foten",
     "sitterSlut": "{storlek} hade suttit, men är slut",
-    "slutBast": "{storlek} hade suttit bäst, men är slut."
+    "slutBast": "{storlek} hade suttit bäst, men är slut.",
+    "ingenSitterAndra": "Ingen storlek sitter",
+    "vems": "Vems fötter?",
+    "paExempel": "Exempel, en fot på {mm} mm:",
+    "battre": "De här sitter bättre:",
+    "battreI": "{namn} i {storlek}",
+    "delad": "Den som skickade länken hade valt {storlek}.",
+    "onskad": "{storlek} är storleken som sitter, enligt måtten i önskelistan.",
+    "dig": "dig"
   },
   "start": {
     "hero": {
@@ -188,7 +197,7 @@
     },
     "skor": {
       "rubrik": "Skor vi själva hade valt.",
-      "sitter": "Sitter på mig, {antal} av {alla}",
+      "sitter": "{namn, select, Du {Sitter på mig} You {Sitter på mig} other {Sitter på {namn}}}, {antal} av {alla}",
       "mat": "Mät och se vad som sitter",
       "fraga": "Beskriv skon du letar efter.",
       "fragaExempel": "”Något vitt till ett bröllop på gräs, under 1 500 kronor.”",
@@ -220,11 +229,12 @@
       "text": "Gratis och utan konto. Mät hemma, se foten inuti skon och få veta om den går att laga."
     },
     "skovaggen": {
-      "rubrik": "{antal} sorters skor på en vägg.",
+      "rubrik": "Hela skobutiken på en vägg.",
       "text": "Från gummistövlar till pumps. Tryck på den sort du behöver.",
       "alla": "{antal, plural, one {Se skon} other {Se alla # skor}}",
       "gummistovlar": "Gummistövlar",
-      "alt": "En kalkad vägg med tre hyllplan i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor."
+      "alt": "En kalkad vägg med tre hyllplan i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor.",
+      "sorter": "Alla sorter"
     },
     "erbjudande": {
       "rubrik": "Vi är med längre än till kassan.",
@@ -374,7 +384,8 @@
       "varme": "Varmt."
     },
     "tillHyllan": "Till din hylla",
-    "staplar": "Staplarna är regn eller snö, siffrorna är grader."
+    "staplar": "Staplarna är regn eller snö, siffrorna är grader.",
+    "gallerRetur": "De har öppet köp till och med {dag}. Går du ut i dem gäller det inte längre."
   },
   "korg": {
     "rubrik": "Varukorg",
@@ -409,7 +420,7 @@
     "forslag2": "Kängor som klarar slask",
     "forslag3": "Svarta sneakers i 42",
     "letar": "Letar på hyllorna",
-    "antal": "{antal, plural, =0 {Inga skor passar} one {# sko passar} other {# skor passar}}",
+    "antal": "{antal, plural, =0 {Vi hittade inga skor} one {Vi hittade # sko} other {Vi hittade # skor}}",
     "inga": "Vi har ingen sko som stämmer på allt.",
     "fragaOss": "Fråga oss i stället",
     "fel": "Skorna går inte att hämta just nu. Försök igen om en stund.",
@@ -479,16 +490,19 @@
         "vinrod": "vinrött"
       },
       "iFargen": "Just den sorten finns inte i {farg}. Det här är det närmaste.",
-      "vegan": "De här har varken läder eller mocka. Vilket lim som används står inte i uppgifterna, så vi lovar inte att de är veganska."
+      "vegan": "De här har varken läder eller mocka. Vilket lim som används står inte i uppgifterna, så vi lovar inte att de är veganska.",
+      "halkfri": "Hur bra sulan greppar på is står inte i uppgifterna, så det lovar vi inte. De här är gjorda för snö.",
+      "damherr": "Vi delar inte in skorna i dam och herr. Välj efter foten, så blir det rätt."
     },
-    "sorter": "Sorter"
+    "sorter": "Sorter",
+    "nara": "Närmast är:"
   },
   "butik": {
     "rubrik": "Skor",
     "beskrivning": "Sneakers, stövlar, kängor, finskor, pumps, löpskor och mer. Mät fötterna en gång och se bara dem som sitter.",
     "kategorier": "Kategorier",
     "alla": "Alla",
-    "sitter": "Sitter på mig",
+    "sitter": "{namn, select, Du {Sitter på mig} You {Sitter på mig} other {Sitter på {namn}}}",
     "filter": "Filter",
     "filterAntal": "Filter, {antal}",
     "sortera": "Ordning",
@@ -499,7 +513,7 @@
       "snabbast": "Snabbast hem först"
     },
     "antal": "{antal, plural, =0 {Inga skor} one {# sko} other {# skor}}.",
-    "dolda": "{antal, plural, one {# sko är dold för att den} other {# skor är dolda för att de}} inte sitter på dig.",
+    "dolda": "{antal, plural, one {# sko är dold för att den} other {# skor är dolda för att de}} inte sitter på {namn, select, Du {dig} You {dig} other {{namn}}}.",
     "utanMatt": "{antal} till saknar innermått.",
     "visaAlla": "Visa dem också",
     "inga": "Inget i butiken stämmer på allt du valt.",
@@ -536,7 +550,9 @@
     "ingaGillade": "Du har inte gillat någon sko än.",
     "tillSvep": "Svep och hitta dem",
     "utanMattBara": "{antal, plural, one {# sko} other {# skor}} saknar innermått, så vi vet inte om {antal, plural, one {den} other {de}} sitter.",
-    "urval": "Utvalda, {antal}"
+    "urval": "Utvalda, {antal}",
+    "valda": "Valda filter",
+    "taBort": "Ta bort {namn}"
   },
   "lastord": {
     "smal": "Smal",
@@ -582,7 +598,7 @@
     "saknasUppgift": "Uppgift saknas",
     "exempelTillverkare": "En riktig sko läggs inte upp förrän tillverkarens namn och adress finns här.",
     "liknande": "Liknande skor",
-    "liknandeSitter": "Liknande skor som sitter på dig",
+    "liknandeSitter": "Liknande skor som sitter på {vem}",
     "horSteg": "Hör stegen",
     "golv": {
       "kullersten": "På gatan",
@@ -671,7 +687,7 @@
     "storlekarText": "Uträknat från standardmåttet. Märkena skiljer sig åt, så prova alltid. Hos oss räknar vi på varje skos eget innermått, och då kan siffran bli en annan.",
     "familj": "Fler fötter",
     "vh": "Vänster {v} mm, höger {h} mm",
-    "taBortPerson": "Ta bort {namn}",
+    "taBortPerson": "Ta bort {namn, select, Du {ditt fotpass} other {{namn}}}",
     "familjKonto": "Med konto får hela familjen plats.",
     "tillKonto": "Till kontot",
     "laggTill": "Lägg till en person",
@@ -699,11 +715,11 @@
     "bredd": "Bredd i millimeter, om du vill",
     "breddHjalp": "Mät tvärs över den bredaste delen. Till exempel 98.",
     "breddVisad": "Bredd {mm} mm",
-    "sitterRubrik": "De här sitter på dig.",
+    "sitterRubrik": "De här sitter på {vem}.",
     "sitterAlla": "Se alla {antal}",
-    "ingaSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel.",
+    "ingaSitter": "Ingen sko i butiken sitter på de här fötterna just nu. Vi säger hellre det än säljer fel.",
     "skicka": "Skicka måtten",
-    "skickaText": "Så här långa är {namn}s fötter. Bra att ha när någon ska köpa skor.",
+    "skickaText": "{namn, select, Du {Så här långa är mina fötter.} other {Så här långa fötter har {namn}.}} Bra att ha när någon ska köpa skor.",
     "kopierad": "Länken är kopierad",
     "sparaBild": "Spara som bild",
     "present": "Ska någon köpa skor till dig? Skicka måtten, så ser de vilken storlek som sitter.",
@@ -712,7 +728,9 @@
       "text": "Vänster fot {v} mm, höger fot {h} mm. Spara dem, så ser du vilken storlek som sitter i varje sko.",
       "utanNamn": "Någon",
       "spara": "Spara måtten",
-      "nej": "Nej tack"
+      "nej": "Nej tack",
+      "handla": "Se skor till {namn}",
+      "sparat": "Måtten är sparade. Dina egna gäller fortfarande. Du byter vems fötter vi räknar på här, i butiken och hos varje sko."
     },
     "delaFel": "Det gick inte att kopiera. Prova att spara som bild.",
     "bildRad": "V {v}  H {h}",
@@ -724,7 +742,9 @@
     "uk": "UK",
     "usHerr": "US herr",
     "usDam": "US dam",
-    "cm": "Foten är {cm} i centimeterstorlek, som i Japan."
+    "cm": "Foten är {cm} i centimeterstorlek, som i Japan.",
+    "borta": "{namn, select, Du {Ditt fotpass} other {Fotpasset för {namn}}} togs bort.",
+    "angraBorta": "Ångra"
   },
   "rontgen": {
     "titel": "Skoröntgen",
@@ -777,12 +797,12 @@
     "raknat": "uträknat",
     "dinFot": "Din längsta fot, {mm} mm",
     "domRubrik": {
-      "bada": "Båda sitter på dig.",
-      "a": "{a} sitter bäst på dig.",
-      "ingen": "Ingen av dem sitter på dig.",
+      "bada": "Båda sitter på {vem}.",
+      "a": "{a} sitter bäst på {vem}.",
+      "ingen": "Ingen av dem sitter på {vem}.",
       "exempel": "Vilken sitter på dig?",
-      "en": "{a} sitter på dig.",
-      "inte": "{a} sitter inte på dig.",
+      "en": "{a} sitter på {vem}.",
+      "inte": "{a} sitter inte på {vem}.",
       "vetInte": "Måtten saknas."
     },
     "mat": "Mät dina fötter",
@@ -875,7 +895,14 @@
     "kalender": "Lägg dagen i kalendern",
     "saLamnar": "Så lämnar du tillbaka dem",
     "kalenderTitel": "Sista dagen att lämna tillbaka {namn}",
-    "kalenderText": "Skorna ska vara oanvända och ligga i sin kartong. Så gör du: {lank}"
+    "kalenderText": "Skorna ska vara oanvända och ligga i sin kartong. Så gör du: {lank}",
+    "gaIn": {
+      "rubrik": "Gå in dem",
+      "skinn": "Ha dem inne på rent golv en timme om dagen den första veckan, gärna i tjocka strumpor. Lädret formar sig efter foten.",
+      "mjukt": "De här behöver inte gås in. De ska kännas rätt från början.",
+      "skaver": "Skaver de ändå, lämna tillbaka dem medan du har öppet köp."
+    },
+    "behovs": "Namn och väder behövs. Resten är frivilligt."
   },
   "svep": {
     "titel": "Svep",
@@ -1015,10 +1042,10 @@
     "ingress": "En bekräftelse är på väg till din mejl.",
     "paVag": "{skor} är på väg.",
     "hosDig": "Hos dig senast {dag}.",
-    "hyllan": "Skorna står redan på din hylla med texten ”På väg”. Två dagar efter att de kommit får du tips om hur du går in dem.",
+    "hyllan": "Skorna står redan på din hylla med texten ”På väg”. Två dagar efter att de har kommit står det där hur du går in dem.",
     "tillHyllan": "Till Skohyllan",
     "hjalp": "Något som inte stämmer?",
-    "tomt": "Inget köp att visa här.",
+    "tomt": "Inget köp här.",
     "tomtText": "Har du handlat på en annan enhet finns allt i mejlet från oss.",
     "prova": "Prova dem när de har kommit"
   },
@@ -1195,7 +1222,7 @@
     "oklar": "Det där förstod inte vår sökning. Skriv till exempel vart du ska, vilket väder det är eller vilken färg du vill ha.",
     "arende": {
       "order": "Följ paketet från ditt konto eller från länken i mejlet. Har leveransdagen passerat letar vi åt dig.",
-      "leverans": "Leveransdagen står på varje sko, i varukorgen och i mejlet efter köpet. Vi räknar bara arbetsdagar.",
+      "leverans": "Leveransdagen står på varje sko, i varukorgen och i mejlet efter köpet. Har du redan beställt följer du paketet från ditt konto.",
       "frakt": "Frakten räknas ut i kassan, innan du betalar.",
       "land": "Vilka länder vi skickar till skriver vi på sidan om frakt innan butiken öppnar.",
       "retur": "Du har 30 dagar på dig från dagen du fick skorna. De ska vara oanvända och ligga i sin kartong.",
@@ -1205,7 +1232,12 @@
       "reklamation": "Ta ett foto på felet och skriv ditt ordernummer. Du kan reklamera i tre år, och vi betalar frakten.",
       "storlek": "Mät fötterna, det tar två minuter. Sedan ser du vilken storlek som sitter i varje sko.",
       "kontakt": "Skriv till oss från Kundservice. En människa svarar.",
-      "present": "Be den som ska få skorna att skicka sitt Fotpass som en länk, så ser du storleken direkt. Blir det fel ändå har du öppet köp i 30 dagar."
+      "present": "Be den som ska få skorna att skicka sitt Fotpass som en länk, så ser du storleken direkt. Blir det fel ändå har du öppet köp i 30 dagar.",
+      "uppgifter": "Mått, hylla och gillade skor ligger på din egen enhet tills du loggar in. Du kan hämta ut eller radera allt när du vill.",
+      "flytta": "Mått, hylla och gillade skor går att flytta till en annan telefon eller dator med en länk. Du behöver inget konto.",
+      "damherr": "Vi delar inte in skorna i dam och herr. Mät foten, så ser du vilka som finns i din storlek.",
+      "hej": "Hej! Skriv vad skorna ska klara, eller fråga om leverans, byten och storlekar.",
+      "tack": "Varsågod. Skriv gärna igen om du undrar något mer."
     },
     "vag": {
       "konto": "Till ditt konto",
@@ -1214,8 +1246,11 @@
       "angra": "Ångra avtalet här",
       "villkor": "Köpvillkor",
       "provrundan": "Till Provrundan",
-      "fotpasset": "Mät dina fötter"
-    }
+      "fotpasset": "Mät dina fötter",
+      "uppgifter": "Dina uppgifter",
+      "skor": "Alla skor"
+    },
+    "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått."
   },
   "konto": {
     "titel": "Konto",
@@ -1229,8 +1264,8 @@
     "stangtRubrik": "Kontot öppnar med butiken",
     "stangtText": "Tills dess fungerar allt utan konto. Fotpass och hylla sparas i din webbläsare och flyttar med när du loggar in första gången.",
     "far": {
-      "familj": "Fotpass för hela familjen, i stället för ett",
-      "hylla": "Alla dina skor på hyllan, i stället för tre",
+      "familj": "Fotpass för hela familjen, på alla dina enheter",
+      "hylla": "Alla dina skor på hyllan, på alla dina enheter",
       "studio": "Tio bilder i månaden i Studion, och tio till när du köper ett par",
       "ordrar": "Ordrar, spårning och retur"
     },
@@ -1251,7 +1286,7 @@
     "sparatHar": "Sparat i den här webbläsaren",
     "sparatKonto": "Sparat i ditt konto",
     "inget": "Inget än. Mät fötterna eller ställ en sko på hyllan, så syns det här.",
-    "pass": "{namn}s fotpass",
+    "pass": "{namn, select, Du {Ditt fotpass} other {Fotpasset för {namn}}}",
     "skor": "{antal, plural, one {# sko} other {# skor}} på hyllan",
     "svep": "Din smak från {antal} svep",
     "visa": "Visa",
@@ -1294,7 +1329,11 @@
       "klartText": "Måtten, hyllan och skorna du gillar ligger i den här webbläsaren. Det som redan fanns här är kvar.",
       "trasig": "Länken gick inte att läsa",
       "trasigText": "Den kan ha blivit avklippt på vägen. Visa koden igen på den andra enheten och försök en gång till."
-    }
+    },
+    "ingressInne": "Fotpass, hylla och ordrar på ett ställe.",
+    "hej": "Hej {namn}.",
+    "visaOrder": "Visa ordern",
+    "reklamera": "Något fel på skorna?"
   },
   "textsidor": {
     "paSidan": "På den här sidan",
@@ -1781,5 +1820,17 @@
     "krock": "Fotpasset säger något annat: {dom}. Då är det oftast måttet som är fel.",
     "matOm": "Mät om fötterna",
     "forra": "Förra frågan"
+  },
+  "onskelista": {
+    "fraga": "Ska någon köpa dem åt dig?",
+    "medMatt": "Skicka listan, så följer dina fotmått med. Då syns rätt storlek på varje sko.",
+    "utanMatt": "Mät fötterna först, så syns rätt storlek på varje sko i listan.",
+    "skicka": "Skicka önskelistan",
+    "matForst": "Mät fötterna",
+    "titel": "Skor jag önskar mig",
+    "fran": "{namn} önskar sig de här.",
+    "utanNamn": "En önskelista till dig.",
+    "fotter": "Storlekarna är räknade efter fötter på {v} och {h} mm. Tryck på en sko, så är storleken redan vald.",
+    "ingaFotter": "Fotmåtten är inte med. Fråga efter storleken innan du köper."
   }
 }

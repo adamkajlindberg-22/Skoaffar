@@ -26,7 +26,7 @@ import { fotkant } from "@/lib/foten";
 import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
 import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
-import { basta, exempelfot, mattFor, motHyllan, narmast } from "@/lib/passa";
+import { basta, exempelfot, harMatt, mattFor, motHyllan, narmast } from "@/lib/passa";
 import { pagolvet, skolank } from "@/lib/sajten";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
@@ -76,7 +76,11 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const lank = skolank(sko, storlek?.eu ?? null);
   const egen = motHyllan(hylla, butiken, sko, visad);
   const slut = storlek !== null && !storlek.iLager;
-  const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skrivTal(storlek.eu) }) : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
+  /* Är storleken slut är skon ändå inte en återvändsgränd: samma sort först, annars allt som finns i storleken. */
+  const iStorleken = slut ? butiken.filter((s) => s.handle !== sko.handle && s.storlekar.some((x) => x.eu === storlek.eu && x.iLager)) : [];
+  const sammaSort = iStorleken.filter((s) => s.kategori === sko.kategori);
+  const andraMed = (sammaSort.length ? sammaSort : iStorleken).map((s) => s.handle);
+  const koptext = !storlek ? t("produkt.valjStorlek") : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
   const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
 
   const lagg = async () => {
@@ -92,13 +96,19 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
       ref={rulle}
       utanTopp
       utanFlikar
+      over={<><Tillbaka topp={kant.top} /><Gilla sko={sko} topp={kant.top} /></>}
       fot={
         korgen === "klar"
           ? <View style={stil.knappar}><Text sort="stark" accessibilityLiveRegion="polite" style={stil.vaxer}>{t("produkt.iKorgen")}</Text><Knapp onPress={() => router.push("/korg")}>{t("app.sko.oppnaKorg")}</Knapp></View>
-          : (
+          : slut ? (
+            <View style={{ gap: 10 }}>
+              <Text sort="liten" farg="tyst">{t("passning.slut", { storlek: skrivTal(storlek.eu) })}</Text>
+              <Knapp av={!andraMed.length} onPress={() => router.dismissTo({ pathname: "/", params: { urval: andraMed.join(","), klarar: undefined, visa: undefined } })}>{t("app.sko.andraI", { storlek: skrivTal(storlek.eu) })}</Knapp>
+            </View>
+          ) : (
             <View style={{ gap: 10 }}>
               {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
-              <Knapp av={slut || jobbar} onPress={lagg}>{koptext}</Knapp>
+              <Knapp av={jobbar} onPress={lagg}>{koptext}</Knapp>
             </View>
           )
       }
@@ -107,8 +117,6 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
         {rontgen ? (
           <Lampa bredd={width} hojd={width} hel={hel} {...lampan(sko)} fot={fotkant(sko.typ)} dag={dagbild} rontgen={rontgen} altRontgen={t("produkt.altRontgen", { namn: sko.namn })} />
         ) : dagbild}
-        <Tillbaka topp={kant.top} />
-        <Gilla sko={sko} topp={kant.top} />
       </View>
       {rontgen && (
         <View style={stil.under}>
@@ -143,7 +151,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           <View style={stil.dom}>
             <Domtext sko={sko} storlek={visad} par={par} exempel={!pass} />
             {egen && <Text>{t(`passning.egen_${egen.mm > 0 ? "langre" : egen.mm < 0 ? "kortare" : "lika"}`, { mm: Math.abs(egen.mm), namn: egen.namn, eu: skrivTal(egen.eu), svar: egen.svar })}{egen.raknad ? ` ${t("passning.egen_raknad", { namn: egen.namn })}` : ""}</Text>}
-            {!pass && <Knapp sort="ram" onPress={() => router.push({ pathname: "/fotpass", params: { fran: "skon" } })}>{t("produkt.matDig")}</Knapp>}
+            {!pass && harMatt(sko) && <Knapp sort="ram" onPress={() => router.push({ pathname: "/fotpass", params: { fran: "skon" } })}>{t("produkt.matDig")}</Knapp>}
           </View>
         </Panel>
       </Ljus>
@@ -152,13 +160,12 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         <Text>{sko.beskrivning[sprak]}</Text>
-        {(sko.bilder.fri || golv || lank) && (
           <View>
             {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
+            <Knapp sort="text" onPress={() => router.push({ pathname: "/jamfor", params: { a: sko.handle } })}>{t("app.jamfor.med")}</Knapp>
             {golv && <Knapp sort="text" lank onPress={() => void Linking.openURL(golv)}>{t("golvet.knapp")}</Knapp>}
             {lank && <Knapp sort="text" etikett={`${t("gemensamt.dela")} ${sko.namn}`} onPress={() => void Share.share(process.env.EXPO_OS === "ios" ? { message: `${sko.namn}, ${sko.rubrik[sprak]}`, url: lank } : { message: `${sko.namn}, ${sko.rubrik[sprak]}\n${lank}` }).catch(() => {})}>{t("gemensamt.dela")}</Knapp>}
           </View>
-        )}
         <Fakta sko={sko} />
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}

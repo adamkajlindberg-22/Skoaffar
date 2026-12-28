@@ -1,13 +1,12 @@
 "use client";
 
-import { langstaFoten } from "@kardua/passform";
+import { langstaFoten, lasMatt, skrivMatt, type DeladeMatt } from "@kardua/passform";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Sprakkod } from "@/i18n/routing";
 import { dela } from "@/lib/dela";
-import { lasMatt, skrivMatt, type DeladeMatt } from "@/lib/delamatt";
-import { GRANS_UTAN_KONTO, sparaPerson, useKund, type Person } from "@/lib/kund";
+import { GRANS_UTAN_KONTO, sparaPerson, useKund, valjPerson, type Person } from "@/lib/kund";
 import { useFullt } from "@/lib/oppet";
 import { sparaFil } from "@/lib/sparafil";
 import egen from "./DelaMatt.module.css";
@@ -47,6 +46,7 @@ export function Mottagna({ klar }: { klar?: () => void }) {
   const { personer } = useKund();
   const fullt = useFullt(personer.length, GRANS_UTAN_KONTO.personer);
   const [matt, sattMatt] = useState<DeladeMatt | null>(null);
+  const [sparad, sattSparad] = useState<{ id: string; namn: string } | null>(null);
   useEffect(() => {
     const las = () => { const q = location.hash.split("?")[1]; if (q) sattMatt(lasMatt(new URLSearchParams(q))); };
     las();
@@ -60,6 +60,14 @@ export function Mottagna({ klar }: { klar?: () => void }) {
     const id = setTimeout(() => ruta.current?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(id);
   }, [matt]);
+  if (sparad && !matt) {
+    return (
+      <section className={egen.mottagen} role="status">
+        <p className="ingress">{t("mottagen.sparat")}</p>
+        <div className={css.rad}><Link href="/skor" className="knapp" onClick={() => valjPerson(sparad.id)}>{t("mottagen.handla", { namn: sparad.namn })}</Link></div>
+      </section>
+    );
+  }
   if (!matt) return null;
   const namn = matt.namn || t("mottagen.utanNamn");
   const stang = () => { history.replaceState(history.state, "", location.href.replace(/(#[^?]*)\?.*$/, (_, h: string) => (h === "#matt" ? "" : h))); sattMatt(null); };
@@ -69,7 +77,7 @@ export function Mottagna({ klar }: { klar?: () => void }) {
       <p className="ingress">{t("mottagen.text", { v: matt.par.vanster.langd, h: matt.par.hoger.langd })}</p>
       {fullt ? <p>{t("familjKonto")} <Link href="/konto">{t("tillKonto")}</Link></p> : (
         <div className={css.rad}>
-          <button type="button" className="knapp" onClick={() => { sparaPerson({ namn, par: matt.par }); stang(); klar?.(); }}>{t("mottagen.spara", { namn })}</button>
+          <button type="button" className="knapp" onClick={() => { const egna = personer.length > 0; const id = sparaPerson({ namn, par: matt.par }, { valj: !egna }); if (egna) sattSparad({ id, namn }); stang(); klar?.(); }}>{t("mottagen.spara", { namn })}</button>
           <button type="button" className="textknapp" onClick={stang}>{t("mottagen.nej")}</button>
         </div>
       )}

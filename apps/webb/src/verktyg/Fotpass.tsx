@@ -1,12 +1,13 @@
 "use client";
 
-import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, iCentimeter, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, utrymme, type Fotpar, type Skotyp } from "@kardua/passform";
+import { bastaStorlek, bredasteFoten, fotFranInnersula, fotFranSko, iAndraLander, iCentimeter, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, utrymme, type Fotpar, type Skotyp } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { Sparfel } from "@/komponenter/Sparfel";
 import { bcp, skrivTal } from "@/lib/form";
-import { GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson } from "@/lib/kund";
+import { aterstallPerson, GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson, type Person } from "@/lib/kund";
 import type { Kortsko } from "@/lib/kort";
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
@@ -41,6 +42,8 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
   const [par, sattPar] = useState<Fotpar | null>(null);
   const falt = useRef<HTMLInputElement>(null);
   const steget = useRef<HTMLParagraphElement>(null);
+  const [borta, sattBorta] = useState<Person | null>(null);
+  const ruta = useRef<HTMLParagraphElement>(null);
   const nu: Fas = fas ?? (klient && pass ? "visa" : "vanster");
 
   const ga = (f: Fas) => { sattFel(null); sattBreddfel(false); sattFas(f); requestAnimationFrame(() => {
@@ -75,7 +78,18 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
     sattFas("visa");
   };
 
-  if (nu === "visa" && pass) return <Klart skor={skor} pass={pass} personer={personer} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(undefined); ga("sko"); }} />;
+  const angra = borta && !personer.some((p) => p.id === borta.id) && (
+    <p ref={ruta} role="status">{t("borta", { namn: borta.namn })} <button type="button" className="textknapp" onClick={() => { aterstallPerson(borta); sattBorta(null); sattFas("visa"); }}>{t("angraBorta")}</button></p>
+  );
+
+  const taBort = (p: Person) => {
+    sattBorta(p);
+    taBortPerson(p.id);
+    /* Med det sista fotpasset borta blir sidan kort. Knappen som ångrar ska ändå synas. */
+    requestAnimationFrame(() => { ruta.current?.scrollIntoView({ block: "center" }); ruta.current?.querySelector("button")?.focus({ preventScroll: true }); });
+  };
+
+  if (nu === "visa" && pass) return <Klart skor={skor} pass={pass} personer={personer} angra={angra} taBort={taBort} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(undefined); ga("sko"); }} />;
 
   if (nu === "sko") return <FranSko skor={skor} tillbaka={() => ga("vanster")} klar={(p) => { sattPar(p); ga("namn"); }} />;
 
@@ -92,6 +106,7 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
           </div>
           <div className={css.rad}><button type="submit" className="knapp">{t("spara")}</button><button type="button" className="textknapp" onClick={() => ga(par.metod === "linjal" ? "hoger" : "sko")}>{g("tillbaka")}</button></div>
           <p className="liten tyst">{t(oppet?.konto ? "sparasHar" : "sparasBara")}</p>
+          <Sparfel />
         </div>
       </form>
     );
@@ -103,6 +118,7 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
   return (
     <>
     <Mottagna klar={() => sattFas("visa")} />
+    {angra}
     <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); matt(sida); }}>
       <div className={css.mork} data-ljus="rontgen"><Matband langd={langd} sida={sida} text={t("bild", { mm: langd })} /></div>
       <div className={css.hog}>
@@ -138,12 +154,13 @@ function Fotbild({ par }: { par: Fotpar }) {
   return <div className={css.mork} data-ljus="rontgen"><Matband langd={fot.langd} sida={sida === "vanster" ? "vanster" : "hoger"} text={t("bild", { mm: fot.langd })} /></div>;
 }
 
-function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: NonNullable<ReturnType<typeof useFotpass>>; personer: ReturnType<typeof useKund>["personer"]; mat: () => void; ny: () => void; sko: () => void }) {
+function Klart({ skor, pass, personer, angra, taBort, mat, ny, sko }: { skor: Kortsko[]; pass: Person; personer: Person[]; angra: ReactNode; taBort: (p: Person) => void; mat: () => void; ny: () => void; sko: () => void }) {
   const t = useTranslations("fotpasset");
   const g = useTranslations("gemensamt");
   const typ = useTranslations("skotyp");
   const sprak = useLocale();
   const { fot, sida, skillnad, inlagg } = langstaFoten(pass.par);
+  const bred = bredasteFoten(pass.par).bredd;
   const storlek = (s: Skotyp) => bastaStorlek(pass.par, heltal, s)?.storlek.eu;
   const fler = useFullt(personer.length, GRANS_UTAN_KONTO.personer);
   const kontoOppet = useOppet()?.konto;
@@ -161,7 +178,7 @@ function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: 
           <h2 className="mellan">{t("klart", { namn: pass.namn })}</h2>
           <p className={css.siffra}>{fot.langd} <small>mm</small></p>
           <p>{t(`langst.${sida}`, { mm: skillnad })} {t(`sakert.${pass.par.metod}`, { mm: fot.fel })}</p>
-          {fot.bredd && <p>{t("breddVisad", { mm: fot.bredd })}</p>}
+          {bred && <p>{t("breddVisad", { mm: bred })}</p>}
           {inlagg && <p className="stark">{t(`inlagg.${inlagg}`)}</p>}
           <div className={css.rad}>
             <Link href="/skor" className="knapp">{t("seSkor")}</Link>
@@ -190,10 +207,11 @@ function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: 
             {personer.map((p) => (
               <li key={p.id}>
                 <span><span className="stark">{p.namn}</span><br /><span className="liten tyst">{t("vh", { v: p.par.vanster.langd, h: p.par.hoger.langd })}, {new Date(p.uppdaterad).toLocaleDateString(bcp(sprak), { day: "numeric", month: "long", year: "numeric" })}</span></span>
-                <button type="button" className="textknapp" onClick={() => taBortPerson(p.id)} aria-label={t("taBortPerson", { namn: p.namn })}>{g("taBort")}</button>
+                <button type="button" className="textknapp" onClick={() => taBort(p)} aria-label={t("taBortPerson", { namn: p.namn })}>{g("taBort")}</button>
               </li>
             ))}
           </ul>
+          {angra}
           {fler ? <p>{t("familjKonto")} <Link href="/konto">{t("tillKonto")}</Link></p> : <button type="button" className="knapp knapp-ram" onClick={ny}>{t("laggTill")}</button>}
           <button type="button" className="textknapp" onClick={sko}>{t("harSko")}</button>
           {kontoOppet === false && <p className="liten tyst">{t("sparasBara")}</p>}

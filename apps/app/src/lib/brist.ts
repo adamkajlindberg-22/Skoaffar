@@ -12,6 +12,8 @@ export function bristtext(b: Brist, skor: readonly Sko[]): string {
     case "storlek": return t("sokning.brist.storlek", { eu: skrivTal(b.varde) });
     case "pris": return t("sokning.brist.pris");
     case "vegan": return t("sokning.brist.vegan");
+    case "halkfri": return t("sokning.brist.halkfri");
+    case "damherr": return t("sokning.brist.damherr");
     case "sort": {
       const har = [...new Set(skor.filter((s) => s.storlekar.some((x) => x.iLager)).map((s) => s.kategori))].map((k) => tfri(`kategori.${k}`).toLowerCase());
       const sort = tfri(b.varde === "barn" ? `sokning.brist.sorter.${b.varde}` : `kategori.${b.varde}`);

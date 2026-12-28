@@ -27,7 +27,8 @@
     "trasselText": "The page could not be shown. Your saved measurements and shoes are still there.",
     "dela": "Share",
     "delad": "The link is copied",
-    "delaFel": "The link could not be copied."
+    "delaFel": "The link could not be copied.",
+    "sparfel": "The browser could not save this. Its storage is full or switched off. What you have added disappears when you close the page."
   },
   "meny": {
     "namn": "Main menu",
@@ -130,12 +131,12 @@
     "uppmatt": "Measured by us",
     "tabell": "From the brand's size chart",
     "raknad": "Calculated from the size, not measured",
-    "tvaStorlekar": "{a} or {b}. The measuring error is larger than the step between sizes.",
+    "tvaStorlekar": "{a} or {b}. You are close to the line between them, so a few millimetres decide.",
     "ingenSitter": "No size fits you",
     "bild": "The foot seen from above, inside the shoe in size {storlek}",
-    "bredd_smal": "The shoe is narrower than your foot.",
+    "bredd_smal": "The shoe is narrower than the foot.",
     "bredd_lagom": "The width matches.",
-    "bredd_bred": "The shoe is wider than your foot.",
+    "bredd_bred": "The shoe is wider than the foot.",
     "exempelfot": "This is how it looks for a foot of 267 mm.",
     "ingenRontgen": "The picture is calculated from measurements. No X⁠-⁠rays are used.",
     "storlek": "Size",
@@ -152,9 +153,17 @@
     "egen_kortare": "{mm} mm shorter inside than {namn} in {eu}, which {svar, select, perfekt {fits perfectly} lite_liten {is a little small} for_liten {is too small} lite_stor {is a little big} other {is too big}}.",
     "egen_lika": "Same length inside as {namn} in {eu}, which {svar, select, perfekt {fits perfectly} lite_liten {is a little small} for_liten {is too small} lite_stor {is a little big} other {is too big}}.",
     "egen_raknad": "The length of {namn} is worked out from the size.",
-    "smal": "{storlek} is narrower than your foot",
+    "smal": "{storlek} is narrower than the foot",
     "sitterSlut": "{storlek} would fit, but is sold out",
-    "slutBast": "{storlek} would have been the best fit, but is sold out."
+    "slutBast": "{storlek} would have been the best fit, but is sold out.",
+    "ingenSitterAndra": "No size fits",
+    "vems": "Whose feet?",
+    "paExempel": "Example, a foot of {mm} mm:",
+    "battre": "These fit better:",
+    "battreI": "{namn} in {storlek}",
+    "delad": "The person who sent the link had chosen {storlek}.",
+    "onskad": "{storlek} is the size that fits, according to the measurements in the wish list.",
+    "dig": "you"
   },
   "start": {
     "hero": {
@@ -188,7 +197,7 @@
     },
     "skor": {
       "rubrik": "Shoes we would have picked ourselves.",
-      "sitter": "Fits me, {antal} of {alla}",
+      "sitter": "{namn, select, Du {Fits me} You {Fits me} other {Fits {namn}}}, {antal} of {alla}",
       "mat": "Measure and see what fits",
       "fraga": "Describe the shoe you are looking for.",
       "fragaExempel": "“Something white for a wedding on grass, under 1,500 kronor.”",
@@ -220,11 +229,12 @@
       "text": "Free, and no account needed. Measure at home, see your foot inside the shoe and find out if it can be repaired."
     },
     "skovaggen": {
-      "rubrik": "{antal} kinds of shoes on one wall.",
+      "rubrik": "The whole shoe shop on one wall.",
       "text": "From wellies to pumps. Press the kind you need.",
       "alla": "{antal, plural, one {See the shoe} other {See all # shoes}}",
       "gummistovlar": "Wellies",
-      "alt": "A limewashed wall with three shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers."
+      "alt": "A limewashed wall with three shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers.",
+      "sorter": "All kinds"
     },
     "erbjudande": {
       "rubrik": "We stay longer than the checkout.",
@@ -374,7 +384,8 @@
       "varme": "Warm."
     },
     "tillHyllan": "Go to your shelf",
-    "staplar": "The bars are rain or snow, the numbers are degrees."
+    "staplar": "The bars are rain or snow, the numbers are degrees.",
+    "gallerRetur": "You can return them until {dag}. Once you wear them outside, that no longer applies."
   },
   "korg": {
     "rubrik": "Cart",
@@ -409,7 +420,7 @@
     "forslag2": "Boots that handle slush",
     "forslag3": "Black sneakers in 42",
     "letar": "Looking on the shelves",
-    "antal": "{antal, plural, =0 {No shoes match} one {# shoe matches} other {# shoes match}}",
+    "antal": "{antal, plural, =0 {We found no shoes} one {We found # shoe} other {We found # shoes}}",
     "inga": "We have no shoe that matches everything.",
     "fragaOss": "Ask us instead",
     "fel": "We cannot fetch the shoes right now. Try again in a moment.",
@@ -479,16 +490,19 @@
         "vinrod": "wine red"
       },
       "iFargen": "We don't have that kind in {farg}. This is the closest.",
-      "vegan": "These have no leather or suede. The supplier does not say which glue is used, so we do not promise that they are vegan."
+      "vegan": "These have no leather or suede. The supplier does not say which glue is used, so we do not promise that they are vegan.",
+      "halkfri": "How well the sole grips on ice is not in the details, so we can’t promise that. These are made for snow.",
+      "damherr": "We don’t divide our shoes into men’s and women’s. Go by your foot and you will get it right."
     },
-    "sorter": "Kinds of shoes"
+    "sorter": "Kinds of shoes",
+    "nara": "The closest is:"
   },
   "butik": {
     "rubrik": "Shoes",
     "beskrivning": "Sneakers, boots, dress shoes, pumps, running shoes and more. Measure your feet once and see only the ones that fit.",
     "kategorier": "Categories",
     "alla": "All",
-    "sitter": "Fits me",
+    "sitter": "{namn, select, Du {Fits me} You {Fits me} other {Fits {namn}}}",
     "filter": "Filter",
     "filterAntal": "Filter, {antal}",
     "sortera": "Order",
@@ -499,7 +513,7 @@
       "snabbast": "Fastest delivery first"
     },
     "antal": "{antal, plural, =0 {No shoes} one {# shoe} other {# shoes}}.",
-    "dolda": "{antal, plural, one {# shoe is hidden because it does} other {# shoes are hidden because they do}} not fit you.",
+    "dolda": "{antal, plural, one {# shoe is hidden because it does} other {# shoes are hidden because they do}} not fit {namn, select, Du {you} You {you} other {{namn}}}.",
     "utanMatt": "{antal} more without inside measurements.",
     "visaAlla": "Show those too",
     "inga": "Nothing in the shop matches everything you chose.",
@@ -536,7 +550,9 @@
     "ingaGillade": "You haven’t liked any shoes yet.",
     "tillSvep": "Swipe to find them",
     "utanMattBara": "{antal, plural, one {# shoe has} other {# shoes have}} no inside measurements, so we can't tell if {antal, plural, one {it fits} other {they fit}}.",
-    "urval": "Selected, {antal}"
+    "urval": "Selected, {antal}",
+    "valda": "Chosen filters",
+    "taBort": "Remove {namn}"
   },
   "lastord": {
     "smal": "Narrow",
@@ -582,7 +598,7 @@
     "saknasUppgift": "Not provided",
     "exempelTillverkare": "A real shoe is not listed until the manufacturer's name and address are here.",
     "liknande": "Similar shoes",
-    "liknandeSitter": "Similar shoes that fit you",
+    "liknandeSitter": "Similar shoes that fit {vem}",
     "horSteg": "Hear the steps",
     "golv": {
       "kullersten": "In the street",
@@ -671,7 +687,7 @@
     "storlekarText": "Worked out from the standard measurement. Brands differ, so always try them on. In our shop we use each shoe’s own inner measurement, and then the number can be different.",
     "familj": "More feet",
     "vh": "Left {v} mm, right {h} mm",
-    "taBortPerson": "Remove {namn}",
+    "taBortPerson": "Remove {namn, select, You {your foot passport} other {{namn}}}",
     "familjKonto": "With an account there is room for the whole family.",
     "tillKonto": "Go to account",
     "laggTill": "Add a person",
@@ -699,11 +715,11 @@
     "bredd": "Width in millimetres, if you like",
     "breddHjalp": "Measure across the widest part. For example 98.",
     "breddVisad": "Width {mm} mm",
-    "sitterRubrik": "These fit you.",
+    "sitterRubrik": "These fit {vem}.",
     "sitterAlla": "See all {antal}",
-    "ingaSitter": "No shoe in the shop fits your feet right now. We would rather say so than sell you the wrong one.",
+    "ingaSitter": "No shoe in the shop fits these feet right now. We would rather say so than sell you the wrong one.",
     "skicka": "Send the measurements",
-    "skickaText": "This is how long {namn}’s feet are. Handy when someone is buying shoes.",
+    "skickaText": "{namn, select, You {This is how long my feet are.} other {This is how long {namn}’s feet are.}} Handy when someone is buying shoes.",
     "kopierad": "Link copied",
     "sparaBild": "Save as a picture",
     "present": "Is someone buying you shoes? Send your measurements and they will see which size fits.",
@@ -712,7 +728,9 @@
       "text": "Left foot {v} mm, right foot {h} mm. Save them and see which size fits in every shoe.",
       "utanNamn": "Someone",
       "spara": "Save the measurements",
-      "nej": "No thanks"
+      "nej": "No thanks",
+      "handla": "See shoes for {namn}",
+      "sparat": "The measurements are saved. Yours still apply. You can change whose feet we use here, in the shop and on every shoe."
     },
     "delaFel": "Copying didn’t work. Try saving it as a picture.",
     "bildRad": "L {v}  R {h}",
@@ -724,7 +742,9 @@
     "uk": "UK",
     "usHerr": "US men",
     "usDam": "US women",
-    "cm": "Your foot is a {cm} in centimetre sizes, as used in Japan."
+    "cm": "Your foot is a {cm} in centimetre sizes, as used in Japan.",
+    "borta": "{namn, select, You {Your foot passport} other {The foot passport for {namn}}} was removed.",
+    "angraBorta": "Undo"
   },
   "rontgen": {
     "titel": "Shoe X-ray",
@@ -777,12 +797,12 @@
     "raknat": "worked out",
     "dinFot": "Your longest foot, {mm} mm",
     "domRubrik": {
-      "bada": "Both fit you.",
-      "a": "{a} fits you best.",
-      "ingen": "Neither of them fits you.",
+      "bada": "Both fit {vem}.",
+      "a": "{a} is the best fit for {vem}.",
+      "ingen": "Neither of them fits {vem}.",
       "exempel": "Which one fits you?",
-      "en": "{a} fits you.",
-      "inte": "{a} doesn't fit you.",
+      "en": "{a} fits {vem}.",
+      "inte": "{a} doesn't fit {vem}.",
       "vetInte": "No measurements."
     },
     "mat": "Measure your feet",
@@ -875,7 +895,14 @@
     "kalender": "Add the day to your calendar",
     "saLamnar": "How to return them",
     "kalenderTitel": "Last day to return {namn}",
-    "kalenderText": "The shoes must be unworn and in their box. How to do it: {lank}"
+    "kalenderText": "The shoes must be unworn and in their box. How to do it: {lank}",
+    "gaIn": {
+      "rubrik": "Break them in",
+      "skinn": "Wear them indoors on a clean floor for an hour a day during the first week, ideally in thick socks. The leather shapes itself to your foot.",
+      "mjukt": "These do not need breaking in. They should feel right from the start.",
+      "skaver": "If they still rub, send them back while you can return them."
+    },
+    "behovs": "Name and weather are needed. The rest is optional."
   },
   "svep": {
     "titel": "Swipe",
@@ -1015,10 +1042,10 @@
     "ingress": "A confirmation is on its way to your e-mail.",
     "paVag": "{skor} on the way.",
     "hosDig": "With you by {dag}.",
-    "hyllan": "The shoes are already on your shelf, marked “On its way”. Two days after they arrive you get tips on how to break them in.",
+    "hyllan": "The shoes are already on your shelf, marked “On its way”. Two days after they arrive, it tells you there how to break them in.",
     "tillHyllan": "Go to the shelf",
     "hjalp": "Something not right?",
-    "tomt": "No purchase to show here.",
+    "tomt": "No order here.",
     "tomtText": "If you bought something on another device, everything is in the e-mail from us.",
     "prova": "Try them on when they arrive"
   },
@@ -1195,7 +1222,7 @@
     "oklar": "Our search did not understand that. Write where you are going, what the weather is like or which colour you want.",
     "arende": {
       "order": "Follow the parcel from your account or from the link in the email. If the delivery day has passed, we will look for it.",
-      "leverans": "The delivery day is on every shoe, in the cart and in the email after your purchase. We only count working days.",
+      "leverans": "The delivery day is on every shoe, in the cart and in the email after your purchase. Already ordered? Follow the parcel from your account.",
       "frakt": "Shipping is worked out at checkout, before you pay.",
       "land": "Which countries we ship to will be on the shipping page before the shop opens.",
       "retur": "You have 30 days from the day you got the shoes. They must be unworn and in their box.",
@@ -1205,7 +1232,12 @@
       "reklamation": "Take a photo of the fault and write your order number. You can complain for three years, and we pay the shipping.",
       "storlek": "Measure your feet, it takes two minutes. Then you see which size fits in every shoe.",
       "kontakt": "Write to us from Customer service. A person answers.",
-      "present": "Ask the person getting the shoes to send you their Foot passport as a link, and you see the size right away. If it is still wrong, you have 30 days to return them."
+      "present": "Ask the person getting the shoes to send you their Foot passport as a link, and you see the size right away. If it is still wrong, you have 30 days to return them.",
+      "uppgifter": "Measurements, shelf and liked shoes stay on your own device until you log in. You can export or delete everything whenever you like.",
+      "flytta": "You can move measurements, shelf and liked shoes to another phone or computer with a link. You don’t need an account.",
+      "damherr": "We don’t divide our shoes into men’s and women’s. Measure your foot and you will see which ones come in your size.",
+      "hej": "Hi! Tell us what the shoes need to handle, or ask about delivery, exchanges and sizes.",
+      "tack": "You’re welcome. Write again if there is anything else."
     },
     "vag": {
       "konto": "To your account",
@@ -1214,8 +1246,11 @@
       "angra": "Withdraw from the contract here",
       "villkor": "Terms",
       "provrundan": "To Home fitting",
-      "fotpasset": "Measure your feet"
-    }
+      "fotpasset": "Measure your feet",
+      "uppgifter": "Your data",
+      "skor": "All shoes"
+    },
+    "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe."
   },
   "konto": {
     "titel": "Account",
@@ -1229,8 +1264,8 @@
     "stangtRubrik": "Accounts open with the shop",
     "stangtText": "Until then everything works without one. Your foot passport and shelf are saved in your browser and move with you the first time you sign in.",
     "far": {
-      "familj": "Foot passports for the whole family, instead of one",
-      "hylla": "All your shoes on the shelf, instead of three",
+      "familj": "Foot passports for the whole family, on all your devices",
+      "hylla": "All your shoes on the shelf, on all your devices",
       "studio": "Ten pictures a month in the Studio, and ten more when you buy a pair",
       "ordrar": "Orders, tracking and returns"
     },
@@ -1251,7 +1286,7 @@
     "sparatHar": "Saved in this browser",
     "sparatKonto": "Saved in your account",
     "inget": "Nothing yet. Measure your feet or put a shoe on the shelf and it shows up here.",
-    "pass": "Foot passport: {namn}",
+    "pass": "{namn, select, You {Your foot passport} other {Foot passport for {namn}}}",
     "skor": "{antal, plural, one {# shoe} other {# shoes}} on the shelf",
     "svep": "Your taste from {antal} swipes",
     "visa": "Show",
@@ -1294,7 +1329,11 @@
       "klartText": "Your measurements, your shelf and the shoes you like are in this browser. Everything that was already here is still here.",
       "trasig": "The link could not be read",
       "trasigText": "It may have been cut off on the way. Show the code on the other device again and try once more."
-    }
+    },
+    "ingressInne": "Foot passports, shelf and orders in one place.",
+    "hej": "Hello {namn}.",
+    "visaOrder": "View the order",
+    "reklamera": "Something wrong with the shoes?"
   },
   "textsidor": {
     "paSidan": "On this page",
@@ -1781,5 +1820,17 @@
     "krock": "Your foot passport says something else: {dom}. Then it is usually the measurement that is wrong.",
     "matOm": "Measure your feet again",
     "forra": "Previous question"
+  },
+  "onskelista": {
+    "fraga": "Is someone buying them for you?",
+    "medMatt": "Send the list and your foot measurements go with it. Then the right size shows on every shoe.",
+    "utanMatt": "Measure your feet first, and the right size shows on every shoe in the list.",
+    "skicka": "Send the wish list",
+    "matForst": "Measure your feet",
+    "titel": "Shoes on my wish list",
+    "fran": "{namn} would love these.",
+    "utanNamn": "A wish list for you.",
+    "fotter": "The sizes are worked out from feet of {v} and {h} mm. Tap a shoe and the size is already chosen.",
+    "ingaFotter": "There are no foot measurements here. Ask for the size before you buy."
   }
 }

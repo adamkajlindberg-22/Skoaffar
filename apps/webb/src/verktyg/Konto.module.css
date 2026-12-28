@@ -1,6 +1,10 @@
 .konto { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: clamp(40px, 6vw, 120px); align-items: start; }
 .konto > :global(.fel) { grid-column: 1 / -1; }
-.order { display: grid; gap: 4px; }
+.order { display: grid; gap: 4px; flex: 1 1 200px; }
+.orderrad { flex-wrap: wrap; }
+.bilder { display: flex; gap: 6px; }
+.bilder > span { position: relative; inline-size: 72px; block-size: 72px; background: var(--skugga); }
+.bilder img { object-fit: cover; }
 .far { display: grid; gap: 0; }
 .far li { padding: 14px 0; border-top: 1px solid var(--kant); }
 .sakert { display: grid; gap: 12px; padding: 20px; background: var(--skugga); }

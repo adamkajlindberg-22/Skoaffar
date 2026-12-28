@@ -15,9 +15,9 @@ export function exempelkorg(rader: Exempelrad[]): Korg {
 }
 
 /** Lägger till en vara. Ger null när varan inte finns. */
-export function laggExempel(rader: Exempelrad[], variantId: string): Korg | null {
+export function laggExempel(rader: Exempelrad[], variantId: string, antal = 1): Korg | null {
   const finns = rader.some((r) => r[0] === variantId);
-  const korg = exempelkorg(finns ? rader.map(([v, n]): Exempelrad => [v, v === variantId ? Math.min(10, n + 1) : n]) : [...rader, [variantId, 1]]);
+  const korg = exempelkorg(finns ? rader.map(([v, n]): Exempelrad => [v, v === variantId ? Math.min(10, n + antal) : n]) : [...rader, [variantId, antal]]);
   return korg.rader.some((r) => r.variantId === variantId) ? korg : null;
 }
 

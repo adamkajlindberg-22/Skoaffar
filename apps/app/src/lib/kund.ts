@@ -47,7 +47,7 @@ export interface Kund {
   svep: Svepsvar[];
 }
 
-const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false, svep: [] };
+export const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false, svep: [] };
 export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
 /* Varje skärm läser bara sin del, så att ett svep inte ritar om skorna och en burna dag inte ritar om butiken. */
 const useKund = <D,>(del: (k: Kund) => D): D => useForrad(kundforrad, del);

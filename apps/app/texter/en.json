@@ -22,7 +22,8 @@
       "sitterPaDig": "fits you",
       "finnsInte": "That shoe is no longer in the shop.",
       "lampa": "Press See through to see the foot inside the shoe.",
-      "gilla": "Like {namn}"
+      "gilla": "Like {namn}",
+      "andraI": "See other shoes in {storlek}"
     },
     "korg": {
       "exempelknapp": "Example shoes cannot be bought",
@@ -171,6 +172,25 @@
       "ner": "Move down",
       "dela": "Save or share the picture",
       "delaFel": "The picture could not be made. Take a screenshot instead."
+    },
+    "verktyg": {
+      "ingress": "Fourteen tools to help you find the right pair and keep it for years.",
+      "alla": "All tools"
+    },
+    "jamfor": {
+      "byt": "Which of the two do you want to change?",
+      "med": "Compare with another shoe"
+    },
+    "uppgifter": {
+      "rubrik": "Your data",
+      "ingress": "This is stored on your phone and is not sent to us.",
+      "hamta": "Bring it over from the website",
+      "hamtaText": "Open Account on the website, tap Show the code and send the link to your phone. Paste it here. It also works from another phone with the app.",
+      "lank": "The link",
+      "las": "Read the link",
+      "klart": "Done. What was already on the phone is still there.",
+      "trasig": "The link could not be read. Check that all of it came along.",
+      "sakert": "Foot passport, shelf, photos and liked shoes disappear from the phone and cannot be recovered."
     }
   }
 }

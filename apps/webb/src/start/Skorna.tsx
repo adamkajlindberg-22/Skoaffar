@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Fragaruta } from "@/komponenter/Fragaruta";
 import { Skokort } from "@/komponenter/Skokort";
 import type { Kortsko } from "@/lib/kort";
-import { useFotpass } from "@/lib/kund";
+import { useFotpass, useVems } from "@/lib/kund";
 import { sitter } from "@/lib/passa";
 import css from "./Skorna.module.css";
 
@@ -14,13 +14,14 @@ import css from "./Skorna.module.css";
 export function Skorna({ skor }: { skor: Kortsko[] }) {
   const t = useTranslations();
   const pass = useFotpass();
+  const namn = useVems();
   const antal = pass ? skor.filter((s) => sitter(s as Sko, pass.par)).length : 0;
   return (
     <section className={`innehall ${css.scen}`}>
       <div className={css.topp}>
         <h2 className="rubrik">{t("start.skor.rubrik")}</h2>
         {pass
-          ? <Link href={{ pathname: "/skor", query: { sitter: "1" } }} className="knapp knapp-ram">{t("start.skor.sitter", { antal, alla: skor.length })}</Link>
+          ? <Link href={{ pathname: "/skor", query: { sitter: "1" } }} className="knapp knapp-ram">{t("start.skor.sitter", { antal, alla: skor.length, namn })}</Link>
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
       </div>
       <div className={css.ram}><div className={css.rutnat}>

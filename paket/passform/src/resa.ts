@@ -1,4 +1,4 @@
-import { grannar, type Hyllpar, type Vaderlage } from "./hylla";
+import { grannar, sitterInte, type Hyllpar, type Vaderlage } from "./hylla";
 
 export interface Resa {
   dagar: number;
@@ -31,7 +31,7 @@ export function packa<T extends Hyllpar & { underlag: readonly string[] }>(hylla
     ...resa.vader.map((v) => ({ slag: "vader" as const, v, klarar: (s: T) => klararVader(s, v) })),
     ...resa.underlag.map((u) => ({ slag: "underlag" as const, v: u, klarar: (s: T) => s.underlag.includes(u) })),
   ];
-  const skor = hylla.filter((s) => !s.paVag);
+  const skor = hylla.filter((s) => !s.paVag && !sitterInte(s));
   const antal = (s: T) => krav.filter((k) => k.klarar(s)).length;
   const slitage = (s: T) => s.burna.length + (s.forut ?? 0);
   const narhet = (val: readonly T[]) => resa.vader.filter((v) => !val.some((s) => klararVader(s, v)))

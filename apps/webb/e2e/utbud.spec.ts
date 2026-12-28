@@ -5,9 +5,10 @@ const sorter = ["Sneakers", "Stövlar", "Kängor", "Loafers", "Finskor", "Baller
 
 test("skoväggen på startsidan leder till varje sort", async ({ page }) => {
   await page.goto("/sv");
-  const vagg = page.getByRole("region", { name: "10 sorters skor på en vägg." });
-  for (const s of [...sorter, "Gummistövlar"]) await expect(vagg.getByRole("link", { name: s, exact: true })).toHaveCount(1);
-  await vagg.getByRole("link", { name: "Gummistövlar" }).click();
+  const vagg = page.getByRole("region", { name: "Hela skobutiken på en vägg." });
+  for (const s of [...sorter, "Gummistövlar"]) await expect(vagg.getByRole("link", { name: s, exact: true }).first()).toBeVisible();
+  /* På telefonen står alla sorter också i text under väggen, för där syns bara en del av den. */
+  await vagg.getByRole("link", { name: "Gummistövlar" }).last().click();
   await expect(page).toHaveURL(/\/skor\/stovlar\?material=gummi/);
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("main").getByRole("article")).toContainText("Pöl");

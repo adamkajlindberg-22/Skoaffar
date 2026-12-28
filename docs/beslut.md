@@ -42,7 +42,7 @@
 | Provrundan frågar i stället för att gissa | När skorna har kommit vet foten mer än måttet. Fyra frågor ger ett råd: behåll, snöra om eller byt. Säger måttet emot foten ber sidan kunden mäta om innan bytet. |
 | Nya skor jämförs med ett par kunden redan har | "7 mm längre inuti än dina Omväg i 42" säger mer än en siffra. Det visas bara när kunden själv har sagt hur det gamla paret sitter, och sidan säger till om innermåttet är räknat. |
 | En slutsåld storlek leder vidare | Sitter en annan storlek också säger sidan det. Annars visas andra skor i samma storlek. Vi lovar inget om när den kommer tillbaka. |
-| Hyllan flyttas med en kod, utan konto | Allt ligger packat i länkens del efter `#`, som aldrig skickas till någon server. Foton följer inte med. Se `apps/webb/src/lib/flytt.ts`. |
+| Hyllan flyttas med en kod, utan konto | Allt ligger packat i länkens del efter `#`, som aldrig skickas till någon server. Foton följer inte med. Formatet ligger i `paket/passform/src/flytt.ts` och delas av sajten och appen. |
 | Sidfoten är låg överallt utom på startsidan | Den stora loggan upprepad på varje sida tog en hel skärm i telefonen. |
 | "Sitter" gäller både längd och bredd | Förut fick en bred fot veta att skon satt, och först längre ner att den var för smal. Samma dom visas överallt. |
 | Skor utan innermått döms aldrig | Jämför räknade ut längden och sa att skon satt. Nu står det att måttet saknas. |
@@ -69,3 +69,19 @@
 | Liknande skor följer det man ska göra | Gummistöveln fick sandaler bredvid sig när bara priset avgjorde. Nu väger sorten, släkten, vädret och klacken. Andra färger av samma modell räknas inte. |
 | 3D-skorna klarar att bli av med grafikkortet | Telefonen kan ta tillbaka det när man byter app. Ljuset räknas om och skon ritas igen när vi får det. Se `apps/webb/src/lib/rumsljus.ts`. |
 | Raden med sorter flyttar sig aldrig under fingret | Den ställde sig vid vald sort när sidan vaknade, även om kunden redan hade dragit den. Då hamnade trycket bredvid. |
+| En väns mått tar aldrig över butiken | Den som redan har mätt sig fortsätter att handla till sina egna fötter. ”Vems fötter?” syns i butiken och hos varje sko så snart det finns fler än ett fotpass. |
+| Egna mått går före storleken i en delad länk | Länken har `?delad=41`. Avsändarens val står i en rad under storlekarna och gäller bara den som inte har mätt sig. `?storlek=41` är kundens eget val och `&onskad` betyder att storleken är räknad på fötterna i en önskelista. |
+| En exempelfot kallas exempel | ”41 är tajt” utan mått lät som en dom över skon. Nu står det först vilken fot det gäller. |
+| Sitter ingen storlek visas skor som gör det | Högst två av samma sort. Samma modell på en annan läst kommer först. Se `apps/webb/src/butik/Battre.tsx`. |
+| Skor som inte passar foten föreslås aldrig | Har kunden svarat att ett par är för litet eller för stort väljer Dagens skor och Packa ett annat. Par med öppet köp kommer sist, och då står sista dagen bredvid. |
+| Önskelistan bär med sig måtten | Skorna man har gillat går att skicka till den som ska köpa. Måtten ligger efter `#`, så de skickas aldrig till någon server. |
+| Dam och herr är inget filter | Exempelskorna är inte uppdelade så. Den som söker damskor ser alla och får veta varför. Delar leverantören upp dem får det omprövas. |
+| Halkfritt lovas aldrig | Greppet står inte i uppgifterna. Vi visar skor gjorda för snö och säger det. |
+| Stämmer inget på allt visas den närmaste skon | Priset släpps först, sedan storleken, sist färgen. Se `sokNara` i `paket/shopify/src/sok.ts`. |
+| Valda filter står utanför rutan | Man ser vad som är valt och tar bort ett i taget. |
+| Sökfältet i butiken göms på telefonen tills man har sökt | Sök ligger redan i toppen, och skorna behöver platsen. |
+| Bilden när en länk delas är beskuren ur våra egna foton | `npm run delning` i `apps/webb` gör om dem. En per sida och sort, 1200 × 630. |
+| Knapparna på en order beror på hur gammal den är | Följa och ångra gäller nya köp. Efter 60 dagar är frågan om något är fel på skorna. |
+| Säger webbläsaren nej till att spara får kunden veta det | Annars försvinner fotpasset utan ett ord när fliken stängs. |
+| Appen har ett fotpass, sajten flera | Telefonen är personlig. Kommer flera personer med i flytten gäller den som var vald på sajten. |
+| Det går att radera allt i appen på ett ställe | Skärmen Dina uppgifter visar också vad som finns sparat och flyttar det till och från sajten. |

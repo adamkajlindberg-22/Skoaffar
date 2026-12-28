@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Skokort } from "@/komponenter/Skokort";
 import { Dela } from "@/komponenter/Dela";
+import { Onskelista } from "@/komponenter/Onskelista";
 import { klass, visaPris } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
 import { skapaForrad, useForrad } from "@/lib/lager";
@@ -130,7 +131,7 @@ export function Svep({ skor }: { skor: Sko[] }) {
           </div>
         </header>
         <div className={css.lista}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
-        {!tva && visa.length > 0 && <p className="liten tyst">{t("sparade")}</p>}
+        {!tva && visa.length > 0 && <><Onskelista skor={visa.map((s) => s.handle)} /><p className="liten tyst">{t("sparade")}</p></>}
       </div>
     );
   }

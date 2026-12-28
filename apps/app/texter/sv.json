@@ -22,7 +22,8 @@
       "sitterPaDig": "sitter på dig",
       "finnsInte": "Den skon finns inte i butiken längre.",
       "lampa": "Tryck på Genomlys för att se foten inuti skon.",
-      "gilla": "Gilla {namn}"
+      "gilla": "Gilla {namn}",
+      "andraI": "Se andra skor i {storlek}"
     },
     "korg": {
       "exempelknapp": "Exempelskor går inte att köpa",
@@ -171,6 +172,25 @@
       "ner": "Flytta nedåt",
       "dela": "Spara eller dela bilden",
       "delaFel": "Bilden gick inte att göra. Ta en skärmbild i stället."
+    },
+    "verktyg": {
+      "ingress": "Fjorton verktyg för att hitta rätt par och ha det länge.",
+      "alla": "Alla verktyg"
+    },
+    "jamfor": {
+      "byt": "Vilken av skorna vill du byta?",
+      "med": "Jämför med en annan sko"
+    },
+    "uppgifter": {
+      "rubrik": "Dina uppgifter",
+      "ingress": "Det här ligger i telefonen och skickas inte till oss.",
+      "hamta": "Hämta hit från sajten",
+      "hamtaText": "Öppna Konto på sajten, tryck på Visa koden och skicka länken till telefonen. Klistra in den här. Det fungerar också från en annan telefon med appen.",
+      "lank": "Länken",
+      "las": "Läs länken",
+      "klart": "Klart. Det som redan fanns i telefonen är kvar.",
+      "trasig": "Länken gick inte att läsa. Kontrollera att hela kom med.",
+      "sakert": "Fotpass, hylla, foton och gillade skor försvinner ur telefonen och går inte att få tillbaka."
     }
   }
 }

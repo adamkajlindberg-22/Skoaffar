@@ -62,8 +62,8 @@ const lokalt = (andra: (rader: Lokalrad[]) => Lokalrad[]) => {
 export const visaSparadKorg = () => { if (!adress) void hamtaKorg(); };
 export const hamtaKorg = async (): Promise<boolean> => (adress ? anropa() : lokalt((r) => r));
 
-export const laggIKorgen = async (variantId: string): Promise<boolean> =>
-  adress ? anropa({ method: "POST", body: JSON.stringify({ variantId }) }) : lokalt((r) => (r.some((x) => x[0] === variantId) ? r.map(([v, n]) => [v, v === variantId ? Math.min(10, n + 1) : n]) : [...r, [variantId, 1]]));
+export const laggIKorgen = async (variantId: string, antal = 1): Promise<boolean> =>
+  adress ? anropa({ method: "POST", body: JSON.stringify({ variantId, antal }) }) : lokalt((r) => (r.some((x) => x[0] === variantId) ? r.map(([v, n]) => [v, v === variantId ? Math.min(10, n + antal) : n]) : [...r, [variantId, antal]]));
 
 /** Byter antal eller storlek. Noll tar bort raden. */
 export const andraRader = (rader: readonly Lokalrad[], radId: string, antal: number, variantId = radId): Lokalrad[] =>

@@ -1,6 +1,6 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { useIsFocused, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useEffect, type ReactNode } from "react";
+import { BackHandler, StyleSheet, View } from "react-native";
 import { t } from "@/lib/texter";
 import { Knapp } from "./Knapp";
 import { SIDA } from "./Skarm";
@@ -18,6 +18,16 @@ export function Topprad({ children, tillbaka, stang = false }: { children?: Reac
     /* Korgen ligger ovanpå allt annat och stängdes när skon öppnades. */
     if (fran === "korg") router.push("/korg");
   };
+  /* Telefonens egen bakåtgest går också ett steg i taget. Annars försvinner allt man har skrivit. */
+  const navigering = useNavigation();
+  const framme = useIsFocused();
+  const flera = !!tillbaka;
+  useEffect(() => navigering.setOptions({ gestureEnabled: !flera }), [navigering, flera]);
+  useEffect(() => {
+    if (!tillbaka || !framme || process.env.EXPO_OS !== "android") return;
+    const lyssnare = BackHandler.addEventListener("hardwareBackPress", () => { tillbaka(); return true; });
+    return () => lyssnare.remove();
+  }, [tillbaka, framme]);
   return (
     <View style={stil.rad}>
       <Knapp sort="text" onPress={tillbaka ?? ga}>{t(stang ? "gemensamt.stang" : "gemensamt.tillbaka")}</Knapp>

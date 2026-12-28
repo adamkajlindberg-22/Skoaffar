@@ -10,6 +10,7 @@
     "typer": "tsc --noEmit",
     "e2e": "playwright test --trace off",
     "visning": "vite build --config visning/vite.config.mjs",
+    "delning": "node skript/delning.mjs",
     "ikoner": "node skript/ikoner.mjs"
   },
   "dependencies": {

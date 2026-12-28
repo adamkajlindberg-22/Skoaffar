@@ -112,6 +112,7 @@ describe("packa för resan", () => {
   it("tre par räcker alltid, och skor på väg följer inte med", () => {
     const mycket = [sneaker, kanga, fin, par("extra", ["torrt"], ["gata"])];
     expect(packa(mycket, { dagar: 9, vader: ["torrt", "regn"], underlag: ["gata", "inne", "sno"] }).par.length).toBeLessThanOrEqual(3);
+    expect(packa([par("trang", ["regn"], ["gata"], { svar: "for_liten" })], { dagar: 1, vader: ["regn"], underlag: [] }).par).toEqual([]);
     expect(packa([par("nya", ["regn"], ["gata"], { paVag: true })], { dagar: 1, vader: ["regn"], underlag: [] }).par).toEqual([]);
   });
   it("tomma önskemål och tom hylla går bra", () => {

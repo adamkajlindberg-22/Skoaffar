@@ -73,6 +73,7 @@ const dubbel = (rader: Korgrad[]) => rader.find((r) => r.eu && rader.some((x) =>
 
 export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const t = useTranslations("korg");
+  const g = useTranslations("gemensamt");
   const sprak = useLocale() as "sv" | "en";
   const { korg, jobbar, fel, hamtad } = useKorg();
   const rader = korg?.rader ?? [];
@@ -81,7 +82,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const [borta, sattBorta] = useState<Korgrad | null>(null);
   const skor = useKatalog(rader.length > 0 || (!!vidLank && gillade.length > 0));
   const angra = borta && !rader.some((r) => r.variantId === borta.variantId) && (
-    <p className={css.borta} role="status">{t("borta", { namn: rubrik(borta) })} <button type="button" className="textknapp" disabled={jobbar} onClick={() => { void laggIKorgen(borta.variantId); sattBorta(null); }}>{t("angra")}</button></p>
+    <p className={css.borta} role="status">{t("borta", { namn: rubrik(borta) })} <button type="button" className="textknapp" disabled={jobbar} onClick={() => { void laggIKorgen(borta.variantId, borta.antal); sattBorta(null); }}>{t("angra")}</button></p>
   );
   if (!hamtad && !korg) return <Tradning text={t("hamtar")} />;
   if (!rader.length) {
@@ -124,6 +125,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
                 {valbara.length > 1 && r.eu !== null && (
                   <select aria-label={t("storlek", { namn: r.namn })} value={r.eu} disabled={jobbar} onChange={(e) => { const ny = valbara.find((s) => s.eu === Number(e.target.value)); if (ny) void andraAntal(r.id, r.antal, ny.variantId); }}>{valbara.map((s) => <option key={s.eu} value={s.eu}>{String(s.eu).replace(".", ",")}</option>)}</select>
                 )}
+                {r.antal > 1 && <button type="button" className={css.taBort} disabled={jobbar} aria-label={t("taBort", { namn: r.namn })} onClick={() => { sattBorta(r); void andraAntal(r.id, 0); }}>{g("taBort")}</button>}
               </div>
             </div>
             <p className={css.pris}>{visaPris({ ...r.pris, belopp: r.pris.belopp * r.antal }, sprak)}</p>

@@ -8,3 +8,4 @@ export const stader = {
 
 export type Stad = keyof typeof stader;
 export const stadlista = Object.entries(stader) as [Stad, string][];
+export const arStad = (s: string | null): s is Stad => !!s && Object.hasOwn(stader, s);

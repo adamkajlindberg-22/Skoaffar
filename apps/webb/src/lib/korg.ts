@@ -37,9 +37,9 @@ async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<
   }
 }
 
-export async function laggIKorgen(variantId: string): Promise<boolean> {
+export async function laggIKorgen(variantId: string, antal = 1): Promise<boolean> {
   korgforrad.skriv((k) => ({ ...k, oppen: true }));
-  return anropa("POST", { variantId });
+  return anropa("POST", { variantId, antal });
 }
 export const andraAntal = (radId: string, antal: number, variantId?: string) => anropa("PATCH", { radId, antal, variantId });
 

@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/svep">):
 export default async function Svepsidan({ params }: PageProps<"/[locale]/svep">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  return <Texter namn={["svep"]}><Svep skor={await allaSkor(locale)} /></Texter>;
+  return <Texter namn={["svep", "onskelista"]}><Svep skor={await allaSkor(locale)} /></Texter>;
 }

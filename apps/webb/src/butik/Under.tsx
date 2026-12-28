@@ -4,6 +4,7 @@ import type { Sko, Vardvara } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Skokort } from "@/komponenter/Skokort";
+import { useVem } from "@/komponenter/Vems";
 import { visaPris } from "@/lib/form";
 import { laggIKorgen } from "@/lib/korg";
 import type { Kortsko } from "@/lib/kort";
@@ -37,11 +38,12 @@ export function Vardval({ varor }: { varor: Vardvara[] }) {
 export function Liknande({ skor }: { skor: Kortsko[] }) {
   const t = useTranslations("produkt");
   const pass = useFotpass();
+  const vem = useVem();
   const visa = (pass ? skor.filter((s) => sitter(s as Sko, pass.par)) : skor).slice(0, 4);
   if (!visa.length) return null;
   return (
     <section className="innehall" style={{ paddingBlock: "var(--luft)" }}>
-      <h2 className="rubrik" style={{ marginBottom: 32 }}>{pass ? t("liknandeSitter") : t("liknande")}</h2>
+      <h2 className="rubrik" style={{ marginBottom: 32 }}>{pass ? t("liknandeSitter", { vem }) : t("liknande")}</h2>
       <div className={css.rutnat}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
     </section>
   );

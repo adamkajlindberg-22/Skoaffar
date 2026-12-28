@@ -1,4 +1,5 @@
 /** Räkningen bakom Skohyllan och Dagens skor. Delas av sajten och appen. */
+import type { Passvar } from "./grund";
 
 export type Vaderlage = "torrt" | "regn" | "slask" | "minusgrader" | "varme";
 
@@ -30,7 +31,14 @@ export interface Hyllpar {
   vardad: string | null;
   tillagd: string;
   paVag?: boolean;
+  /** Dagen skorna kom hem, för skor köpta här. */
+  kom?: string | null;
+  /** Hur de satt, ur Provrundan eller hyllan. */
+  svar?: Passvar | null;
 }
+
+/** Kunden har själv sagt att paret inte passar. Då föreslår vi aldrig att det ska användas. */
+export const sitterInte = (sko: Pick<Hyllpar, "svar">): boolean => sko.svar === "for_liten" || sko.svar === "for_stor";
 
 const NEDERBORD = 0.2;
 
@@ -59,6 +67,16 @@ export function oppetKop(sko: { kom?: string | null; burna: readonly string[]; p
   if (!sko.kom || sko.paVag || sko.burna.length) return null;
   const sista = new Date(Date.parse(`${sko.kom}T12:00:00Z`) + OPPET_KOP_DAGAR * 86_400_000).toISOString().slice(0, 10);
   return sista < idag ? null : sista;
+}
+
+/** Läder och mocka formar sig efter foten. Tyg och gummi gör det inte. */
+export type Ingang = "skinn" | "mjukt";
+
+/** Råd om hur nya skor gås in: från andra dagen hemma och tre veckor framåt, tills de har burits tio gånger. */
+export function gaIn(sko: Pick<Hyllpar, "burna" | "forut" | "kom" | "paVag" | "material" | "svar">, idag: string): Ingang | null {
+  if (!sko.kom || sko.paVag || sitterInte(sko) || antalGanger(sko) >= 10) return null;
+  const hemma = dagar(sko.kom, idag);
+  return hemma < 2 || hemma > 21 ? null : sko.material === "lader" || sko.material === "mocka" ? "skinn" : "mjukt";
 }
 
 export type Vard = "impregnering" | "kram" | "borste";
@@ -112,20 +130,22 @@ export const grannar: Record<Vaderlage, Partial<Record<Vaderlage, number>>> = {
 
 /**
  * Bästa paret på hyllan för vädret. En sko som bars i går får helst vila en dag, så att lädret hinner torka.
+ * Skor som inte sitter föreslås aldrig. Skor som går att lämna tillbaka, och som kunden inte har sagt sitt om, kommer sist: de får inte bäras ut av misstag.
  * null när inget på hyllan passar vädret.
  */
 export function valjPar<T extends Hyllpar>(hylla: readonly T[], lage: Vaderlage, idag: string): T | null {
   const betyg = (s: T) => {
     const klarar = Math.max(0, ...s.vader.map((v) => (v === lage ? 4 : (grannar[lage][v as Vaderlage] ?? 0))));
     if (klarar < 1) return -1;
+    const osaker = !s.svar && oppetKop(s, idag) !== null ? 0.001 : 1;
     const senast = s.burna.at(-1);
     const vila = senast && dagar(senast, idag) === 1 ? -1.5 : 0;
-    return klarar + vila - Math.min(antalGanger(s), 200) / 1000;
+    return (klarar + vila - Math.min(antalGanger(s), 200) / 1000) * osaker;
   };
   let bast: T | null = null;
   let hogst = 0;
   for (const s of hylla) {
-    if (s.paVag) continue;
+    if (s.paVag || sitterInte(s)) continue;
     const b = betyg(s);
     if (b > hogst) { bast = s; hogst = b; }
   }

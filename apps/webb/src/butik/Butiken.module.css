@@ -10,7 +10,13 @@
 .rad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
 .rad .antal { flex: 1 0 auto; }
 .dolda { margin-top: -20px; }
-.vanster { display: flex; gap: 10px; flex-wrap: wrap; }
+.vanster { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+@media (min-width: 47.5em) { .vanster > label { margin-left: 10px; } }
+.valda { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: -8px; }
+.valda button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; font-weight: 520; text-align: left; }
+.valda svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.valda button:hover { color: var(--lank); }
+.nara { display: grid; gap: 12px; width: min(100%, 340px); padding-top: 16px; }
 .sort { flex: none; max-width: 100%; }
 .sort select { max-width: 100%; text-align: right; min-height: var(--mal); border: 0; background-color: transparent; font-size: 1rem; font-stretch: 105%; font-weight: 540; padding: 8px 20px 8px 0; background-position: right 1px top 54%; }
 .antal { color: var(--text-tyst); font-size: 1rem; }
@@ -53,6 +59,8 @@
   .stor { grid-row: auto; margin-inline: calc(var(--sida) * -1); }
   .stor > a > :not(:first-child) { margin-inline: var(--sida); }
   .stor > a > :first-child { aspect-ratio: 1; min-height: 0; flex: none; }
+  /* Sök ligger i toppen på varje sida. Här får skorna platsen, utom när kunden redan har sökt. */
+  .sok[data-tom] { display: none; }
   .sida { gap: 18px; }
   .dolda { margin-top: -14px; }
   .vanster { gap: 8px; }

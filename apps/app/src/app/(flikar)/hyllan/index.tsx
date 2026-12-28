@@ -92,6 +92,10 @@ function Verktygen() {
       <Verktygsrad namn="skovard" gor={() => router.push("/hyllan/vard")} />
       <Verktygsrad namn="laga" gor={() => router.push("/hyllan/laga")} />
       <Verktygsrad namn="snorningen" gor={() => router.push("/hyllan/snorning")} />
+      <View style={stil.vidare}>
+        <Knapp sort="text" onPress={() => router.push("/verktyg")}>{t("app.verktyg.alla")}</Knapp>
+        <Knapp sort="text" onPress={() => router.push("/uppgifter")}>{t("app.uppgifter.rubrik")}</Knapp>
+      </View>
     </View>
   );
 }
@@ -102,5 +106,6 @@ const stil = StyleSheet.create({
   namn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 8 },
   panel: { paddingHorizontal: SIDA, paddingTop: 22, gap: 18 },
   tom: { paddingHorizontal: SIDA, gap: 16 },
+  vidare: { flexDirection: "row", flexWrap: "wrap", columnGap: 24, paddingTop: 8 },
   verktyg: { paddingTop: 14, paddingBottom: 10 },
 });

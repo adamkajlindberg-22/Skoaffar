@@ -160,7 +160,7 @@ describe("det som bara finns på sajten", () => {
     expect(mattblad("https://exempel.invalid")).toBe("https://exempel.invalid/matt/mattblad-sv.pdf");
     expect(pagolvet(sko, 42, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}?golv=42`);
     expect(skolank(sko, null, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}`);
-    expect(skolank(sko, 43, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}?storlek=43`);
+    expect(skolank(sko, 43, "https://exempel.invalid")).toBe(`https://exempel.invalid/sv/skor/${sko.kategori}/${sko.handle}?delad=43`);
     expect(skolank(sko, 43, null)).toBeNull();
     expect(pagolvet({ ...sko, modell: null }, 42, "https://exempel.invalid")).toBeNull();
   });

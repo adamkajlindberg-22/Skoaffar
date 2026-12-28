@@ -1,6 +1,6 @@
 "use client";
 
-import { bristFor, sokLista, type Sko } from "@kardua/shopify";
+import { bristFor, sokLista, sokNara, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -41,6 +41,7 @@ export function Sokruta() {
   const traffar = useMemo(() => (skor && sen.trim().length > 1 ? sokLista(skor, sen) : null), [skor, sen]);
   const brist = useMemo(() => (skor && traffar ? bristFor(skor, sen, traffar) : null), [skor, sen, traffar]);
   const bristtext = useBristtext(skor ?? []);
+  const nara = useMemo(() => (skor && traffar && !traffar.length ? sokNara(skor, sen) : null), [skor, sen, traffar]);
   const hittade = useMemo(() => sokVerktyg(sen, (n) => `${t(`verktygsnamn.${n}`)} ${t(`verktygsord.${n}`)}`).slice(0, 4), [sen, t]);
   const forslag = [t("forslag1"), t("forslag2"), t("forslag3")];
 
@@ -72,13 +73,14 @@ export function Sokruta() {
       )}
       {fel && <p className="fel" role="alert">{t("fel")}</p>}
       {text.trim().length > 1 && !skor && !fel && <Tradning text={t("letar")} />}
-      {traffar && (traffar.length > 0 || !hittade.length) && (
+      {traffar && (traffar.length > 0 || nara || !hittade.length) && (
         <div className={css.traffar}>
-          <p role="status" className="tyst">{t("antal", { antal: traffar.length })}</p>
+          {(traffar.length > 0 || !nara) && <p role="status" className="tyst">{t("antal", { antal: traffar.length })}</p>}
           {brist && <p>{bristtext(brist)}</p>}
           {traffar.length > 0
             ? <div className={css.rutnat}>{traffar.slice(0, 8).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
-            : <p className="ingress">{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }}>{t("fragaOss")}</Link></p>}
+            : <p className="ingress" role={nara ? "status" : undefined}>{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }}>{t("fragaOss")}</Link></p>}
+          {nara && <><p className="stark">{t("nara")}</p><div className={css.rutnat}><Skokort sko={nara} /></div></>}
         </div>
       )}
     </Ruta>

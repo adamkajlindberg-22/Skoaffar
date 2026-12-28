@@ -10,6 +10,12 @@ export interface Forrad<T> {
   start: T;
 }
 
+/** Sant när webbläsaren vägrade spara: fullt minne eller avstängd lagring. Då måste sidan säga det. */
+const nekade = new Set<string>();
+const nekadLyssnare = new Set<() => void>();
+const sattNekad = (nyckel: string, v: boolean) => { if (v !== nekade.has(nyckel)) { if (v) nekade.add(nyckel); else nekade.delete(nyckel); nekadLyssnare.forEach((f) => f()); } };
+export const useSparfel = (): boolean => useSyncExternalStore((f) => { nekadLyssnare.add(f); return () => nekadLyssnare.delete(f); }, () => nekade.size > 0, () => false);
+
 /**
  * `besok` glöms när fliken stängs. Det räcker för det man håller på med just nu.
  * `flikens` gäller bara fliken man står i: att korgen är öppen här ska inte öppna den i alla andra flikar.
@@ -53,7 +59,10 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
     skriv(andra) {
       varde = typeof andra === "function" ? (andra as (nu: T) => T)(las()) : andra;
       /* Privat läge eller fullt minne: valet gäller ändå tills sidan stängs. */
-      try { minne().setItem(full, JSON.stringify(Object.fromEntries(Object.entries(varde).filter(([k]) => !flikens.includes(k as keyof T))))); } catch {}
+      try {
+        minne().setItem(full, JSON.stringify(Object.fromEntries(Object.entries(varde).filter(([k]) => !flikens.includes(k as keyof T)))));
+        if (!besok) sattNekad(full, false);
+      } catch { if (!besok) sattNekad(full, true); }
       ropa();
     },
     lyssna(f) {

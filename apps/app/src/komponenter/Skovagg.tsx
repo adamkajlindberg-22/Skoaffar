@@ -19,7 +19,7 @@ export function Skovagg({ skor, bredd, valj }: { skor: readonly Sko[]; bredd: nu
   return (
     <View style={stil.scen}>
       <View style={stil.ord}>
-        <Text sort="rubrik" accessibilityRole="header">{t("start.skovaggen.rubrik", { antal: finns.length })}</Text>
+        <Text sort="rubrik" accessibilityRole="header">{t("start.skovaggen.rubrik")}</Text>
         <Text>{t("start.skovaggen.text")}</Text>
       </View>
       {/* Börja vid skorna och inte vid den tomma väggen bredvid. */}

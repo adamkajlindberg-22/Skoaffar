@@ -1,6 +1,6 @@
 "use client";
 
-import { behover, valjPar, type Vaderlage } from "@kardua/passform";
+import { behover, oppetKop, valjPar, type Vaderlage } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -47,6 +47,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
   const kvar = mina.filter((s) => !hoppa.includes(s.id)).map((s) => ({ ...somPar(s), sko: s }));
   const par = valjPar(kvar, lage, nu)?.sko ?? null;
   const vard = par && behover(somPar(par), nu);
+  const retur = egna && par ? oppetKop(par, nu) : null;
   const tagna = par?.burna.includes(nu) ?? false;
   const manad = par?.vardad ? new Date(`${par.vardad}T12:00:00`).toLocaleDateString(bcp(sprak), { month: "long" }) : null;
 
@@ -74,6 +75,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
                 {par.bild && par.form && <Image src={par.bild} alt="" width={friMatt(par.form).bredd} height={friMatt(par.form).hojd} sizes="(min-width: 900px) 45vw, 90vw" quality={86} className={egen.sko} />}
                 <p>{egna ? t("harDu") : t("exempelRad")}</p>
                 {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("vard")}</Link></p>}
+                {retur && <p>{t("gallerRetur", { dag: new Date(`${retur}T12:00:00`).toLocaleDateString(bcp(sprak), { day: "numeric", month: "long" }) })}</p>}
                 {egna ? (
                   <div className={css.rad}>
                     <button type="button" className="knapp" disabled={tagna} onClick={() => andraHyllsko(par.id, (s) => ({ burna: [...s.burna, nu] }))}>{tagna ? t("tagna", { sko: par.namn, antal: par.burna.length + (par.forut ?? 0) }) : t("tagPa")}</button>

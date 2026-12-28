@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
+import { Sparfel } from "@/komponenter/Sparfel";
 import { bcp, skrivTal, visaPris } from "@/lib/form";
 import { exempelhylla, innermatt, somPar } from "@/lib/hylla";
 import { snorad } from "@/lib/passa";
@@ -13,6 +14,7 @@ import { andraHyllsko, framme, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, t
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
 import { AndraSko } from "./AndraSko";
+import { Gain } from "./Gain";
 import { LaggTill } from "./LaggTill";
 import { Oppetkop } from "./Oppetkop";
 import { Vagg } from "./Vagg";
@@ -56,6 +58,7 @@ export function Hylla({ skor }: { skor: Sko[] }) {
           <Link href="/packa" className="textknapp">{t("packa")}</Link>
           <p className="liten tyst">{t(kontoOppet ? "sparas" : "sparasBara")}</p>
         </div>
+        <Sparfel />
       </div>
       <LaggTill skor={skor} oppen={oppen} stang={() => oppna(false)} klar={(id) => { valj(id); oppna(false); }} />
     </>
@@ -88,6 +91,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
           <Rad>{vard ? <><span className="stark">{t(`vard.${vard}`)}</span> <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("seHur")}</Link></> : t("bra")}</Rad>
         </dl>
         {!exempel && <Oppetkop sko={sko} />}
+        {!exempel && <Gain sko={sko} />}
         {!exempel && (sko.paVag
           ? (
             <div className={css.rad}>

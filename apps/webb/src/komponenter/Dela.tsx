@@ -6,7 +6,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Sprakkod } from "@/i18n/routing";
 import { dela } from "@/lib/dela";
 
-/** Skicka skon till någon. Storleken man har valt följer med i länken. */
+/** Skicka skon till någon. Storleken man har valt följer med i länken, men mottagarens egna mått går före. */
 export function Dela({ titel, text, href }: { titel: string; text: string; href: Parameters<typeof getPathname>[0]["href"] }) {
   const t = useTranslations("gemensamt");
   const sprak = useLocale() as Sprakkod;

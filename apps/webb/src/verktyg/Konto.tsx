@@ -1,23 +1,32 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useAdress } from "@/lib/adress";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
+import { Sparfel } from "@/komponenter/Sparfel";
+import { useAdress } from "@/lib/adress";
 import { visaDag, visaPris } from "@/lib/form";
-import { kontoforrad, sparaIKontot, useKonto } from "@/lib/konto";
+import { kontoforrad, sparaIKontot, useInloggad, useKonto } from "@/lib/konto";
 import { kundforrad, tomKund, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
+import { ordersteg } from "@/lib/order";
 import { tomBas } from "@/lib/slaihop";
 import { sparaFil } from "@/lib/sparafil";
 import { Flytta, Flyttat } from "./Flytta";
 import css from "./Konto.module.css";
 import v from "./Verktyg.module.css";
 
-interface Order { id: string; nummer: string; datum: string; status: string; lank: string; summa: { belopp: number; valuta: string }; rader: { namn: string; detalj: string | null; antal: number }[] }
+interface Order { id: string; nummer: string; datum: string; status: string; lank: string; summa: { belopp: number; valuta: string }; rader: { namn: string; detalj: string | null; antal: number; bild?: string | null }[] }
 type Svar = { oppet: boolean; inloggad: false } | { oppet: true; inloggad: true; namn: string | null; epost: string | null; ordrar: Order[] };
 const statusar: Record<string, "packas" | "delvis" | "skickad" | "vantar" | "retur"> = { FULFILLED: "skickad", PARTIALLY_FULFILLED: "delvis", ON_HOLD: "vantar", RESTOCKED: "retur" };
+
+/** Den som redan är inloggad behöver inte läsa hur man loggar in. */
+export function Kontoingress() {
+  const t = useTranslations("konto");
+  return <p className="ingress">{t(useInloggad() ? "ingressInne" : "ingress")}</p>;
+}
 
 /** Kontot. Allt går att använda utan, och det som redan är sparat i webbläsaren flyttar med när man loggar in. */
 export function Konto() {
@@ -54,22 +63,24 @@ export function Konto() {
       {svar?.inloggad ? (
         <section className={v.hog} aria-labelledby="ordrar">
           <div className={v.steg}><span>{svar.epost && t("inloggadSom", { epost: svar.epost })}</span><button type="button" className="textknapp" onClick={() => void loggaUt()}>{t("loggaUt")}</button></div>
-          <h2 className="rubrik" id="ordrar">{t("ordrar")}</h2>
+          {svar.namn && <p className="rubrik">{t("hej", { namn: svar.namn })}</p>}
+          <h2 className="mellan" id="ordrar">{t("ordrar")}</h2>
           {svar.ordrar.length === 0 ? <p>{t("ingaOrdrar")} <Link href="/skor">{t("seSkor")}</Link></p> : (
             <ul className={v.lista}>
-              {svar.ordrar.map((o) => (
-                <li key={o.id}>
+              {svar.ordrar.map((o) => { const steg = ordersteg(o.datum, o.status); const bilder = o.rader.flatMap((r) => r.bild ?? []); return (
+                <li key={o.id} className={css.orderrad}>
+                  {bilder.length > 0 && <span className={css.bilder}>{bilder.slice(0, 3).map((b, i) => <span key={i}><Image src={b} alt="" fill sizes="96px" /></span>)}</span>}
                   <span className={css.order}>
                     <b className="stark">{o.rader.map((r) => `${r.namn}${r.detalj ? ` ${r.detalj}` : ""}${r.antal > 1 ? ` × ${r.antal}` : ""}`).join(", ")}</b>
                     <span className="tyst">{o.nummer}, {visaDag(new Date(o.datum), sprak)}. {visaPris(o.summa, sprak)}</span>
                   </span>
                   <span className={v.rad}>
                     <span>{t(`status.${statusar[o.status] ?? "packas"}`)}</span>
-                    <a className="textknapp" href={o.lank}>{t("folj")}</a>
-                    <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link>
+                    <a className="textknapp" href={o.lank}>{t(steg.folj ? "folj" : "visaOrder")}</a>
+                    {steg.angra ? <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link> : <Link className="textknapp" href="/kundservice">{t("reklamera")}</Link>}
                   </span>
                 </li>
-              ))}
+              ); })}
             </ul>
           )}
         </section>
@@ -123,6 +134,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
         </ul>
       ))}
       <p className="liten tyst">{inloggad ? (sparat ? t("senast", { tid: new Date(sparat).toLocaleTimeString(sprak === "sv" ? "sv-SE" : "en-GB", { hour: "2-digit", minute: "2-digit" }) }) : t("sparar")) : t("baraHar")}</p>
+      <Sparfel />
       {klient && !tomt && (sakert ? (
         <div className={css.sakert}>
           <p className="stark">{t(inloggad ? "sakertKonto" : "sakertHar")}</p>

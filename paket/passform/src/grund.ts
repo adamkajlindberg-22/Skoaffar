@@ -228,3 +228,7 @@ export function jamforSkor(a: Skostorlek, b: Skostorlek): { langd: number; bredd
 
 /** Storlekssiffran ritas lika bred som skons läst (typsnittets breddaxel). */
 export const sifferbredd = (last: Last): 80 | 100 | 125 => (last === "smal" ? 80 : last === "bred" ? 125 : 100);
+
+const heltal = Array.from({ length: 16 }, (_, i) => inreMatt(34 + i));
+/** Den vanligaste storleken för en fot, när vi bara vet längden och ingen särskild sko är vald. */
+export const storlekFor = (mm: number, typ: Skotyp): number | null => bastaStorlek({ vanster: { langd: mm, fel: matfel.linjal }, hoger: { langd: mm, fel: matfel.linjal }, metod: "linjal" }, heltal, typ)?.storlek.eu ?? null;

@@ -17,6 +17,8 @@ interface Props {
   children: ReactNode;
   /** Ligger kvar längst ner när sidan rullas. */
   fot?: ReactNode;
+  /** Ligger kvar överst, ovanpå sidan. */
+  over?: ReactNode;
   /** En bild överst går upp under klockan. Då sköter sidan avståndet själv. */
   utanTopp?: boolean;
   /** Sidor utanför flikarna måste själva undvika hemstrecket. */
@@ -29,7 +31,7 @@ interface Props {
   ref?: RefObject<ScrollViewInstance | null>;
 }
 
-export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", style, ref }: Props) {
+export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", style, ref }: Props) {
   const ljus = useLjus();
   const kant = useSafeAreaInsets();
   const egen = useRef<ScrollViewInstance>(null);
@@ -52,6 +54,7 @@ export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, lju
       >
         {children}
       </ScrollView>
+      {over}
       {fot && <View style={[stil.fot, { backgroundColor: ljus[botten], borderTopColor: ljus.kant, paddingBottom: (utanFlikar ? kant.bottom : 0) + 12 }]}>{fot}</View>}
     </View>
   );

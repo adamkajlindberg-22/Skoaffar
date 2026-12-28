@@ -1,7 +1,7 @@
 import { blanda, sokLista, sorterI, tillfallen, type Kategori, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
+import { FlatList, ScrollView, Share, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bild } from "@/komponenter/Bild";
@@ -24,6 +24,7 @@ import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
 import { arKrav, somKlarar } from "@/lib/resa";
+import { onskelank } from "@/lib/sajten";
 import { useSkor } from "@/lib/skor";
 import { visaAppen } from "@/lib/start";
 import { t } from "@/lib/texter";
@@ -56,6 +57,10 @@ export default function Skor() {
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
   const [sort, sattSort] = useState<Kategori | null>(null);
+  /* Den som kommer från ett verktyg vill se det svaret. En gammal sökning får inte ligga kvar och göra listan tom. */
+  const hit = `${klarar ?? ""}|${valda ?? ""}`;
+  const [forra, sattForra] = useState(hit);
+  if (forra !== hit) { sattForra(hit); sattText(""); sattSort(null); }
   const fraga = useDeferredValue(text.trim());
 
   /* Skorna två personer båda gillade i Svep. */
@@ -68,6 +73,7 @@ export default function Skor() {
   const bara = visa === "gillade";
   const gillade = useGillade();
   const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter && !utvalda.length);
+  const onskan = bara && gillade.length ? onskelank(gillade, pass?.par ?? null) : null;
   const data = rader(visas, fontScale > 1.4 || width < 340);
   const svepEfter = !hela || sort ? -1 : Math.min(1, data.length - 1);
   const brist = fraga ? listbrist(skor, fraga, visas) : null;
@@ -77,6 +83,7 @@ export default function Skor() {
   /* Från väggen och genvägarna hamnar man vid svaret, med sökrutan överst. */
   const rubriken = useRef(0);
   const tillSvaret = () => lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: !lugnt });
+  useEffect(() => { if (hit !== "|") lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: false }); }, [hit, kant.top]);
   const sokPa = (ord: string) => { sattSort(null); sattText(ord); tillSvaret(); };
 
   return (
@@ -100,7 +107,10 @@ export default function Skor() {
             <View onLayout={(e) => { rubriken.current = e.nativeEvent.layout.y; }} style={[stil.huvud, !pass && { paddingTop: 32 }]}>
               <View style={stil.rubrikrad}>
                 <Text sort={pass ? "rubrik" : "mellan"}>{t("butik.rubrik")}</Text>
-                {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
+                <View style={stil.genvag}>
+                  {!bara && gillade.length > 0 && <Knapp sort="text" onPress={() => router.setParams({ visa: "gillade", urval: undefined })}>{t("app.skor.gillade", { antal: gillade.length })}</Knapp>}
+                  {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
+                </View>
               </View>
               <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
               {hela && <Sortrad sorter={sorterI(skor)} vald={sort} valj={sattSort} />}
@@ -118,9 +128,9 @@ export default function Skor() {
                   <Knapp sort="text" etikett={t("app.skor.visaIgen")} onPress={rensa}>{t("app.skor.rensa")}</Knapp>
                 </View>
               )}
-              {/* Valet kommer när det finns något att välja mellan. */}
-              {(bara || gillade.length > 0) && <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v, urval: undefined })} />}
-              {pass && !bara && !utvalda.length && traffar.length > 0 && <Reglage pa={sitter} satt={sattSitter} etikett={t("butik.sitter")} hjalp={t("app.skor.sitterHjalp")} />}
+              {/* Vägen in till de gillade står i rubrikraden, så att skorna kommer högre upp. Här väljer man sig tillbaka. */}
+              {bara && <Val etikett={t("app.skor.lista")} val={[["alla", t("butik.alla")], ["gillade", t("app.skor.gillade", { antal: gillade.length })]]} valda={[bara ? "gillade" : "alla"]} valj={(v) => router.setParams({ visa: v, urval: undefined })} />}
+              {pass && !bara && !utvalda.length && traffar.length > 0 && <Reglage pa={sitter} satt={sattSitter} etikett={t("butik.sitter", { namn: "Du" })} hjalp={t("app.skor.sitterHjalp")} />}
               {rad !== "" && <Text sort="liten" farg="tyst" accessibilityLiveRegion="polite">{rad}</Text>}
             </View>
           </View>
@@ -130,9 +140,21 @@ export default function Skor() {
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }
-        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}><Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <Erbjudandet bredd={width} /> : undefined}
+        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <Erbjudandet bredd={width} /> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
+    </View>
+  );
+}
+
+/** Skicka skorna man har gillat till den som ska köpa dem. Rätt storlek syns på varje sko när måtten följer med. */
+function Onskelista({ lank, matt }: { lank: string; matt: boolean }) {
+  const titel = t("onskelista.titel");
+  return (
+    <View style={{ gap: 8 }}>
+      <Text sort="stark">{t("onskelista.fraga")}</Text>
+      <Text>{t(matt ? "onskelista.medMatt" : "onskelista.utanMatt")}</Text>
+      <Knapp sort="ram" onPress={() => void Share.share(process.env.EXPO_OS === "ios" ? { message: titel, url: lank } : { message: `${titel}\n${lank}` }).catch(() => {})}>{t("onskelista.skicka")}</Knapp>
     </View>
   );
 }
@@ -221,6 +243,7 @@ const stil = StyleSheet.create({
   full: { flex: 1 },
   huvud: { paddingHorizontal: SIDA, paddingBottom: 24, gap: 12 },
   rubrikrad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, minHeight: 48 },
+  genvag: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", columnGap: 18, flexShrink: 1 },
   gora: { gap: 10 },
   rulle: { flexGrow: 0, marginHorizontal: -SIDA },
   genvagar: { paddingHorizontal: SIDA, gap: 8 },

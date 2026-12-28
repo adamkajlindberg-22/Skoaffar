@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Uppifran } from "@/komponenter/Uppifran";
+import { useVem } from "@/komponenter/Vems";
 import { rada, visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
 import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
@@ -23,6 +24,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const alla = useTranslations();
   const sprak = useLocale() as "sv" | "en";
   const pass = useFotpass();
+  const vem = useVem();
   const par = pass?.par ?? exempelfot;
   const finns = (h?: string) => skor.find((s) => s.handle === h)?.handle;
   const [ha, sattA] = useState(finns(startA) ?? skor[0]!.handle);
@@ -65,7 +67,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const sitterA = !!sa.matt && da.passning === "sitter";
   const sitterB = !!sb.matt && db.passning === "sitter";
   const utan = !sa.matt || !sb.matt;
-  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada") : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: (sitterA ? A : B).namn }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn }) : t("domRubrik.ingen");
+  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada", { vem }) : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: (sitterA ? A : B).namn, vem }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn, vem }) : t("domRubrik.ingen", { vem });
   const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
     <div className={egen.sko}>
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Image src={s.bilder.dag} alt={s.alt[sprak]} fill sizes="50vw" quality={86} preload /></Link>

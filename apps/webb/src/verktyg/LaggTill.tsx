@@ -16,12 +16,12 @@ interface Props { skor: Sko[]; oppen: boolean; stang: () => void; klar: (id: str
 /** Ställ en sko på hyllan: en ur butiken eller en man redan äger. */
 export function LaggTill({ skor, oppen, stang, klar }: Props) {
   const t = useTranslations("hyllan");
-  const [egen, sattEgen] = useState(false);
+  const [egen, sattEgen] = useState(true);
   return (
     <Ruta oppen={oppen} stang={stang} rubrik={t("laggTill")}>
       <div className={v.val} role="group" aria-label={t("laggTill")}>
-        <button type="button" aria-pressed={!egen} onClick={() => sattEgen(false)}>{t("fran")}</button>
         <button type="button" aria-pressed={egen} onClick={() => sattEgen(true)}>{t("egen")}</button>
+        <button type="button" aria-pressed={!egen} onClick={() => sattEgen(false)}>{t("fran")}</button>
       </div>
       {egen ? <Egen klar={klar} /> : (
         <ul className={css.skor}>
@@ -49,7 +49,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
   const [pris, sattPris] = useState("");
   const [ganger, sattGanger] = useState("");
   const [foto, sattFoto] = useState<string | null>(null);
-  const [fel, sattFel] = useState<"namn" | "foto" | "vader" | null>(null);
+  const [fel, sattFel] = useState({ namn: false, foto: false, vader: false });
   const [vader, sattVader] = useState<string[]>([]);
   const foton = sorter[sort].foto as Partial<Record<Fargnyckel, string>>;
   const farger = Object.keys(foton) as Fargnyckel[];
@@ -58,14 +58,16 @@ function Egen({ klar }: { klar: (id: string) => void }) {
   return (
     <form className={css.form} noValidate onSubmit={(e) => {
       e.preventDefault();
-      if (!namn.trim()) { sattFel("namn"); document.getElementById("hnamn")?.focus(); return; }
-      if (!vader.length) { sattFel("vader"); return; }
+      /* Allt som saknas sägs på en gång. */
+      const saknas = { namn: !namn.trim(), vader: !vader.length };
+      if (saknas.namn || saknas.vader) { sattFel({ ...saknas, foto: false }); if (saknas.namn) document.getElementById("hnamn")?.focus(); return; }
       klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader }));
     }}>
+      <p className="liten tyst">{t("behovs")}</p>
       <div className="falt">
         <label htmlFor="hnamn">{t("namn")}</label>
-        <input id="hnamn" className="inmatning" value={namn} maxLength={40} placeholder={t("namnExempel")} aria-invalid={fel === "namn"} aria-describedby={fel === "namn" ? "hnamnfel" : undefined} onChange={(e) => { sattNamn(e.target.value); sattFel(null); }} />
-        {fel === "namn" && <p id="hnamnfel" className="fel" role="alert">{t("namnFel")}</p>}
+        <input id="hnamn" className="inmatning" value={namn} maxLength={40} placeholder={t("namnExempel")} aria-invalid={fel.namn} aria-describedby={fel.namn ? "hnamnfel" : undefined} onChange={(e) => { sattNamn(e.target.value); sattFel((f) => ({ ...f, namn: false })); }} />
+        {fel.namn && <p id="hnamnfel" className="fel" role="alert">{t("namnFel")}</p>}
       </div>
       <fieldset className="falt">
         <legend className="etikett">{t("typ")}</legend>
@@ -86,17 +88,17 @@ function Egen({ klar }: { klar: (id: string) => void }) {
             <input id="hfoto" type="file" accept="image/*" className="dold" onChange={async (e) => {
               const fil = e.target.files?.[0];
               if (!fil) return;
-              try { sattFoto(await krympFoto(fil)); sattFel(null); } catch { sattFel("foto"); }
+              try { sattFoto(await krympFoto(fil)); sattFel((f) => ({ ...f, foto: false })); } catch { sattFel((f) => ({ ...f, foto: true })); }
             }} />
           </label>
         </div>
-        {fel === "foto" ? <p className="fel" role="alert">{t("fotoFel")}</p> : <p className="liten tyst">{t("fotoHjalp")}</p>}
+        {fel.foto ? <p className="fel" role="alert">{t("fotoFel")}</p> : <p className="liten tyst">{t("fotoHjalp")}</p>}
       </div>
       <div className="falt">
         <label htmlFor="hmat">{t("material")}</label>
         <select id="hmat" className="inmatning" value={material} onChange={(e) => sattMaterial(e.target.value)}>{(["lader", "mocka", "textil", "gummi", "annat"] as const).map((m) => <option key={m} value={m}>{alla(`material.${m}`)}</option>)}</select>
       </div>
-      <Vaderval valda={vader} satt={(x) => { sattVader(x); sattFel(null); }} fel={fel === "vader"} />
+      <Vaderval valda={vader} satt={(x) => { sattVader(x); sattFel((f) => ({ ...f, vader: false })); }} fel={fel.vader} />
       <div className="falt"><label htmlFor="hstorlek">{t("storlekFalt")}</label><input id="hstorlek" className="inmatning" inputMode="decimal" value={storlek} maxLength={5} aria-describedby="hstorlekh" onChange={(e) => sattStorlek(e.target.value)} /><p id="hstorlekh" className="liten tyst">{t("storlekHjalp")}</p></div>
       <div className={css.tva}>
         <div className="falt"><label htmlFor="hgang">{t("ganger")}</label><input id="hgang" className="inmatning" inputMode="numeric" value={ganger} onChange={(e) => sattGanger(e.target.value)} /></div>

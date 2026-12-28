@@ -1,4 +1,4 @@
-import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
+import { antalGanger, behover, gaIn, kostnadPerGang, oppetKop } from "@kardua/passform";
 import { exempelvard } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -41,6 +41,7 @@ export default function Hyllskon() {
 
   const dag = idag();
   const vard = behover(sko, dag);
+  const ingang = gaIn(sko, dag);
   const perGang = kostnadPerGang(sko);
   const iDag = sko.burna.includes(dag);
   const ur = finnSko(sko.handle);
@@ -65,6 +66,7 @@ export default function Hyllskon() {
       <View style={stil.del}>
         <Text sort="rubrik">{sko.namn}</Text>
         <Oppetkop sko={sko} />
+        {ingang && <View style={{ gap: 4 }}><Text sort="stark">{t("hyllan.gaIn.rubrik")}</Text><Text>{t(`hyllan.gaIn.${ingang}`)}{oppetKop(sko, dag) ? ` ${t("hyllan.gaIn.skaver")}` : ""}</Text></View>}
         {sko.paVag ? (
           <><Text sort="ingress">{t("hyllan.paVag")}</Text><Knapp onPress={prova}>{t("hyllan.prova")}</Knapp><Knapp sort="text" onPress={() => andraHyllsko(sko.id, () => framme(dag))}>{t("hyllan.framme")}</Knapp></>
         ) : (

@@ -26,7 +26,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
     case "/api/skor": return json({ skor: exempelskor });
     case "/api/korg": {
       if (metod === "GET") return json({ korg: exempelkorg(las()) });
-      if (metod === "POST") { const korg = laggExempel(las(), kropp().variantId!); return korg ? spara(korg) : json({ fel: "saknas" }, 404); }
+      if (metod === "POST") { const korg = laggExempel(las(), kropp().variantId!, kropp().antal); return korg ? spara(korg) : json({ fel: "saknas" }, 404); }
       const { radId, antal, variantId } = kropp() as unknown as { radId: string; antal: number; variantId?: string };
       return spara(andraExempel(las(), radId, antal, variantId));
     }

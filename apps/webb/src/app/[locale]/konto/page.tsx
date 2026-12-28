@@ -4,7 +4,7 @@ import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { sidmeta } from "@/lib/meta";
-import { Konto } from "@/verktyg/Konto";
+import { Konto, Kontoingress } from "@/verktyg/Konto";
 import css from "@/verktyg/Verktyg.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/konto">): Promise<Metadata> {
@@ -19,7 +19,7 @@ export default async function Kontosidan({ params }: PageProps<"/[locale]/konto"
     <Texter namn={["konto"]}>
       <Miljo bild="konto" hel uppe>
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
-        <p className="ingress">{t("ingress")}</p>
+        <Kontoingress />
       </Miljo>
       <div className={`innehall ${css.under}`}><UrAdressen><Konto /></UrAdressen></div>
     </Texter>

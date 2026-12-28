@@ -6,7 +6,7 @@ import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
-import { sidmeta } from "@/lib/meta";
+import { delas, sidmeta } from "@/lib/meta";
 import type { Miljonamn } from "@/lib/miljoer";
 import { sorter, type Sort } from "@/lib/sorter";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skor/[ka
   const { locale, kategori } = await params;
   if (!ar(kategori)) return {};
   const t = await getTranslations({ locale: locale as "sv" });
-  return sidmeta(t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } });
+  return sidmeta(t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } }, delas[kategori]);
 }
 
 export default async function Kategorisida({ params }: PageProps<"/[locale]/skor/[kategori]">) {
@@ -34,7 +34,7 @@ export default async function Kategorisida({ params }: PageProps<"/[locale]/skor
   const rubrik = t(`kategori.${kategori}`);
   const text = t(`butik.kategoritext.${kategori}`);
   return (
-    <Texter namn={["butik", "start", "underlag", "vader", "material", "farg", "lastord"]}>
+    <Texter namn={["butik", "start", "underlag", "vader", "material", "farg", "lastord", "onskelista"]}>
       {bild && (
         <Miljo bild={bild}>
           <h1 className="hero-rubrik">{rubrik}</h1>

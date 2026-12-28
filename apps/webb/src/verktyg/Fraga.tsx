@@ -1,6 +1,7 @@
 "use client";
 
-import { samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
+import { storlekFor } from "@kardua/passform";
+import { fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -8,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { useBristtext } from "@/komponenter/brist";
 import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
-import { visaPris } from "@/lib/form";
+import { skrivTal, visaPris } from "@/lib/form";
 import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
 import { useOppet } from "@/lib/oppet";
@@ -18,10 +19,10 @@ import css from "./Fraga.module.css";
 
 /** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
 const vagar = {
-  order: ["konto", "kundservice"], leverans: ["frakt"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
-  betalning: ["villkor"], reklamation: ["kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], kontakt: ["kundservice"],
+  order: ["konto", "kundservice"], leverans: ["frakt", "konto"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
+  betalning: ["villkor"], reklamation: ["kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], flytta: ["uppgifter"], uppgifter: ["uppgifter"], kontakt: ["kundservice"], damherr: ["fotpasset", "skor"], hej: [], tack: [],
 } as const satisfies Record<Arende, readonly (keyof typeof sidor)[]>;
-const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", provrundan: "/provrundan", fotpasset: "/fotpasset" } as const;
+const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", provrundan: "/provrundan", fotpasset: "/fotpasset", uppgifter: "/konto", skor: "/skor" } as const;
 /** Det nästa fråga bygger vidare på. En fråga utan svar glöms, annars blir nästa också tom. */
 const minnsAv = (turer: Tur[]) => turer.filter((x) => x.rad?.typ === "skor" && x.rad.skor.length > 0 && x.text).map((x) => x.text).slice(-4);
 interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
@@ -93,7 +94,7 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
               {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
               <h2 className="mellan">{x.text || t("baraFoto")}</h2>
             </div>
-            {x.rad ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+            {x.rad ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} text={x.text} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
           </article>
         ))}
         {turer.length > 0 && !arbetar && (
@@ -174,14 +175,16 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
   );
 }
 
-function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
+function Svar({ rad, skor, text }: { rad: Rad; skor: Sko[]; text: string }) {
   const t = useTranslations("fraga");
   const alla = useTranslations();
   const sprak = useLocale() as "sv" | "en";
   const bristtext = useBristtext(skor);
+  /* Dam och herr är redan besvarat ovanför. */
+  const brist = rad.brist?.typ === "damherr" ? null : rad.brist;
   if (rad.typ === "vard") return <div className={css.text}><p className="ingress">{t("vard")}</p><p>{t("vardMer")}</p></div>;
   if (rad.typ === "manniska") return <div className={css.text}><p className="ingress">{rad.svar ?? t("order")}</p><p><Link href="/kundservice" className="knapp">{t("tillKundservice")}</Link></p></div>;
-  if (rad.typ === "arende" && rad.arende) return <Praktiskt arende={rad.arende} />;
+  if (rad.typ === "arende" && rad.arende) return <Praktiskt arende={rad.arende} text={text} />;
   const traffar = rad.skor.flatMap((r) => { const sko = skor.find((s) => s.handle === r.handle); return sko ? [{ ...r, sko }] : []; });
   const skriv = (s: Skal): string => {
     switch (s.typ) {
@@ -199,8 +202,8 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
   };
   return (
     <>
-      {rad.arende && <Praktiskt arende={rad.arende} />}
-      <p className="ingress">{rad.svar ?? (rad.brist && rad.brist.typ !== "last" ? bristtext(rad.brist) : rad.oklar ? t("oklar") : t(traffar.length ? "utanAi" : "inga", { antal: traffar.length }))}</p>
+      {rad.arende && <Praktiskt arende={rad.arende} text={text} />}
+      <p className="ingress">{rad.svar ?? (brist && brist.typ !== "last" ? bristtext(brist) : rad.oklar ? t("oklar") : t(traffar.length ? "utanAi" : "inga", { antal: traffar.length }))}</p>
       {rad.brist?.typ === "last" && <p>{bristtext(rad.brist)}</p>}
       {rad.brist?.typ === "sort" && !traffar.length && <p><Link href="/skor" className="knapp knapp-ram">{alla("sokning.allaSkor")}</Link></p>}
       {traffar.length > 0 && (
@@ -219,11 +222,15 @@ function Svar({ rad, skor }: { rad: Rad; skor: Sko[] }) {
 }
 
 /** Ett kort svar på en praktisk fråga, och vägen dit den löses. */
-function Praktiskt({ arende }: { arende: Arende }) {
+function Praktiskt({ arende, text }: { arende: Arende; text: string }) {
   const t = useTranslations("fraga");
+  const sprak = useLocale();
+  /* Har kunden redan skrivit måttet ska svaret vara en storlek, inte en uppmaning att mäta. */
+  const mm = arende === "storlek" ? fotIText(text) : null;
+  const eu = (typ: "sneaker" | "kanga") => skrivTal(storlekFor(mm!, typ) ?? 0, sprak);
   return (
     <div className={css.text}>
-      <p className="ingress">{t(`arende.${arende}`)}</p>
+      <p className="ingress">{mm ? t("fotmatt", { mm, sneaker: eu("sneaker"), kanga: eu("kanga"), lika: eu("sneaker") === eu("kanga") ? "ja" : "nej" }) : t(`arende.${arende}`)}</p>
       <p className={css.vagar}>{vagar[arende].map((v, i) => <Link key={v} href={sidor[v]} className={i ? "textknapp" : "knapp knapp-ram"}>{t(`vag.${v}`)}</Link>)}</p>
     </div>
   );

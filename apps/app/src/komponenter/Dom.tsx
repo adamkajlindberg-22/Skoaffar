@@ -1,4 +1,4 @@
-import type { Fotpar } from "@kardua/passform";
+import { langstaFoten, type Fotpar } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 import { View } from "react-native";
 import { basta, doma, domaBredd, slutsaldFor } from "@/lib/passa";
@@ -21,11 +21,11 @@ export function Domtext({ sko, storlek, par, exempel }: { sko: Sko; storlek: Sto
   const kalla = { uppmatt: "passning.uppmatt", tabell: "passning.tabell", leverantor: "passning.leverantor", raknad: "passning.raknad" } as const;
   return (
     <View style={{ gap: 6 }}>
-      <Text sort="stark" accessibilityLiveRegion="polite">{t(`passning.${dom.passning}`, { storlek: skrivTal(storlek.eu) })}. {luftrad(dom.luft, dom.sida)}</Text>
-      {bredd && <Text>{t(`passning.bredd_${bredd}`)}</Text>}
+      <Text sort="stark" accessibilityLiveRegion="polite">{exempel ? `${t("passning.paExempel", { mm: langstaFoten(par).fot.langd })} ` : ""}{t(`passning.${dom.passning}`, { storlek: skrivTal(storlek.eu) })}. {luftrad(dom.luft, exempel ? "lika" : dom.sida)}</Text>
+      {bredd && !exempel && <Text>{t(`passning.bredd_${bredd}`)}</Text>}
       {slut && slut.eu !== storlek.eu && <Text>{t("passning.slutBast", { storlek: skrivTal(slut.eu) })}</Text>}
       {forslag?.alternativ && forslag.storlek.eu === storlek.eu && <Text>{t("passning.tvaStorlekar", { a: skrivTal(forslag.storlek.eu), b: skrivTal(forslag.alternativ.eu) })}</Text>}
-      <Text sort="liten" farg="tyst">{exempel ? `${t("passning.exempelfot")} ` : ""}{t(kalla[storlek.matt.kalla])}.</Text>
+      <Text sort="liten" farg="tyst">{t(kalla[storlek.matt.kalla])}.</Text>
     </View>
   );
 }

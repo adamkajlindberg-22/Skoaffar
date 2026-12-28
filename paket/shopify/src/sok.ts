@@ -31,6 +31,10 @@ export interface Fraga {
   vegan: boolean;
   /** Ska gå att stå eller gå i hela dagen. Vi har inget betyg på det, så det blir låg klack och mjuka sorter först. */
   bekvam: boolean;
+  /** Dam eller herr. Skorna är inte uppdelade så, och då säger vi det. */
+  damherr: boolean;
+  /** Ska inte halka på is. Greppet står inte i uppgifterna, så det lovas aldrig. */
+  halkfri: boolean;
   /** Skog och stig. Skon ska klara mer än asfalt. */
   skog: boolean;
   okandSort: Okandsort | null;
@@ -54,7 +58,7 @@ export type Skal =
 
 export interface Traff { sko: Sko; betyg: number; skal: Skal[] }
 
-export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, skog: false, okandSort: null, okandFarg: null, ord: [], tom: true });
+export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, damherr: false, halkfri: false, skog: false, okandSort: null, okandFarg: null, ord: [], tom: true });
 
 const vik = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/æ/g, "a");
 
@@ -111,7 +115,7 @@ for (const [falt, varde, ord] of lexikon) for (const o of ord.split(" ")) uppsla
 const fina = new Set("brollop brollopet brollopsfest wedding fest festen party middag middagen dinner dejt krog teater opera julfest julbord nyarsfest jubileum dop student studenten examen konfirmation begravning begravningen funeral minnesstund intervju finare kostym suit klanning dress dressier".split(" "));
 /* Till en begravning är svart det säkra valet, så den färgen föreslås först. */
 const sorg = new Set("begravning begravningen funeral minnesstund".split(" "));
-const billiga = new Set("billig billiga billigt billigast billigaste cheap cheapest budget".split(" "));
+const billiga = new Set("billig billiga billigt billigare billigast billigaste prisvard prisvarda cheap cheaper cheapest affordable budget".split(" "));
 const okandaFarger: Record<Okandfarg, string> = { gul: "gul gula gult yellow", rosa: "rosa pink", orange: "orange oranga", lila: "lila purple violett", silver: "silver silverfargad silverfargade silvriga", guld: "guld guldfargad guldfargade gyllene gold golden" };
 const okandFargAv = new Map(Object.entries(okandaFarger).flatMap(([f, ord]) => ord.split(" ").map((o) => [o, f as Okandfarg] as const)));
 const okandaSorter: [Okandsort, RegExp][] = [
@@ -126,6 +130,7 @@ const fleraOrd: [Kategori, RegExp, Materialnyckel?][] = [
   ["sandaler", /\bflip ?flops?\b/],
   ["tofflor", /\b(?:house|indoor) (?:shoes?|slippers?)\b/],
 ];
+const konen = new Set("dam dams damer herr herrs herrar women womens ladies mens".split(" "));
 const nekande = new Set("inte ej inga ingen utan aldrig not no without icke".split(" "));
 /* Vanliga ord som ligger nära ett ord i lexikonet och annars skulle läsas som stavfel. */
 const vanliga = new Set("skorna skor sko shoes shoe och for till med som jag vill ha en ett den det de som ar bra kan min mina mitt nagot nagon alla allt under over mellan max minst kronor kr sek storlek size inte utan letar efter behover passar passa ska gar vara var hos ute dag dagar aret resa jobb varje mycket lite plats black skona skont latt latta hela ganga personer something for with that the and want need looking wear all day samma men same but billigare cheaper klara handle they should bit herr herrar herrskor herrsko dam damer damskor damsko men mens women womens man kvinna husband wife what your where how have are you does".split(" "));
@@ -160,9 +165,9 @@ function sla(ord: string): [Faltnamn, string][] {
 
 /** "Regnskor" är regn och skor. Delas bara när den första delen är ett ord vi kan. */
 function dela(ord: string): string[] {
-  if (uppslag.has(ord) || fina.has(ord)) return [ord];
+  if (uppslag.has(ord) || fina.has(ord) || konen.has(ord)) return [ord];
   const m = ord.match(/^(.{3,}?)(s?)(skor|skorna|sko|skon|kangor|kanga|stovlar|stovel|sneakers)$/);
-  const forst = m && [m[1]!, m[1]! + m[2]!].find((o) => uppslag.has(o) || fina.has(o));
+  const forst = m && [m[1]!, m[1]! + m[2]!].find((o) => uppslag.has(o) || fina.has(o) || konen.has(o));
   if (forst) return [forst, m[3]!];
   /* "Sommarbröllop" är sommar och bröllop. Båda delarna måste vara ord vi kan, annars rörs ordet inte. */
   const kan = (o: string) => o.length >= 4 && (uppslag.has(o) || fina.has(o));
@@ -214,6 +219,8 @@ export function tolkaFraga(text: string): Fraga {
   ta(/\bvegan\w*\b|\bdjurfri\w*\b|\b(?:utan|inget|no|without)\s+(?:lader|skinn|leather)\b|\banimal.free\b/, () => { f.vegan = true; });
   ta(/\b(?:bekvam\w*|comfortable|comfy)\b|\b(?:sta|star|staende|stand|standing|ga|gar|gaende|walking|walk)\b(?:\s+\w+){0,3}\s+(?:hela dagen|hela dagarna|dagarna i anda|lange|lang tid|all day|long hours|hours)\b|\bon my feet\b|\bpa fotterna\b/, () => { f.bekvam = true; });
 
+  ta(/\bhalk(?:fri|saker)\w*\b|\bbroddar\w*\b|\b(?:non.?slip|slip.resistant|anti.?slip)\b/, () => { f.halkfri = true; if (!f.underlag.includes("sno")) f.underlag.push("sno"); });
+
   /* Brittiska och amerikanska storlekar. USA räknas som herr om inget annat sägs. */
   ta(/\b(uk|us)\s*(?:size\s*)?(\d{1,2}(?:[.,]5)?)\b|\b(\d{1,2}(?:[.,]5)?)\s*(uk|us)\b/, (m) => {
     const land = m[1] ?? m[4];
@@ -234,6 +241,7 @@ export function tolkaFraga(text: string): Fraga {
     if (sorg.has(o) && !f.farg.includes("svart")) f.farg.push("svart");
     if (fina.has(o)) { f.fint = true; return; }
     if (billiga.has(o)) { f.billigast = true; return; }
+    if (konen.has(o)) { f.damherr = true; return; }
     const okand = okandFargAv.get(o);
     if (okand) { if (!nekande.has(ord[i - 1] ?? "")) f.okandFarg ??= okand; return; }
     const nej = nekande.has(ord[i - 1] ?? "") || nekande.has(ord[i - 2] ?? "");
@@ -247,7 +255,7 @@ export function tolkaFraga(text: string): Fraga {
   });
   /* "Vinter" betyder snö och minusgrader, men bara om inget mer exakt står där. */
   f.jobb = /\bkontor|\bjobbet\b|\bjobb\b|\boffice\b/.test(vik(text.slice(0, 400)));
-  f.tom = !(f.kategori.length || f.farg.length || f.inteFarg.length || f.material.length || f.underlag.length || f.vader.length || f.last.length || f.storlek || f.minPris || f.maxPris || f.maxKlack || f.fint || f.billigast || f.snorlos || f.vegan || f.bekvam || f.skog || f.okandSort || f.okandFarg);
+  f.tom = !(f.kategori.length || f.farg.length || f.inteFarg.length || f.material.length || f.underlag.length || f.vader.length || f.last.length || f.storlek || f.minPris || f.maxPris || f.maxKlack || f.fint || f.billigast || f.snorlos || f.vegan || f.bekvam || f.damherr || f.skog || f.okandSort || f.okandFarg);
   return f;
 }
 
@@ -285,6 +293,8 @@ export function tolkaSamtal(texter: readonly string[]): Fraga {
       snorlos: g.snorlos || n.snorlos,
       vegan: g.vegan || n.vegan,
       bekvam: g.bekvam || n.bekvam,
+      damherr: n.damherr,
+      halkfri: g.halkfri || n.halkfri,
       skog: g.skog || n.skog,
       okandSort: n.okandSort,
       okandFarg: n.okandFarg ?? (n.farg.length ? null : g.okandFarg),
@@ -372,7 +382,9 @@ export type Brist =
   | { typ: "storlek"; varde: number }
   | { typ: "pris"; varde: number }
   /** Limmet står inte i uppgifterna, så ingen sko får kallas vegansk. */
-  | { typ: "vegan" };
+  | { typ: "vegan" }
+  | { typ: "halkfri" }
+  | { typ: "damherr" };
 
 export interface Samtal { fraga: Fraga; traffar: Traff[]; brist: Brist | null; /** Ingenting i frågan gick att läsa. */ oklar: boolean; /** Det nästa fråga bygger vidare på. */ minns: string[] }
 
@@ -393,9 +405,10 @@ function finnBrist(skor: readonly Sko[], f: Fraga, traffar: Traff[]): { brist: B
     if (narmast) return { brist: { typ: "pris", varde: f.maxPris }, traffar: [narmast] };
   }
   if (f.vegan && traffar.length) return { brist: { typ: "vegan" }, traffar };
+  if (f.halkfri && traffar.length) return { brist: { typ: "halkfri" }, traffar };
   if (f.okandFarg && traffar.length) return { brist: { typ: "farg", varde: f.okandFarg }, traffar };
   const last = saknadLast(f, traffar.map((t) => t.sko));
-  return { brist: last && { typ: "last", varde: last }, traffar };
+  return { brist: last ? { typ: "last", varde: last } : f.damherr && traffar.length ? { typ: "damherr" } : null, traffar };
 }
 
 const handtag = (t: Traff[]) => t.map((x) => x.sko.handle).join();
@@ -430,11 +443,23 @@ export function sokLista(skor: readonly Sko[], text: string): Sko[] {
   return (traffar.length || !f.farg.length ? traffar : sok(skor, { ...f, farg: [] })).map((t) => t.sko);
 }
 
+/** Stämmer ingen sko på allt? Då släpper vi det som brukar gå att tänja på, ett krav i taget: priset, storleken, färgen. null när frågan inte handlade om en sko. */
+export function sokNara(skor: readonly Sko[], text: string): Sko | null {
+  const f = tolkaFraga(text);
+  if (f.tom || f.okandSort || sok(skor, f).length) return null;
+  const lattnader: Partial<Fraga>[] = [{ minPris: null, maxPris: null }, { storlek: null }, { minPris: null, maxPris: null, storlek: null }, { minPris: null, maxPris: null, storlek: null, farg: [], maxKlack: null }];
+  for (const [i, l] of lattnader.entries()) {
+    const traffar = sok(skor, { ...f, ...l });
+    if (traffar.length) return (i === 0 ? [...traffar].sort((a, b) => a.sko.pris.belopp - b.sko.pris.belopp) : traffar)[0]!.sko;
+  }
+  return null;
+}
+
 /** För en hel lista: sorten, färgen eller lästen som saknas. Pris och storlek har egna filter där. */
 export function bristFor(alla: readonly Sko[], text: string, visas: readonly Sko[]): Brist | null {
   if (!text.trim()) return null;
   const { brist, fraga } = samtala(alla, [text]);
-  if (brist?.typ === "sort" || (brist?.typ === "vegan" && visas.length) || (brist?.typ === "farg" && visas.length)) return brist;
+  if (brist?.typ === "sort" || ((brist?.typ === "vegan" || brist?.typ === "halkfri" || brist?.typ === "damherr") && visas.length) || (brist?.typ === "farg" && visas.length)) return brist;
   const last = saknadLast(fraga, visas);
   return last && { typ: "last", varde: last };
 }
