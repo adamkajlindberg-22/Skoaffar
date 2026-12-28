@@ -53,7 +53,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
   return (
     <>
       <Miljo bild={lage} hel className={egen.vader}>
-        <h1 className="hero-rubrik" aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: par.namn })}</>}</> : t("valjRubrik")}</h1>
+        <h1 className={`hero-rubrik ${egen.rubrik}`} aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: par.namn })}</>}</> : t("valjRubrik")}</h1>
         {!klart && (
           <div className={egen.valj} role="group" aria-label={t("valjRubrik")}>
             {lagen.map((l) => <button key={l} type="button" aria-pressed={l === eget} onClick={() => { sattEget(l); sattHoppa([]); }}>{vn(l)}</button>)}

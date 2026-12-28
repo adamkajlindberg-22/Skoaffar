@@ -1,4 +1,5 @@
 import { inreMatt } from "@kardua/passform";
+import type { Sko } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
 import { tolkaStorlek } from "@/lib/hylla";
 import type { Hyllsko } from "@/lib/kund";
@@ -6,7 +7,7 @@ import { motHyllan } from "@/lib/passa";
 
 const egen = (mer: Partial<Hyllsko>): Hyllsko => ({ id: "1", handle: "trapp", namn: "Trapp", bild: null, form: "hog", eu: 42, inre: 278, pris: null, material: "lader", vader: [], underlag: [], burna: [], forut: 5, vardad: null, paVag: false, tillagd: "2026-10-01", svar: "perfekt", ...mer });
 const storlek = { eu: 43, variantId: "v", iLager: true, matt: inreMatt(43, 285) };
-const sko = { handle: "backe", typ: "kanga" as const };
+const sko = { handle: "backe", bilder: { form: "hog" } as Sko["bilder"] };
 
 describe("jämfört med skor man redan har", () => {
   it("räknar skillnaden inuti", () => expect(motHyllan([egen({})], sko, storlek)).toEqual({ namn: "Trapp", eu: 42, svar: "perfekt", mm: 7, raknad: false }));

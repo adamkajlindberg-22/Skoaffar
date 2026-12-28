@@ -47,4 +47,7 @@
   .reglage > :global(p), .treval :global(p) { display: none; }
   .knappar { flex-wrap: nowrap; }
   .knappar :global(.knapp) { min-height: 44px; }
+  /* Skorna från skoväggen står lågt i sina foton, så de lyfts tills sulan syns. En stövel är högre än rutan och visas hel. */
+  .bild[data-form] .lampa { transform: translate(-50%, -58%); }
+  .bild[data-form="skaft"] .lampa { width: 100%; width: min(100cqw, 100cqh); transform: translate(-50%, -50%); }
 }

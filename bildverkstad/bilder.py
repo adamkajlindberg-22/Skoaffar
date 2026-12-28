@@ -242,6 +242,26 @@ def fria(m):
 
 
 @recept
+def vaggen(m):
+    """Skoväggen: hela fotot, ett kort per sko, och de elva skorna friställda. Kör `skovagg.py` och `hylla_kort.py` först."""
+    import frilagg
+    import skovagg as V
+    varm = lambda b: np.clip(b * V.VARMT, 0, 255).astype(np.uint8)
+    hel = varm(las(m / "skovagg-ren.png"))
+    yield "skovagg", skala(beskar(hel, 16 / 9), HEL), 86
+    for namn, form in V.FORMER.items():
+        kort = las(m / f"{namn}-stor.png")
+        if namn != "ballerina":
+            yield namn, varm(kort), 86
+        mask = V.sko_mask(cv2.cvtColor(kort, cv2.COLOR_RGB2BGR), namn)
+        for bredd in (1600, 1540, 1480, 1420):
+            fri = frilagg.fristall(varm(kort), mask, bredd, mark=56 / bredd, luft=.03)
+            if fri.shape[0] <= V.FORM[form]:
+                break
+        yield f"{namn}-fri", V.duk(fri, form), 90
+
+
+@recept
 def delning(m):
     # Bilden som syns när någon delar en länk. 1200 x 630, beskuren kring skon.
     b = skala(las(m / "hero-a.png"), 1500)

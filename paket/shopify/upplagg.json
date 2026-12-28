@@ -14,7 +14,7 @@
       "validations": [
         {
           "name": "choices",
-          "value": "[\"sneaker\",\"kanga\",\"ballerina\",\"loafer\",\"pump\",\"lopsko\"]"
+          "value": "[\"sneaker\",\"kanga\",\"ballerina\",\"loafer\",\"pump\",\"lopsko\",\"stovel\",\"finsko\",\"sandal\",\"toffla\"]"
         }
       ]
     },
@@ -59,7 +59,7 @@
       "validations": [
         {
           "name": "choices",
-          "value": "[\"konjak\",\"vit\",\"svart\",\"brun\",\"vinrod\",\"marin\"]"
+          "value": "[\"konjak\",\"vit\",\"svart\",\"brun\",\"vinrod\",\"marin\",\"gra\",\"gron\",\"beige\"]"
         }
       ]
     },

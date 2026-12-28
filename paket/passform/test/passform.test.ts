@@ -39,6 +39,7 @@ describe("bedom, exakt på gränserna", () => {
 describe("bedom, olika skotyper behöver olika luft", () => {
   it.each([
     ["sneaker", 10, 15], ["kanga", 12, 18], ["loafer", 5, 10], ["ballerina", 4, 9], ["pump", 2, 6], ["lopsko", 12, 18],
+    ["stovel", 12, 18], ["finsko", 10, 15], ["sandal", 6, 12], ["toffla", 6, 12],
   ] as const)("%s sitter mellan %i och %i mm", (typ, min, max) => {
     expect(utrymme[typ]).toEqual([min, max]);
     expect(bedom(fot(250), sko(40, 250 + min), typ)).toBe("sitter");

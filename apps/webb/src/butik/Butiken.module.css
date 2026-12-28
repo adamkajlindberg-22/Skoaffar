@@ -2,13 +2,11 @@
 .sida[data-under] { padding-top: clamp(24px, 3vw, 44px); }
 .sida[data-under] .topp { grid-template-columns: minmax(0, 720px); }
 .topp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); gap: 24px 48px; align-items: end; }
+.rubrik { display: grid; gap: 12px; }
+.rubrik p { max-width: 34rem; }
 .sok { display: flex; gap: 10px; }
 .sok .inmatning { flex: 1; }
 .sok input { min-width: 0; }
-.kategorier { display: flex; gap: 6px 28px; flex-wrap: wrap; border-bottom: 1px solid var(--kant); }
-.kategorier a { position: relative; padding: 12px 0 14px; color: var(--text-tyst); text-decoration: none; font-size: 1.0625rem; font-stretch: 105%; font-weight: 540; }
-.kategorier a:hover, .kategorier a[aria-current] { color: var(--text); }
-.kategorier a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--snore); }
 .rad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
 .rad .antal { flex: 1 0 auto; }
 .dolda { margin-top: -20px; }
@@ -60,7 +58,5 @@
   .vanster { gap: 8px; }
   .vanster > :global(.knapp) { padding-inline: 16px; }
   .fot > :global(.knapp) { padding-inline: 18px; white-space: nowrap; }
-  .kategorier { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); scrollbar-width: none; }
-  .kategorier a { white-space: nowrap; }
 }
 @media (max-width: 17em) { .rutnat { --antal: 1; } .stor { grid-column: auto; } .rutnat > .fyll { grid-column: auto; min-height: 260px; } }

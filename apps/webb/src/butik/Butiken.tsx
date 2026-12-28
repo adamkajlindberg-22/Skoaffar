@@ -9,18 +9,20 @@ import { useBristtext } from "@/komponenter/brist";
 import { Fragaruta } from "@/komponenter/Fragaruta";
 import { Ruta } from "@/komponenter/Ruta";
 import { Skokort } from "@/komponenter/Skokort";
+import { Sorter } from "@/komponenter/Sorter";
 import { antalFilter, filtrera, lasFilter, listfalt, skrivFilter, sorteringar, valFor, type Filter, type Listfalt } from "@/lib/filter";
 import { visaPris } from "@/lib/form";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { skrivFraga } from "@/lib/skrivfraga";
+import { sorterI, type Sort } from "@/lib/sorter";
 import { useTidigText } from "@/lib/tidigt";
 import css from "./Butiken.module.css";
 
 const ordbok: Record<Listfalt, "kategori" | "underlag" | "vader" | "material" | "farg" | "lastord"> = { kategori: "kategori", underlag: "underlag", vader: "vader", material: "material", farg: "farg", last: "lastord" };
 
 /** Listan. Kategorin kommer ur adressen, resten ur filtren. */
-export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: string; rubrik?: string }) {
+export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]; kategori?: Sort; rubrik?: string; text?: string }) {
   const t = useTranslations();
   const sprak = useLocale();
   const params = useAdress();
@@ -49,7 +51,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   const brist = useMemo(() => bristFor(skor, filter.q, visa), [skor, filter.q, visa]);
   const bristtext = useBristtext(skor);
   const sitterPa = !!pass && filter.sitter !== false;
-  const kategorier = valFor(skor, "kategori") as Sko["kategori"][];
+  const kategorier = useMemo(() => sorterI(skor), [skor]);
   const eu = [...new Set(mina.flatMap((s) => s.storlekar.map((x) => x.eu)))].sort((a, b) => a - b);
   const dyrast = Math.max(...mina.map((s) => s.pris.belopp), 0);
   const prissteg = [1000, 1200, 1500, 2000].filter((p) => p < dyrast + 300);
@@ -62,7 +64,7 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
   return (
     <div className={`innehall ${css.sida}`} data-under={rubrik ? undefined : ""}>
       <header className={css.topp}>
-        {rubrik && <h1 className="rubrik">{rubrik}</h1>}
+        {rubrik && <div className={css.rubrik}><h1 className="rubrik">{rubrik}</h1>{ingress && <p className="ingress">{ingress}</p>}</div>}
         <form role="search" className={css.sok} onSubmit={(e) => { e.preventDefault(); andra({ q: text.trim() }); }}>
           <label htmlFor="butiksok" className="dold">{t("sokning.etikett")}</label>
           <input ref={falt} id="butiksok" type="search" className="inmatning" value={text} maxLength={300} placeholder={t("sokning.platshallare")} enterKeyHint="search" onChange={(e) => { sattText(e.target.value); if (!e.target.value) andra({ q: "" }); }} />
@@ -70,9 +72,8 @@ export function Butiken({ skor, kategori, rubrik }: { skor: Sko[]; kategori?: st
         </form>
       </header>
 
-      <nav className={css.kategorier} aria-label={t("butik.kategorier")}>
-        <Link href="/skor" aria-current={!kategori ? "page" : undefined}>{t("butik.alla")}</Link>
-        {kategorier.map((k) => <Link key={k} href={{ pathname: "/skor/[kategori]", params: { kategori: k } }} aria-current={k === kategori ? "page" : undefined}>{t(`kategori.${k}`)}</Link>)}
+      <nav aria-label={t("butik.kategorier")}>
+        <Sorter sorter={kategorier} vald={kategori ?? null} />
       </nav>
 
       <div className={css.vanster}>

@@ -1,6 +1,6 @@
 # Kardua
 
-Skobutik på nätet som visar hur skon sitter på dina fötter innan du köper den. Sajt och app, på svenska och engelska.
+Skobutik på nätet med tio sorters skor, från gummistövlar till pumps, och fjorton verktyg som visar hur de sitter på just dina fötter. Sajt och app, på svenska och engelska.
 
 ![Startsidan på dator](docs/bilder/start.jpg)
 
@@ -12,6 +12,7 @@ Sidan byggs om av sig själv när något läggs på `main`, se `.github/workflow
 
 Utan nycklar visas exempelbutiken, som inte går att handla i. Alla fjorton verktyg fungerar ändå: Fotpasset, Skoröntgen, Jämför, Svep, Fråga, På golvet, Studion, Provrundan, Skohyllan, Dagens skor, Snörningen, Packa, Skovård och Laga. De är samlade på sidan Verktyg.
 
+![Skoväggen med alla sorter, på dator](docs/bilder/utbud.jpg)
 ![Regnet, på dator](docs/bilder/regn.jpg)
 ![En produktsida](docs/bilder/produkt.jpg)
 ![Sex sidor i mobilen](docs/bilder/mobil.jpg)

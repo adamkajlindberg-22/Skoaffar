@@ -1,0 +1,22 @@
+.sorter { display: flex; gap: clamp(8px, 1vw, 20px); border-bottom: 1px solid var(--kant); }
+.sorter li { flex: 1 1 0; min-width: 0; }
+.sorter a { position: relative; display: grid; gap: 10px; height: 100%; align-content: end; padding: 4px 0 14px; color: var(--text-tyst); text-decoration: none; text-align: center; font-size: 1rem; font-stretch: 100%; font-weight: 540; line-height: 1.2; }
+.sorter a:hover, .sorter a[aria-current] { color: var(--text); }
+.sorter a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--snore); transform: scaleX(0); transition: transform var(--rorelse-delad) var(--kurva); }
+.sorter a:hover::after, .sorter a[aria-current]::after { transform: none; }
+.alla { flex: 0 0 auto !important; padding-right: clamp(4px, 1vw, 20px); }
+.bild { position: relative; display: block; aspect-ratio: 1984 / 1100; }
+.bild img { object-fit: contain; object-position: 50% 100%; transition: transform var(--rorelse-delad) var(--kurva); }
+.sorter a:hover .bild img { transform: translateY(-5%); }
+
+.rutor { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px clamp(12px, 2vw, 36px); border: 0; }
+.rutor a { padding: 6px 0 8px; color: var(--text); }
+.rutor a::after { left: 20%; right: 20%; bottom: 0; height: 2px; }
+
+@media (max-width: 56.1875em) {
+  .sorter:not(.rutor) { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); scrollbar-width: none; scroll-padding-inline: var(--sida); }
+  .sorter:not(.rutor) li { flex: 0 0 6.25rem; }
+  /* Strecket hamnar annars under kanten på det som skrollar. */
+  .sorter:not(.rutor) a::after { bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sorter a:hover .bild img { transform: none; } }

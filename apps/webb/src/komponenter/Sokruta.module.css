@@ -2,7 +2,8 @@
 .form input::placeholder { color: var(--text-tyst); opacity: .75; }
 .form input:focus { outline: 0; border-color: var(--snore); }
 .form input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.forslag { margin-top: 28px; display: grid; gap: 8px; }
+.forslag { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.forslag > nav:first-of-type { margin-top: 20px; max-width: 80rem; }
 .forslag button { padding: 9px 0; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); font-weight: 500; text-align: left; line-height: 1.35; }
 .forslag button:hover { color: var(--lank); }
 .traffar { margin-top: 24px; display: grid; gap: 18px; }

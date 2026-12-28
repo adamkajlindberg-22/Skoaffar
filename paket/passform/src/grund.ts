@@ -6,7 +6,7 @@
 export type Sida = "vanster" | "hoger";
 export type Matmetod = "linjal" | "foto" | "sko";
 export type Kalla = "uppmatt" | "leverantor" | "tabell" | "raknad";
-export type Skotyp = "sneaker" | "kanga" | "loafer" | "ballerina" | "pump" | "lopsko";
+export type Skotyp = "sneaker" | "kanga" | "loafer" | "ballerina" | "pump" | "lopsko" | "stovel" | "finsko" | "sandal" | "toffla";
 export type Last = "smal" | "normal" | "bred";
 export type Passning = "klammer" | "tajt" | "sitter" | "rymlig" | "glappar";
 export type Breddpassning = "smal" | "lagom" | "bred";
@@ -47,7 +47,15 @@ export const utrymme: Record<Skotyp, Granser> = {
   ballerina: [4, 9],
   pump: [2, 6],
   lopsko: [12, 18],
+  stovel: [12, 18],
+  finsko: [10, 15],
+  sandal: [6, 12],
+  toffla: [6, 12],
 };
+
+const snorda: ReadonlySet<Skotyp> = new Set<Skotyp>(["sneaker", "kanga", "lopsko", "finsko"]);
+/** Sorter som brukar ha snören. Används bara när vi inte vet något om just den skon. */
+export const harSnoren = (typ: Skotyp): boolean => snorda.has(typ);
 
 /** Steget mellan "sitter" och ytterlägena, åt båda hållen. */
 const MARGINAL = 5;

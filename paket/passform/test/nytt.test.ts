@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fotFranInnersula, gangerForLagning, halen, iAndraLander, iCentimeter, inreMatt, packa, snorningar, spar, bedom, type Hyllpar, type Snorning } from "../src";
+import { fotFranInnersula, gangerForLagning, halen, iAndraLander, iCentimeter, inreMatt, packa, snorningar, spar, bedom, harSnoren, utrymme, type Hyllpar, type Skotyp, type Snorning } from "../src";
 
 describe("storlekar i andra länder", () => {
   it("följer de vanliga tabellerna för EU, UK och US", () => {
@@ -35,7 +35,7 @@ describe("mäta innersulan i en sko man redan har", () => {
     expect(fotFranInnersula(280, "sneaker", "sitter").fel).toBe(4);
   });
   it("skon man utgick från sitter också enligt vår egen dom", () => {
-    for (const typ of ["sneaker", "kanga", "loafer", "ballerina", "pump", "lopsko"] as const) expect(bedom(fotFranInnersula(280, typ, "sitter"), inreMatt(42, 280), typ)).toBe("sitter");
+    for (const typ of Object.keys(utrymme) as Skotyp[]) expect(bedom(fotFranInnersula(280, typ, "sitter"), inreMatt(42, 280), typ)).toBe("sitter");
   });
 });
 
@@ -120,5 +120,13 @@ describe("är lagningen värd det?", () => {
     expect(gangerForLagning(400, { pris: null, burna: [], forut: 48 })).toBeNull();
     expect(gangerForLagning(400, { pris: 1200, burna: [], forut: 0 })).toBeNull();
     expect(gangerForLagning(0, { pris: 1200, burna: [], forut: 5 })).toBeNull();
+  });
+});
+
+describe("sorterna", () => {
+  it("vet vilka som brukar ha snören", () => {
+    const alla = Object.keys(utrymme) as Skotyp[];
+    expect(alla.filter(harSnoren).sort()).toEqual(["finsko", "kanga", "lopsko", "sneaker"]);
+    expect(alla).toHaveLength(10);
   });
 });

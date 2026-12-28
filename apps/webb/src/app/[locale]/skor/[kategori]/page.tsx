@@ -8,13 +8,12 @@ import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
 import type { Miljonamn } from "@/lib/miljoer";
+import { sorter, type Sort } from "@/lib/sorter";
 
 export const revalidate = 600;
 
-const kategorier = ["sneakers", "kangor", "ballerinor", "loafers", "pumps", "lopskor"] as const;
-type Kategori = (typeof kategorier)[number];
-const miljo: Partial<Record<Kategori, Miljonamn>> = { sneakers: "kat-sneakers", kangor: "kat-kangor", ballerinor: "kat-ballerinor" };
-const ar = (k: string): k is Kategori => (kategorier as readonly string[]).includes(k);
+const miljo: Partial<Record<Sort, Miljonamn>> = { sneakers: "kat-sneakers", kangor: "kat-kangor", ballerinor: "kat-ballerinor" };
+const ar = (k: string): k is Sort => (sorter as string[]).includes(k);
 
 export const generateStaticParams = async () => [...new Set((await allaSkor("sv")).map((s) => s.kategori))].map((kategori) => ({ kategori }));
 
@@ -22,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skor/[ka
   const { locale, kategori } = await params;
   if (!ar(kategori)) return {};
   const t = await getTranslations({ locale: locale as "sv" });
-  return sidmeta(t(`kategori.${kategori}`), t("butik.beskrivning"), { pathname: "/skor/[kategori]", params: { kategori } });
+  return sidmeta(t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } });
 }
 
 export default async function Kategorisida({ params }: PageProps<"/[locale]/skor/[kategori]">) {
@@ -33,16 +32,17 @@ export default async function Kategorisida({ params }: PageProps<"/[locale]/skor
   const t = await getTranslations();
   const bild = miljo[kategori];
   const rubrik = t(`kategori.${kategori}`);
+  const text = t(`butik.kategoritext.${kategori}`);
   return (
-    <Texter namn={["butik", "start", "kategori", "underlag", "vader", "material", "farg", "lastord"]}>
+    <Texter namn={["butik", "start", "underlag", "vader", "material", "farg", "lastord"]}>
       {bild && (
         <Miljo bild={bild}>
           <h1 className="hero-rubrik">{rubrik}</h1>
-          <p className="ingress">{t(`butik.kategoritext.${kategori}` as "butik.kategoritext.sneakers")}</p>
+          <p className="ingress">{text}</p>
         </Miljo>
       )}
       <UrAdressen>
-        <Butiken skor={skor} kategori={kategori} rubrik={bild ? undefined : rubrik} />
+        <Butiken skor={skor} kategori={kategori} {...(!bild && { rubrik, text })} />
       </UrAdressen>
     </Texter>
   );

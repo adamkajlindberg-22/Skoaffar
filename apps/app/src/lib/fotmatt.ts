@@ -1,9 +1,9 @@
-import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, inreMatt, langstaFoten, tolkaMatt, type Fot, type Fotpar, type Skotyp } from "@kardua/passform";
+import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, inreMatt, langstaFoten, tolkaMatt, utrymme, type Fot, type Fotpar, type Skotyp } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import type { Hyllsko } from "./kund";
 import { skrivTal, t } from "./texter";
 
-export const skotyper: readonly Skotyp[] = ["sneaker", "kanga", "loafer", "ballerina", "pump", "lopsko"];
+export const skotyper = Object.keys(utrymme) as readonly Skotyp[];
 export type Satt = "tajt" | "sitter" | "rymlig";
 
 export interface Minsko {

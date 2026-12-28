@@ -48,12 +48,12 @@ describe("praktiska frågor", () => {
 
 describe("det vi inte har", () => {
   it("sägs i en mening, med det butiken har just nu", () => {
-    expect(bristtext({ typ: "sort", varde: "barn" }, exempelskor)).toBe("Barnskor har vi inte. Just nu finns sneakers, kängor och ballerinor.");
-    expect(bristtext({ typ: "sort", varde: "loafers" }, exempelskor)).toMatch(/^Loafers har vi inte\./);
+    expect(bristtext({ typ: "sort", varde: "barn" }, exempelskor)).toBe("Barnskor har vi inte. Just nu finns sneakers, kängor, ballerinor, stövlar, löpskor, loafers, finskor, pumps, sandaler och tofflor.");
+    expect(bristtext({ typ: "sort", varde: "pumps" }, exempelskor.filter((s) => s.kategori !== "pumps"))).toMatch(/^Pumps har vi inte\./);
     expect(bristtext({ typ: "storlek", varde: 42.5 }, exempelskor)).toContain("42,5");
   });
   it("sägs även i butikens lista", () => {
-    expect(listbrist(exempelskor, "gröna sneakers", exempelskor)).toBe("Vi har ingen grön sko just nu. Det här är det närmaste.");
+    expect(listbrist(exempelskor, "gröna sneakers", exempelskor)).toBe("Just den sorten finns inte i grönt. Det här är det närmaste.");
     expect(listbrist(exempelskor, "svarta sneakers", exempelskor.filter((s) => s.farg === "svart"))).toBeNull();
   });
 });

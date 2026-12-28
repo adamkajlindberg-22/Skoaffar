@@ -6,19 +6,21 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 
 | Fält | Krävs | Exempel |
 |---|---|---|
-| `skotyp` | Ja, annars visas inte skon | `sneaker`, `kanga`, `ballerina`, `loafer`, `pump`, `lopsko` |
+| `skotyp` | Ja, annars visas inte skon | `sneaker`, `kanga`, `stovel`, `loafer`, `finsko`, `ballerina`, `pump`, `lopsko`, `sandal`, `toffla`. Avgör sorten i menyn och hur mycket luft tån ska ha. |
 | `innermatt` | För att kunna säga om den sitter | `{"42":{"langd":280,"bredd":101,"kalla":"leverantor"}}` i millimeter. `kalla` är `leverantor`, `uppmatt` (ni har mätt själva) eller `tabell`. |
 | `material_ovandel`, `material_foder`, `material_yttersula` | Ja, enligt lag | `lader`, `mocka`, `textil`, `gummi`, `vaxad_bomull`, `annat` |
 | `tillverkare`, `ansvarig_eu` | Ja, enligt lag | `{"namn":"…","adress":"…","epost":"…"}` |
 | `leveransdagar` | För leveransdag och filter | `[5,9]` |
 | `lagsta_pris_30` | När priset är sänkt | `999` |
 | `last` | | `smal`, `normal`, `bred` |
-| `farg` | | `konjak`, `vit`, `svart`, `brun`, `vinrod`, `marin` |
+| `farg` | | `konjak`, `vit`, `svart`, `brun`, `vinrod`, `marin`, `gra`, `gron`, `beige` |
 | `klackhojd` | | `25`, i millimeter |
 | `underlag`, `vader` | | `gata`, `kullersten`, `gras`, `sno`, `inne` och `torrt`, `regn`, `slask`, `minusgrader`, `varme`. Skrivs `["gata","gras"]`. |
 | `material_snoren`, `skovard` | | `textil` och `["kram"]`, där texten är vårdvarans handle i Shopify |
 | `modell_dag`, `modell_rontgen` | För lampan | Två bildfiler med samma plats och beskärning. Saknas de visas bara fotot. |
 | `granser` | När minst 20 kunder har svarat på "Hur satt den?" | `[11,16]`, se [passform.md](passform.md) |
+
+En sort syns i menyn, i sökrutan och på startsidans skovägg så fort det finns en sko i den, och försvinner när den sista är borta. Gummistövlar är `stovel` med `material_ovandel` satt till `gummi`.
 
 En vårdvara är en vanlig produkt i en samling med handtaget `skovard`. Den har fältet `for_material`, till exempel `["lader"]`.
 

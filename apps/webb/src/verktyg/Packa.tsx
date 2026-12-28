@@ -20,7 +20,7 @@ const vaderval: Vaderlage[] = ["torrt", "regn", "slask", "minusgrader", "varme"]
 const underlagsval: Underlag[] = ["gata", "kullersten", "gras", "sno", "inne"];
 /** Platserna på bänken, från väskan och utåt, i procent av fotot. Och hur breda skorna är där. */
 const platser = [58, 42.5, 27];
-const breddFor = { lag: 16.6, hog: 13.2, ballerina: 14.6, kartong: 12.5 };
+const breddFor = { lag: 16.6, hog: 13.2, ballerina: 14.6, hel: 16.4, skaft: 15, kartong: 12.5 };
 
 /** Resan ligger kvar under besöket. */
 const resan = skapaForrad<{ dagar: number; vader: Vaderlage[]; underlag: Underlag[] }>("resa.v1", { dagar: 2, vader: ["torrt", "minusgrader"], underlag: ["gata"] }, true);

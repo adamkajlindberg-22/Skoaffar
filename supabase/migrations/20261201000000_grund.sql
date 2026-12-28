@@ -42,7 +42,7 @@ create table public.hylla (
   handle text,
   namn text not null,
   bild text,
-  form text check (form in ('lag', 'hog', 'ballerina')),
+  form text check (form in ('lag', 'hog', 'ballerina', 'hel', 'skaft')),
   eu numeric(4, 1),
   inre numeric(5, 1) check (inre between 80 and 420),
   pris numeric(10, 2),

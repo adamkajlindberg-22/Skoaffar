@@ -39,7 +39,7 @@ test("närbilderna står med vad de visar", async ({ page }) => {
 
 test("en ensam sko i listan får sällskap av frågan", async ({ page }) => {
   await page.goto("/sv/skor/kangor");
-  await expect(page.getByRole("main").getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(4);
   const ruta = page.getByRole("main").getByRole("link", { name: /Beskriv skon du letar efter/ });
   await page.goto("/sv/skor?q=svarta+sneakers+i+42");
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);

@@ -13,7 +13,7 @@ const HOJD = (UTSNITT.h * 9) / (UTSNITT.b * 16);
 /** Platserna på bänken, från väskan och utåt, och bänkens höjd. Andelar av hela fotot, samma som på sajten. */
 const PLATSER = [0.58, 0.425, 0.27];
 const GOLV = (0.676 - UTSNITT.y) / UTSNITT.h;
-const BREDD = { kangor: 0.132, ballerinor: 0.146, kartong: 0.125, lag: 0.166 };
+const BREDD = { hog: 0.132, ballerina: 0.146, kartong: 0.125, lag: 0.166, hel: 0.164, skaft: 0.15 };
 
 /** Paren som ska med, framställda på bänken bredvid resväskan. */
 export function Bank({ skor, alt }: { skor: readonly Hyllsko[]; alt: string }) {
@@ -36,7 +36,7 @@ function Paret({ sko, foto }: { sko: Hyllsko; foto: number }) {
   const ur = finnSko(sko.handle);
   const tavla = sko.foto ? { uri: fotoUri(sko.foto) } : ur && !ur.bilder.fri ? bild(ur.bilder.kort, 84) : null;
   if (tavla) return <Bild source={tavla} style={[stil.tavla, { width: foto * 0.09, height: foto * 0.1125, left: -foto * 0.045 }]} accessible={false} />;
-  const sort = ur ? (ur.kategori in former ? (ur.kategori as keyof typeof former) : "lag") : "kartong";
+  const sort = ur ? (ur.bilder.form ?? "lag") : "kartong";
   const b = BREDD[sort] * foto;
   const h = b * former[sort].h;
   return <Bild source={bild(ur?.bilder.fri ?? KARTONG, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: -b / 2, bottom: -former[sort].fot * h, width: b, height: h }} accessible={false} />;

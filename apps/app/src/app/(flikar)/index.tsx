@@ -1,9 +1,11 @@
-import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
+import { blanda, sokLista, sorterI, tillfallen, type Kategori, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
-import { FlatList, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
+import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bild } from "@/komponenter/Bild";
+import { Erbjudandet } from "@/komponenter/Erbjudandet";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { Lampa } from "@/komponenter/Lampa";
@@ -11,6 +13,8 @@ import { Ljus } from "@/komponenter/Ljus";
 import { Reglage } from "@/komponenter/Reglage";
 import { SIDA, Statusrad } from "@/komponenter/Skarm";
 import { Skokort } from "@/komponenter/Skokort";
+import { Sortrad } from "@/komponenter/Sortrad";
+import { Skovagg } from "@/komponenter/Skovagg";
 import { Text } from "@/komponenter/Text";
 import { Val } from "@/komponenter/Val";
 import { scener } from "@/lib/bilder";
@@ -43,6 +47,7 @@ export default function Skor() {
   const { width, fontScale } = useWindowDimensions();
   const kant = useSafeAreaInsets();
   const router = useRouter();
+  const lugnt = useReducedMotion();
   const lista = useRef<FlatListInstance>(null);
   useScrollToTop(lista);
   const { visa, klarar, urval: valda } = useLocalSearchParams<{ visa?: string; klarar?: string; urval?: string }>();
@@ -50,22 +55,29 @@ export default function Skor() {
   const krav = arKrav(klarar) ? klarar : null;
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
+  const [sort, sattSort] = useState<Kategori | null>(null);
   const fraga = useDeferredValue(text.trim());
 
   /* Skorna två personer båda gillade i Svep. */
   const utvalda = valda?.split(",").filter((h) => skor.some((s) => s.handle === h)) ?? [];
   const urval = utvalda.length ? skor.filter((s) => utvalda.includes(s.handle)) : krav ? somKlarar(skor, krav) : skor;
-  const traffar = fraga ? sok(urval, tolkaFraga(fraga)).map((r) => r.sko) : urval;
+  /* Sorterna visas när hela butiken är framme. Utan val blandas de, så att bredden syns direkt. */
+  const hela = !fraga && !krav && !utvalda.length && visa !== "gillade";
+  const traffar = fraga ? sokLista(urval, fraga) : !hela ? urval : sort ? skor.filter((s) => s.kategori === sort) : blanda(skor);
   /* De gillade visas alltid, även de som inte sitter. Det står på varje sko. */
   const bara = visa === "gillade";
   const gillade = useGillade();
   const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter && !utvalda.length);
   const data = rader(visas, fontScale > 1.4 || width < 340);
-  const svepEfter = bara || fraga || krav || utvalda.length ? -1 : Math.min(1, data.length - 1);
+  const svepEfter = !hela || sort ? -1 : Math.min(1, data.length - 1);
   const brist = fraga ? listbrist(skor, fraga, visas) : null;
   const rad = [brist, pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
   const rensa = () => { sattText(""); if (krav || utvalda.length) router.setParams({ klarar: undefined, urval: undefined }); };
   useEffect(() => { if (pass) visaAppen(); }, [pass]);
+  /* Från väggen och genvägarna hamnar man vid svaret, med sökrutan överst. */
+  const rubriken = useRef(0);
+  const tillSvaret = () => lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: !lugnt });
+  const sokPa = (ord: string) => { sattSort(null); sattText(ord); tillSvaret(); };
 
   return (
     <View style={stil.full}>
@@ -84,12 +96,22 @@ export default function Skor() {
         ListHeaderComponent={
           <View style={{ paddingTop: pass ? kant.top + 12 : 0 }}>
             {!pass && <Hero bredd={width} mat={() => router.push("/fotpass")} />}
-            <View style={[stil.huvud, !pass && { paddingTop: 32 }]}>
+            {!pass && <Skovagg skor={skor} bredd={width} valj={({ sort: s, gummi }) => { if (gummi) return sokPa(t("start.skovaggen.gummistovlar")); sattText(""); sattSort(s); tillSvaret(); }} />}
+            <View onLayout={(e) => { rubriken.current = e.nativeEvent.layout.y; }} style={[stil.huvud, !pass && { paddingTop: 32 }]}>
               <View style={stil.rubrikrad}>
                 <Text sort={pass ? "rubrik" : "mellan"}>{t("butik.rubrik")}</Text>
                 {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
               </View>
               <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
+              {hela && <Sortrad sorter={sorterI(skor)} vald={sort} valj={sattSort} />}
+              {hela && !sort && (
+                <View style={stil.gora}>
+                  <Text sort="stark">{t("meny.tillfallen")}</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={stil.rulle} contentContainerStyle={stil.genvagar}>
+                    {tillfallen.map((n) => <Knapp key={n} sort="ram" onPress={() => sokPa(t(`meny.tillfalle.${n}.sok`))}>{t(`meny.tillfalle.${n}.namn`)}</Knapp>)}
+                  </ScrollView>
+                </View>
+              )}
               {(fraga !== "" || krav || utvalda.length > 0) && traffar.length > 0 && (
                 <View style={stil.svar}>
                   <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{[utvalda.length ? t("butik.urval", { antal: visas.length }) : t("sokning.antal", { antal: visas.length }), krav && !utvalda.length && t("packa.klarar", { vad: t(`packa.ord.${krav}`) })].filter(Boolean).join(". ")}</Text>
@@ -108,7 +130,7 @@ export default function Skor() {
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }
-        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}><Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : undefined}
+        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}><Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <Erbjudandet bredd={width} /> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
     </View>
@@ -199,6 +221,9 @@ const stil = StyleSheet.create({
   full: { flex: 1 },
   huvud: { paddingHorizontal: SIDA, paddingBottom: 24, gap: 12 },
   rubrikrad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, minHeight: 48 },
+  gora: { gap: 10 },
+  rulle: { flexGrow: 0, marginHorizontal: -SIDA },
+  genvagar: { paddingHorizontal: SIDA, gap: 8 },
   svar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 },
   vaxer: { flex: 1 },
   svep: { paddingBottom: 12 },

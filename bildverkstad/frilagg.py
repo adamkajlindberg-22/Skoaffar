@@ -57,11 +57,20 @@ def kontur(b, linjer, band=.0035, utanfor=.03, plocka=None):
 SKUGGA = np.array([52, 43, 40], np.float32)  # samma varma ton som skuggorna i fotot av hyllan
 
 
+def lappa(mask, storst=600):
+    """Fyller små hål i konturen. De uppstår där en blänk i lädret är lika ljus som väggen."""
+    n, lapp, stat, _ = cv2.connectedComponentsWithStats((mask <= .5).astype(np.uint8), connectivity=4)
+    hal = np.isin(lapp, [i for i in range(1, n) if stat[i, 4] < storst])
+    hal = cv2.dilate(hal.astype(np.uint8), np.ones((5, 5))) > 0
+    return np.where(hal, 1, mask)
+
+
 def fristall(b, mask, bredd, mark=.035, luft=.06):
     """Beskär till skon, ställer den på genomskinlig botten och målar skuggan där den står.
 
     Solen kommer uppifrån vänster. Tätt under sulan är det mörkt, och skuggan drar åt höger längs hyllplanet.
     """
+    mask = lappa(mask)
     y, x = np.nonzero(mask > .5)
     x0, x1, y0, y1 = x.min(), x.max() + 1, y.min(), y.max() + 1
     k = bredd / (x1 - x0)

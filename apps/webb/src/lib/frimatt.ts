@@ -5,6 +5,8 @@ const matt = {
   lag: { bredd: 1984, hojd: 693, fot: 8.1 },
   hog: { bredd: 1488, hojd: 960, fot: 4.4 },
   ballerina: { bredd: 1612, hojd: 696, fot: 6.6 },
+  hel: { bredd: 1984, hojd: 1088, fot: 5.1 },
+  skaft: { bredd: 1984, hojd: 1664, fot: 3.4 },
   kartong: { bredd: 1736, hojd: 700, fot: 7 },
 };
 export type Fri = keyof typeof matt;

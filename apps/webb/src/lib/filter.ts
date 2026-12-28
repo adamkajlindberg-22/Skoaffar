@@ -1,5 +1,5 @@
 import type { Fotpar } from "@kardua/passform";
-import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
+import { sokLista, type Sko } from "@kardua/shopify";
 import { harMatt, sitter } from "./passa";
 
 export const listfalt = ["kategori", "underlag", "vader", "material", "farg", "last"] as const;
@@ -65,7 +65,7 @@ export interface Urval { skor: Sko[]; dolda: number; utanMatt: number }
 
 /** par är null när kunden inte har mätt sig. Då finns inget "Sitter på mig" att slå på. */
 export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gillade: readonly string[] = []): Urval {
-  const bas = f.q ? sok(alla, tolkaFraga(f.q)).map((t) => t.sko) : [...alla];
+  const bas = f.q ? sokLista(alla, f.q) : [...alla];
   const kvar = bas.filter((s) =>
     (!f.gillade || gillade.includes(s.handle)) &&
     (!f.urval.length || f.urval.includes(s.handle)) &&

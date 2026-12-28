@@ -78,7 +78,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
       {sko && (sko.handle === "backe" && vat
         ? <Bild source={scener.regn} style={{ width, height: width * 0.84 }} accessible={false} />
         : !sko.foto && (!ur || ur.bilder.fri)
-          ? <Ensam fri={ur?.bilder.fri ?? KARTONG} kategori={ur?.kategori ?? "kartong"} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
+          ? <Ensam fri={ur?.bilder.fri ?? KARTONG} form={ur ? (ur.bilder.form ?? "lag") : "kartong"} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
           : <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} />)}
       <View style={[stil.panel, { backgroundColor: ljus.botten }]}>
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}

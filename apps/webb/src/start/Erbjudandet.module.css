@@ -1,0 +1,12 @@
+.scen { padding-bottom: var(--luft); }
+/* Fotot får vara ifred. Texten står under det. */
+.miljo { --knapp-topp: 24px; --fokus: 38% 60%; position: relative; height: clamp(420px, 84vh, 1500px); overflow: hidden; background: var(--natt); }
+.topp { padding-top: clamp(32px, 4vw, 72px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px clamp(32px, 6vw, 112px); align-items: end; }
+.steg { padding-top: clamp(32px, 4vw, 64px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 2.6vw, 48px); }
+.steg li { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
+.steg p { color: var(--text-tyst); }
+.steg a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--lank); text-underline-offset: 5px; }
+@media (max-width: 67.5em) { .steg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 56.1875em) { .topp { grid-template-columns: minmax(0, 1fr); } }
+@media (max-aspect-ratio: 1/1) { .miljo { height: 56vh; height: 56svh; min-height: 0; } }
+@media (max-width: 40em) { .steg { grid-template-columns: minmax(0, 1fr); gap: 22px; } .steg li { gap: 6px; } }

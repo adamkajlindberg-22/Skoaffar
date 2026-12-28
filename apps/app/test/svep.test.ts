@@ -2,7 +2,7 @@ import "./telefon";
 import { exempelskor } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
 import { gilla, kundforrad, svaraSvep } from "@/lib/kund";
-import { smak, sveptAt } from "@/lib/smak";
+import { smak, SVEP_ANTAL, sveptAt } from "@/lib/smak";
 import { allaKort, angra, badaGillade, fas, lamnaOver, mina, nyaKort, svara, type Omgang } from "@/lib/svep";
 
 const alla = (o: Omgang, f: (i: number) => boolean) => o.hog.reduce((x, _, i) => svara(x, f(i)), o);
@@ -20,7 +20,9 @@ describe("fingret", () => {
 describe("högen", () => {
   it("går igenom alla kort en gång och går att ångra", () => {
     const o = allaKort(exempelskor);
-    expect(new Set(o.hog.map((s) => s.handle)).size).toBe(exempelskor.length);
+    expect(new Set(o.hog.map((s) => s.handle)).size).toBe(Math.min(SVEP_ANTAL, exempelskor.length));
+    /* Första korten visar bredden: aldrig två av samma sort efter varandra. */
+    expect(o.hog.some((s, i) => s.kategori === o.hog[i - 1]?.kategori)).toBe(false);
     const klar = alla(o, () => true);
     expect(fas(klar)).toBe("klar");
     expect(svara(klar, true)).toBe(klar);

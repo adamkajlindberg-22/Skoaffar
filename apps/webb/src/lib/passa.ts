@@ -1,12 +1,19 @@
-import { bedom, bedomPar, luftFramforTan, inreMatt, langstaFoten, motEgen, slutsald, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
+import { bedom, bedomPar, harSnoren, luftFramforTan, inreMatt, langstaFoten, motEgen, slutsald, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
-import { formFor, somPar } from "./hylla";
+import { somPar, sortenAv } from "./hylla";
 import type { Hyllsko } from "./kund";
 
 /** Foten som visas innan kunden har mätt sina egna. */
 export const exempelfot: Fotpar = { vanster: { langd: 264, fel: 1 }, hoger: { langd: 267, fel: 1 }, metod: "linjal" };
 
 export const harMatt = (sko: Sko) => sko.storlekar.some((s) => s.matt !== null);
+/** Skons egen uppgift går före sorten. En loafer kan ha snören, och en sneaker kan sakna dem i leverantörens data. */
+export const skonHarSnoren = (sko: Pick<Sko, "material" | "typ">) => sko.material.snoren !== null || harSnoren(sko.typ);
+/** Har skon på hyllan snören? null när vi inte vet. */
+export const snorad = (s: Pick<Hyllsko, "bild">, vara: Pick<Sko, "material" | "typ"> | undefined): boolean | null => {
+  const sort = vara ? null : sortenAv(s);
+  return vara ? skonHarSnoren(vara) : sort && harSnoren(sort);
+};
 export const mattFor = (s: Storlek): Skostorlek => s.matt ?? inreMatt(s.eu);
 
 export interface Dom {
@@ -42,4 +49,4 @@ export const slutsaldFor = (sko: Sko, par: Fotpar) => slutsald(sko.storlekar, pa
 export const sitter = (sko: Sko, par: Fotpar) => basta(sko, par)?.passning === "sitter";
 
 /** Skon mot en som kunden redan har på hyllan. */
-export const motHyllan = (hylla: readonly Hyllsko[], sko: Pick<Sko, "handle" | "typ">, storlek: Storlek) => motEgen(hylla.map((s) => ({ ...s, ...somPar(s) })), { handle: sko.handle, form: formFor(sko) }, storlek.matt);
+export const motHyllan = (hylla: readonly Hyllsko[], sko: Pick<Sko, "handle" | "bilder">, storlek: Storlek) => motEgen(hylla.map((s) => ({ ...s, ...somPar(s) })), { handle: sko.handle, form: sko.bilder.form ?? "" }, storlek.matt);

@@ -34,6 +34,9 @@ function anvander(fil: string, klient = false, sedda = new Set<string>()): Map<s
 const sidor = (mapp: string): string[] => readdirSync(mapp).flatMap((n) => { const f = join(mapp, n); return statSync(f).isDirectory() ? sidor(f) : n === "page.tsx" ? [f] : []; });
 
 describe("varje sida har sina texter", () => {
+  it("menyn, sökrutan och varukorgen klarar sig med de gemensamma", () => {
+    expect([...anvander(join(rot, "app/[locale]/layout.tsx"))].filter(([g]) => !gemensamma.includes(g)).map(([g, f]) => `${g} saknas, används i ${f}`)).toEqual([]);
+  });
   for (const fil of sidor(join(rot, "app/[locale]"))) {
     const med = las(fil).match(/<Texter namn=\{\[(.*?)\]\}/);
     if (!med) continue;

@@ -11,7 +11,7 @@ export async function GET() {
   const { guider } = innehall("sv");
   const text = [
     "# Kardua", "",
-    "> Svensk skobutik på nätet. Kunden mäter fötterna en gång och ser hur varje sko sitter, i millimeter, innan köp.", "",
+    "> Svensk skobutik på nätet med tio sorter: sneakers, stövlar, kängor, loafers, finskor, ballerinor, pumps, löpskor, sandaler och tofflor. Kunden mäter fötterna en gång och ser hur varje sko sitter, i millimeter, innan köp.", "",
     "Europeisk storlek är två tredjedels centimeter. Skons innermått kommer från leverantören eller från vår egen mätning. Saknas det står det på produktsidan.", "",
     "## Verktyg", "",
     `- [Fotpasset](${bas}/sv/fotpasset): mät fötterna och få rätt storlek per skotyp`,

@@ -1,6 +1,6 @@
 "use client";
 
-import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, iCentimeter, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, type Fotpar, type Skotyp } from "@kardua/passform";
+import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, iCentimeter, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, utrymme, type Fotpar, type Skotyp } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -18,7 +18,7 @@ import css from "./Verktyg.module.css";
 
 type Fas = "visa" | "vanster" | "hoger" | "namn" | "sko";
 type Satt = "tajt" | "sitter" | "rymlig";
-const typer: Skotyp[] = ["sneaker", "kanga", "loafer", "ballerina", "pump", "lopsko"];
+const typer = Object.keys(utrymme) as Skotyp[];
 const heltal = Array.from({ length: 16 }, (_, i) => inreMatt(34 + i));
 
 /** Fotpasset. Mät med linjal, en fot i taget, eller räkna baklänges från en sko som redan sitter. */

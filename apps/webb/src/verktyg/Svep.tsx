@@ -10,7 +10,8 @@ import { Dela } from "@/komponenter/Dela";
 import { klass, visaPris } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
 import { skapaForrad, useForrad } from "@/lib/lager";
-import { blanda, smak } from "@/lib/smak";
+import { smak, SVEP_ANTAL } from "@/lib/smak";
+import { blanda } from "@/lib/sorter";
 import css from "./Svep.module.css";
 import v from "./Verktyg.module.css";
 
@@ -26,7 +27,7 @@ const andra = (f: (o: Omgang) => Partial<Omgang>) => omgang.skriv((o) => ({ ...o
 export function Svep({ skor }: { skor: Sko[] }) {
   const t = useTranslations("svep");
   const sprak = useLocale() as "sv" | "en";
-  const kort = useMemo(() => blanda(skor), [skor]);
+  const kort = useMemo(() => blanda(skor, SVEP_ANTAL), [skor]);
   const pass = useFotpass();
   const { tva, vem, svar, ...sparad } = useForrad(omgang);
   const [ut, sattUt] = useState<"ja" | "nej" | null>(null);

@@ -15,7 +15,7 @@ import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
-import { basta, doma, exempelfot, harMatt, motHyllan, narmast, slutsaldFor } from "@/lib/passa";
+import { basta, doma, exempelfot, harMatt, motHyllan, narmast, skonHarSnoren, slutsaldFor } from "@/lib/passa";
 import { forladda } from "./forladda";
 import { Golvet, Golvknapp } from "./Golvet";
 import css from "./Kopruta.module.css";
@@ -100,7 +100,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
             <>
               <p className="stark">{t(`passning.${dom.passning}`, { storlek: skriv(visad.eu) })}. {luft}</p>
               {breddom && <p className="liten">{t(`passning.bredd_${breddom}`)}</p>}
-              {klient && pass && visad.matt && <Snorhjalp className="liten" typ={sko.typ} passning={dom.passning} bredd={breddom} />}
+              {klient && pass && visad.matt && <Snorhjalp className="liten" snoren={skonHarSnoren(sko)} passning={dom.passning} bredd={breddom} />}
               {klient && slutBast && slutBast.eu !== visad.eu && <p className="liten">{t("passning.slutBast", { storlek: skriv(slutBast.eu) })}</p>}
               {forslag?.alternativ && forslag.storlek.eu === visad.eu && <p className="liten">{t("passning.tvaStorlekar", { a: skriv(forslag.storlek.eu), b: skriv(forslag.alternativ.eu) })}</p>}
             </>

@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { bcp, skrivTal, visaPris } from "@/lib/form";
 import { exempelhylla, innermatt, somPar } from "@/lib/hylla";
+import { snorad } from "@/lib/passa";
 import { andraHyllsko, framme, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { useFullt, useOppet } from "@/lib/oppet";
@@ -111,7 +112,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
               <div>
                 <p className="stark" id="hursatt">{t("hurSatt")}</p>
                 <div className={css.val} role="group" aria-labelledby="hursatt" style={{ marginTop: 8 }}>{svaren.map((s) => <button key={s} type="button" aria-pressed={sko.svar === s} onClick={() => andraHyllsko(sko.id, { svar: s })}>{t(`svar.${s}`)}</button>)}</div>
-                {sko.svar ? <Snorhjalp className={egen.snora} typ={sko.form ?? ""} passning={sko.svar} /> : <p className={egen.snora}>{t("osaker")} <Link href={{ pathname: "/provrundan", query: { sko: sko.id } }}>{t("prova")}</Link></p>}
+                {sko.svar ? <Snorhjalp className={egen.snora} snoren={snorad(sko, vara) ?? true} passning={sko.svar} /> : <p className={egen.snora}>{t("osaker")} <Link href={{ pathname: "/provrundan", query: { sko: sko.id } }}>{t("prova")}</Link></p>}
               </div>
             </>
           ))}

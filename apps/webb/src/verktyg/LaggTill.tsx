@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
-import { franButik, gar, krympFoto, sorter, tolkaStorlek, type Sort } from "@/lib/hylla";
+import { franButik, krympFoto, sorter, tolkaStorlek, type Sort } from "@/lib/hylla";
 import { laggPaHyllan } from "@/lib/kund";
 import { Vaderval } from "./Vaderval";
 import css from "./LaggTill.module.css";
@@ -60,7 +60,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
       e.preventDefault();
       if (!namn.trim()) { sattFel("namn"); document.getElementById("hnamn")?.focus(); return; }
       if (!vader.length) { sattFel("vader"); return; }
-      klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader, underlag: gar(sorter[sort].form, vader) }));
+      klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader }));
     }}>
       <div className="falt">
         <label htmlFor="hnamn">{t("namn")}</label>

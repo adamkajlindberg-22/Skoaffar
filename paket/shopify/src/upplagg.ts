@@ -16,10 +16,10 @@ const fleraAv = (val?: string[]) => ({ type: "list.single_line_text_field", val 
 
 type Falt = { namn: string; hjalp: string; type: string; val?: string[] };
 const FALT: Record<(typeof METAFALT)[number] | "for_material", Falt> = {
-  skotyp: { namn: "Skotyp", hjalp: "Krävs. Utan skotyp visas inte skon på sajten.", ...ettAv(["sneaker", "kanga", "ballerina", "loafer", "pump", "lopsko"]) },
+  skotyp: { namn: "Skotyp", hjalp: "Krävs. Utan skotyp visas inte skon på sajten.", ...ettAv(["sneaker", "kanga", "ballerina", "loafer", "pump", "lopsko", "stovel", "finsko", "sandal", "toffla"]) },
   innermatt: { namn: "Innermått", hjalp: 'Millimeter per EU-storlek: {"42":{"langd":280,"bredd":101,"kalla":"leverantor"}}. Bara mått ni har fått eller mätt.', type: "json" },
   last: { namn: "Läst", hjalp: "Hur bred skon är.", ...ettAv(["smal", "normal", "bred"]) },
-  farg: { namn: "Färg", hjalp: "Skons huvudfärg.", ...ettAv(["konjak", "vit", "svart", "brun", "vinrod", "marin"]) },
+  farg: { namn: "Färg", hjalp: "Skons huvudfärg.", ...ettAv(["konjak", "vit", "svart", "brun", "vinrod", "marin", "gra", "gron", "beige"]) },
   material_ovandel: { namn: "Ovandel", hjalp: "Krävs enligt lag.", ...ettAv(MATERIAL) },
   material_foder: { namn: "Foder och innersula", hjalp: "Krävs enligt lag.", ...ettAv(MATERIAL) },
   material_yttersula: { namn: "Yttersula", hjalp: "Krävs enligt lag.", ...ettAv(MATERIAL) },

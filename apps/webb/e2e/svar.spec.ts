@@ -25,11 +25,11 @@ test("Fråga säger rakt ut vad vi inte har", async ({ page }) => {
   await page.goto("/sv/fraga");
   await expect((await fraga(page, "Har ni barnskor?")).getByText("Barnskor har vi inte.")).toBeVisible();
   const gra = await fraga(page, "Gråa sneakers");
-  await expect(gra.getByText("Vi har ingen grå sko just nu.")).toBeVisible();
+  await expect(gra.getByText("Just den sorten finns inte i grått.")).toBeVisible();
   await expect(gra.getByRole("link", { name: /Kvarter/ }).first()).toBeVisible();
   const dyrt = await fraga(page, "Kängor under 1000 kronor");
   await expect(dyrt.getByText("Till det priset har vi ingen som stämmer.")).toBeVisible();
-  await expect(dyrt.getByRole("link", { name: /Backe|Trapp/ }).first()).toBeVisible();
+  await expect(dyrt.getByRole("link", { name: /Backe|Trapp|Stig|Grus/ }).first()).toBeVisible();
   await expect((await fraga(page, "asdf qwerty")).getByText("Det där förstod inte vår sökning.")).toBeVisible();
 });
 
@@ -46,7 +46,7 @@ test("Fråga följer med när kunden byter ämne, och går att börja om", async
 
 test("butikens sökning säger när färgen inte finns", async ({ page }) => {
   await page.goto("/sv/skor?q=gröna sneakers");
-  await expect(page.getByText("Vi har ingen grön sko just nu.")).toBeVisible();
+  await expect(page.getByText("Just den sorten finns inte i grönt.")).toBeVisible();
 });
 
 test("piltangenterna väljer storlek", async ({ page }) => {

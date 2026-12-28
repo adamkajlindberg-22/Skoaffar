@@ -16,14 +16,13 @@ import { scener } from "@/lib/bilder";
 import { kannKlart, kannVal } from "@/lib/kann";
 import { idag } from "@/lib/datum";
 import { andraHyllsko, framme, useFotpass, useHylla, type Hyllsko } from "@/lib/kund";
-import { doma, exempelfot } from "@/lib/passa";
+import { doma, exempelfot, snorad } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { skrivTal, t } from "@/lib/texter";
 
 const ordning = ["tarna", "bredden", "vristen", "halen"] as const;
 const forst = ["kvall", "strumpor", "golv", "bada"] as const;
 const ANNAT = "annat";
-const utanSnoren = new Set(["ballerina", "pump", "loafer"]);
 
 /** Provrundan. Skorna har kommit: fyra frågor på golvet hemma, och sedan ett tydligt råd. */
 export default function Prova() {
@@ -40,7 +39,7 @@ export default function Prova() {
 
   const sko = hylla.find((s) => s.id === val) ?? null;
   const vara = butiken.find((s) => s.handle === sko?.handle);
-  const snoren = vara ? !utanSnoren.has(vara.typ) : ja;
+  const snoren = vara ? snorad(vara) : ja;
   const typ = vara?.typ ?? (snoren ? "sneaker" : "ballerina");
   const [min, max] = utrymme[typ];
   const inre = vara?.storlekar.find((s) => s.eu === sko?.eu)?.matt?.inreLangd ?? 280;

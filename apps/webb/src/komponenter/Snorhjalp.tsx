@@ -14,8 +14,8 @@ export function vadSnoretKan(passning: string, bredd: string | null): Fel | null
   return null;
 }
 
-export function Snorhjalp({ typ, passning, bredd = null, className }: { /** Ballerinor har inga snören. */ typ: string; passning: string; bredd?: string | null; className?: string }) {
+export function Snorhjalp({ snoren, passning, bredd = null, className }: { snoren: boolean; passning: string; bredd?: string | null; className?: string }) {
   const t = useTranslations("passning");
-  const fel = typ === "ballerina" ? null : vadSnoretKan(passning, bredd);
+  const fel = snoren ? vadSnoretKan(passning, bredd) : null;
   return fel && <p className={className}>{t(`snora_${fel}`)} <Link href={{ pathname: "/snorningen", query: { var: fel } }}>{t("snoraOm")}</Link></p>;
 }

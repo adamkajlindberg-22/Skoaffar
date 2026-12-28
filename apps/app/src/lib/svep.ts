@@ -1,6 +1,6 @@
-import type { Sko } from "@kardua/shopify";
+import { blanda, type Sko } from "@kardua/shopify";
 import type { Svepsvar } from "./kund";
-import { blanda } from "./smak";
+import { SVEP_ANTAL } from "./smak";
 
 /** En omgång med korten. När två sveper går båda igenom samma hög, och svaren jämförs först på slutet. */
 export interface Omgang {
@@ -11,9 +11,9 @@ export interface Omgang {
 }
 
 const ny = (hog: readonly Sko[], tva: boolean): Omgang => ({ hog, tva, person: 0, svar: [[], []] });
-export const allaKort = (skor: readonly Sko[], tva = false) => ny(blanda(skor), tva);
+export const allaKort = (skor: readonly Sko[], tva = false) => ny(blanda(skor, SVEP_ANTAL), tva);
 /** Skor man redan har svarat på ligger inte i högen, så man kan sluta mitt i och fortsätta en annan dag. */
-export const nyaKort = (skor: readonly Sko[], svep: readonly Svepsvar[]) => ny(blanda(skor.filter((s) => !svep.some((x) => x.handle === s.handle))), false);
+export const nyaKort = (skor: readonly Sko[], svep: readonly Svepsvar[]) => ny(blanda(skor.filter((s) => !svep.some((x) => x.handle === s.handle)), SVEP_ANTAL), false);
 
 const byt = (o: Omgang, mina: readonly boolean[]): Omgang => ({ ...o, svar: o.person ? [o.svar[0], mina] : [mina, o.svar[1]] });
 export const mina = (o: Omgang) => o.svar[o.person];

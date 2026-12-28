@@ -27,23 +27,23 @@ describe("filter", () => {
   it("skräp i adressen ignoreras", () => expect(f("storlek=abc&sort=hej&pris=-4")).toMatchObject({ storlek: null, maxPris: null, sort: "valda" }));
   it("Sitter på mig är på när måtten finns och visar hur många som döljs", () => {
     const u = filtrera(exempelskor, f(""), exempelfot);
-    expect(u.skor).toHaveLength(7);
+    expect(u.skor).toHaveLength(exempelskor.length - 1);
     /* Skon utan mått räknas inte som en som inte sitter. Det vet vi ju inte. */
     expect(u).toMatchObject({ dolda: 0, utanMatt: 1 });
-    expect(filtrera(exempelskor, f("sitter=0"), exempelfot).skor).toHaveLength(8);
+    expect(filtrera(exempelskor, f("sitter=0"), exempelfot).skor).toHaveLength(exempelskor.length);
     expect(filtrera(exempelskor, f(""), null).dolda).toBe(0);
   });
   it("Gillade visar bara dem man gillat, också tillsammans med måtten", () => {
     expect(skrivFilter(f("gillade=1"))).toBe("gillade=1");
     const visa = (q: string, par = null as typeof exempelfot | null) => filtrera(exempelskor, f(q), par, ["omvag", "trapp"]).skor.map((s) => s.handle).sort();
     expect(visa("gillade=1")).toEqual(["omvag", "trapp"]);
-    expect(visa("")).toHaveLength(8);
+    expect(visa("")).toHaveLength(exempelskor.length);
     const sitter = filtrera(exempelskor, f("gillade=1"), exempelfot, ["omvag", "trapp"]);
     expect(sitter.skor.map((s) => s.handle)).toEqual(["omvag"]);
   });
   it("exempelfoten får storlekarna i designen", () => {
     const eu = Object.fromEntries(exempelskor.map((s) => [s.namn, basta(s, exempelfot)?.storlek.eu ?? null]));
-    expect(eu).toEqual({ Omväg: 42, Kvarter: 42, Backe: 43, Torg: 41, Sent: 42, Trapp: null, Vals: 41, Kaj: 42 });
+    expect(eu).toEqual({ Omväg: 42, Kvarter: 42, Backe: 43, Torg: 41, Sent: 42, Trapp: null, Vals: 41, Kaj: 42, Allé: 42, Station: 42, Pöl: 42, Stig: 42, Grus: 42, Varv: 42, Foajé: 41, Möte: 42, Premiär: 41, Brygga: 41, Söndag: 41 });
   });
 });
 

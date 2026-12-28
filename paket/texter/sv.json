@@ -2,7 +2,7 @@
   "meta": {
     "titel": "Kardua. Skor som är kollade mot dina fötter",
     "mall": "%s | Kardua",
-    "beskrivning": "Mät fötterna en gång. Sedan ser du hur varje sko sitter, i millimeter, innan du köper."
+    "beskrivning": "Skor för allt du gör, från gummistövlar till pumps. Mät fötterna en gång och se hur varje sko sitter, i millimeter, innan du köper."
   },
   "gemensamt": {
     "hoppa": "Hoppa till innehållet",
@@ -43,7 +43,41 @@
     "konto": "Konto",
     "verktyg": "Verktyg",
     "korg": "Korg",
-    "korgAntal": "{antal, plural, =0 {är tom} one {har # vara} other {har # varor}}"
+    "korgAntal": "{antal, plural, =0 {är tom} one {har # vara} other {har # varor}}",
+    "allaSkor": "Alla skor",
+    "visaSorter": "Visa alla sorter",
+    "tillfallen": "Vad ska du göra?",
+    "tillfalle": {
+      "regn": {
+        "namn": "Regn och slask",
+        "sok": "regn och slask"
+      },
+      "kontor": {
+        "namn": "Kontoret",
+        "sok": "till kontoret"
+      },
+      "fest": {
+        "namn": "Bröllop och fest",
+        "sok": "bröllop"
+      },
+      "lopning": {
+        "namn": "Löprundan",
+        "sok": "löpning"
+      },
+      "skog": {
+        "namn": "Skog och stig",
+        "sok": "vandring i skogen"
+      },
+      "sommar": {
+        "namn": "Varma dagar",
+        "sok": "varma dagar"
+      },
+      "hemma": {
+        "namn": "Hemma på golvet",
+        "sok": "inneskor"
+      }
+    },
+    "alla": "Alla"
   },
   "flikar": {
     "namn": "Flikar",
@@ -130,9 +164,9 @@
       "hela": "Genomlys hela skon",
       "dagsljus": "Tillbaka till dagsljus",
       "rubrik": "Börja nerifrån.",
-      "ingress": "Skor som är kollade mot dina fötter innan du köper.",
+      "ingress": "Skor för allt du gör, och verktyg som visar hur de sitter på just dina fötter.",
       "mat": "Mät dina fötter",
-      "seSkorna": "Se skorna"
+      "seSkorna": "Se alla skor"
     },
     "film": {
       "mitt": "Alla skor ser bra ut på väggen.",
@@ -181,8 +215,41 @@
       "rubrik": "Knyt. Gå."
     },
     "verktyg": {
-      "rubrik": "Prova hemma. Ha dem länge.",
-      "alla": "Se alla verktyg"
+      "rubrik": "Fjorton verktyg för dina fötter.",
+      "alla": "Se alla verktyg",
+      "text": "Gratis och utan konto. Mät hemma, se foten inuti skon och få veta om den går att laga."
+    },
+    "skovaggen": {
+      "rubrik": "{antal} sorters skor på en vägg.",
+      "text": "Från gummistövlar till pumps. Tryck på den sort du behöver.",
+      "alla": "{antal, plural, one {Se skon} other {Se alla # skor}}",
+      "gummistovlar": "Gummistövlar",
+      "alt": "En kalkad vägg med tre hyllplan i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor."
+    },
+    "erbjudande": {
+      "rubrik": "Vi är med längre än till kassan.",
+      "text": "Inga nedräkningar och inga påhittade lagersaldon. Saknar vi ett mått på en sko står det på sidan.",
+      "alt": "En skomakares verkstad med läster från golv till tak och en sko på arbetsbänken",
+      "innan": {
+        "rubrik": "Innan du köper",
+        "text": "Vi jämför skons innermått med din fot, i millimeter. Sitter den inte så säger vi det.",
+        "lank": "Mät dina fötter"
+      },
+      "valet": {
+        "rubrik": "När du väljer",
+        "text": "Beskriv vad skorna ska klara och få högst tre förslag. Eller se dem på ditt eget golv genom kameran.",
+        "lank": "Fråga oss"
+      },
+      "hemma": {
+        "rubrik": "När de kommer",
+        "text": "30 dagars öppet köp. Fyra frågor i Provrundan säger om du ska behålla, snöra om eller byta.",
+        "lank": "Frakt och retur"
+      },
+      "sedan": {
+        "rubrik": "Åren efter",
+        "text": "Skohyllan minns dina par och vad de kostar per gång. Vi visar hur de vårdas och när de är värda att laga.",
+        "lank": "Öppna Skohyllan"
+      }
     }
   },
   "underlag": {
@@ -215,7 +282,10 @@
     "marin": "Marinblå",
     "brun": "Mörkbrun",
     "vinrod": "Vinröd",
-    "saknas": "Färg saknas"
+    "saknas": "Färg saknas",
+    "gra": "Grå",
+    "gron": "Mörkgrön",
+    "beige": "Sandfärgad"
   },
   "kategori": {
     "sneakers": "Sneakers",
@@ -223,7 +293,11 @@
     "ballerinor": "Ballerinor",
     "loafers": "Loafers",
     "pumps": "Pumps",
-    "lopskor": "Löpskor"
+    "lopskor": "Löpskor",
+    "stovlar": "Stövlar",
+    "finskor": "Finskor",
+    "sandaler": "Sandaler",
+    "tofflor": "Tofflor"
   },
   "dagens": {
     "titel": "Dagens skor",
@@ -385,27 +459,32 @@
       "storlek": "Storlek {eu} finns inte i lager i någon sko som stämmer på det.",
       "pris": "Till det priset har vi ingen som stämmer. Det här är den billigaste som gör det.",
       "sorter": {
-        "barn": "Barnskor",
-        "sandaler": "Sandaler",
-        "tofflor": "Tofflor",
-        "gummistovlar": "Gummistövlar"
+        "barn": "Barnskor"
       },
       "farger": {
-        "gra": "grå",
-        "gron": "grön",
+        "gra": "grått",
+        "gron": "grönt",
         "gul": "gul",
         "rosa": "rosa",
         "beige": "beige",
         "orange": "orange",
         "lila": "lila",
         "silver": "silverfärgad",
-        "guld": "guldfärgad"
-      }
-    }
+        "guld": "guldfärgad",
+        "konjak": "konjak",
+        "vit": "vitt",
+        "svart": "svart",
+        "marin": "marinblått",
+        "brun": "mörkbrunt",
+        "vinrod": "vinrött"
+      },
+      "iFargen": "Just den sorten finns inte i {farg}. Det här är det närmaste."
+    },
+    "sorter": "Sorter"
   },
   "butik": {
     "rubrik": "Skor",
-    "beskrivning": "Skor för snö, kontor och bröllop på gräs. Mät fötterna en gång och se bara dem som sitter.",
+    "beskrivning": "Sneakers, stövlar, kängor, finskor, pumps, löpskor och mer. Mät fötterna en gång och se bara dem som sitter.",
     "kategorier": "Kategorier",
     "alla": "Alla",
     "sitter": "Sitter på mig",
@@ -443,7 +522,14 @@
     "kategoritext": {
       "sneakers": "För stan, jobbet och allt däremellan. Se hur de sitter på dina fötter innan du köper.",
       "kangor": "För regn, lera och minusgrader. Grov sula och plats för en tjock strumpa.",
-      "ballerinor": "Låga, lätta och mjuka. De ska sitta närmare foten än en sneaker, så måttet är extra viktigt."
+      "ballerinor": "Låga, lätta och mjuka. De ska sitta närmare foten än en sneaker, så måttet är extra viktigt.",
+      "stovlar": "Att dra på och gå. Skaftet håller värmen, och gummit håller vattnet ute.",
+      "loafers": "Utan snören. Då är det längden och bredden som håller skon på plats.",
+      "finskor": "Till kostymen, kontoret och kyrkan. Snörda, så att de går att ställa in efter foten.",
+      "pumps": "Klackhöjden står i millimeter på varje sko. Ju högre klack, desto längre fram glider foten.",
+      "lopskor": "Foten rör sig framåt för varje steg. Därför räknar vi med mer plats framför tårna än i en sneaker.",
+      "sandaler": "Remmarna går att ställa in. Kolla längden, för hälen ska inte sticka ut.",
+      "tofflor": "För golvet hemma. Öppen häl och mjuk sula inuti."
     },
     "gillade": "Gillade, {antal}",
     "ingaGillade": "Du har inte gillat någon sko än.",
@@ -518,7 +604,11 @@
     "loafer": "Loafers",
     "ballerina": "Ballerinor",
     "pump": "Pumps",
-    "lopsko": "Löpskor"
+    "lopsko": "Löpskor",
+    "stovel": "Stövlar",
+    "finsko": "Finskor",
+    "sandal": "Sandaler",
+    "toffla": "Tofflor"
   },
   "fotpasset": {
     "titel": "Fotpasset",
@@ -824,7 +914,11 @@
       "ballerinor": "Helst ballerinor.",
       "loafers": "Helst loafers.",
       "pumps": "Helst pumps.",
-      "lopskor": "Helst löpskor."
+      "lopskor": "Helst löpskor.",
+      "stovlar": "Helst stövlar.",
+      "finskor": "Helst finskor.",
+      "sandaler": "Helst sandaler.",
+      "tofflor": "Helst tofflor."
     },
     "tillButiken": "Se dem i butiken",
     "matSen": "Mät och se vad som sitter",

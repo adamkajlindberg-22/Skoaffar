@@ -2,7 +2,7 @@ import { domProvrundan, packa, provfragor, provskal, type Fotpar, type Provsvar 
 import { exempelskor } from "@kardua/shopify";
 import { texter as delade } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
-import { fotUrSko, langdrad, mattsatta, sakerhet, storleksrader } from "@/lib/fotmatt";
+import { fotUrSko, langdrad, mattsatta, sakerhet, skotyper, storleksrader } from "@/lib/fotmatt";
 import type { Hyllsko } from "@/lib/kund";
 import { lagsko, raknaLagning, skadlista } from "@/lib/lagning";
 import { motHyllan } from "@/lib/passa";
@@ -143,7 +143,7 @@ describe("Fotpasset från en sko", () => {
     expect(sakerhet(mattad)).toBe("±2 mm, mätt med linjal.");
     expect(langdrad(mattad)).toBe("Vänster 264 mm, höger 267 mm");
     const rader = storleksrader(mattad);
-    expect(rader).toHaveLength(6);
+    expect(rader.map((r) => r.typ)).toEqual(skotyper);
     for (const r of rader) if (r.eu !== null) expect([r.usHerr! - r.uk!, r.usDam! - r.uk!]).toEqual([1, 2.5]);
   });
 });

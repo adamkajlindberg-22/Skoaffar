@@ -21,6 +21,19 @@ const inbyggda: Record<string, number> = {
   "vals-nara-1": require("../../assets/bilder/vals-nara-1.webp"), "vals-nara-2": require("../../assets/bilder/vals-nara-2.webp"), "vals-nara-3": require("../../assets/bilder/vals-nara-3.webp"),
   "kaj-nara-1": require("../../assets/bilder/kaj-nara-1.webp"), "kaj-nara-2": require("../../assets/bilder/kaj-nara-2.webp"), "kaj-nara-3": require("../../assets/bilder/kaj-nara-3.webp"),
   "omvag-fri": require("../../assets/bilder/omvag-fri.webp"), "kvarter-fri": require("../../assets/bilder/kvarter-fri.webp"), "backe-fri": require("../../assets/bilder/backe-fri.webp"), "torg-fri": require("../../assets/bilder/torg-fri.webp"),
+  /* Skorna från skoväggen, och ballerinan från sidan till raden med sorter. */
+  "alle": require("../../assets/bilder/alle.webp"), "alle-liten": require("../../assets/bilder/alle-liten.webp"), "alle-fri": require("../../assets/bilder/alle-fri.webp"),
+  "station": require("../../assets/bilder/station.webp"), "station-liten": require("../../assets/bilder/station-liten.webp"), "station-fri": require("../../assets/bilder/station-fri.webp"),
+  "pol": require("../../assets/bilder/pol.webp"), "pol-liten": require("../../assets/bilder/pol-liten.webp"), "pol-fri": require("../../assets/bilder/pol-fri.webp"),
+  "stig": require("../../assets/bilder/stig.webp"), "stig-liten": require("../../assets/bilder/stig-liten.webp"), "stig-fri": require("../../assets/bilder/stig-fri.webp"),
+  "grus": require("../../assets/bilder/grus.webp"), "grus-liten": require("../../assets/bilder/grus-liten.webp"), "grus-fri": require("../../assets/bilder/grus-fri.webp"),
+  "varv": require("../../assets/bilder/varv.webp"), "varv-liten": require("../../assets/bilder/varv-liten.webp"), "varv-fri": require("../../assets/bilder/varv-fri.webp"),
+  "foaje": require("../../assets/bilder/foaje.webp"), "foaje-liten": require("../../assets/bilder/foaje-liten.webp"), "foaje-fri": require("../../assets/bilder/foaje-fri.webp"),
+  "mote": require("../../assets/bilder/mote.webp"), "mote-liten": require("../../assets/bilder/mote-liten.webp"), "mote-fri": require("../../assets/bilder/mote-fri.webp"),
+  "premiar": require("../../assets/bilder/premiar.webp"), "premiar-liten": require("../../assets/bilder/premiar-liten.webp"), "premiar-fri": require("../../assets/bilder/premiar-fri.webp"),
+  "brygga": require("../../assets/bilder/brygga.webp"), "brygga-liten": require("../../assets/bilder/brygga-liten.webp"), "brygga-fri": require("../../assets/bilder/brygga-fri.webp"),
+  "sondag": require("../../assets/bilder/sondag.webp"), "sondag-liten": require("../../assets/bilder/sondag-liten.webp"), "sondag-fri": require("../../assets/bilder/sondag-fri.webp"),
+  "ballerina-fri": require("../../assets/bilder/ballerina-fri.webp"),
   "kartong-fri": require("../../assets/bilder/kartong-fri.webp"),
   "sent-fri": require("../../assets/bilder/sent-fri.webp"), "trapp-fri": require("../../assets/bilder/trapp-fri.webp"), "vals-fri": require("../../assets/bilder/vals-fri.webp"), "kaj-fri": require("../../assets/bilder/kaj-fri.webp"),
 };
@@ -48,6 +61,7 @@ export const scener = {
   packa: require("../../assets/bilder/packa.webp"),
   disk: require("../../assets/bilder/disk.webp"),
   skovard: require("../../assets/bilder/skovard.webp"),
+  skovagg: require("../../assets/bilder/skovagg.webp"),
   verkstad: require("../../assets/bilder/verkstad.webp"),
 } as const satisfies Record<string, number>;
 

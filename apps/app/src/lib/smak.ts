@@ -8,11 +8,12 @@ export const SVEP_ANTAL = 15;
 export type Smakord = "laga" | "hoga" | "ljusa" | "morka" | "bruna" | "smala" | "breda" | "snorlosa";
 export interface Smak { ord: Smakord[]; helst: Kategori | null }
 
+const hoga: ReadonlySet<Sko["typ"]> = new Set<Sko["typ"]>(["kanga", "stovel"]);
 const drag: [Smakord, (s: Sko) => boolean][] = [
-  ["laga", (s) => s.typ !== "kanga" && s.klackMm !== null && s.klackMm <= 30],
-  ["hoga", (s) => s.typ === "kanga" || (s.klackMm ?? 0) > 50],
-  ["ljusa", (s) => s.farg === "vit"],
-  ["morka", (s) => ["svart", "marin", "vinrod"].includes(s.farg ?? "")],
+  ["laga", (s) => !hoga.has(s.typ) && s.klackMm !== null && s.klackMm <= 30],
+  ["hoga", (s) => hoga.has(s.typ) || (s.klackMm ?? 0) > 50],
+  ["ljusa", (s) => ["vit", "gra", "beige"].includes(s.farg ?? "")],
+  ["morka", (s) => ["svart", "marin", "vinrod", "gron"].includes(s.farg ?? "")],
   ["bruna", (s) => ["konjak", "brun"].includes(s.farg ?? "")],
   ["smala", (s) => s.last === "smal"],
   ["breda", (s) => s.last === "bred"],
@@ -33,17 +34,6 @@ export function smak(gillade: readonly Sko[], bort: readonly Sko[]): Smak {
   for (const s of gillade) antal.set(s.kategori, (antal.get(s.kategori) ?? 0) + 1);
   const [mest] = [...antal].sort((a, b) => b[1] - a[1]);
   return { ord, helst: mest && mest[1] / gillade.length >= 0.6 ? mest[0] : null };
-}
-
-/** Skorna i en ordning där två lika aldrig kommer direkt efter varandra, om det går. */
-export function blanda<T extends Pick<Sko, "kategori">>(skor: readonly T[], antal = SVEP_ANTAL): T[] {
-  const kvar = [...skor];
-  const ut: T[] = [];
-  while (kvar.length && ut.length < antal) {
-    const i = kvar.findIndex((s) => s.kategori !== ut.at(-1)?.kategori);
-    ut.push(...kvar.splice(Math.max(i, 0), 1));
-  }
-  return ut;
 }
 
 /** Fingret har släppt kortet: ett tydligt drag räcker, och det gör en snabb knyck också. null lägger tillbaka kortet. */

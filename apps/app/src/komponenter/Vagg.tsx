@@ -1,3 +1,4 @@
+import type { Friform } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { bild, scener } from "@/lib/bilder";
@@ -21,11 +22,13 @@ const planFor = (rad: number, antal: number) => (rad < 3 ? rad : antal - rad ===
 const MITT = [0.275, 0.7253] as const;
 /** b: skons bredd. h: bildens höjd mot bredden. fot: luften under sulan i den frilagda bilden, där skuggan ligger. */
 export const former = {
-  kangor: { b: 0.337, h: 0.6452, fot: 0.0437 },
-  ballerinor: { b: 0.397, h: 0.4318, fot: 0.0661 },
+  hog: { b: 0.337, h: 0.6452, fot: 0.0437 },
+  ballerina: { b: 0.397, h: 0.4318, fot: 0.0661 },
   kartong: { b: 0.381, h: 0.4032, fot: 0.07 },
   lag: { b: 0.4525, h: 0.3493, fot: 0.0808 },
-};
+  hel: { b: 0.4525, h: 0.5484, fot: 0.051 },
+  skaft: { b: 0.39, h: 0.8387, fot: 0.034 },
+} as const satisfies Record<Friform | "kartong", { b: number; h: number; fot: number }>;
 
 /** Skor utan foto står i sin kartong, så att platsen aldrig gapar tom. */
 export const KARTONG = "/bilder/kartong-fri.webp";
@@ -51,10 +54,10 @@ export function Vagg({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
 }
 
 /** Dagens sko, ensam på ett plan. Eget foto och skor utan bild visas som i Hyllbild. */
-export function Ensam({ fri, kategori, bredd, alt }: { fri: string; kategori: string; bredd: number; alt: string }) {
+export function Ensam({ fri, form, bredd, alt }: { fri: string; form: keyof typeof former; bredd: number; alt: string }) {
   const zoom = 1.8497;
   const hojd = bredd * zoom * PLANHOJD;
-  const m = former[kategori as keyof typeof former] ?? former.lag;
+  const m = former[form];
   const b = m.b * zoom * bredd;
   const h = b * m.h;
   return (
@@ -69,7 +72,7 @@ function Star({ sko, bredd, plan, antal, rad, kol }: { sko: Hyllsko; bredd: numb
   const router = useRouter();
   const ur = finnSko(sko.handle);
   const foto = sko.foto ? { uri: fotoUri(sko.foto) } : ur && !ur.bilder.fri ? bild(ur.bilder.kort, 84) : null;
-  const m = ur ? former[ur.kategori as keyof typeof former] ?? former.lag : former.kartong;
+  const m = former[ur ? (ur.bilder.form ?? "lag") : "kartong"];
   const b = m.b * bredd;
   const h = b * m.h;
   const x = MITT[kol] * bredd - (kol * bredd) / 2;

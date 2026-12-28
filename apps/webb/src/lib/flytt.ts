@@ -50,7 +50,7 @@ const ord = (v: unknown) => (typeof v === "string" && /^[\w-]{1,120}$/.test(v) ?
 const tal = (v: unknown, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : null);
 const lista = (v: unknown, langst: number): unknown[] => (Array.isArray(v) ? v.slice(0, langst) : []);
 const ett = <T extends string>(v: unknown, av: readonly T[]) => (av.includes(v as T) ? (v as T) : null);
-const former = ["lag", "hog", "ballerina"] as const satisfies readonly Hyllform[];
+const former = ["lag", "hog", "ballerina", "hel", "skaft"] as const satisfies readonly Hyllform[];
 const svaren = ["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"] as const satisfies readonly Passvar[];
 
 function person(v: unknown): Person[] {

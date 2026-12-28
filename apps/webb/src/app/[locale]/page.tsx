@@ -5,11 +5,14 @@ import { Konstbild } from "@/komponenter/Konstbild";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, filmsko } from "@/lib/butik";
 import { kort } from "@/lib/kort";
+import { blanda } from "@/lib/sorter";
 import { Dagens } from "@/start/Dagens";
+import { Erbjudandet } from "@/start/Erbjudandet";
 import { Isar } from "@/start/Isar";
 import { Provning } from "@/start/Provning";
 import { Rontgenscen } from "@/start/Rontgenscen";
 import { Skorna } from "@/start/Skorna";
+import { Skovaggen } from "@/start/Skovaggen";
 import { Vaggen } from "@/start/Vaggen";
 import { Verktygen } from "@/start/Verktygen";
 
@@ -30,6 +33,8 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
         dag={<Konstbild bred={{ src: "/bilder/hero-dag.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-dag-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.alt")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" forst />}
         rontgen={<Konstbild bred={{ src: "/bilder/hero-rontgen.webp", b: 3840, h: 2160 }} hog={{ src: "/bilder/hero-rontgen-mobil.webp", b: 2048, h: 4096 }} alt={t("start.hero.altRontgen")} sizes="max(100vw, 178vh)" hogSizes="max(100vw, 50vh)" />}
       />
+      <Skovaggen skor={skor} />
+      <Skorna skor={blanda(skor, 8).map(kort)} />
       <Rontgenscen skor={matt} />
       <Isar
         rubrik={t("start.isar.rubrik")}
@@ -45,10 +50,10 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
           { nyckel: "yttersula", namn: t("start.isar.yttersula"), material: t(`material.${filmsko.material.yttersula ?? "saknas"}`) },
         ]}
       />
-      <Skorna skor={skor.slice(0, 8).map(kort)} />
-      <Dagens bild={<Image src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
       <Verktygen sko={skor.find((s) => s.modell && s.handle === "torg") ?? skor.find((s) => s.modell)} />
+      <Dagens bild={<Image src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
       <Provning bilder={{ kullersten: golv("kullersten"), sno: golv("sno"), tra: golv("tra") }} />
+      <Erbjudandet bild={<Konstbild telefon bred={{ src: "/bilder/verkstad.webp", b: 5120, h: 2880 }} hog={{ src: "/bilder/verkstad-telefon.webp", b: 2160, h: 2160 }} alt={t("start.erbjudande.alt")} sizes="max(100vw, 164vh)" hogSizes="max(100vw, 58vh)" />} />
     </Texter>
   );
 }

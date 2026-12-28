@@ -1,14 +1,17 @@
 "use client";
 
-import { sok, tolkaFraga, type Sko } from "@kardua/shopify";
+import { bristFor, sokLista, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
 import { horRop } from "@/lib/ropa";
+import { sorter, sorterI } from "@/lib/sorter";
 import { sokVerktyg } from "@/lib/verktygsok";
+import { useBristtext } from "./brist";
 import { Ruta } from "./Ruta";
 import { Skokort } from "./Skokort";
+import { Sorter } from "./Sorter";
 import css from "./Sokruta.module.css";
 import { Tradning } from "./Snore";
 
@@ -35,7 +38,9 @@ export function Sokruta() {
   const [forraVag, sattForra] = useState(vag);
   if (forraVag !== vag) { sattForra(vag); satt(false); }
 
-  const traffar = useMemo(() => (skor && sen.trim().length > 1 ? sok(skor, tolkaFraga(sen)) : null), [skor, sen]);
+  const traffar = useMemo(() => (skor && sen.trim().length > 1 ? sokLista(skor, sen) : null), [skor, sen]);
+  const brist = useMemo(() => (skor && traffar ? bristFor(skor, sen, traffar) : null), [skor, sen, traffar]);
+  const bristtext = useBristtext(skor ?? []);
   const hittade = useMemo(() => sokVerktyg(sen, (n) => `${t(`verktygsnamn.${n}`)} ${t(`verktygsord.${n}`)}`).slice(0, 4), [sen, t]);
   const forslag = [t("forslag1"), t("forslag2"), t("forslag3")];
 
@@ -50,6 +55,7 @@ export function Sokruta() {
         <div className={css.forslag}>
           <p className="tyst">{t("tipsa")}</p>
           <ul>{forslag.map((f) => <li key={f}><button type="button" onClick={() => sattText(f)}>{f}</button></li>)}</ul>
+          <nav aria-label={t("sorter")}><Sorter sorter={skor ? sorterI(skor) : sorter} gor={() => satt(false)} /></nav>
           <nav className={css.genvagar} aria-label={t("genvagar")}>
             <p className="tyst">{t("genvagar")}</p>
             <ul>
@@ -69,8 +75,9 @@ export function Sokruta() {
       {traffar && (traffar.length > 0 || !hittade.length) && (
         <div className={css.traffar}>
           <p role="status" className="tyst">{t("antal", { antal: traffar.length })}</p>
+          {brist && <p>{bristtext(brist)}</p>}
           {traffar.length > 0
-            ? <div className={css.rutnat}>{traffar.slice(0, 8).map(({ sko }) => <Skokort key={sko.handle} sko={sko} />)}</div>
+            ? <div className={css.rutnat}>{traffar.slice(0, 8).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
             : <p className="ingress">{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }}>{t("fragaOss")}</Link></p>}
         </div>
       )}

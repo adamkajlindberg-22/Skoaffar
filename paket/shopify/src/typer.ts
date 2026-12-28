@@ -3,11 +3,11 @@ import type { Granser, Last, Skostorlek, Skotyp } from "@kardua/passform";
 export type Sprak = "sv" | "en";
 export type Flertext = Record<Sprak, string>;
 
-export type Kategori = "sneakers" | "kangor" | "ballerinor" | "loafers" | "pumps" | "lopskor";
+export type Kategori = "sneakers" | "kangor" | "ballerinor" | "loafers" | "pumps" | "lopskor" | "stovlar" | "finskor" | "sandaler" | "tofflor";
 export type Underlag = "gata" | "kullersten" | "gras" | "sno" | "inne";
 export type Vader = "torrt" | "regn" | "slask" | "minusgrader" | "varme";
 export type Materialnyckel = "lader" | "mocka" | "textil" | "gummi" | "vaxad_bomull" | "annat";
-export type Fargnyckel = "konjak" | "vit" | "svart" | "marin" | "brun" | "vinrod";
+export type Fargnyckel = "konjak" | "vit" | "svart" | "marin" | "brun" | "vinrod" | "gra" | "gron" | "beige";
 
 export interface Pris {
   belopp: number;
@@ -27,6 +27,9 @@ export interface Tillverkare {
   adress: string;
   epost: string;
 }
+
+/** lag: låg sko. hog: ett par kängor. ballerina: låg ballerina. hel: sko upp till fotleden. skaft: stövel. */
+export type Friform = "lag" | "hog" | "ballerina" | "hel" | "skaft";
 
 export interface Sko {
   id: string;
@@ -57,8 +60,8 @@ export interface Sko {
   skovard: string[];
   /** Samma modell i andra färger. */
   syskon: string[];
-  /** fri: skon friställd på genomskinlig botten, till Skohyllan. null när det bara finns foton. nara: närbilder, med vad de visar. */
-  bilder: { kort: string; dag: string; rontgen: string; par: string; fri: string | null; nara: { src: string; text: Flertext }[] };
+  /** fri: skon friställd på genomskinlig botten, till Skohyllan. null när det bara finns foton. form: hur den friställda bilden är beskuren. nara: närbilder, med vad de visar. */
+  bilder: { kort: string; dag: string; rontgen: string; par: string; fri: string | null; form: Friform | null; nara: { src: string; text: Flertext }[] };
   modell: string | null;
   granser: Granser | null;
   omdomen: { antal: number; snitt: number } | null;

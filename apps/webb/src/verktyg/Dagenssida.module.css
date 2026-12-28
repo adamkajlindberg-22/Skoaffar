@@ -4,3 +4,6 @@
 .valj button:is(:hover, [aria-pressed="true"]) { background: var(--kalk); color: var(--natt); }
 /* På stående skärm står knapparna under fotot, mot ljus botten. */
 @media (max-aspect-ratio: 1/1) { .vader.vader > :first-child { height: 46vh; height: 46svh; } .valj button { border-color: var(--ram); } .valj button:is(:hover, [aria-pressed="true"]) { background: var(--text); border-color: var(--text); color: var(--botten); } }
+/* Skon heter vad kunden har skrivit. Ett långt namn får avstavas i stället för att gå utanför skärmen. */
+.rubrik { overflow-wrap: break-word; }
+@media (max-width: 40em) { .rubrik { hyphens: auto; } }

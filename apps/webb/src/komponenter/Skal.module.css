@@ -10,6 +10,13 @@
 :global(body:has([data-miljo])) .meny[data-topp] { background: transparent; color: var(--natt); }
 :global(body:has([data-miljo="mork"])) .meny[data-topp] { color: var(--kalk); }
 :global(body:has([data-nattsida])) .meny { background: var(--natt); color: var(--kalk); --snore: var(--sken); --lank: var(--sken); }
+/* När sorterna är framme är hela menyn ljus, så att skorna syns lika bra på varje sida. */
+.meny[data-oppen][data-oppen][data-oppen] { background: var(--kalk); color: var(--natt); --snore: var(--patio); --lank: var(--patio); }
+.panel { position: absolute; top: 100%; left: 0; right: 0; box-shadow: 0 24px 40px -28px rgba(5, 15, 51, .4); }
+.skor { display: inline-flex; align-items: center; }
+.skor button { display: grid; place-items: center; width: 28px; height: 44px; margin-right: -14px; color: inherit; }
+.skor svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--rorelse-knapp) ease-out; }
+.skor [aria-expanded="true"] svg { transform: rotate(180deg); }
 .logga { color: inherit; display: block; }
 .huvud { display: flex; gap: 26px; flex: 1 1 auto; }
 .hoger { display: flex; gap: 26px; }
@@ -27,7 +34,7 @@
 @media (max-width: 67.5em) { .huvud, .hoger { gap: 18px; } .meny { gap: 28px; } }
 @media (max-width: 56.1875em) {
   .meny { height: calc(64px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
-  .huvud, .dator { display: none; }
+  .huvud, .dator, .panel { display: none; }
   .mobil { display: inline-flex; justify-self: start; }
   .hoger { justify-self: end; }
   .val { font-size: min(1rem, 4.6vw); }

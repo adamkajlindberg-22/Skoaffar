@@ -15,6 +15,8 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 | `loop.py <mapp> ut=in` | Filmerna som går runt: AV1 och HEVC i 4K, H.264 i HD |
 | `apps/webb/skript/telefon.mjs` | Telefonens utsnitt av miljöerna. Kör om när en miljö eller dess fokus ändras. |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
+| `skovagg.py <mapp>` | Skoväggen med alla sorter. Rättar mastern för hand: egna sneakers i stället för tre som såg ut som ett känt märke. Här står också var varje sko finns och masken som friställer den |
+| `hylla_kort.py <mapp> <modell.pth> [sko…]` | Förstorar skorna ur skoväggen fyra gånger med Real-ESRGAN, som är gratis och körs på egen dator (cirka 45 sekunder per sko). `bilder.py <mapp> vaggen` gör sedan korten och de friställda bilderna |
 | `konturer.py` | Handritade linjer runt skorna i originalen. De avgör vad som är läder, så att snören, sula och bakgrund aldrig byter färg |
 
 ## Så blir filmerna skarpa i 4K utan att väga för mycket
@@ -55,6 +57,7 @@ Hård sol från vänster, ungefär 50 grader upp. Svagt blått himmelsljus i sku
 | horn (golvet bakom 3D-skorna) | dea111cf |
 | Tomma platser till Studion: plats-kullersten, -sno, -tra, -trappa | 33b393d4, e2e328c3, f2ca6a07, 278f66d7 |
 | snorning, packa, provrunda | 13f26add, 9771721c, d45e3582 |
+| skovagg (alla sorter på en vägg) | 01bd3be0 |
 | Filmer: vaggen-bred, vaggen-hog | 71ac7bf3, 7ace9e99 |
 | Filmer: isar-bred, isar-hog | 51154203, ab0810d9 |
 | Filmer: steg-kullersten, -sno, -tra | 04fd3ecf, e7048c30, 4331a028 |

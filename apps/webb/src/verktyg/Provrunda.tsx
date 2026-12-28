@@ -9,10 +9,10 @@ import { Ogla } from "@/komponenter/Snore";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
 import { skrivTal } from "@/lib/form";
-import { innermatt } from "@/lib/hylla";
+import { innermatt, sortenAv } from "@/lib/hylla";
 import { andraHyllsko, framme, type Hyllsko, idag, useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
-import { doma, exempelfot } from "@/lib/passa";
+import { doma, exempelfot, snorad } from "@/lib/passa";
 import { Oppetkop } from "./Oppetkop";
 import css from "./Provrunda.module.css";
 import v from "./Verktyg.module.css";
@@ -36,7 +36,9 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
   /* Det par som just har kommit är oftast det man vill prova. */
   const sko: Hyllsko | null = val === ANNAT ? null : (mina.find((s) => s.id === val) ?? mina.find((s) => s.paVag) ?? mina.find((s) => !s.svar) ?? null);
   const [harSnoren, sattSnoren] = useState(true);
-  const snoren = sko?.form ? sko.form !== "ballerina" : harSnoren;
+  const vara = skor.find((s) => s.handle === sko?.handle);
+  const vet = sko ? snorad(sko, vara) : null;
+  const snoren = vet ?? harSnoren;
   const [steg, sattSteg] = useState(0);
   const [svar, sattSvar] = useState<Partial<Provsvar>>({});
 
@@ -47,8 +49,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
   useEffect(() => { if (!ror.current) return; rubrik.current?.focus({ preventScroll: true }); runda.current?.scrollIntoView({ block: "nearest" }); }, [steg]);
   const ga = (n: number) => { ror.current = true; sattSteg(n); };
 
-  const vara = skor.find((s) => s.handle === sko?.handle);
-  const typ = vara?.typ ?? (snoren ? (sko?.form === "hog" ? "kanga" : "sneaker") : "ballerina");
+  const typ = vara?.typ ?? (sko && sortenAv(sko)) ?? (snoren ? "sneaker" : "ballerina");
   const [min, max] = utrymme[typ];
   const fot = langstaFoten(pass?.par ?? exempelfot).fot.langd;
   const inre = (vara && innermatt(vara, sko?.eu ?? null)) ?? 280;
@@ -87,7 +88,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
                 </div>
               </fieldset>
             )}
-            {!sko?.form && (
+            {vet === null && (
               <fieldset className="falt">
                 <legend className="etikett">{t("snoren")}</legend>
                 <div className={v.val}>

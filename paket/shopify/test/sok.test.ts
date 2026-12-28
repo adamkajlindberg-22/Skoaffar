@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exempelskor, finnArende, saknadLast, samtala, sok, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
+import { bristFor, exempelskor, finnArende, kategoriAv, saknadLast, samtala, sok, sokLista, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 
@@ -26,7 +26,7 @@ describe("tolkaFraga", () => {
     expect(tolkaFraga("balerina").kategori).toEqual(["ballerinor"]);
   });
   it("inte svarta", () => expect(tolkaFraga("sneakers, inte svarta")).toMatchObject({ farg: [], inteFarg: ["svart"], kategori: ["sneakers"] }));
-  it("engelska", () => expect(tolkaFraga("brown boots for rain and cobblestone")).toMatchObject({ kategori: ["kangor"], vader: ["regn"], underlag: ["kullersten"], farg: ["brun"] }));
+  it("engelska", () => expect(tolkaFraga("brown boots for rain and cobblestone")).toMatchObject({ kategori: ["kangor", "stovlar"], vader: ["regn"], underlag: ["kullersten"], farg: ["brun"] }));
   it("mörkt är flera färger", () => {
     expect(tolkaFraga("Något mörkt till kontoret").farg).toEqual(["svart", "marin", "brun"]);
     expect(tolkaFraga("something dark for the office")).toMatchObject({ farg: ["svart", "marin", "brun"], underlag: ["inne"], ord: [] });
@@ -48,8 +48,11 @@ describe("sok", () => {
 describe("breda och smala fötter", () => {
   const namn = (q: string) => sok(exempelskor, tolkaFraga(q)).map((t) => t.sko.handle);
   it("den som ber om bred läst får bara breda, när det finns någon", () => {
-    expect(namn("Skor för regn och slask, breda fötter, under 2000 kronor")).toEqual(["trapp"]);
-    expect(namn("breda fötter regn")).toEqual(["trapp"]);
+    const bred = new Map(exempelskor.map((s) => [s.handle, s.last]));
+    for (const q of ["Skor för regn och slask, breda fötter, under 2000 kronor", "breda fötter regn"]) {
+      expect(namn(q).sort()).toEqual(["pol", "stig", "trapp"]);
+      expect(namn(q).every((h) => bred.get(h) === "bred")).toBe(true);
+    }
   });
   it("annars visas de närmaste, och sidan får veta att lästen saknas", () => {
     const f = tolkaFraga("breda ballerinor");
@@ -67,7 +70,7 @@ describe("sammansatta ord", () => {
     expect(tolkaFraga("sommarskor").vader).toEqual(["varme"]);
     expect(tolkaFraga("kontorsskor").underlag).toEqual(["inne"]);
     expect(tolkaFraga("bröllopsskor").fint).toBe(true);
-    expect(tolkaFraga("regnstövlar")).toMatchObject({ vader: ["regn"], kategori: ["kangor"] });
+    expect(tolkaFraga("regnstövlar")).toMatchObject({ vader: ["regn"], kategori: ["stovlar"] });
     expect(tolkaFraga("vinterskor").kategori).toEqual(["kangor"]);
   });
   it("och låter bli annars", () => expect(tolkaFraga("bokskor")).toMatchObject({ tom: true }));
@@ -128,6 +131,38 @@ describe("ord som betyder olika saker", () => {
   });
 });
 
+describe("hela utbudet", () => {
+  it.each([
+    ["Gummistövlar", ["Pöl"]], ["rubber boots", ["Pöl"]], ["Gröna stövlar", ["Pöl"]], ["chelsea boots", ["Allé", "Pöl", "Station"]], ["Löparskor", ["Varv"]], ["running shoes", ["Varv"]],
+    ["Loafers", ["Foajé"]], ["Finskor", ["Möte"]], ["dress shoes", ["Möte"]], ["Kostymskor", ["Möte"]], ["Pumps", ["Premiär"]], ["klackskor", ["Premiär"]],
+    ["Sandaler till sommaren", ["Brygga"]], ["flip flops", ["Brygga"]], ["Tofflor", ["Söndag"]], ["inneskor", ["Söndag"]], ["slippers", ["Söndag"]], ["Vandringskängor till skogen", ["Backe", "Grus", "Stig", "Trapp"]],
+  ])("%s", (fraga, vantat) => expect(namn(fraga).sort()).toEqual(vantat));
+  it("boots är både kängor och stövlar", () => expect(tolkaFraga("svarta boots").kategori).toEqual(["kangor", "stovlar"]));
+  it("en fin fest ger finskor, pumps och loafers, aldrig stövlar eller tofflor", () => {
+    const alla = sok(exempelskor, tolkaFraga("Finare middag på krogen")).map((t) => t.sko.kategori);
+    expect(alla).toEqual(expect.arrayContaining(["finskor", "pumps", "loafers", "ballerinor"]));
+    expect(alla).not.toContain("tofflor");
+    expect(alla.slice(0, 4)).not.toContain("stovlar");
+  });
+  it("till kontoret kommer finskor och loafers först, aldrig tofflor", () => {
+    for (const q of ["till kontoret", "something for the office", "skor till jobbet"]) {
+      const alla = sok(exempelskor, tolkaFraga(q)).map((t) => t.sko.kategori);
+      expect(alla.slice(0, 2).sort(), q).toEqual(["finskor", "loafers"]);
+      expect(alla, q).not.toContain("tofflor");
+    }
+    expect(namn("tofflor till kontoret")).toEqual(["Söndag"]);
+  });
+  it("varma dagar är sommar, varma stövlar är vinter", () => {
+    expect(tolkaFraga("varma dagar").vader).toEqual(["varme"]);
+    expect(tolkaFraga("Varma sommarkvällar i augusti").vader).toEqual(["varme"]);
+    expect(tolkaFraga("varma stövlar").vader).toEqual(["minusgrader"]);
+  });
+  it("varje sort har minst en exempelsko, och en färg som går att söka på", () => {
+    for (const s of exempelskor) expect(namn(`${s.rubrik.sv}`), s.handle).toContain(s.namn);
+    expect(new Set(exempelskor.map((s) => s.kategori))).toEqual(new Set(Object.values(kategoriAv)));
+  });
+});
+
 describe("samtala", () => {
   const svar = (...t: string[]) => { const s = samtala(exempelskor, t); return { ...s, namn: s.traffar.map((x) => x.sko.namn) }; };
   it("en ny sorts sko är en ny fråga", () => {
@@ -148,14 +183,18 @@ describe("samtala", () => {
   it("säger vad vi inte säljer", () => {
     expect(svar("Har ni barnskor?")).toMatchObject({ brist: { typ: "sort", varde: "barn" }, namn: [] });
     expect(svar("kids shoes for my son")).toMatchObject({ brist: { typ: "sort", varde: "barn" }, namn: [] });
-    expect(svar("Löparskor")).toMatchObject({ brist: { typ: "sort", varde: "lopskor" }, namn: [] });
-    expect(svar("Vita sandaler till sommaren").brist).toEqual({ typ: "sort", varde: "sandaler" });
+    /* En sort som finns i sökningen men inte i butiken. */
+    expect(samtala(exempelskor.filter((s) => s.kategori !== "lopskor"), ["Löparskor"])).toMatchObject({ brist: { typ: "sort", varde: "lopskor" }, traffar: [] });
     expect(svar("Jag har barn och går mycket i skogen").brist).toBeNull();
   });
   it("säger att färgen saknas och visar det närmaste", () => {
     const s = svar("Gråa sneakers");
     expect(s.brist).toEqual({ typ: "farg", varde: "gra" });
     expect(s.namn.length).toBeGreaterThan(0);
+  });
+  it("säger det också när färgen bara finns i andra sorter", () => {
+    expect(svar("Orange sneakers").brist).toEqual({ typ: "farg", varde: "orange" });
+    expect(svar("Gröna loafers")).toMatchObject({ brist: { typ: "farg", varde: "gron" }, namn: ["Foajé"] });
   });
   it("säger vad den närmaste kostar när priset är satt för lågt", () => {
     const s = svar("Kängor under 1000 kronor");
@@ -191,5 +230,18 @@ describe("praktiska frågor", () => {
     expect(finnArende("Svarta sneakers med snabb leverans")).toEqual({ arende: "leverans", ensam: false });
     expect(finnArende("Jag vill returnera mina svarta kängor")).toEqual({ arende: "retur", ensam: true });
     expect(finnArende("Vad kostar frakten?")).toEqual({ arende: "frakt", ensam: true });
+  });
+});
+
+describe("en färg som inte finns i sorten", () => {
+  it("ger sorten i andra färger, och listan säger varför", () => {
+    const skor = sokLista(exempelskor, "gröna sneakers");
+    expect(skor.length).toBeGreaterThan(2);
+    expect(skor.every((s) => s.kategori === "sneakers")).toBe(true);
+    expect(bristFor(exempelskor, "gröna sneakers", skor)).toEqual({ typ: "farg", varde: "gron" });
+  });
+  it("ändrar inget när färgen finns", () => {
+    expect(sokLista(exempelskor, "gröna stövlar").map((s) => s.namn)).toEqual(["Pöl"]);
+    expect(sokLista(exempelskor, "barnskor")).toEqual([]);
   });
 });

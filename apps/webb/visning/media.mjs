@@ -9,6 +9,7 @@ export const pages = process.env.KARDUA_PAGES === "1";
 export const ut = fileURLToPath(new URL("../.visning/", import.meta.url));
 /* En sida på claude.ai rymmer högst 512 filer. Därför finns bara de storlekar som någon skärm väljer: telefoner får ett eget utsnitt, så de breda bilderna behöver inga små steg. */
 const steg = (b, h, namn) => {
+  if (namn.includes("-fri")) return [480];
   if (b >= 5120) return [2048, 3840];
   if (b === 3840) return namn.includes("-par") ? [1200, 2048] : [2048];
   if (b === h && !namn.includes("-telefon") && b !== 2160) return b > 2400 ? [640, 1200, 2048] : b > 1100 ? [640, 1200] : [640];

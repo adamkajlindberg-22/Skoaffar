@@ -67,7 +67,7 @@ export function Bildyta({ sko, familj }: { sko: Pick<Sko, "handle" | "namn" | "a
       <div className={css.scen}>
         {/* Bilden följer med hit från listan. */}
         <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
-          <div className={css.bild} hidden={tre}>
+          <div className={css.bild} hidden={tre} data-form={sko.modell ? undefined : (sko.bilder.form ?? undefined)}>
             {/* Alla färger är fotade på samma plats. Byter man färg tonar den nya fram i samma sko. */}
             <ViewTransition name={`farg-${familj}`} share="farg" default="none"><div className={css.bild}><Lampa
               className={css.lampa}

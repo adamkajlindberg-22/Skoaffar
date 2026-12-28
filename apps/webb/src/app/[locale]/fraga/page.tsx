@@ -20,7 +20,7 @@ export default async function Fragesidan({ params }: PageProps<"/[locale]/fraga"
   setRequestLocale(locale);
   const skor = await allaSkor(locale);
   return (
-    <Texter namn={["fraga", "underlag", "vader", "farg", "kategori"]}>
+    <Texter namn={["fraga", "underlag", "vader", "farg"]}>
       <UrAdressen>
         <Fraga skor={skor}>
           <Slinga namn="disk" engang bild={<Image src="/bilder/disk.webp" alt="" fill priority sizes="max(100vw, 178vh)" quality={86} />} />

@@ -9,10 +9,8 @@ import { klass, visaPris } from "@/lib/form";
 import type { Kortsko } from "@/lib/kort";
 import { useFotpass } from "@/lib/kund";
 import { basta, harMatt, slutsaldFor } from "@/lib/passa";
+import { fokusFor } from "@/lib/fokus";
 import css from "./Skokort.module.css";
-
-/** Var skorna står i det breda fotot. Där beskärs bilden i en hög ruta. */
-export const parfokus: Record<Sko["kategori"], string> = { sneakers: "64% 72%", kangor: "66% 54%", ballerinor: "68% 66%", loafers: "50% 60%", pumps: "50% 60%", lopskor: "50% 60%" };
 
 interface Props {
   sko: Kortsko;
@@ -37,7 +35,7 @@ export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width:
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }}>
         <span className={css.bild}>
           <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
-            <Image src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: parfokus[sko.kategori] } : undefined} />
+            <Image src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: fokusFor(sko as Sko) } : undefined} />
           </ViewTransition>
         </span>
         <span className={css.rad}>

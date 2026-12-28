@@ -1,5 +1,5 @@
 import { inreMatt, type Last, type Skotyp } from "@kardua/passform";
-import type { Fargnyckel, Flertext, Kategori, Materialnyckel, Sko, Storlek, Underlag, Vader, Vardvara } from "./typer";
+import type { Fargnyckel, Flertext, Friform, Kategori, Materialnyckel, Sko, Storlek, Underlag, Vader, Vardvara } from "./typer";
 
 /**
  * Exempelbutiken. Namn, priser och mått är påhittade och märkta exempel: true.
@@ -25,6 +25,9 @@ interface Rad {
   /** Innermått i mm för storlek 42 (skillnaden mellan storlekar är 20/3 mm). null när det saknas. */
   matt42: number | null;
   bredd42?: number;
+  /** Läder om inget annat står. */
+  ovandel?: Materialnyckel;
+  foder?: Materialnyckel;
   yttersula: Materialnyckel;
   snoren: Materialnyckel | null;
   underlag: Underlag[];
@@ -33,6 +36,8 @@ interface Rad {
   dagar: readonly [number, number];
   skovard: string[];
   syskon: string[];
+  /** Fotad på skoväggen. Då finns kortet och den friställda skon i den här formen, men varken 3D, röntgen, par eller närbilder. */
+  vagg?: Friform;
 }
 
 const rader: Rad[] = [
@@ -100,6 +105,95 @@ const rader: Rad[] = [
     pris: 1199, fran: 37, till: 45, matt42: 279, bredd42: 96, yttersula: "gummi", snoren: "textil",
     underlag: ["gata", "inne"], vader: ["torrt", "varme"], klackMm: 26, dagar: [8, 12], skovard: ["kram", "rengoring"], syskon: ["omvag", "kvarter", "sent"],
   },
+  /* Resten av väggen: en eller ett par skor av varje sort, så att det syns hur bred butiken är. */
+  {
+    handle: "alle", namn: "Allé", kategori: "stovlar", typ: "stovel", last: "normal", farg: "konjak",
+    rubrik: { sv: "Stövel i konjaksfärgat läder, normal läst", en: "Cognac leather boot, regular last" },
+    alt: { sv: "Hög stövel i konjaksfärgat läder med låg klack och ögla upptill", en: "Tall cognac leather boot with a low heel and a pull tab" },
+    beskrivning: { sv: "Skaftet slutar mitt på vaden. En ögla att dra i, inga snören, inget blixtlås.", en: "The shaft stops mid-calf. A tab to pull on, no laces, no zip." },
+    pris: 2499, fran: 36, till: 43, matt42: 280, bredd42: 99, ovandel: "lader", foder: "lader", yttersula: "gummi", snoren: null,
+    underlag: ["gata", "kullersten", "inne"], vader: ["torrt", "regn"], klackMm: 32, dagar: [8, 12], skovard: ["kram", "impregnering"], syskon: [], vagg: "skaft",
+  },
+  {
+    handle: "station", namn: "Station", kategori: "stovlar", typ: "stovel", last: "smal", farg: "svart",
+    rubrik: { sv: "Chelseaboots i svart läder, smal läst", en: "Black leather Chelsea boot, narrow last" },
+    alt: { sv: "Svart chelseaboot med resår på sidan och öglor fram och bak", en: "Black Chelsea boot with elastic sides and pull loops" },
+    beskrivning: { sv: "På och av utan att knyta. Resåren ger med sig över vristen.", en: "On and off without tying. The elastic gives over the instep." },
+    pris: 1899, fran: 36, till: 46, matt42: 281, bredd42: 96, ovandel: "lader", foder: "lader", yttersula: "gummi", snoren: null,
+    underlag: ["gata", "kullersten", "inne"], vader: ["torrt", "regn"], klackMm: 30, dagar: [6, 10], skovard: ["kram", "impregnering"], syskon: [], vagg: "hel",
+  },
+  {
+    handle: "pol", namn: "Pöl", kategori: "stovlar", typ: "stovel", last: "bred", farg: "gron",
+    rubrik: { sv: "Gummistövel i mörkgrönt, bred läst", en: "Dark green rubber boot, wide last" },
+    alt: { sv: "Mörkgrön gummistövel med räfflad sula och spänne upptill", en: "Dark green rubber boot with a ridged sole and a strap at the top" },
+    beskrivning: { sv: "Naturgummi hela vägen upp. Plats för en tjock strumpa.", en: "Natural rubber all the way up. Room for a thick sock." },
+    pris: 799, fran: 36, till: 47, matt42: 282, bredd42: 106, ovandel: "gummi", foder: "textil", yttersula: "gummi", snoren: null,
+    underlag: ["gras", "gata", "kullersten"], vader: ["regn", "slask"], klackMm: 26, dagar: [6, 10], skovard: [], syskon: [], vagg: "skaft",
+  },
+  {
+    handle: "stig", namn: "Stig", kategori: "kangor", typ: "kanga", last: "bred", farg: "brun",
+    rubrik: { sv: "Vandringskänga i mörkbrun nubuck, bred läst", en: "Dark brown nubuck hiking boot, wide last" },
+    alt: { sv: "Mörkbrun vandringskänga med grov sula och krokar för snörena", en: "Dark brown hiking boot with a chunky sole and lace hooks" },
+    beskrivning: { sv: "Hög runt fotleden och styv under foten. Gjord för stig, rot och lera.", en: "High around the ankle and stiff underfoot. Made for trails, roots and mud." },
+    pris: 1999, fran: 37, till: 48, matt42: 281, bredd42: 106, ovandel: "lader", foder: "textil", yttersula: "gummi", snoren: "textil",
+    underlag: ["gras", "sno", "kullersten"], vader: ["regn", "slask", "minusgrader"], klackMm: 38, dagar: [8, 12], skovard: ["impregnering", "borste"], syskon: [], vagg: "hel",
+  },
+  {
+    handle: "grus", namn: "Grus", kategori: "kangor", typ: "kanga", last: "normal", farg: "beige",
+    rubrik: { sv: "Låg känga i sandfärgad mocka, normal läst", en: "Sand suede chukka boot, regular last" },
+    alt: { sv: "Låg sandfärgad mockakänga med två par snörhål", en: "Low sand suede boot with two pairs of eyelets" },
+    beskrivning: { sv: "Två snörhål och mjuk mocka. Går till jeans, chinos och torra dagar.", en: "Two eyelets and soft suede. Works with jeans, chinos and dry days." },
+    pris: 1299, fran: 38, till: 47, matt42: 281, bredd42: 101, ovandel: "mocka", foder: "lader", yttersula: "gummi", snoren: "textil",
+    underlag: ["gata", "kullersten", "inne"], vader: ["torrt", "varme"], klackMm: 24, dagar: [6, 10], skovard: ["borste", "impregnering"], syskon: [], vagg: "hel",
+  },
+  {
+    handle: "varv", namn: "Varv", kategori: "lopskor", typ: "lopsko", last: "normal", farg: "gra",
+    rubrik: { sv: "Löpsko i ljusgrå stickad väv, normal läst", en: "Pale grey knitted running shoe, regular last" },
+    alt: { sv: "Ljusgrå stickad löpsko med tjock vit sula", en: "Pale grey knitted running shoe with a thick white sole" },
+    beskrivning: { sv: "Stickad ovandel som töjer sig och en tjock sula för asfalt.", en: "A knitted upper that stretches and a thick sole for tarmac." },
+    pris: 1499, fran: 36, till: 48, matt42: 283, bredd42: 102, ovandel: "textil", foder: "textil", yttersula: "gummi", snoren: "textil",
+    underlag: ["gata", "gras", "inne"], vader: ["torrt", "varme"], klackMm: 32, dagar: [6, 10], skovard: ["rengoring"], syskon: [], vagg: "hel",
+  },
+  {
+    handle: "foaje", namn: "Foajé", kategori: "loafers", typ: "loafer", last: "normal", farg: "vinrod",
+    rubrik: { sv: "Loafer i vinrött läder, normal läst", en: "Wine red leather loafer, regular last" },
+    alt: { sv: "Vinröd loafer med rem över vristen och lädersula", en: "Wine red loafer with a strap over the instep and a leather sole" },
+    beskrivning: { sv: "En rem över vristen håller den på plats. Lädersulan blir tyst efter en vecka.", en: "A strap over the instep holds it in place. The leather sole goes quiet after a week." },
+    pris: 1599, fran: 38, till: 46, matt42: 280, bredd42: 100, ovandel: "lader", foder: "lader", yttersula: "lader", snoren: null,
+    underlag: ["inne", "gata"], vader: ["torrt", "varme"], klackMm: 24, dagar: [8, 12], skovard: ["kram", "borste"], syskon: [], vagg: "lag",
+  },
+  {
+    handle: "mote", namn: "Möte", kategori: "finskor", typ: "finsko", last: "normal", farg: "svart",
+    rubrik: { sv: "Finsko i svart läder, normal läst", en: "Black leather derby, regular last" },
+    alt: { sv: "Svart blank finsko med snören och låg klack", en: "Polished black derby with laces and a low heel" },
+    beskrivning: { sv: "Öppen snörning, så den går att släppa ut över en hög vrist.", en: "Open lacing, so it can be let out over a high instep." },
+    pris: 1899, fran: 39, till: 47, matt42: 281, bredd42: 100, ovandel: "lader", foder: "lader", yttersula: "gummi", snoren: "textil",
+    underlag: ["inne", "gata", "kullersten"], vader: ["torrt", "regn"], klackMm: 28, dagar: [8, 12], skovard: ["kram", "borste"], syskon: [], vagg: "lag",
+  },
+  {
+    handle: "premiar", namn: "Premiär", kategori: "pumps", typ: "pump", last: "smal", farg: "svart",
+    rubrik: { sv: "Pumps i svart läder, smal läst", en: "Black leather pump, narrow last" },
+    alt: { sv: "Svart pump med smal klack och spetsig tå", en: "Black pump with a slim heel and a pointed toe" },
+    beskrivning: { sv: "Sju centimeter klack, mätt längst bak. Smal klack sjunker i gräs, så välj golv.", en: "A seven centimetre heel, measured at the back. A slim heel sinks into grass, so choose floors." },
+    pris: 1299, fran: 35, till: 42, matt42: 279, bredd42: 91, ovandel: "lader", foder: "lader", yttersula: "lader", snoren: null,
+    underlag: ["inne"], vader: ["torrt"], klackMm: 70, dagar: [6, 10], skovard: ["kram", "borste"], syskon: [], vagg: "hel",
+  },
+  {
+    handle: "brygga", namn: "Brygga", kategori: "sandaler", typ: "sandal", last: "bred", farg: "beige",
+    rubrik: { sv: "Sandal i sandfärgat läder, bred läst", en: "Sand leather sandal, wide last" },
+    alt: { sv: "Sandfärgad sandal med två remmar, spännen och korksula", en: "Sand coloured sandal with two straps, buckles and a cork sole" },
+    beskrivning: { sv: "Två remmar att spänna var för sig. Korken formar sig efter foten.", en: "Two straps that adjust separately. The cork takes the shape of your foot." },
+    pris: 899, fran: 35, till: 46, matt42: 280, bredd42: 106, ovandel: "lader", foder: "mocka", yttersula: "gummi", snoren: null,
+    underlag: ["gata", "gras"], vader: ["torrt", "varme"], klackMm: 24, dagar: [6, 10], skovard: ["borste"], syskon: [], vagg: "lag",
+  },
+  {
+    handle: "sondag", namn: "Söndag", kategori: "tofflor", typ: "toffla", last: "bred", farg: "gra",
+    rubrik: { sv: "Toffla i grå ullfilt, bred läst", en: "Grey wool felt slipper, wide last" },
+    alt: { sv: "Grå toffla i ullfilt med spänne och korksula", en: "Grey wool felt slipper with a buckle and a cork sole" },
+    beskrivning: { sv: "Ullfilt som andas och en sula som tål en sväng till brevlådan.", en: "Wool felt that breathes and a sole that can take a walk to the letterbox." },
+    pris: 699, fran: 36, till: 46, matt42: 280, bredd42: 106, ovandel: "textil", foder: "textil", yttersula: "gummi", snoren: null,
+    underlag: ["inne"], vader: ["torrt", "minusgrader"], klackMm: 24, dagar: [6, 10], skovard: ["borste"], syskon: [], vagg: "lag",
+  },
 ];
 
 const steg = 20 / 3;
@@ -151,7 +245,7 @@ export const exempelskor: Sko[] = rader.map((r) => ({
   forePris: null,
   lagstaPris30: null,
   storlekar: storlekar(r),
-  material: { ovandel: "lader", foder: "lader", yttersula: r.yttersula, snoren: r.snoren },
+  material: { ovandel: r.ovandel ?? "lader", foder: r.foder ?? "lader", yttersula: r.yttersula, snoren: r.snoren },
   underlag: r.underlag,
   vader: r.vader,
   klackMm: r.klackMm,
@@ -162,8 +256,10 @@ export const exempelskor: Sko[] = rader.map((r) => ({
   skovard: r.skovard,
   syskon: r.syskon,
   /* Sneakersen är samma modell i fyra färger och delar röntgenbild. Övriga har bara foton. */
-  bilder: { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp`, nara: narbilder[r.kategori]!.map((text, i) => ({ src: `/bilder/${r.handle}-nara-${i + 1}.webp`, text })) },
-  modell: `/3d/${r.handle}.glb`,
+  bilder: r.vagg
+    ? { kort: `/bilder/${r.handle}.webp`, dag: `/bilder/${r.handle}.webp`, rontgen: "", par: `/bilder/${r.handle}.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.vagg, nara: [] }
+    : { kort: `/bilder/${r.handle}.webp`, dag: r.kategori === "sneakers" ? `/bilder/${r.handle}-dag.webp` : `/bilder/${r.handle}.webp`, rontgen: r.kategori === "sneakers" ? "/bilder/omvag-rontgen.webp" : "", par: `/bilder/${r.handle}-par.webp`, fri: `/bilder/${r.handle}-fri.webp`, form: r.kategori === "kangor" ? "hog" : r.kategori === "ballerinor" ? "ballerina" : "lag", nara: narbilder[r.kategori]!.map((text, i) => ({ src: `/bilder/${r.handle}-nara-${i + 1}.webp`, text })) },
+  modell: r.vagg ? null : `/3d/${r.handle}.glb`,
   granser: null,
   omdomen: null,
   exempel: true,

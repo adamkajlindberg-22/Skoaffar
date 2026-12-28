@@ -94,7 +94,7 @@ const lasDagar = (text: string | undefined): [number, number] | null => {
   return Array.isArray(d) && d.length === 2 && d.every((x) => Number.isInteger(x) && x > 0) ? [d[0], d[1]] : null;
 };
 const arStorlek = (namn: string) => /storlek|size/i.test(namn);
-const kategoriAv: Record<Skotyp, Kategori> = { sneaker: "sneakers", kanga: "kangor", ballerina: "ballerinor", loafer: "loafers", pump: "pumps", lopsko: "lopskor" };
+export const kategoriAv: Record<Skotyp, Kategori> = { sneaker: "sneakers", kanga: "kangor", ballerina: "ballerinor", loafer: "loafers", pump: "pumps", lopsko: "lopskor", stovel: "stovlar", finsko: "finskor", sandal: "sandaler", toffla: "tofflor" };
 const skotyper = Object.keys(kategoriAv) as Skotyp[];
 
 /**
@@ -136,7 +136,7 @@ export function tillSko(ra: RaSko, sprak: Sprak): Sko | null {
     leveransdagar: lasDagar(m.leveransdagar), leverantor: ra.vendor,
     tillverkare: lasJson<Tillverkare>(m.tillverkare), ansvarigEu: lasJson<Tillverkare>(m.ansvarig_eu),
     skovard: lasJson<string[]>(m.skovard) ?? [], syskon: [],
-    bilder: { kort: bild, dag: fil("modell_dag") || bild, rontgen: fil("modell_rontgen"), par: ra.images.nodes[1]?.url ?? bild, fri: null, nara: ra.images.nodes.slice(2, 5).map((b) => ({ src: b.url, text: text(b.altText ?? "") })) },
+    bilder: { kort: bild, dag: fil("modell_dag") || bild, rontgen: fil("modell_rontgen"), par: ra.images.nodes[1]?.url ?? bild, fri: null, form: null, nara: ra.images.nodes.slice(2, 5).map((b) => ({ src: b.url, text: text(b.altText ?? "") })) },
     modell: null, granser: lasJson<Granser>(m.granser), omdomen: null, exempel: m.exempel === "true",
   } satisfies Sko;
 }

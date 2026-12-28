@@ -12,6 +12,7 @@
 .farger a[aria-current] i { border-color: var(--patio); box-shadow: none; }
 .farger a[data-farg="konjak"] { --f: #9C4A17; } .farger a[data-farg="vit"] { --f: #FFFFFF; } .farger a[data-farg="svart"] { --f: #17181C; }
 .farger a[data-farg="marin"] { --f: #14244F; } .farger a[data-farg="brun"] { --f: #3B2418; } .farger a[data-farg="vinrod"] { --f: #6A1626; }
+.farger a[data-farg="gra"] { --f: #A9ABB2; } .farger a[data-farg="gron"] { --f: #2F4236; } .farger a[data-farg="beige"] { --f: #C4A27C; }
 .storleksrad { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
 .storleksrad h2 { font-size: 1rem; font-stretch: 105%; font-weight: 560; letter-spacing: 0; }
 .dom { display: grid; grid-template-columns: minmax(150px, .85fr) 1.2fr; gap: 20px; align-items: center; padding: 20px 22px; }

@@ -5,6 +5,7 @@ import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
+import { blanda } from "@/lib/sorter";
 
 export const revalidate = 600;
 
@@ -18,9 +19,9 @@ export default async function Skor({ params }: PageProps<"/[locale]/skor">) {
   setRequestLocale(locale);
   const t = await getTranslations("butik");
   return (
-    <Texter namn={["butik", "start", "kategori", "underlag", "vader", "material", "farg", "lastord"]}>
+    <Texter namn={["butik", "start", "underlag", "vader", "material", "farg", "lastord"]}>
       <UrAdressen>
-        <Butiken skor={await allaSkor(locale)} rubrik={t("rubrik")} />
+        <Butiken skor={blanda(await allaSkor(locale))} rubrik={t("rubrik")} />
       </UrAdressen>
     </Texter>
   );

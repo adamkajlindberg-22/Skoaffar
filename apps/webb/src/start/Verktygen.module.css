@@ -1,20 +1,29 @@
-.scen { padding-block: var(--luft); display: grid; gap: clamp(24px, 3vw, 48px); }
-.topp { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; }
+.scen { padding-block: var(--luft); display: grid; gap: clamp(28px, 3.4vw, 56px); }
+.topp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px clamp(32px, 6vw, 112px); align-items: end; }
+.sida { display: grid; gap: 20px; justify-items: start; }
 .tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.tre a { display: grid; gap: 18px; color: inherit; text-decoration: none; }
-.bild { position: relative; height: clamp(300px, 36vw, 860px); overflow: hidden; background: var(--skugga); }
-.bild img { object-fit: cover; transition: transform var(--rorelse-delad) var(--kurva); }
-.tre a:hover .bild img { transform: scale(1.03); }
-.text { display: grid; gap: 6px; padding-inline: clamp(16px, 1.6vw, 28px); }
-.text > span { max-width: 26rem; }
-.tre li:first-child .text { padding-left: var(--sida); }
+/* Fotot fyller det som listan inte behöver. Då slutar alla tre jämnt, och gruppen med minst verktyg får störst foto. */
+.tre > * { display: flex; flex-direction: column; }
+.bild { position: relative; flex: 1 1 auto; min-height: clamp(260px, 22vw, 620px); overflow: hidden; background: var(--skugga); }
+.bild img { object-fit: cover; }
+.text { padding: clamp(20px, 2vw, 36px) clamp(16px, 1.8vw, 32px) 0; }
+.text ul { margin-top: 10px; }
+.text li + li { border-top: 1px solid var(--kant); }
+.text a { display: grid; gap: 3px; padding-block: 14px; color: inherit; text-decoration: none; }
+.text a > :last-child { color: var(--text-tyst); max-width: 30rem; }
+.text a:hover > :first-child { color: var(--lank); text-decoration: underline; text-underline-offset: 4px; }
+.tre > :first-child .text { padding-left: var(--sida); }
+.tre > :last-child .text { padding-right: var(--sida); }
 @media (max-width: 56.1875em) {
-  .tre { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 4px; }
-  .tre li:first-child { grid-column: 1 / -1; }
-  .bild { height: auto; aspect-ratio: 1; }
-  .tre li:first-child .bild { aspect-ratio: 16 / 11; }
-  .tre a { gap: 12px; }
-  .text { padding-inline: 12px; }
-  .tre li:nth-child(2) .text { padding-left: var(--sida); }
+  .topp { grid-template-columns: minmax(0, 1fr); }
+  .tre { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .bild { flex: none; min-height: 0; aspect-ratio: 16 / 9; }
+  .tre > * > .text { padding: 20px var(--sida) 0; }
+  .text a { padding-block: 11px; }
 }
-@media (prefers-reduced-motion: reduce) { .tre a:hover .bild img { transform: none; } }
+/* Platta: fotot bredvid listan i stället för en bild över hela skärmen. */
+@media (min-width: 40em) and (max-width: 56.1875em) {
+  .tre > * { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .bild { aspect-ratio: auto; min-height: 280px; }
+  .tre > * > .text { padding: 0 var(--sida) 0 24px; }
+}

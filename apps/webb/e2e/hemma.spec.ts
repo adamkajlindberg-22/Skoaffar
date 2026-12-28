@@ -117,18 +117,18 @@ test("butiken säger till när lästen saknas, och visar ett urval från en län
 test("två som sveper får bara se skorna båda gillade, och kan ladda om på vägen", async ({ page }) => {
   await page.goto("/sv/svep");
   const svep = async (gillar: string[], laddaOm = false) => {
-    for (let i = 0; i < 8; i++) {
-      const rad = page.locator("p[aria-live]").filter({ hasText: `${i + 1} av 8` });
+    for (let i = 0; i < 15; i++) {
+      const rad = page.locator("p[aria-live]").filter({ hasText: `${i + 1} av 15` });
       await expect(rad).toBeVisible();
       const namn = (await rad.locator("b").innerText()).trim();
       await page.getByRole("button", { name: gillar.includes(namn) ? "Gilla" : "Nästa", exact: true }).click();
-      if (laddaOm && i === 3) { await expect(page.locator("p[aria-live]").filter({ hasText: "5 av 8" })).toBeVisible(); await page.reload(); }
+      if (laddaOm && i === 3) { await expect(page.locator("p[aria-live]").filter({ hasText: "5 av 15" })).toBeVisible(); await page.reload(); }
     }
   };
   await page.getByRole("button", { name: /två|ihop|tillsammans/i }).click();
-  await svep(["Omväg", "Backe", "Sent"], true);
+  await svep(["Omväg", "Backe", "Vals"], true);
   await page.getByRole("button", { name: /min tur|redo|börja/i }).first().click();
-  await svep(["Backe", "Kaj"]);
+  await svep(["Backe", "Trapp"]);
   await expect(page.getByRole("button", { name: /^Dela/ })).toBeVisible();
   await page.getByRole("link", { name: "Se dem i butiken" }).click();
   await expect(page).toHaveURL(/urval=backe/);
@@ -215,6 +215,6 @@ test("rutan under skorna på startsidan lämnar inget tomrum på telefonen", asy
   test.skip(!isMobile, "bara på telefonen är raden två skor bred");
   await page.goto("/sv");
   const ruta = page.getByRole("link", { name: /Beskriv skon du letar efter/ });
-  const [r, kaj] = [await ruta.boundingBox(), await page.locator("article", { hasText: "Kaj" }).first().boundingBox()];
-  expect(Math.abs(r!.y - kaj!.y)).toBeLessThan(4);
+  const [r, sista] = [await ruta.boundingBox(), await page.getByRole("main").getByRole("article").nth(7).boundingBox()];
+  expect(Math.abs(r!.y - sista!.y)).toBeLessThan(4);
 });

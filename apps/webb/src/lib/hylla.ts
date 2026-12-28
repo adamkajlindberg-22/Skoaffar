@@ -1,16 +1,25 @@
-import type { Hyllpar } from "@kardua/passform";
+import type { Hyllpar, Skotyp } from "@kardua/passform";
 import type { Fargnyckel, Materialnyckel, Sko, Underlag, Vader } from "@kardua/shopify";
 import type { Hyllform, Hyllsko } from "./kund";
 
 /** Sorterna man kan ställa på hyllan utan att skon är köpt här. Varje sort lånar ett friställt foto. */
 export const sorter = {
-  sneaker: { form: "lag", foto: { konjak: "omvag", vit: "kvarter", svart: "sent", marin: "kaj" } },
-  kanga: { form: "hog", foto: { brun: "backe", konjak: "trapp" } },
-  ballerina: { form: "ballerina", foto: { vinrod: "torg", svart: "vals" } },
-} as const satisfies Record<string, { form: Hyllform; foto: Partial<Record<Fargnyckel, string>> }>;
+  sneaker: { form: "lag", gar: ["gata", "kullersten", "inne"], foto: { konjak: "omvag", vit: "kvarter", svart: "sent", marin: "kaj" } },
+  kanga: { form: "hog", gar: ["gata", "kullersten", "gras", "sno"], foto: { brun: "backe", konjak: "trapp" } },
+  stovel: { form: "skaft", gar: ["gata", "kullersten", "gras", "sno"], foto: { konjak: "alle", gron: "pol" } },
+  loafer: { form: "lag", gar: ["gata", "inne"], foto: { vinrod: "foaje" } },
+  finsko: { form: "lag", gar: ["gata", "inne"], foto: { svart: "mote" } },
+  ballerina: { form: "ballerina", gar: ["gata", "inne"], foto: { vinrod: "torg", svart: "vals" } },
+  pump: { form: "hel", gar: ["inne"], foto: { svart: "premiar" } },
+  lopsko: { form: "hel", gar: ["gata", "gras", "inne"], foto: { gra: "varv" } },
+  sandal: { form: "lag", gar: ["gata", "gras"], foto: { beige: "brygga" } },
+  toffla: { form: "lag", gar: ["inne"], foto: { gra: "sondag" } },
+} as const satisfies Partial<Record<Skotyp, { form: Hyllform; /** Där sorten brukar gå. */ gar: Underlag[]; foto: Partial<Record<Fargnyckel, string>> }>>;
 export type Sort = keyof typeof sorter;
 
-export const formFor = (sko: Pick<Sko, "typ">): Hyllform => (sko.typ === "kanga" ? "hog" : sko.typ === "ballerina" || sko.typ === "pump" ? "ballerina" : "lag");
+/** Sorten på en sko som inte är köpt här, läst ur fotot den fick när den ställdes på hyllan. null för egna foton. */
+export const sortenAv = (s: Pick<Hyllsko, "bild">): Sort | null =>
+  (Object.keys(sorter) as Sort[]).find((k) => Object.values(sorter[k].foto).some((n) => s.bild === `/bilder/${n}-fri.webp`)) ?? null;
 
 /** Skons uppmätta längd inuti i en viss storlek. */
 export const innermatt = (sko: Pick<Sko, "storlekar">, eu: number | null) => sko.storlekar.find((s) => s.eu === eu)?.matt?.inreLangd ?? null;
@@ -23,7 +32,7 @@ export function tolkaStorlek(text: string): number | null {
 
 /** En sko ur butiken, så som den ställs på hyllan. */
 export const franButik = (sko: Sko, eu: number | null = null): Pick<Hyllsko, "handle" | "namn" | "bild" | "form" | "pris" | "material" | "vader" | "underlag" | "eu" | "inre"> => ({
-  eu, inre: innermatt(sko, eu), handle: sko.handle, namn: sko.namn, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? formFor(sko) : null, pris: sko.pris.belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
+  eu, inre: innermatt(sko, eu), handle: sko.handle, namn: sko.namn, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? sko.bilder.form : null, pris: sko.pris.belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
 });
 
 /** Vad hyllan visar innan man har ställt dit något eget. Talen är exempel. */
@@ -39,7 +48,7 @@ export function exempelhylla(skor: readonly Sko[]): Hyllsko[] {
 export const vaderval = ["torrt", "varme", "regn", "slask", "minusgrader"] as const satisfies readonly Vader[];
 
 /** Var de olika sorterna går, för skor där vi inte har fått veta det. Ett eget foto säger inget om sorten, så där räknar vi bara med gatan. */
-export const garPa: Record<Hyllform, Underlag[]> = { lag: ["gata", "kullersten", "inne"], hog: ["gata", "kullersten", "gras", "sno"], ballerina: ["gata", "inne"] };
+export const garPa: Record<Hyllform, Underlag[]> = { lag: ["gata", "kullersten", "inne"], hog: ["gata", "kullersten", "gras", "sno"], ballerina: ["gata", "inne"], hel: ["gata", "inne"], skaft: ["gata", "kullersten", "gras", "sno"] };
 /** Snön räknas bara med om kunden har sagt att skon klarar kylan. */
 export const gar = (form: Hyllform | null, vader: readonly string[]): Underlag[] => (form ? garPa[form] : ["gata" as const]).filter((u) => u !== "sno" || vader.includes("minusgrader"));
 /** Skon så som packningen räknar på den. */

@@ -7,14 +7,18 @@ const fran = fileURLToPath(new URL("../../webb/public/bilder/", import.meta.url)
 const till = fileURLToPath(new URL("../assets/bilder/", import.meta.url));
 
 const kort = ["omvag", "kvarter", "backe", "torg", "sent", "trapp", "vals", "kaj"];
+/** Skorna från skoväggen. De har ett foto och en friställd bild, men inga närbilder. */
+const vagg = ["alle", "station", "pol", "stig", "grus", "varv", "foaje", "mote", "premiar", "brygga", "sondag"];
 const sneakers = ["omvag", "kvarter", "sent", "kaj"];
 
 /** [namn, bredd, kvalitet, utsnitt ur originalet i andelar, originalets namn om det är ett annat] */
 const jobb = [
-  ...kort.map((n) => [n, 1080, 80]),
+  ...[...kort, ...vagg].map((n) => [n, 1080, 80]),
   /* Samma bild till rader och halva kort. Telefonen slipper packa upp fyra gånger fler bildpunkter än som får plats. */
-  ...kort.map((n) => [`${n}-liten`, 600, 80, undefined, n]),
-  ...kort.map((n) => [`${n}-fri`, 1000, 84]),
+  ...[...kort, ...vagg].map((n) => [`${n}-liten`, 600, 80, undefined, n]),
+  ...[...kort, ...vagg].map((n) => [`${n}-fri`, 1000, 84]),
+  /* Ballerinan från sidan, till raden med sorter. */
+  ["ballerina-fri", 480, 84],
   /* Paret dag och röntgen måste ha exakt samma storlek, annars glider bilderna isär under lampan. */
   ...sneakers.map((n) => [`${n}-dag`, 1290, 80]),
   ["omvag-rontgen", 1290, 80],
@@ -49,6 +53,8 @@ const jobb = [
   ["disk", 1290, 80, { x: 0.075, y: 0.3, b: 0.9, h: 0.66 }],
   ["skovard", 1290, 80, { x: 0.33, y: 0.21, b: 0.67, h: 0.69 }],
   /* Arbetsbordet i verkstaden, med skon och verktygen. */
+  /* Skoväggen med alla sorter. Var varje sort står finns i paket/shopify/src/sorter.ts. */
+  ["skovagg", 2400, 78],
   ["verkstad", 1290, 78, { x: 0.1, y: 0.42, b: 0.52, h: 0.56 }],
 ];
 

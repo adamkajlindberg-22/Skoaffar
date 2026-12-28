@@ -2,7 +2,7 @@
   "meta": {
     "titel": "Kardua. Shoes checked against your feet",
     "mall": "%s | Kardua",
-    "beskrivning": "Measure your feet once. Then see how every shoe fits, in millimetres, before you buy."
+    "beskrivning": "Shoes for everything you do, from wellies to pumps. Measure your feet once and see how each shoe fits, in millimetres, before you buy."
   },
   "gemensamt": {
     "hoppa": "Skip to content",
@@ -43,7 +43,41 @@
     "konto": "Account",
     "verktyg": "Tools",
     "korg": "Cart",
-    "korgAntal": "{antal, plural, =0 {is empty} one {has # item} other {has # items}}"
+    "korgAntal": "{antal, plural, =0 {is empty} one {has # item} other {has # items}}",
+    "allaSkor": "All shoes",
+    "visaSorter": "Show every kind",
+    "tillfallen": "What are you doing?",
+    "tillfalle": {
+      "regn": {
+        "namn": "Rain and slush",
+        "sok": "rain and slush"
+      },
+      "kontor": {
+        "namn": "The office",
+        "sok": "for the office"
+      },
+      "fest": {
+        "namn": "Weddings and parties",
+        "sok": "wedding"
+      },
+      "lopning": {
+        "namn": "Running",
+        "sok": "running"
+      },
+      "skog": {
+        "namn": "Woods and trails",
+        "sok": "hiking in the forest"
+      },
+      "sommar": {
+        "namn": "Warm days",
+        "sok": "warm days"
+      },
+      "hemma": {
+        "namn": "At home",
+        "sok": "house shoes"
+      }
+    },
+    "alla": "All"
   },
   "flikar": {
     "namn": "Tabs",
@@ -130,9 +164,9 @@
       "hela": "X-ray the shoe",
       "dagsljus": "Back to daylight",
       "rubrik": "From the ground up.",
-      "ingress": "Shoes checked against your feet before you buy.",
+      "ingress": "Shoes for everything you do, and tools that show how they fit your own feet.",
       "mat": "Measure your feet",
-      "seSkorna": "See the shoes"
+      "seSkorna": "See all shoes"
     },
     "film": {
       "mitt": "Every shoe looks good on the wall.",
@@ -181,8 +215,41 @@
       "rubrik": "Tie. Go."
     },
     "verktyg": {
-      "rubrik": "Try them at home. Keep them longer.",
-      "alla": "See all the tools"
+      "rubrik": "Fourteen tools for your feet.",
+      "alla": "See all the tools",
+      "text": "Free, and no account needed. Measure at home, see your foot inside the shoe and find out if it can be repaired."
+    },
+    "skovaggen": {
+      "rubrik": "{antal} kinds of shoes on one wall.",
+      "text": "From wellies to pumps. Press the kind you need.",
+      "alla": "{antal, plural, one {See the shoe} other {See all # shoes}}",
+      "gummistovlar": "Wellies",
+      "alt": "A limewashed wall with three shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers."
+    },
+    "erbjudande": {
+      "rubrik": "We stay longer than the checkout.",
+      "text": "No countdowns and no made-up stock levels. If we lack a measurement for a shoe, the page says so.",
+      "alt": "A shoemaker's workshop with lasts from floor to ceiling and a shoe on the workbench",
+      "innan": {
+        "rubrik": "Before you buy",
+        "text": "We compare the inside of the shoe with your foot, in millimetres. If it doesn't fit, we say so.",
+        "lank": "Measure your feet"
+      },
+      "valet": {
+        "rubrik": "When you choose",
+        "text": "Describe what the shoes must handle and get three suggestions at most. Or see them on your own floor through the camera.",
+        "lank": "Ask us"
+      },
+      "hemma": {
+        "rubrik": "When they arrive",
+        "text": "30 days to return them. Four questions in Home fitting tell you whether to keep, re-lace or exchange.",
+        "lank": "Shipping and returns"
+      },
+      "sedan": {
+        "rubrik": "The years after",
+        "text": "The shelf remembers your pairs and what they cost per wear. We show how to care for them and when they are worth repairing.",
+        "lank": "Open the shelf"
+      }
     }
   },
   "underlag": {
@@ -215,15 +282,22 @@
     "marin": "Navy",
     "brun": "Dark brown",
     "vinrod": "Wine red",
-    "saknas": "Colour not stated"
+    "saknas": "Colour not stated",
+    "gra": "Grey",
+    "gron": "Dark green",
+    "beige": "Sand"
   },
   "kategori": {
     "sneakers": "Sneakers",
-    "kangor": "Boots",
+    "kangor": "Lace-up boots",
     "ballerinor": "Ballet flats",
     "loafers": "Loafers",
     "pumps": "Pumps",
-    "lopskor": "Running shoes"
+    "lopskor": "Running shoes",
+    "stovlar": "Pull-on boots",
+    "finskor": "Dress shoes",
+    "sandaler": "Sandals",
+    "tofflor": "Slippers"
   },
   "dagens": {
     "titel": "Today's shoes",
@@ -385,10 +459,7 @@
       "storlek": "Size {eu} is not in stock in any shoe that matches.",
       "pris": "We have nothing that matches at that price. This is the cheapest that does.",
       "sorter": {
-        "barn": "Children's shoes",
-        "sandaler": "Sandals",
-        "tofflor": "Slippers",
-        "gummistovlar": "Rubber boots"
+        "barn": "Children's shoes"
       },
       "farger": {
         "gra": "grey",
@@ -399,13 +470,21 @@
         "orange": "orange",
         "lila": "purple",
         "silver": "silver",
-        "guld": "gold"
-      }
-    }
+        "guld": "gold",
+        "konjak": "cognac",
+        "vit": "white",
+        "svart": "black",
+        "marin": "navy",
+        "brun": "dark brown",
+        "vinrod": "wine red"
+      },
+      "iFargen": "We don't have that kind in {farg}. This is the closest."
+    },
+    "sorter": "Kinds of shoes"
   },
   "butik": {
     "rubrik": "Shoes",
-    "beskrivning": "Shoes for snow, offices and weddings on grass. Measure your feet once and see only the ones that fit.",
+    "beskrivning": "Sneakers, boots, dress shoes, pumps, running shoes and more. Measure your feet once and see only the ones that fit.",
     "kategorier": "Categories",
     "alla": "All",
     "sitter": "Fits me",
@@ -443,7 +522,14 @@
     "kategoritext": {
       "sneakers": "For town, work and everything in between. See how they fit your feet before you buy.",
       "kangor": "For rain, mud and frost. A thick sole and room for a warm sock.",
-      "ballerinor": "Low, light and soft. They should sit closer to the foot than a sneaker, so the measurement matters even more."
+      "ballerinor": "Low, light and soft. They should sit closer to the foot than a sneaker, so the measurement matters even more.",
+      "stovlar": "Pull them on and go. The shaft keeps the warmth in, and rubber keeps the water out.",
+      "loafers": "No laces. So length and width are what hold the shoe in place.",
+      "finskor": "For the suit, the office and the church. Laced, so they adjust to your foot.",
+      "pumps": "The heel height is given in millimetres on every shoe. The higher the heel, the further forward your foot slides.",
+      "lopskor": "Your foot moves forward with every step. So we allow more room in front of the toes than in a sneaker.",
+      "sandaler": "The straps adjust. Check the length, because your heel should not hang over.",
+      "tofflor": "For the floor at home. Open heel and a soft sole inside."
     },
     "gillade": "Liked, {antal}",
     "ingaGillade": "You haven’t liked any shoes yet.",
@@ -514,11 +600,15 @@
   },
   "skotyp": {
     "sneaker": "Sneakers",
-    "kanga": "Boots",
+    "kanga": "Lace-up boots",
     "loafer": "Loafers",
     "ballerina": "Ballet flats",
     "pump": "Pumps",
-    "lopsko": "Running shoes"
+    "lopsko": "Running shoes",
+    "stovel": "Pull-on boots",
+    "finsko": "Dress shoes",
+    "sandal": "Sandals",
+    "toffla": "Slippers"
   },
   "fotpasset": {
     "titel": "Foot passport",
@@ -820,11 +910,15 @@
     },
     "helst": {
       "sneakers": "Preferably sneakers.",
-      "kangor": "Preferably boots.",
+      "kangor": "Preferably lace-up boots.",
       "ballerinor": "Preferably ballet flats.",
       "loafers": "Preferably loafers.",
       "pumps": "Preferably pumps.",
-      "lopskor": "Preferably running shoes."
+      "lopskor": "Preferably running shoes.",
+      "stovlar": "Preferably pull-on boots.",
+      "finskor": "Preferably dress shoes.",
+      "sandaler": "Preferably sandals.",
+      "tofflor": "Preferably slippers."
     },
     "tillButiken": "See them in the shop",
     "matSen": "Measure and see what fits",

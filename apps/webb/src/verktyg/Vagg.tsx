@@ -15,7 +15,7 @@ const namn = [0.5, 0.75, 1.15];
 const kolumn = [34, 53.5, 72.5];
 /** De första tre skorna får varsitt plan. Sedan fylls planen på. */
 const ordning: [plan: number, kol: number][] = [[0, 0], [1, 1], [2, 0], [0, 1], [2, 1], [1, 0], [0, 2], [2, 2], [1, 2]];
-const breddFor = { lag: 19.6, hog: 14.6, ballerina: 17.2, kartong: 16.5 };
+const breddFor = { lag: 19.6, hog: 14.6, ballerina: 17.2, hel: 18.6, skaft: 14, kartong: 16.5 };
 
 /** Hyllan i väggen, fotograferad. Skorna är friställda foton som står på hyllplanen med egen skugga. */
 export function Vagg({ skor, vald, valj }: { skor: Hyllsko[]; vald: string | null; valj: (id: string) => void }) {

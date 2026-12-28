@@ -1,6 +1,7 @@
 "use client";
 
 import type { Fotpar, Passvar } from "@kardua/passform";
+import type { Friform } from "@kardua/shopify";
 import { useMemo } from "react";
 import { skapaForrad, useForrad } from "./lager";
 
@@ -11,7 +12,7 @@ export interface Person {
   uppdaterad: string;
 }
 
-export type Hyllform = "lag" | "hog" | "ballerina";
+export type Hyllform = Friform;
 
 export interface Hyllsko {
   id: string;

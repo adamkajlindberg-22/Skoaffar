@@ -3,6 +3,9 @@
 | Beslut | Varför |
 |---|---|
 | Sajten i Next.js, appen i Expo, delad kod i `paket/` | Samma uträkning och samma texter överallt. Appen ligger utanför arbetsytan eftersom den har en annan version av React. |
+| Startsidan visar bredden före verktygen | Kunden ska förstå på fem sekunder att här finns alla sorters skor. Verktygen är skälet att köpa dem här. |
+| Tio sorter i stället för märken | Kunden letar efter en sort eller ett tillfälle. Inga märken nämns förrän avtal finns. |
+| Finns färgen inte i sorten visas sorten i andra färger | En tom lista hjälper ingen, men sidan säger att färgen saknas. `sokLista` i `paket/shopify`. |
 | Exempelbutik när Shopify saknas | Allt går att visa och prova. Skorna är märkta som exempel och går aldrig att betala. |
 | Exempelskor i Shopify har fältet `exempel` | Annars skulle sajten visa dem som riktiga skor. De går bara att betala i ett provköp (`KARDUA_PROVKOP=1`) och försvinner när sajten öppnar. |
 | En uppgift som saknas blir tom, aldrig gissad | Regeln i planen. `paket/shopify/test/storefront.test.ts` vaktar den. |

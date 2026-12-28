@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { EnkelVag } from "@/i18n/routing";
 import { klass } from "@/lib/form";
@@ -11,9 +11,9 @@ import { ropa } from "@/lib/ropa";
 import { Ikon } from "./Ikon";
 import { Ordmarke } from "./Ordmarke";
 import css from "./Skal.module.css";
+import { Skomeny } from "./Skomeny";
 
 const huvud: { href: EnkelVag; namn: string }[] = [
-  { href: "/skor", namn: "skor" },
   { href: "/verktyg", namn: "verktyg" },
   { href: "/studion", namn: "studion" },
   { href: "/skovard", namn: "skovard" },
@@ -44,7 +44,8 @@ function useGomd() {
       }
     };
     const f = () => { id ||= requestAnimationFrame(las); };
-    las();
+    /* Laddas sidan om längre ner står man inte överst, även om inget har rört sig än. */
+    if (forra >= 24) satt({ gomd: false, topp: false });
     addEventListener("scroll", f, { passive: true });
     return () => { removeEventListener("scroll", f); cancelAnimationFrame(id); };
   }, []);
@@ -64,15 +65,36 @@ export function Skal() {
   const { korg } = useKorg();
   const antal = klient ? (korg?.rader.reduce((n, r) => n + r.antal, 0) ?? 0) : 0;
   const over = vag === "/";
+  /* Sorterna under Skor. Öppnas med musen eller med knappen bredvid, och stängs när man går vidare. */
+  const [oppen, sattOppen] = useState(false);
+  const tid = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pil = useRef<HTMLButtonElement>(null);
+  const strax = (v: boolean) => (e: PointerEvent) => { if (e.pointerType === "mouse") { clearTimeout(tid.current); tid.current = setTimeout(() => sattOppen(v), v ? 140 : 260); } };
+  const stang = () => { clearTimeout(tid.current); sattOppen(false); };
+  const [forraVag, sattForra] = useState(vag);
+  if (forraVag !== vag) { sattForra(vag); sattOppen(false); }
+  if (gomd && oppen) sattOppen(false);
+  useEffect(() => {
+    if (!oppen) return;
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") { sattOppen(false); pil.current?.focus(); } };
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+  }, [oppen]);
   const oppnaSok = () => ropa("kardua:sok");
   const oppnaKorg = () => korgforrad.skriv((k) => ({ ...k, oppen: true }));
 
   return (
     <>
-      <header className={klass(css.meny, over && css.over)} data-gomd={gomd || undefined} data-topp={topp || undefined}>
+      <header className={klass(css.meny, over && css.over)} data-gomd={gomd || undefined} data-topp={topp || undefined} data-oppen={oppen || undefined} onBlur={(e) => { if (oppen && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget) stang(); }}>
         <button type="button" className={klass(css.val, css.mobil)} onClick={oppnaSok}>{t("meny.sok")}</button>
         <Link href="/" className={css.logga} aria-label={t("meny.tillStart")}><Ordmarke tra /></Link>
         <nav aria-label={t("meny.namn")} className={css.huvud}>
+          <span className={css.skor} onPointerEnter={strax(true)} onPointerLeave={strax(false)}>
+            <Link href="/skor" className={css.val} aria-current={har(vag, "/skor")} onClick={stang}>{t("meny.skor")}</Link>
+            <button ref={pil} type="button" aria-expanded={oppen} aria-controls="skomeny" onClick={() => { clearTimeout(tid.current); sattOppen((v) => !v); }}><span className="dold">{t("meny.visaSorter")}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8.2 10 4.2" /></svg></button>
+            {/* Direkt efter knappen, så att tangentbordet går rätt in i den. Den ligger ändå över hela sidans bredd. */}
+            <div id="skomeny" className={css.panel} hidden={!oppen}>{oppen && <Skomeny stang={stang} />}</div>
+          </span>
           {huvud.map(({ href, namn }) => (
             <Link key={href} href={href} className={css.val} aria-current={har(vag, href)}>{t(`meny.${namn}` as "meny.skor")}</Link>
           ))}

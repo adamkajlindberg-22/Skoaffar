@@ -57,7 +57,7 @@ test("varukorgen säger hur skon sitter, men bara på den som har mätt", async 
 
 test("startsidan säger ingen storlek på korten förrän man har mätt", async ({ page }) => {
   await page.goto("/sv");
-  const kort = page.locator("main").getByRole("article").filter({ hasText: "Kvarter" });
+  const kort = page.locator("main").getByRole("article").filter({ hasText: "Omväg" });
   await kort.scrollIntoViewIfNeeded();
   await expect(kort).not.toContainText("sitter");
   await page.evaluate((k) => localStorage.setItem("kardua.kund.v1", JSON.stringify({ hylla: [], svep: [], stad: null, ...k })), fotter);
@@ -113,7 +113,7 @@ test("en fråga som skrivs innan sidan har vaknat går att skicka", async ({ pag
 
 test("det som står i adressen gäller både vid omladdning och när man klickar sig fram", async ({ page }) => {
   await page.goto("/sv/skor?kategori=kangor");
-  await expect(page.locator("main").getByRole("article")).toHaveCount(2);
+  await expect(page.locator("main").getByRole("article")).toHaveCount(4);
   await page.goto("/sv");
   await snabbsok(page);
   await page.keyboard.type("svarta sneakers");
@@ -187,4 +187,31 @@ test("ett tidigt tryck överlever att sidan byggs om efter adressen", async ({ p
   await expect(page.getByRole("radio", { name: "Trapp" })).toHaveAttribute("aria-checked", "true");
   await expect(tre).toHaveAttribute("aria-checked", "true");
   await expect.poll(() => page.evaluate(() => window.kardua_tidiga?.length)).toBe(0);
+});
+
+test("ett tryck räknas även om knappen byts ut medan musknappen är nere", async ({ page }) => {
+  await page.setContent(`<script>${tidigaTryck}</script><button type="button">I 3D</button>`);
+  await page.evaluate(() => {
+    Object.assign(document, { __reactContainer$prov: {} });
+    const nytt = () => { const k = document.createElement("button"); k.type = "button"; k.textContent = "I 3D"; k.addEventListener("click", () => { document.title = `${document.title}x`; }); document.querySelector("button")!.replaceWith(k); };
+    addEventListener("byt", nytt);
+  });
+  await page.getByRole("button", { name: "I 3D" }).hover();
+  await page.mouse.down();
+  await page.evaluate(() => dispatchEvent(new Event("byt")));
+  await page.mouse.up();
+  await expect(page).toHaveTitle("x");
+  /* Ett vanligt tryck efteråt räknas också en gång. */
+  await page.getByRole("button", { name: "I 3D" }).click();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveTitle("xx");
+});
+
+test("menyn går att läsa när sidan laddas om längre ner", async ({ page }) => {
+  await page.goto("/sv");
+  await page.evaluate(() => scrollTo(0, 1400));
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(24);
+  await expect(page.locator("header").first()).not.toHaveAttribute("data-topp", /.*/);
 });

@@ -67,11 +67,11 @@ test("en sko på hyllan räknar dagarna man haft den", async ({ page }) => {
 test("svepet slutar med en smak och skor", async ({ page }) => {
   await page.goto("/sv/svep");
   await page.getByRole("button", { name: "Svep själv" }).click();
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 15; i++) {
     await page.getByRole("button", { name: i % 2 ? "Nästa" : "Gilla", exact: true }).click();
     await page.waitForTimeout(420);
   }
-  await expect.poll(async () => (await kund(page))?.svep.length).toBe(8);
+  await expect.poll(async () => (await kund(page))?.svep.length).toBe(15);
   await expect(page.getByRole("button", { name: "Svep igen" })).toBeVisible();
 });
 

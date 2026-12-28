@@ -13,7 +13,7 @@ const Kund = z.object({
   stad: z.string().max(40).nullable(),
   personer: z.array(z.object({ id, namn: z.string().max(40), par: z.object({ vanster: fot, hoger: fot, metod: z.string().max(20) }), uppdaterad: z.string().max(40) })).max(12),
   hylla: z.array(z.object({
-    id, handle: z.string().max(120).nullable(), namn: z.string().min(1).max(80), bild: z.string().max(600_000).regex(/^(\/bilder\/|https:\/\/cdn\.shopify\.com\/|data:image\/jpeg;base64,)/).nullable(), form: z.enum(["lag", "hog", "ballerina"]).nullable(),
+    id, handle: z.string().max(120).nullable(), namn: z.string().min(1).max(80), bild: z.string().max(600_000).regex(/^(\/bilder\/|https:\/\/cdn\.shopify\.com\/|data:image\/jpeg;base64,)/).nullable(), form: z.enum(["lag", "hog", "ballerina", "hel", "skaft"]).nullable(),
     eu: z.number().min(15).max(55).nullable(), inre: z.number().min(80).max(420).nullable().optional(), pris: z.number().min(0).max(99_999).nullable(), material: z.string().max(30), vader: z.array(z.string().max(20)).max(8), underlag: z.array(z.string().max(20)).max(8),
     burna: z.array(datum).max(3000), forut: z.number().int().min(0).max(5000), vardad: datum.nullable(), paVag: z.boolean(), kom: datum.nullable().optional(), tillagd: datum, svar: svar.nullable(),
   })).max(200),

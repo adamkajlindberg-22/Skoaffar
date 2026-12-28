@@ -11,9 +11,14 @@ All räkning ligger i `paket/passform` och används av både sajten och appen.
 | Sneaker | 10–15 mm |
 | Känga | 12–18 mm |
 | Löpsko | 12–18 mm |
+| Stövel | 12–18 mm |
+| Finsko med snören | 10–15 mm |
 | Loafer | 5–10 mm |
 | Ballerina | 4–9 mm |
 | Pump | 2–6 mm |
+| Sandal och toffla | 6–12 mm |
+
+Stöveln har samma gränser som kängan, och finskon samma som sneakern. I sandaler och tofflor ska hela foten ligga på sulan, med en halv till en centimeter framför tårna. Skoguider brukar skriva en fjärdedels till en halv tum, alltså 6–12 mm ([The Fitville](https://thefitville.com/pages/faqs-how-should-sandals-fit)). Det är ett utgångsläge. Kundernas svar flyttar gränserna sedan, se sist i dokumentet.
 
 Upp till 5 mm utanför blir det "tajt" eller "rymlig". Längre bort blir det "klämmer" eller "glappar".
 

@@ -1,4 +1,4 @@
-import { bedom, bedomPar, bedomBredd, bredasteFoten, inreMatt, langstaFoten, luftFramforTan, motEgen, type Breddpassning, slutsald, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
+import { harSnoren, bedom, bedomPar, bedomBredd, bredasteFoten, inreMatt, langstaFoten, luftFramforTan, motEgen, type Breddpassning, slutsald, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 import type { Hyllsko } from "./kund";
 
@@ -7,6 +7,8 @@ import type { Hyllsko } from "./kund";
 /** Foten som visas innan kunden har mätt sina egna. */
 export const exempelfot: Fotpar = { vanster: { langd: 264, fel: 1 }, hoger: { langd: 267, fel: 1 }, metod: "linjal" };
 
+/** Skons egen uppgift går före sorten. En loafer kan ha snören. */
+export const snorad = (sko: Pick<Sko, "material" | "typ">) => sko.material.snoren !== null || harSnoren(sko.typ);
 export const harMatt = (sko: Sko) => sko.storlekar.some((s) => s.matt !== null);
 export const mattFor = (s: Storlek): Skostorlek => s.matt ?? inreMatt(s.eu);
 

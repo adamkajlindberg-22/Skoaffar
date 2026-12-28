@@ -1,6 +1,7 @@
 import { exempelskor, type Sko } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
-import { blanda, smak } from "../src/lib/smak";
+import { smak, SVEP_ANTAL } from "../src/lib/smak";
+import { blanda } from "../src/lib/sorter";
 
 const val = (...handtag: string[]): Sko[] => exempelskor.filter((s) => handtag.includes(s.handle));
 
@@ -19,8 +20,8 @@ describe("smaken efter ett svep", () => {
 
 describe("ordningen på korten", () => {
   it("visar varje sko en gång", () => {
-    const b = blanda(exempelskor);
-    expect(new Set(b.map((s) => s.handle)).size).toBe(Math.min(15, exempelskor.length));
+    const b = blanda(exempelskor, SVEP_ANTAL);
+    expect(new Set(b.map((s) => s.handle)).size).toBe(Math.min(SVEP_ANTAL, exempelskor.length));
   });
   it("börjar inte med två av samma sort", () => {
     const [a, b] = blanda(exempelskor);

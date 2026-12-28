@@ -3,8 +3,8 @@ import { gaBredvid, tolkaArende, type Arende } from "./arende";
 import type { Fargnyckel, Kategori, Materialnyckel, Sko, Underlag, Vader } from "./typer";
 
 /** Det kunder ber om som butiken aldrig har haft. Då säger vi det, i stället för att låta som om det är slut. */
-export type Okandsort = "barn" | "sandaler" | "tofflor" | "gummistovlar";
-export type Okandfarg = "gra" | "gron" | "gul" | "rosa" | "beige" | "orange" | "lila" | "silver" | "guld";
+export type Okandsort = "barn";
+export type Okandfarg = "gul" | "rosa" | "orange" | "lila" | "silver" | "guld";
 
 /** Sökningen som förstår hela meningar. Körs utan AI, så den fungerar alltid och kostar inget. */
 export interface Fraga {
@@ -21,6 +21,8 @@ export interface Fraga {
   maxKlack: number | null;
   /** Fint tillfälle, som ett bröllop eller en middag. */
   fint: boolean;
+  /** Till jobbet eller kontoret. Påverkar bara ordningen: det kan vara vilken sko som helst utom tofflor. */
+  jobb: boolean;
   /** Kunden vill se det billigaste först. */
   billigast: boolean;
   okandSort: Okandsort | null;
@@ -42,14 +44,18 @@ export type Skal =
 
 export interface Traff { sko: Sko; betyg: number; skal: Skal[] }
 
-export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, billigast: false, okandSort: null, okandFarg: null, ord: [], tom: true });
+export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, okandSort: null, okandFarg: null, ord: [], tom: true });
 
 const vik = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/æ/g, "a");
 
 type Faltnamn = "kategori" | "farg" | "material" | "underlag" | "vader" | "last";
 const lexikon: [Faltnamn, string, string][] = [
   ["kategori", "sneakers", "sneaker sneakers sneakern sneakersen gympasko gympaskor gympadojor trainers"],
-  ["kategori", "kangor", "kanga kangor kangan kangorna stovel stovlar boots boot vinterskor vinterskon vandringskanga vandra vandring vandringsskor skogen skog lera lerigt hiking hike forest woods mud muddy"],
+  ["kategori", "kangor", "kanga kangor kangan kangorna boots boot chukka vinterskor vinterskon vandringskanga vandra vandring vandringsskor skogen skog lera lerigt hiking hike forest woods mud muddy"],
+  ["kategori", "stovlar", "stovel stovlar stoveln stovlarna stovlett stovletter boots boot chelsea wellies wellingtons wellington"],
+  ["kategori", "finskor", "finsko finskor finskorna kostymsko kostymskor oxford oxfords oxfordskor derby derbys derbyskor brogue brogues snorskor"],
+  ["kategori", "sandaler", "sandal sandaler sandalen sandalerna sandals flipflop flipflops"],
+  ["kategori", "tofflor", "toffla tofflor tofflan tofflorna innetofflor slipper slippers clog clogs traskor trasko inneskor innesko hemmaskor"],
   ["kategori", "ballerinor", "ballerina ballerinor ballerinan flats"],
   ["kategori", "loafers", "loafer loafers"],
   ["kategori", "pumps", "pumps klackskor hogklackat heels"],
@@ -60,14 +66,20 @@ const lexikon: [Faltnamn, string, string][] = [
   ["farg", "brun", "brun bruna brunt brown morkbrun morkbruna"],
   ["farg", "konjak", "konjak konjaksfargad konjaksfargade cognac tan ljusbrun ljusbruna"],
   ["farg", "vinrod", "vinrod vinroda vinrott rod roda rott red burgundy bordeaux"],
+  ["farg", "gra", "gra graa gratt grey gray"],
+  ["farg", "gron", "gron grona gront green olivgron morkgron"],
+  ["farg", "beige", "beige beiga sandfargad sandfargade sand"],
   /* "Något mörkt" är flera färger på en gång. */
   ["farg", "svart", "mork morka morkt dark"],
   ["farg", "marin", "mork morka morkt dark"],
   ["farg", "brun", "mork morka morkt dark"],
   ["farg", "vit", "ljus ljusa ljust light"],
+  ["farg", "beige", "ljus ljusa ljust light"],
+  ["farg", "gra", "ljus ljusa ljust light"],
   ["material", "lader", "lader skinn laderskor leather skinnskor"],
   ["material", "mocka", "mocka mockaskor suede"],
-  ["material", "textil", "textil tyg canvas"],
+  ["material", "textil", "textil tyg canvas filt felt ull wool"],
+  ["material", "gummi", "gummi rubber wellies wellingtons wellington"],
   ["underlag", "gras", "gras graset grasmatta grass lawn park tradgard garden tradgardsfest"],
   ["underlag", "kullersten", "kullersten gatsten cobble cobblestone cobblestones"],
   ["underlag", "sno", "sno snon snow halka isigt isiga glashalka icy vinter vintern winter"],
@@ -83,17 +95,23 @@ const lexikon: [Faltnamn, string, string][] = [
 const uppslag = new Map<string, [Faltnamn, string][]>();
 for (const [falt, varde, ord] of lexikon) for (const o of ord.split(" ")) uppslag.set(o, [...(uppslag.get(o) ?? []), [falt, varde]]);
 
-const fina = new Set("brollop brollopet brollopsfest wedding fest festen party middag middagen dinner dejt krog teater opera julfest julbord nyarsfest jubileum dop student studenten examen konfirmation begravning begravningen funeral minnesstund intervju finskor finsko finare kostym suit klanning dress dressier".split(" "));
+const fina = new Set("brollop brollopet brollopsfest wedding fest festen party middag middagen dinner dejt krog teater opera julfest julbord nyarsfest jubileum dop student studenten examen konfirmation begravning begravningen funeral minnesstund intervju finare kostym suit klanning dress dressier".split(" "));
 /* Till en begravning är svart det säkra valet, så den färgen föreslås först. */
 const sorg = new Set("begravning begravningen funeral minnesstund".split(" "));
 const billiga = new Set("billig billiga billigt billigast billigaste cheap cheapest budget".split(" "));
-const okandaFarger: Record<Okandfarg, string> = { gra: "gra graa gratt grey gray", gron: "gron grona gront green", gul: "gul gula gult yellow", rosa: "rosa pink", beige: "beige beiga", orange: "orange oranga", lila: "lila purple violett", silver: "silver", guld: "guld gold" };
+const okandaFarger: Record<Okandfarg, string> = { gul: "gul gula gult yellow", rosa: "rosa pink", orange: "orange oranga", lila: "lila purple violett", silver: "silver", guld: "guld gold" };
 const okandFargAv = new Map(Object.entries(okandaFarger).flatMap(([f, ord]) => ord.split(" ").map((o) => [o, f as Okandfarg] as const)));
 const okandaSorter: [Okandsort, RegExp][] = [
   ["barn", /\bbarn(?:sko|kang|stov|storlek|sneak)\w*|\b(?:till|for|at) (?:ett |mitt |mina |vara )?barn(?:en)?\b|\b(?:kids?|child|childrens?|children|toddlers?|baby|bebis\w*)\b/],
-  ["gummistovlar", /\b(?:gummistov\w*|wellies|wellingtons?|rubber boots?)\b/],
-  ["sandaler", /\b(?:sandal\w*|flip ?flops?)\b/],
-  ["tofflor", /\b(?:\w*tofflor|\w*toffla|slippers?|clogs?|trasko\w*)\b/],
+];
+/* Sorter som skrivs med flera ord, eller där ordet säger både sort och material. */
+const fleraOrd: [Kategori, RegExp, Materialnyckel?][] = [
+  ["stovlar", /\b(?:gummistov\w*|rubber boots?|rain ?boots?)\b/, "gummi"],
+  ["stovlar", /\bchelsea ?boots?\b/],
+  ["kangor", /\b(?:chukka|desert) ?boots?\b/],
+  ["finskor", /\b(?:dress|formal) shoes?\b/],
+  ["sandaler", /\bflip ?flops?\b/],
+  ["tofflor", /\b(?:house|indoor) (?:shoes?|slippers?)\b/],
 ];
 const nekande = new Set("inte ej inga ingen utan aldrig not no without icke".split(" "));
 /* Vanliga ord som ligger nära ett ord i lexikonet och annars skulle läsas som stavfel. */
@@ -156,10 +174,16 @@ export function tolkaFraga(text: string): Fraga {
   if (f.maxPris === null && f.minPris === null) ta(new RegExp(`${TAL}\\s*(?:kr|kronor|sek|:-)`), (m) => { f.maxPris = tal(m[1]!); });
 
   for (const [sort, m] of okandaSorter) if (f.okandSort === null) ta(m, () => { f.okandSort = sort; });
+  for (const [sort, m, material] of fleraOrd) ta(m, () => {
+    if (!f.kategori.includes(sort)) f.kategori.push(sort);
+    if (material && !f.material.includes(material)) f.material.push(material);
+  });
   /* "Is" är vatten på svenska men ett vanligt ord på engelska. Det räknas bara när orden runt om är svenska. */
   ta(/\b(?:pa|och|eller|blank|hal) is\b/, () => { f.underlag.push("sno"); });
   /* "Warm boots" är för kyla, "warm weather" är värme. */
   ta(/\bwarm(?:er)? (?:weather|days?|climates?|summers?|evenings?)\b|\b(?:is|gets|when) warm\b/, () => { f.vader.push("varme"); });
+  /* "Varma stövlar" är för kyla, "varma dagar" är sommar. */
+  ta(/\bvarm(?:a|t|are)? (?:sommar)?(?:dag(?:ar)?|kvall(?:ar)?|vader|klimat|sommar|sommrar)\b/, () => { f.vader.push("varme"); });
   ta(/\bwarm\b/, () => { f.vader.push("minusgrader"); });
 
   /* Brittiska och amerikanska storlekar. USA räknas som herr om inget annat sägs. */
@@ -194,6 +218,7 @@ export function tolkaFraga(text: string): Fraga {
     if (!traffar.length && o.length > 2 && !vanliga.has(o) && !nekande.has(o)) f.ord.push(o);
   });
   /* "Vinter" betyder snö och minusgrader, men bara om inget mer exakt står där. */
+  f.jobb = /\bkontor|\bjobbet\b|\bjobb\b|\boffice\b/.test(vik(text.slice(0, 400)));
   f.tom = !(f.kategori.length || f.farg.length || f.inteFarg.length || f.material.length || f.underlag.length || f.vader.length || f.last.length || f.storlek || f.minPris || f.maxPris || f.maxKlack || f.fint || f.billigast || f.okandSort || f.okandFarg);
   return f;
 }
@@ -227,6 +252,7 @@ export function tolkaSamtal(texter: readonly string[]): Fraga {
       maxPris: n.maxPris ?? g.maxPris,
       maxKlack: n.maxKlack ?? g.maxKlack,
       fint: g.fint || n.fint,
+      jobb: g.jobb || n.jobb,
       billigast: g.billigast || n.billigast,
       okandSort: n.okandSort,
       okandFarg: n.okandFarg ?? (n.farg.length ? null : g.okandFarg),
@@ -244,11 +270,15 @@ export function saknadLast(f: Fraga, skor: readonly Sko[]): "bred" | "smal" | nu
   return vill && skor.length && !skor.some((s) => s.last === vill) ? vill : null;
 }
 
+/** Hur väl sorten passar på jobbet. Tofflor visas inte alls. */
+const jobbar: Partial<Record<Kategori, number>> = { finskor: 3, loafers: 3, pumps: 2, ballerinor: 2, sneakers: 1, stovlar: 1, lopskor: -2, sandaler: -2 };
+const finaSorter: ReadonlySet<Kategori> = new Set(["ballerinor", "loafers", "pumps", "finskor"]);
+
 /** Skor som klarar frågans gränser, bäst först. Pris, storlek, typ och klack är gränser. Resten är önskemål. */
 export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
   const traffar: Traff[] = [];
   /* Vuxenskor är inget svar till den som letar efter skor till ett barn. */
-  if (f.okandSort === "barn" || f.okandSort === "gummistovlar") return [];
+  if (f.okandSort === "barn") return [];
   for (const sko of skor) {
     const namn = vik(sko.namn);
     const namntraff = f.ord.find((o) => namn === o || (o.length > 3 && namn.startsWith(o)) || (o.length > 4 && avstand(o, namn, 1) <= 1));
@@ -259,6 +289,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (f.maxKlack !== null && (sko.klackMm === null || sko.klackMm > f.maxKlack)) continue;
     if (sko.farg && f.inteFarg.includes(sko.farg)) continue;
     if (!namntraff && f.kategori.length && !f.kategori.includes(sko.kategori)) continue;
+    if (!namntraff && f.jobb && !f.kategori.length && sko.kategori === "tofflor") continue;
     /* Den som säger regn eller slask ska aldrig få en sko som inte klarar något av det. */
     if (!namntraff && f.vader.length && sko.vader.length && !f.vader.some((v) => sko.vader.includes(v))) continue;
 
@@ -272,7 +303,8 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     for (const v of f.vader) if (sko.vader.includes(v)) { betyg += 3; skal.push({ typ: "vader", varde: v }); } else missar += 2;
     if (f.last.length) { if (sko.last && f.last.includes(sko.last)) { betyg += 3; skal.push({ typ: "last", varde: sko.last }); } else missar += 1; }
     if (f.material.length && !(sko.material.ovandel && f.material.includes(sko.material.ovandel))) missar += 3;
-    if (f.fint) { if (sko.kategori === "ballerinor" || sko.kategori === "loafers" || sko.kategori === "pumps") { betyg += 2; skal.push({ typ: "fint" }); } else if (sko.farg === "vit" || sko.farg === "svart") betyg += 1; else missar += 2; }
+    if (f.fint) { if (finaSorter.has(sko.kategori)) { betyg += 2; skal.push({ typ: "fint" }); } else if (sko.farg === "vit" || sko.farg === "svart") betyg += 1; else missar += 2; }
+    if (f.jobb && !f.kategori.length) betyg += jobbar[sko.kategori] ?? 0;
     if (f.maxKlack !== null && sko.klackMm !== null) { betyg += 1; skal.push({ typ: "klack", varde: sko.klackMm }); }
     if (f.maxPris !== null) { betyg += 0.5; skal.push({ typ: "pris", varde: sko.pris.belopp }); }
     const bara = f.farg.length > 0 && !(sko.farg && f.farg.includes(sko.farg)) && !f.fint && !namntraff;
@@ -289,7 +321,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
 export type Brist =
   | { typ: "last"; varde: "bred" | "smal" }
   | { typ: "sort"; varde: Okandsort | Kategori }
-  | { typ: "farg"; varde: Okandfarg }
+  | { typ: "farg"; varde: Okandfarg | Fargnyckel }
   | { typ: "storlek"; varde: number }
   | { typ: "pris"; varde: number };
 
@@ -301,6 +333,11 @@ const harAmne = (f: Fraga) => f.kategori.length + f.farg.length + f.underlag.len
 function finnBrist(skor: readonly Sko[], f: Fraga, traffar: Traff[]): { brist: Brist | null; traffar: Traff[] } {
   const sort = f.okandSort ?? f.kategori.find((k) => !skor.some((s) => s.kategori === k));
   if (sort) return { brist: { typ: "sort", varde: sort }, traffar };
+  /* Färgen finns i butiken, men inte i den sorten. */
+  if (!traffar.length && f.farg.length) {
+    const andra = sok(skor, { ...f, farg: [] });
+    if (andra.length) return { brist: { typ: "farg", varde: f.farg[0]! }, traffar: andra };
+  }
   if (!traffar.length && f.storlek !== null && sok(skor, { ...f, storlek: null }).length) return { brist: { typ: "storlek", varde: f.storlek }, traffar };
   if (!traffar.length && f.maxPris !== null) {
     const narmast = sok(skor, { ...f, maxPris: null }).sort((a, b) => a.sko.pris.belopp - b.sko.pris.belopp)[0];
@@ -334,6 +371,13 @@ export function samtala(skor: readonly Sko[], texter: readonly string[]): Samtal
     s = { fraga, ...svar, oklar: !traffar.length && ensam.tom, minns: traffar.length || (svar.brist?.typ === "pris" && harAmne(ensam)) ? minns : s.minns };
   }
   return s;
+}
+
+/** För en hel lista. Finns färgen inte i den sort kunden bad om visas sorten i andra färger, och bristFor säger varför. */
+export function sokLista(skor: readonly Sko[], text: string): Sko[] {
+  const f = tolkaFraga(text);
+  const traffar = sok(skor, f);
+  return (traffar.length || !f.farg.length ? traffar : sok(skor, { ...f, farg: [] })).map((t) => t.sko);
 }
 
 /** För en hel lista: sorten, färgen eller lästen som saknas. Pris och storlek har egna filter där. */

@@ -72,8 +72,8 @@ export function Vaggen({ dag, rontgen }: { dag: ReactNode; rontgen: ReactNode })
           <div className={css.rad}>
             <p className="ingress">{t("hero.ingress")}</p>
             <div className={css.knappar}>
-              <Link href="/fotpasset" className="knapp knapp-kalk">{t("hero.mat")}</Link>
-              <Link href="/skor" className={`knapp ${css.ramknapp}`}>{t("hero.seSkorna")}</Link>
+              <Link href="/skor" className="knapp knapp-kalk">{t("hero.seSkorna")}</Link>
+              <Link href="/fotpasset" className={`knapp ${css.ramknapp}`}>{t("hero.mat")}</Link>
             </div>
           </div>
         </div>

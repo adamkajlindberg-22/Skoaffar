@@ -10,7 +10,7 @@ import { Horsteg } from "@/butik/Horsteg";
 import { Liknande, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { parfokus } from "@/komponenter/Skokort";
+import { fokusFor } from "@/lib/fokus";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, allVard, enSko } from "@/lib/butik";
 import { kort } from "@/lib/kort";
@@ -88,7 +88,10 @@ export default async function Produkt({ params }: Props) {
         </section>
       )}
       <section className={css.prova}>
-        <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: parfokus[sko.kategori] }} />
+        {/* En sko utan eget miljöfoto visas där den står, på skoväggen. */}
+        {sko.bilder.par === sko.bilder.kort
+          ? <Image src="/bilder/skovagg.webp" alt="" fill sizes="max(100vw, 120vh)" quality={86} />
+          : <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: fokusFor(sko) }} />}
         <div className="innehall">
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
           <p className="ingress">{t("produkt.provaText")}</p>
