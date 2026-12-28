@@ -3,7 +3,7 @@
 import type { Fotpar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { ViewTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { klass, visaPris } from "@/lib/form";
@@ -43,7 +43,7 @@ export function Skokort({ sko, stor = false, forst = false, sizes = "(min-width:
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, ...(med && { query: med }) }}>
         <span className={css.bild}>
           <ViewTransition name={`sko-${sko.handle}`} share="sko" default="none">
-            <Image src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: fokusFor(sko as Sko) } : undefined} />
+            <Foto src={stor ? sko.bilder.par : sko.bilder.kort} alt={sko.alt[sprak]} fill sizes={sizes} quality={86} preload={forst} style={stor ? { objectPosition: fokusFor(sko as Sko) } : undefined} />
           </ViewTransition>
         </span>
         <span className={css.rad}>

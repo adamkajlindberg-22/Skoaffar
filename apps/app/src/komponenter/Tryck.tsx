@@ -12,6 +12,12 @@ interface Props extends Omit<PressableProps, "style"> {
   ref?: Ref<ViewInstance>;
 }
 
+/** Var på ytan man tryckte, i punkter. I webbläsaren heter det något annat än i telefonen. */
+export const punkten = ({ nativeEvent: n }: { nativeEvent: object }) => {
+  const p = n as { locationX?: number; locationY?: number; offsetX?: number; offsetY?: number };
+  return { x: p.locationX ?? p.offsetX ?? 0, y: p.locationY ?? p.offsetY ?? 0 };
+};
+
 /** Allt som går att trycka på. Svarar när fingret går ner och gör sitt när det lyfts. */
 export function Tryck({ style, ner = 0.97, onPressIn, onPressOut, ...rest }: Props) {
   const [nere, sattNere] = useState(false);

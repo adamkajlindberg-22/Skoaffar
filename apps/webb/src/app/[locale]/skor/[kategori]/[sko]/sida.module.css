@@ -4,6 +4,12 @@
 .fakta > div { display: flex; justify-content: space-between; gap: 24px; padding-block: 15px; border-top: 1px solid var(--kant); }
 .fakta dt { color: var(--text-tyst); flex: none; max-width: 60%; }
 .fakta dd { font-weight: 560; text-align: right; }
+.gartill { display: grid; gap: 14px; justify-items: start; }
+.gartill ul { width: 100%; max-width: 40rem; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px clamp(6px, .8vw, 14px); }
+.gartill li a { display: grid; gap: 6px; min-height: 44px; font-size: .8125rem; font-weight: 500; line-height: 1.2; text-align: center; color: inherit; text-decoration: none; }
+.gartill li a > span { transition: transform var(--rorelse-knapp) ease-out; }
+@media (hover: hover) { .gartill li a:hover > span { transform: translateY(-3px); } }
+@media (max-width: 26em) { .gartill ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Närbilderna går från kant till kant, som verktygen på startsidan. */
 .nara { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-bottom: var(--luft); }
 .nara figure { margin: 0; display: grid; gap: 14px; align-content: start; }

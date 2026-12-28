@@ -1,6 +1,6 @@
 import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
-import { lampan, type Sko } from "@kardua/shopify";
+import { lampan, plaggTill, plaggton, type Fargnyckel, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Share, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
@@ -18,6 +18,7 @@ import { Storlekar } from "@/komponenter/Storlekar";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
+import { Tyg } from "@/komponenter/Tyg";
 import { Uppgifter } from "@/komponenter/Uppgifter";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
@@ -166,6 +167,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
             {golv && <Knapp sort="text" lank onPress={() => void Linking.openURL(golv)}>{t("golvet.knapp")}</Knapp>}
             {lank && <Knapp sort="text" etikett={`${t("gemensamt.dela")} ${sko.namn}`} onPress={() => void Share.share(process.env.EXPO_OS === "ios" ? { message: `${sko.namn}, ${sko.rubrik[sprak]}`, url: lank } : { message: `${sko.namn}, ${sko.rubrik[sprak]}\n${lank}` }).catch(() => {})}>{t("gemensamt.dela")}</Knapp>}
           </View>
+        {sko.farg && <Gartill farg={sko.farg} />}
         <Fakta sko={sko} />
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}
@@ -203,6 +205,24 @@ function Gilla({ sko, topp }: { sko: Sko; topp: number }) {
   );
 }
 
+/** Tygproverna som skofärgen går bäst till. Ett tryck visar plagget i fotot, med alla skor som går till. */
+function Gartill({ farg }: { farg: Fargnyckel }) {
+  const router = useRouter();
+  return (
+    <View style={{ gap: 10 }}>
+      <Text sort="stark" accessibilityRole="header">{t("matcha.gartill")}</Text>
+      <View style={stil.prover}>
+        {plaggTill(farg).slice(0, 6).map((p) => (
+          <Tryck key={p} accessibilityRole="link" accessibilityLabel={t(`matcha.plagg.${p}`)} onPress={() => router.push({ pathname: "/matcha", params: { farg: p } })} style={stil.prov}>
+            <Tyg ton={plaggton[p]} bredd={64} />
+            <Text sort="liten">{t(`matcha.plagg.${p}`)}</Text>
+          </Tryck>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function Panel({ children }: { children: React.ReactNode }) {
   return <View style={{ backgroundColor: useLjus().botten, paddingVertical: 24, gap: 12 }}>{children}</View>;
 }
@@ -231,6 +251,8 @@ const stil = StyleSheet.create({
   knappar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
   namn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 16 },
   pris: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  prover: { flexDirection: "row", flexWrap: "wrap", columnGap: 18, rowGap: 12 },
+  prov: { minWidth: 64, minHeight: 48, gap: 4 },
   dom: { paddingHorizontal: SIDA, gap: 16 },
   platta: { position: "absolute", minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: 6 },
 });

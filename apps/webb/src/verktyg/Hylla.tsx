@@ -3,6 +3,7 @@
 import { antalGanger, behover, kostnadPerGang, type Passvar } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
@@ -16,6 +17,7 @@ import { useFullt, useOppet } from "@/lib/oppet";
 import { AndraSko } from "./AndraSko";
 import { Gain } from "./Gain";
 import { LaggTill } from "./LaggTill";
+import { Skoaret } from "./Skoaret";
 import { Oppetkop } from "./Oppetkop";
 import { Vagg } from "./Vagg";
 import css from "./Verktyg.module.css";
@@ -52,7 +54,7 @@ export function Hylla({ skor }: { skor: Sko[] }) {
       </div>
       <Vagg skor={visa} vald={sko?.id ?? null} valj={valj} />
       <div className={`innehall ${css.under}`}>
-        {sko && <Detalj key={sko.id} sko={sko} vara={skor.find((s) => s.handle === sko.handle)} exempel={arExempel} />}
+        {sko && <Detalj key={sko.id} sko={sko} vara={skor.find((s) => s.handle === sko.handle)} exempel={arExempel} hylla={hylla} />}
         <div className={css.rad}>
           <Link href="/dagens-skor" className="knapp knapp-ram">{t("dagens")}</Link>
           <Link href="/packa" className="textknapp">{t("packa")}</Link>
@@ -60,12 +62,13 @@ export function Hylla({ skor }: { skor: Sko[] }) {
         </div>
         <Sparfel />
       </div>
+      <Skoaret hylla={visa} skor={skor} exempel={arExempel} />
       <LaggTill skor={skor} oppen={oppen} stang={() => oppna(false)} klar={(id) => { valj(id); oppna(false); }} />
     </>
   );
 }
 
-function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boolean }) {
+function Detalj({ sko, vara, exempel, hylla }: { sko: Hyllsko; vara?: Sko; exempel: boolean; hylla: Hyllsko[] }) {
   const t = useTranslations("hyllan");
   const g = useTranslations("gemensamt");
   const sprak = useLocale();
@@ -105,7 +108,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
                 <button type="button" className="knapp knapp-ram" aria-pressed={haftIdag} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: haftIdag ? s.burna.filter((d) => d !== nu) : [...s.burna, nu] }))}>{t(haftIdag ? "angraIdag" : "idag")}</button>
                 {vard && <button type="button" className="textknapp" onClick={() => andraHyllsko(sko.id, { vardad: nu })}>{t("skott")}</button>}
               </div>
-              <Dagarna sko={sko} nu={nu} />
+              <Dagarna sko={sko} hylla={hylla} nu={nu} />
               {vara && sko.eu === null && (
                 <div>
                   <p className="stark" id="vilkenstorlek">{t("vilkenStorlek")}</p>
@@ -140,8 +143,8 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
   );
 }
 
-/** De senaste fjorton dagarna. Ett tryck på en dag man glömt räcker. */
-function Dagarna({ sko, nu }: { sko: Hyllsko; nu: string }) {
+/** De senaste fjorton dagarna, med skorna man hade. Ett tryck på en dag man glömt räcker. */
+function Dagarna({ sko, hylla, nu }: { sko: Hyllsko; hylla: Hyllsko[]; nu: string }) {
   const t = useTranslations("hyllan");
   const sprak = bcp(useLocale());
   const dagar = Array.from({ length: 14 }, (_, i) => { const d = new Date(`${nu}T12:00:00`); d.setDate(d.getDate() - 13 + i); return d; });
@@ -154,9 +157,12 @@ function Dagarna({ sko, nu }: { sko: Hyllsko; nu: string }) {
           const dag = idag(d);
           const buren = sko.burna.includes(dag);
           const namn = d.toLocaleDateString(sprak, { weekday: "long", day: "numeric", month: "long" });
+          const andra = hylla.filter((s) => s.id !== sko.id && s.burna.includes(dag));
+          const visas = [...(buren ? [sko] : []), ...andra].slice(0, 2);
           return (
-            <button key={dag} type="button" aria-pressed={buren} aria-label={t(buren ? "dagBuren" : "dagInte", { dag: namn })} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: buren ? s.burna.filter((x) => x !== dag) : [...s.burna, dag].sort() }))}>
+            <button key={dag} type="button" aria-pressed={buren} aria-label={`${t(buren ? "dagBuren" : "dagInte", { dag: namn })}${andra.length ? `. ${t("dagAndra", { namn: andra.map((s) => s.namn).join(", ") })}` : ""}`} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: buren ? s.burna.filter((x) => x !== dag) : [...s.burna, dag].sort() }))}>
               <span>{d.toLocaleDateString(sprak, { weekday: "short" }).replace(".", "")}</span>{d.getDate()}
+              <span className={egen.haft}>{visas.map((s) => s.bild && <Image key={s.id} src={s.bild} alt="" width={900} height={420} sizes="64px" quality={86} data-annan={s.id !== sko.id || undefined} unoptimized={s.bild.startsWith("data:")} />)}</span>
             </button>
           );
         })}

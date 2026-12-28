@@ -32,6 +32,11 @@ for (const [namn, fokus] of Object.entries(fler)) await skar(namn, namn, ...foku
 await skar("hyllan-fylld", "hyllan", 50, 50);
 await skar("hero-dag", "snorning", 62, 42, 0.62);
 
+/* Tre byxor bredvid varandra säger vad Matcha gör. */
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#ffffff" } })
+  .composite(await Promise.all([1, 2, 3].map(async (i) => ({ left: (i - 1) * 402, top: 0, input: await sharp(`${bilder}matcha-${i}.webp`).extract({ left: 0, top: 260, width: 850, height: 1340 }).resize(396, 630, { position: "bottom" }).toBuffer() }))))
+  .jpeg({ quality: 80, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(`${ut}matcha.jpg`);
+
 /* Paren som är fotade för sig. */
 for (const s of ["omvag", "kvarter", "sent", "kaj"]) await skar(`${s}-par`, `${s}-par`, 63, 71, 0.56);
 for (const s of ["backe", "trapp"]) await skar(`${s}-par`, `${s}-par`, 67, 52, 0.72);

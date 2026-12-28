@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
@@ -37,7 +37,7 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
         <a href="#stall" className="knapp">{t("borja")}</a>
       </Miljo>
       <div className={`innehall ${css.under}`} id="stall">
-        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori, modell }) => ({ handle, namn, bilder, kategori, modell }))}><Image src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
+        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori, modell }) => ({ handle, namn, bilder, kategori, modell }))}><Foto src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
       </div>
       <section className={`innehall ${css.under}`} aria-labelledby="platser">
         <div className={css.topp}>
@@ -47,7 +47,7 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
         <div className={s.galleri}>
           {galleri.map(({ plats, src, lage }) => (
             <figure key={plats}>
-              <Image src={src} alt={t(`galleriAlt.${plats}`)} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} style={{ objectPosition: lage }} />
+              <Foto src={src} alt={t(`galleriAlt.${plats}`)} fill sizes="(min-width: 900px) 58vw, 100vw" quality={86} style={{ objectPosition: lage }} />
               <figcaption>{t(`platser.${plats}`)}</figcaption>
             </figure>
           ))}

@@ -38,7 +38,16 @@
 | Snöret ritas i webbläsaren ovanpå ett foto | Sex snörningar steg för steg skulle annars kräva över 50 bilder, och de skulle inte stämma med varandra. Väven kommer ur fotot av skovården. |
 | Packa tar högst tre par | Fler än så bär ingen. Från tre dagar läggs ett par till så att läder hinner torka. |
 | Laga räknar på kundens egna siffror | Vi gissar aldrig vad en skomakare tar. Kunden skriver priset, och sidan räknar ut hur många gånger till skorna måste användas. |
-| Fjorton verktyg i tre grupper | Nio i rad gick att överblicka, inte fjorton. Sökningen hittar dem också på det man känner, som "hälen glider". |
+| Femton verktyg i tre grupper | Nio i rad gick att överblicka, inte femton. Sökningen hittar dem också på det man känner, som "hälen glider". |
+| Matcha följer en tabell, inte en AI | Sexton plaggfärger mot nio skofärger, från "går bäst" till "hade vi hoppat över", med ett skäl i en mening. Det är vår smak och det står på sidan. Tabellen finns i `paket/shopify/src/matcha.ts`. |
+| Byxorna i Matcha är ett foto som färgas | Fotot har vita byxor. Plaggets färg läggs på med multiply, så att veck och skuggor är de riktiga. Appen gör samma sak med två genomskinliga lager, se `apps/app/src/komponenter/Byxor.tsx`. |
+| Färgen ur kundens foto läses på enheten | Mitten av en liten ruta där kunden trycker, så att en knapp eller ett veck inte ändrar färgen. Fotot skickas aldrig. Skorna väljs efter den närmaste av de sexton färgerna. |
+| Egna paret kommer före nya skor i Matcha | Den som redan har ett par som går till ska få veta det först. Skor med eget foto är inte med, för vi vet inte vilken färg de har. |
+| Ditt skoår säger bara det som går att räkna | Dagar, gånger och pris per gång kommer ur hyllan. Är det för få dagar för en vana visas inget om den. Bilden lämnar enheten först när kunden sparar den. |
+| "Du tittade nyss på" glöms när fliken stängs | Skorna sparas i webbläsarens minne för besöket, inte på någon server. Se `apps/webb/src/lib/senast.ts`. |
+| Loggan står till vänster i telefonen | Mitt i menyn hängde snöret i startsidans foto rakt över den. Över mörka foton är loggans eget snöre ljust, annars försvinner k:et. |
+| Startsidans foto sänks på låga telefoner | I Safari på en liten iPhone låg texten över skon. Fotot och filmen sänks lika mycket: `--sank` i `Vaggen.module.css` och `sankt()` i `Film.tsx`. |
+| Fotots egen färg syns tills det har laddat | En grå ruta ser trasig ut. Tonerna räknas ut med `npm run toner` i `apps/webb` när en bild byts, och ett test säger till om någon saknas. |
 | Provrundan frågar i stället för att gissa | När skorna har kommit vet foten mer än måttet. Fyra frågor ger ett råd: behåll, snöra om eller byt. Säger måttet emot foten ber sidan kunden mäta om innan bytet. |
 | Nya skor jämförs med ett par kunden redan har | "7 mm längre inuti än dina Omväg i 42" säger mer än en siffra. Det visas bara när kunden själv har sagt hur det gamla paret sitter, och sidan säger till om innermåttet är räknat. |
 | En slutsåld storlek leder vidare | Sitter en annan storlek också säger sidan det. Annars visas andra skor i samma storlek. Vi lovar inget om när den kommer tillbaka. |

@@ -1,0 +1,3 @@
+.tyg { position: relative; display: block; aspect-ratio: 7 / 5; isolation: isolate; overflow: hidden; }
+.tyg img { object-fit: cover; mix-blend-mode: multiply; }
+@media (forced-colors: active) { .tyg { forced-color-adjust: none; } }

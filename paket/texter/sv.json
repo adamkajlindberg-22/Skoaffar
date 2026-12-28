@@ -114,7 +114,8 @@
     "allaVerktyg": "Alla verktyg",
     "packa": "Packa",
     "snorningen": "Snörningen",
-    "provrundan": "Provrundan"
+    "provrundan": "Provrundan",
+    "matcha": "Matcha"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -224,7 +225,7 @@
       "rubrik": "Knyt. Gå."
     },
     "verktyg": {
-      "rubrik": "Fjorton verktyg för dina fötter.",
+      "rubrik": "Femton verktyg för dina fötter.",
       "alla": "Se alla verktyg",
       "text": "Gratis och utan konto. Mät hemma, se foten inuti skon och få veta om den går att laga."
     },
@@ -444,7 +445,8 @@
       "skovard": "Skovård",
       "laga": "Laga",
       "frakt": "Frakt och retur",
-      "provrundan": "Provrundan"
+      "provrundan": "Provrundan",
+      "matcha": "Matcha"
     },
     "verktygsord": {
       "fotpasset": "mäta mått måttblad fot fötter storlek storlekar storleksguide",
@@ -460,7 +462,8 @@
       "skovard": "putsa rengöra fläck kräm impregnera borsta vårda",
       "laga": "laga lagas skomakare klack hål trasig trasiga sula sulan sulor reparera",
       "frakt": "returnera byta byte leverans ångra paket order spåra frakt",
-      "provrundan": "prova hemma behålla byta storlek trånga returnera"
+      "provrundan": "prova hemma behålla byta storlek trånga returnera",
+      "matcha": "matcha kläder byxor jeans kostym klänning kjol färg färger outfit"
     },
     "brist": {
       "bred": "Ingen av dem har bred läst. Det närmaste vi har visas här.",
@@ -495,7 +498,8 @@
       "damherr": "Vi delar inte in skorna i dam och herr. Välj efter foten, så blir det rätt."
     },
     "sorter": "Sorter",
-    "nara": "Närmast är:"
+    "nara": "Närmast är:",
+    "sedda": "Du tittade nyss på"
   },
   "butik": {
     "rubrik": "Skor",
@@ -581,7 +585,7 @@
     "saknasMatt": "Leverantören har inte lämnat innermått. Vi kan inte säga om den sitter.",
     "matDig": "Mät dina fötter",
     "ovandel": "Ovandel",
-    "annatGummi": "Annat material, naturgummi",
+    "annatGummi": "Naturgummi (annat material)",
     "gjordFor": "Gjord för",
     "skot": "Så håller den längre",
     "laggTill": "Lägg till",
@@ -614,7 +618,8 @@
     "draLuppen": "Dra luppen över skon.",
     "altLupp": "{namn} genom en lupp. Dra eller flytta den med piltangenterna.",
     "nara": "{namn} på nära håll",
-    "provaTextFoto": "Ställ skon i ett foto av ditt golv, eller se den i samma skala som en annan sko. Bilderna lämnar aldrig din enhet."
+    "provaTextFoto": "Ställ skon i ett foto av ditt golv, eller se den i samma skala som en annan sko. Bilderna lämnar aldrig din enhet.",
+    "senast": "Du tittade nyss på"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -870,7 +875,7 @@
     "hylla": "Hylla med {antal, plural, one {# par skor} other {# par skor}}",
     "sparasBara": "Hyllan sparas bara i den här webbläsaren.",
     "dagar": "De senaste två veckorna",
-    "dagarHjalp": "Tryck på en dag du glömt.",
+    "dagarHjalp": "Tryck på en dag du glömt. De andra paren du hade syns svagare.",
     "dagBuren": "{dag}, buren",
     "dagInte": "{dag}, inte buren",
     "andra": "Ändra",
@@ -902,7 +907,30 @@
       "mjukt": "De här behöver inte gås in. De ska kännas rätt från början.",
       "skaver": "Skaver de ändå, lämna tillbaka dem medan du har öppet köp."
     },
-    "behovs": "Namn och väder behövs. Resten är frivilligt."
+    "behovs": "Namn och väder behövs. Resten är frivilligt.",
+    "dagAndra": "Den dagen också: {namn}",
+    "aret": {
+      "rubrik": "Ditt skoår",
+      "ingress": "{ganger} gånger har skorna på hyllan varit ute. Se vilka som gick mest, och vilka som väntar.",
+      "oppna": "Se året",
+      "exempel": "Exempel. Ditt eget år börjar med det första paret på hyllan.",
+      "dagar": "{antal, plural, one {# dag} other {# dagar}}",
+      "ganger": "{antal, plural, one {# gång} other {# gånger}}",
+      "dagarText": "Så många dagar det senaste året har du skrivit upp vad du hade på fötterna.",
+      "gangerText": "Så ofta har skorna på hyllan varit ute.",
+      "mest": "{namn} gick mest.",
+      "varde": "Så lite har {namn} kostat per gång. Ditt bästa köp hittills.",
+      "veckodag": "Då skriver du oftast upp skor, och helst {namn}.",
+      "glomd": "Så länge har {namn} väntat. Kanske i morgon?",
+      "tillDagens": "Vilka ska jag ta i dag?",
+      "bildPris": "{namn} har kostat {pris} per gång.",
+      "nr": "{nr} av {antal}",
+      "framat": "Nästa",
+      "bakat": "Tillbaka",
+      "spara": "Spara som bild",
+      "fel": "Bilden gick inte att spara. Prova igen.",
+      "bildBada": "{namn} gick mest, och har kostat {pris} per gång."
+    }
   },
   "svep": {
     "titel": "Svep",
@@ -1200,7 +1228,8 @@
       "klack": "klack {mm} mm",
       "fint": "för finare tillfällen",
       "snorlos": "utan snören",
-      "utanLader": "varken läder eller mocka"
+      "utanLader": "varken läder eller mocka",
+      "plagg": "går till {plagg}"
     },
     "fel": {
       "nat": "Det gick inte att svara just nu. Försök igen om en stund.",
@@ -1250,7 +1279,8 @@
       "uppgifter": "Dina uppgifter",
       "skor": "Alla skor"
     },
-    "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått."
+    "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått.",
+    "matcha": "Se skorna till {plagg} i ett foto"
   },
   "konto": {
     "titel": "Konto",
@@ -1411,9 +1441,9 @@
   },
   "verktyg": {
     "titel": "Verktyg",
-    "beskrivning": "Fjorton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "beskrivning": "Femton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
     "rubrik": "Prova dig fram.",
-    "ingress": "Fjorton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "ingress": "Femton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
     "fotpasset": {
       "namn": "Fotpasset",
       "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
@@ -1479,6 +1509,10 @@
     "provrundan": {
       "namn": "Provrundan",
       "text": "Skorna har kommit. Fyra frågor, så vet du om du ska behålla, snöra om eller byta."
+    },
+    "matcha": {
+      "namn": "Matcha",
+      "text": "Välj färgen på byxorna, så ser du vilka skor som går till."
     }
   },
   "snorningen": {
@@ -1832,5 +1866,122 @@
     "utanNamn": "En önskelista till dig.",
     "fotter": "Storlekarna är räknade efter fötter på {v} och {h} mm. Tryck på en sko, så är storleken redan vald.",
     "ingaFotter": "Fotmåtten är inte med. Fråga efter storleken innan du köper."
+  },
+  "matcha": {
+    "titel": "Matcha skor till kläder",
+    "beskrivning": "Välj färgen på byxorna, kjolen eller kostymen, eller fota plagget. Då ser du vilka skor som går till, och vilka vi hade hoppat över.",
+    "rubrik": "Vad har du på dig?",
+    "ingress": "Välj färgen på plagget, så byter byxorna i fotot färg.",
+    "farger": "Plaggets färg",
+    "fota": "Fota plagget",
+    "dinFarg": "Färgen ur ditt foto",
+    "scen": "Någon vid ett bord i {plagg} byxor och {sko} sneakers",
+    "skon": "Skon i fotot",
+    "plagg": {
+      "svart": "Svart",
+      "antracit": "Mörkgrått",
+      "gra": "Grått",
+      "vit": "Vitt",
+      "beige": "Beige",
+      "brun": "Brunt",
+      "marin": "Marinblått",
+      "jeans": "Jeansblått",
+      "ljusbla": "Ljusblått",
+      "gron": "Grönt",
+      "vinrod": "Vinrött",
+      "rod": "Rött",
+      "rosa": "Rosa",
+      "rost": "Rostrött",
+      "gul": "Gult",
+      "lila": "Lila"
+    },
+    "byxor": {
+      "svart": "svarta",
+      "antracit": "mörkgrå",
+      "gra": "grå",
+      "vit": "vita",
+      "beige": "beige",
+      "brun": "bruna",
+      "marin": "marinblå",
+      "jeans": "jeansblå",
+      "ljusbla": "ljusblå",
+      "gron": "gröna",
+      "vinrod": "vinröda",
+      "rod": "röda",
+      "rosa": "rosa",
+      "rost": "roströda",
+      "gul": "gula",
+      "lila": "lila"
+    },
+    "skor": {
+      "konjak": "konjaksfärgade",
+      "vit": "vita",
+      "svart": "svarta",
+      "marin": "marinblå",
+      "brun": "mörkbruna",
+      "vinrod": "vinröda",
+      "gra": "grå",
+      "gron": "mörkgröna",
+      "beige": "sandfärgade"
+    },
+    "dom": {
+      "g3": "Går bäst.",
+      "g2": "Går bra.",
+      "g1": "Går, men lyfter inget.",
+      "g0": "Det hade vi hoppat över."
+    },
+    "paret": "{namn} till {plagg}.",
+    "till": "Skor till {plagg}",
+    "klader": "Vart ska du?",
+    "val": {
+      "alla": "Allt",
+      "vardag": "Till vardags",
+      "fint": "Uppklätt"
+    },
+    "skal": {
+      "ton": {
+        "rubrik": "Ton i ton",
+        "text": "Samma färg i skon som i plagget. Lugnt och klätt."
+      },
+      "vit": {
+        "rubrik": "Vitt lyfter",
+        "text": "En vit sko ljusar upp och går till nästan allt."
+      },
+      "varm": {
+        "rubrik": "Varmt mot kallt",
+        "text": "En varm färg bredvid en kall. Båda syns bättre."
+      },
+      "mork": {
+        "rubrik": "Mörkt mot ljust",
+        "text": "En mörk sko ger en ljus färg något att stå på."
+      },
+      "lugn": {
+        "rubrik": "Lugnt",
+        "text": "Skon tar ett steg tillbaka och låter plagget synas."
+      }
+    },
+    "ocksa": "Går också bra",
+    "ingen": "Ingen av de skorna går till {plagg}. Prova ett annat tillfälle.",
+    "hoppa": "Det här hade vi hoppat över",
+    "hoppanara": "{farger} skor till {plagg}. Färgen hamnar nära men inte rätt, och då ser det ut som en miss.",
+    "hoppastrider": "{farger} skor till {plagg}. Två starka färger som drar åt varsitt håll.",
+    "har": "Du har redan ett par som går till",
+    "harText": "Titta på hyllan innan du köper nytt.",
+    "burna": "{antal, plural, =0 {Inte använda än} one {Använda # gång} other {Använda # gånger}}",
+    "tumregel": "Det här är våra egna tumregler. Din smak går före.",
+    "foto": {
+      "rubrik": "Tryck på plagget",
+      "text": "Vi läser färgen där du trycker. Fotot lämnar aldrig din enhet.",
+      "valj": "Ta eller välj ett foto",
+      "annat": "Välj ett annat foto",
+      "last": "Vi läser det som {plagg}.",
+      "ljus": "Ljuset i rummet färgar fotot. Blir det fel väljer du färgen bland tygproverna i stället.",
+      "anvand": "Använd färgen",
+      "punkt": "Fotot på plagget. Tryck där färgen ska läsas, eller flytta punkten med piltangenterna."
+    },
+    "gartill": "Går bäst till",
+    "gartillFler": "Se skor till fler färger",
+    "och": "och",
+    "fler": "{antal, plural, one {Visa # sko till} other {Visa # skor till}}"
   }
 }

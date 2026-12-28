@@ -72,7 +72,9 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
   const nara = useMemo(() => (visa.length || !filter.q ? null : sokNara(mina, filter.q)), [visa, mina, filter.q]);
 
   const fa = visa.length < 3;
-  const storaKort = visa.length > 4 ? Math.ceil(visa.length / 9) : 0;
+  /* Vart nionde kort är stort, så länge det finns skor nog att ställa bredvid det. */
+  const arStor = (i: number) => i % 9 === 0 && visa.length - i > 4;
+  const storaKort = visa.filter((_, i) => arStor(i)).length;
   /** Hur många rutor som är tomma på sista raden. extra: hur många fler rutor ett stort kort tar. På telefon står det på en egen rad. */
   const rest = (kolumner: number, extra: number) => (kolumner - ((visa.length + storaKort * extra) % kolumner)) % kolumner;
 
@@ -130,7 +132,7 @@ export function Butiken({ skor, kategori, rubrik, text: ingress }: { skor: Sko[]
         <div className={css.ram}>
           <div className={css.rutnat} data-fa={fa || undefined}>
             {visa.map((s, i) => {
-              const stor = !!storaKort && i % 9 === 0;
+              const stor = arStor(i);
               return <Skokort key={s.handle} sko={s} forst={i < 3} stor={stor} andras={lista?.par} storlek={filter.storlek} className={stor ? css.stor : undefined} sizes={stor || fa ? "(min-width: 760px) 50vw, 100vw" : undefined} />;
             })}
             {/* Sista raden blir aldrig halv: rutan fyller det som är över, olika mycket beroende på hur många skor som får plats i bredd. */}

@@ -2,19 +2,19 @@ import type { Sko } from "@kardua/shopify";
 import type { ComponentProps } from "react";
 import type { Link } from "@/i18n/navigation";
 
-export type Verktygsnamn = "fotpasset" | "rontgen" | "jamfor" | "svep" | "fraga" | "golvet" | "studion" | "provrundan" | "hyllan" | "dagens" | "packa" | "snorningen" | "skovard" | "laga";
+export type Verktygsnamn = "fotpasset" | "rontgen" | "matcha" | "jamfor" | "svep" | "fraga" | "golvet" | "studion" | "provrundan" | "hyllan" | "dagens" | "packa" | "snorningen" | "skovard" | "laga";
 export type Verktygsgrupp = "hitta" | "prova" | "ha";
 type Mal = ComponentProps<typeof Link>["href"];
 
 /** Verktygen efter vad man behöver just nu. */
 export const verktygsgrupper: Record<Verktygsgrupp, Verktygsnamn[]> = {
-  hitta: ["fotpasset", "rontgen", "jamfor", "svep", "fraga"],
+  hitta: ["fotpasset", "rontgen", "matcha", "jamfor", "svep", "fraga"],
   prova: ["golvet", "studion", "provrundan"],
   ha: ["hyllan", "dagens", "snorningen", "packa", "skovard", "laga"],
 };
 
 const vagar: Record<Exclude<Verktygsnamn, "golvet">, Mal> = {
-  fotpasset: "/fotpasset", rontgen: "/skorontgen", jamfor: "/jamfor", svep: "/svep", fraga: "/fraga", studion: "/studion", provrundan: "/provrundan",
+  fotpasset: "/fotpasset", rontgen: "/skorontgen", matcha: "/matcha", jamfor: "/jamfor", svep: "/svep", fraga: "/fraga", studion: "/studion", provrundan: "/provrundan",
   hyllan: "/skohyllan", dagens: "/dagens-skor", snorningen: "/snorningen", packa: "/packa", skovard: "/skovard", laga: { pathname: "/skovard", query: { visa: "laga" } },
 };
 

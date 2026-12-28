@@ -8,3 +8,4 @@ export * from "./provrunda";
 export * from "./resa";
 export * from "./snorning";
 export * from "./vard";
+export * from "./skoar";

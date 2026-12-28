@@ -1,6 +1,6 @@
 import type { Sko } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Konstbild } from "@/komponenter/Konstbild";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, filmsko } from "@/lib/butik";
@@ -50,7 +50,7 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
         ]}
       />
       <Verktygen sko={skor.find((s) => s.modell && s.handle === "torg") ?? skor.find((s) => s.modell)} />
-      <Dagens bild={<Image src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
+      <Dagens bild={<Foto src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
       <Provning bilder={{ kullersten: golv("kullersten"), sno: golv("sno"), tra: golv("tra") }} />
       <Erbjudandet bild={<Konstbild telefon bred={{ src: "/bilder/verkstad.webp", b: 5120, h: 2880 }} hog={{ src: "/bilder/verkstad-telefon.webp", b: 2160, h: 2160 }} alt={t("start.erbjudande.alt")} sizes="max(100vw, 164vh)" hogSizes="max(100vw, 58vh)" />} />
     </Texter>

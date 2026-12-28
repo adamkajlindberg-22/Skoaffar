@@ -1,7 +1,7 @@
 "use client";
 
 import { storlekFor } from "@kardua/passform";
-import { fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
+import { finnPlagg, fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -185,6 +185,7 @@ function Svar({ rad, skor, text }: { rad: Rad; skor: Sko[]; text: string }) {
   if (rad.typ === "vard") return <div className={css.text}><p className="ingress">{t("vard")}</p><p>{t("vardMer")}</p></div>;
   if (rad.typ === "manniska") return <div className={css.text}><p className="ingress">{rad.svar ?? t("order")}</p><p><Link href="/kundservice" className="knapp">{t("tillKundservice")}</Link></p></div>;
   if (rad.typ === "arende" && rad.arende) return <Praktiskt arende={rad.arende} text={text} />;
+  const plagg = finnPlagg(text)?.plagg;
   const traffar = rad.skor.flatMap((r) => { const sko = skor.find((s) => s.handle === r.handle); return sko ? [{ ...r, sko }] : []; });
   const skriv = (s: Skal): string => {
     switch (s.typ) {
@@ -196,6 +197,7 @@ function Svar({ rad, skor, text }: { rad: Rad; skor: Sko[]; text: string }) {
       case "fint": return t("skal.fint");
       case "snorlos": return t("skal.snorlos");
       case "utanLader": return t("skal.utanLader");
+      case "plagg": return t("skal.plagg", { plagg: alla(`matcha.plagg.${s.varde}`).toLowerCase() });
       case "pris": return visaPris({ belopp: s.varde, valuta: "SEK" }, sprak);
       default: return "";
     }
@@ -216,6 +218,7 @@ function Svar({ rad, skor, text }: { rad: Rad; skor: Sko[]; text: string }) {
           ))}
         </ol>
       )}
+      {traffar.length > 0 && plagg && <p><Link href={{ pathname: "/matcha", query: { farg: plagg } }} className="knapp knapp-ram">{t("matcha", { plagg: alla(`matcha.plagg.${plagg}`).toLowerCase() })}</Link></p>}
       {rad.ai && <p className="liten tyst">{t("kallaAi")}</p>}
     </>
   );

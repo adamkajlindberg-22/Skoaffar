@@ -174,7 +174,7 @@
       "delaFel": "Bilden gick inte att göra. Ta en skärmbild i stället."
     },
     "verktyg": {
-      "ingress": "Fjorton verktyg för att hitta rätt par och ha det länge.",
+      "ingress": "Femton verktyg för att hitta rätt par och ha det länge.",
       "alla": "Alla verktyg"
     },
     "jamfor": {
@@ -191,6 +191,14 @@
       "klart": "Klart. Det som redan fanns i telefonen är kvar.",
       "trasig": "Länken gick inte att läsa. Kontrollera att hela kom med.",
       "sakert": "Fotpass, hylla, foton och gillade skor försvinner ur telefonen och går inte att få tillbaka."
+    },
+    "matcha": {
+      "lamnar": "Tryck där färgen ska läsas. Fotot lämnar aldrig telefonen.",
+      "fotot": "Fotot på plagget. Tryck där färgen ska läsas."
+    },
+    "aret": {
+      "spara": "Spara bilden",
+      "fel": "Bilden gick inte att göra. Prova igen."
     }
   }
 }

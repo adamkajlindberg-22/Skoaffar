@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Link } from "@/i18n/navigation";
 import { guidenamn, innehall } from "@/innehall";
 import { sidmeta } from "@/lib/meta";
@@ -22,7 +22,7 @@ export default async function Guider({ params }: PageProps<"/[locale]/guider">) 
       <div className={css.guider}>
         {guidenamn.map((n, i) => (
           <Link key={n} className={css.guide} href={{ pathname: "/guider/[guide]", params: { guide: n } }}>
-            <div className={css.bild}><Image src={guider[n].bild} alt="" fill quality={86} priority={i === 0} sizes={i === 0 ? "100vw" : "(min-width: 900px) 50vw, 100vw"} /></div>
+            <div className={css.bild}><Foto src={guider[n].bild} alt="" fill quality={86} priority={i === 0} sizes={i === 0 ? "100vw" : "(min-width: 900px) 50vw, 100vw"} /></div>
             <h2 className="mellan">{guider[n].titel}</h2>
             <p>{guider[n].beskrivning}</p>
             <p className="liten tyst">{t("guider.minuter", { antal: guider[n].minuter })}</p>

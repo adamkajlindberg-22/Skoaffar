@@ -1,6 +1,6 @@
 import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Link } from "@/i18n/navigation";
 import { verktygsgrupper, verktygsvag, type Verktygsgrupp } from "@/lib/verktygen";
 import css from "./Verktygen.module.css";
@@ -26,7 +26,7 @@ export function Verktygen({ sko }: { /** Skon som ställs på golvet. */ sko: Pi
       <div className={css.tre}>
         {(Object.keys(foton) as Verktygsgrupp[]).map((g) => (
           <section key={g} aria-labelledby={`start-${g}`}>
-            <div className={css.bild}><Image src={foton[g][0]} alt="" fill sizes="(min-width: 900px) 60vw, 100vw" quality={86} style={{ objectPosition: foton[g][1] }} /></div>
+            <div className={css.bild}><Foto src={foton[g][0]} alt="" fill sizes="(min-width: 900px) 60vw, 100vw" quality={86} style={{ objectPosition: foton[g][1] }} /></div>
             <div className={css.text}>
               <h3 id={`start-${g}`} className="mellan">{t(`verktyg.grupp.${g}`)}</h3>
               <ul>

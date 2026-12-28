@@ -8,10 +8,12 @@ Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och 
 | Fotpasset | `src/app/fotpass.tsx` | Mäter längden på båda fötterna, och bredden om man vill. Bredden döms på den bredaste foten. Utan linjal räknas längden från en sko som sitter, helst från innersulans mått. Storleken visas även i UK, US och centimeter. |
 | Svep | `src/app/svep.tsx` | Sveper själv eller två tillsammans. De gillade skorna finns under Gillade i Skor. |
 | Jämför | `src/app/jamfor.tsx` | Lägger två skor under varandra i samma skala, med samma fot i, och ser skillnaden i millimeter. |
+| Matcha | `src/app/matcha.tsx` | Väljer färgen på plagget eller läser den ur ett foto. Byxorna i fotot byter färg och skorna som går till visas med skälet, det egna paret först. Reglerna delas med sajten. |
+| Ditt skoår | `src/app/skoaret.tsx` | Bläddrar bland årets siffror ur hyllan och sparar en bild. Nås från Hyllan när något par har varit ute. |
 | Alla verktyg | `src/app/verktyg.tsx` | Samma tre grupper som på sajten. Nås från Hyllan och från Skor. |
 | Dina uppgifter | `src/app/uppgifter.tsx` | Ser vad telefonen har sparat, flyttar det till eller från sajten med en länk, eller raderar allt. |
 | Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
-| Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt och ändrar namn, pris och antal gånger. |
+| Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt, ser vilka andra par som var ute samma dag och ändrar namn, pris och antal gånger. |
 | Provrundan | `src/app/(flikar)/hyllan/prova.tsx` | Svarar på fyra frågor när skorna har kommit, och får veta om de ska behållas, snöras om eller bytas. Svaret sparas på hyllan. |
 | Snörningen | `src/app/(flikar)/hyllan/snorning.tsx` | Säger var skon känns fel och ser den omsnörd, ett steg i taget. |
 | Packa | `src/app/(flikar)/hyllan/packa.tsx` | Väljer väder, underlag och dagar, och får så få par som möjligt ur sin egen hylla. |

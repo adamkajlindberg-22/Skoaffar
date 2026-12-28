@@ -1,6 +1,6 @@
 # Kardua
 
-Skobutik på nätet med tio sorters skor, från gummistövlar till pumps, och fjorton verktyg som visar hur de sitter på just dina fötter. Sajt och app, på svenska och engelska.
+Skobutik på nätet med tio sorters skor, från gummistövlar till pumps, och femton verktyg som visar hur de sitter på just dina fötter. Sajt och app, på svenska och engelska.
 
 ![Startsidan på dator](docs/bilder/start.jpg)
 
@@ -10,7 +10,7 @@ Skobutik på nätet med tio sorters skor, från gummistövlar till pumps, och fj
 
 Sidan byggs om av sig själv när något läggs på `main`, se `.github/workflows/pages.yml`. Den är samma sajt, byggd ur samma kod men utan server (`apps/webb/visning`). Den riktiga butiken behöver en server och får enligt GitHubs regler inte drivas på Pages.
 
-Utan nycklar visas exempelbutiken, som inte går att handla i. Alla fjorton verktyg fungerar ändå: Fotpasset, Skoröntgen, Jämför, Svep, Fråga, På golvet, Studion, Provrundan, Skohyllan, Dagens skor, Snörningen, Packa, Skovård och Laga. De är samlade på sidan Verktyg.
+Utan nycklar visas exempelbutiken, som inte går att handla i. Alla femton verktyg fungerar ändå: Fotpasset, Skoröntgen, Matcha, Jämför, Svep, Fråga, På golvet, Studion, Provrundan, Skohyllan, Dagens skor, Snörningen, Packa, Skovård och Laga. De är samlade på sidan Verktyg.
 
 ![Skoväggen med alla sorter, på dator](docs/bilder/utbud.jpg)
 ![Regnet, på dator](docs/bilder/regn.jpg)

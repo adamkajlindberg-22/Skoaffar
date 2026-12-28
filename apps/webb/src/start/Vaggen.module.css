@@ -30,6 +30,15 @@
   .knappar { width: 100%; display: grid; grid-template-columns: 1.25fr 1fr; }
   .knappar :global(.knapp) { padding-inline: 12px; }
 }
+/* En liten telefon där webbläsarens egna rader tar plats. Fotot sänks lite, och texten blir tätare, så att den slutar ovanför skon. Samma uträkning som sankt() i Film.tsx. */
+@media (max-aspect-ratio: 1/1) and (max-width: 40em) {
+  .lampa { --sank: clamp(0px, (600px - 100vh) * .6, 34px); --sank: clamp(0px, (600px - 100svh) * .6, 34px); bottom: calc(var(--sank) * -1); }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 620px) {
+  .lamptext { top: calc(68px + env(safe-area-inset-top)); gap: 2px; line-height: 1.25; }
+  .text { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 500px) { .lamptext p, .rad p { display: none; } }
 /* Platta på höjden: fotot sänks, så att skon kommer närmare rubriken och lampan går fri från texten. Samma tal som SANK i Film.tsx. */
 @media (max-aspect-ratio: 1/1) and (min-width: 40.0625em) {
   .lampa { bottom: calc((200vw - 100vh) * -.4); bottom: calc((200vw - 100svh) * -.4); }
@@ -70,4 +79,4 @@
   .repliker { display: none; }
 }
 /* På den minsta telefonen får knappen gå över två rader hellre än ut ur bilden. */
-@media (max-width: 22em) { .lamptext button { white-space: normal; } }
+@media (max-width: 23em) { .lamptext button { white-space: normal; min-height: 0; padding-bottom: 13px; line-height: 1.3; text-align: left; } }

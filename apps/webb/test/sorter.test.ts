@@ -32,9 +32,9 @@ describe("sorterna", () => {
 });
 
 describe("verktygen", () => {
-  it("är fjorton, och bara På golvet behöver en sko i 3D", () => {
+  it("är femton, och bara På golvet behöver en sko i 3D", () => {
     const alla = Object.values(verktygsgrupper).flat();
-    expect(new Set(alla).size).toBe(14);
+    expect(new Set(alla).size).toBe(15);
     expect(alla.filter((n) => !verktygsvag(n))).toEqual(["golvet"]);
     for (const l of ["sv", "en"] as const) for (const n of alla) expect(texter[l].verktyg[n].text).toBeTruthy();
   });

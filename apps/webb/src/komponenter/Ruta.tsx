@@ -8,8 +8,8 @@ interface Props {
   oppen: boolean;
   stang: () => void;
   rubrik: string;
-  /** hoger: panel från höger på dator, underifrån på mobil. hel: täcker skärmen. mitt: en ruta i mitten. */
-  form?: "hoger" | "hel" | "mitt";
+  /** hoger: panel från höger på dator, underifrån på mobil. hel: täcker skärmen. film: ett foto från kant till kant, med knappen ovanpå. mitt: en ruta i mitten. */
+  form?: "hoger" | "hel" | "film" | "mitt";
   children: ReactNode;
 }
 
@@ -39,7 +39,7 @@ export function Ruta({ oppen, stang, rubrik, form = "hoger", children }: Props) 
     return () => removeEventListener("popstate", stang);
   }, [oppen, stang]);
   return (
-    <dialog ref={ref} className={css.ruta} data-form={form} aria-label={rubrik} onClose={stang} onCancel={(e) => { e.preventDefault(); stang(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) stang(); }}>
+    <dialog ref={ref} className={css.ruta} data-form={form} data-ljus={form === "film" ? "rontgen" : undefined} aria-label={rubrik} onClose={stang} onCancel={(e) => { e.preventDefault(); stang(); }} onPointerDown={(e) => { if (e.target === e.currentTarget) stang(); }}>
       {oppen && (
         <div className={css.inre}>
           <div className={css.topp}>

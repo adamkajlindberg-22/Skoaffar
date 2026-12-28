@@ -1,4 +1,5 @@
 .ordmarke { display: block; width: clamp(133px, 11vw, 158px); height: auto; overflow: visible; }
+@media (max-width: 30em) { .ordmarke { width: min(133px, 32vw); } }
 .ordmarke[data-stor] { width: 100%; }
 .bokstaver { fill: currentColor; transition: fill var(--rorelse-rontgen) var(--kurva); }
 .snore { fill: var(--snore); transition: fill var(--rorelse-rontgen) var(--kurva); }

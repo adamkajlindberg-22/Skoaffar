@@ -66,6 +66,18 @@ export const scener = {
   skovard: require("../../assets/bilder/skovard.webp"),
   skovagg: require("../../assets/bilder/skovagg.webp"),
   verkstad: require("../../assets/bilder/verkstad.webp"),
+  byxor: require("../../assets/bilder/matcha-byxor.webp"),
+  veck: require("../../assets/bilder/matcha-veck.webp"),
+  tygform: require("../../assets/bilder/tyg-form.webp"),
+  tygvav: require("../../assets/bilder/tyg-vav.webp"),
+} as const satisfies Record<string, number>;
+
+/** Fotot i Matcha med var och en av skorna på. Byxorna är vita och färgas i komponenter/Byxor.tsx. */
+export const matchfoton = {
+  omvag: require("../../assets/bilder/matcha-omvag.webp"),
+  kvarter: require("../../assets/bilder/matcha-kvarter.webp"),
+  sent: require("../../assets/bilder/matcha-sent.webp"),
+  kaj: require("../../assets/bilder/matcha-kaj.webp"),
 } as const satisfies Record<string, number>;
 
 /** Varje sort genomlyst uppifrån, i samma skala som scener.ovanFot. */

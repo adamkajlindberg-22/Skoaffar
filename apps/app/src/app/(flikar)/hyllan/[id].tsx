@@ -19,7 +19,7 @@ import { idag, somDatum } from "@/lib/datum";
 import { visaKortDag, visaPris } from "@/lib/form";
 import { taBortFoto } from "@/lib/foto";
 import { kannKlart } from "@/lib/kann";
-import { andraHyllsko, angraTaPa, framme, taBortHyllsko, taPa, useHyllsko } from "@/lib/kund";
+import { andraHyllsko, angraTaPa, framme, taBortHyllsko, taPa, useHylla, useHyllsko } from "@/lib/kund";
 import { snorad } from "@/lib/passa";
 import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
@@ -34,6 +34,7 @@ export default function Hyllskon() {
   const ljus = useLjus();
   const { width } = useWindowDimensions();
   const nu = useHyllsko(id);
+  const hylla = useHylla();
   /* Tas skon bort visas den ändå tills skärmen har glidit undan. */
   const [forst] = useState(nu);
   const sko = nu ?? forst;
@@ -78,7 +79,7 @@ export default function Hyllskon() {
             {iDag ? (
               <View style={stil.klart}><Text sort="stark" accessibilityLiveRegion="polite">{t("hyllan.idagKlar")}</Text><Knapp sort="text" onPress={() => angraTaPa(sko.id)}>{t("hyllan.angraIdag")}</Knapp></View>
             ) : <Knapp onPress={() => { taPa(sko.id); avbokaRetur(sko.id).catch(() => {}); kannKlart(); }}>{t("dagens.tagPa")}</Knapp>}
-            <Dagar sko={sko} />
+            <Dagar sko={sko} hylla={hylla} />
             <View style={[stil.vard, { backgroundColor: ljus.yta }]}>
               <Text sort="stark">{vard ? t(`hyllan.vard.${vard}`) : t("hyllan.bra")}</Text>
               {vard && <Text sort="liten">{exempelvard.find((v) => v.handle === vard)?.varfor[sprak]}</Text>}

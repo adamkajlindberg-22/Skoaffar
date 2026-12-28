@@ -1,13 +1,13 @@
-import { liknar, type Sko } from "@kardua/shopify";
+import { liknar, plaggTill, plaggton, type Sko } from "@kardua/shopify";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { notFound } from "next/navigation";
 import { Bildyta } from "@/butik/Bildyta";
 import { Kopruta } from "@/butik/Kopruta";
 import { Golvknapp } from "@/butik/Golvet";
 import { Horsteg } from "@/butik/Horsteg";
-import { Liknande, Vardval } from "@/butik/Under";
+import { Liknande, Senast, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { fokusFor } from "@/lib/fokus";
@@ -15,6 +15,7 @@ import { Texter } from "@/komponenter/Texter";
 import { allaSkor, allVard, enSko } from "@/lib/butik";
 import { kort } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
+import { Tyg } from "@/verktyg/Tyg";
 import css from "./sida.module.css";
 import { rada } from "@/lib/form";
 
@@ -75,6 +76,13 @@ export default async function Produkt({ params }: Props) {
           <p className="ingress">{sko.beskrivning[locale]}</p>
           <dl className={css.fakta}>{rader.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <Horsteg underlag={sko.underlag} />
+          {sko.farg && (
+            <section className={css.gartill}>
+              <h2 className="mellan">{t("matcha.gartill")}</h2>
+              <ul>{plaggTill(sko.farg).slice(0, 6).map((p) => <li key={p}><Link href={{ pathname: "/matcha", query: { farg: p } }}><Tyg ton={plaggton[p]} />{t(`matcha.plagg.${p}`)}</Link></li>)}</ul>
+              <Link href="/matcha" className="textknapp">{t("matcha.gartillFler")}</Link>
+            </section>
+          )}
           <Vardval varor={varor} />
         </div>
       </article>
@@ -82,7 +90,7 @@ export default async function Produkt({ params }: Props) {
         <section className={css.nara} aria-label={t("produkt.nara", { namn: sko.namn })}>
           {sko.bilder.nara.map((b) => (
             <figure key={b.src}>
-              <div><Image src={b.src} alt="" fill sizes="(min-width: 900px) 34vw, 100vw" quality={86} /></div>
+              <div><Foto src={b.src} alt="" fill sizes="(min-width: 900px) 34vw, 100vw" quality={86} /></div>
               {b.text[locale] && <figcaption>{b.text[locale]}</figcaption>}
             </figure>
           ))}
@@ -91,8 +99,8 @@ export default async function Produkt({ params }: Props) {
       <section className={css.prova}>
         {/* En sko utan eget miljöfoto visas där den står, på skoväggen. */}
         {sko.bilder.par === sko.bilder.kort
-          ? <Image src="/bilder/skovagg.webp" alt="" fill sizes="max(100vw, 120vh)" quality={86} />
-          : <Image src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: fokusFor(sko) }} />}
+          ? <Foto src="/bilder/skovagg.webp" alt="" fill sizes="max(100vw, 120vh)" quality={86} />
+          : <Foto src={sko.bilder.par} alt="" fill sizes="max(100vw, 120vh)" quality={86} style={{ objectPosition: fokusFor(sko) }} />}
         <div className="innehall">
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
           <p className="ingress">{t(sko.modell ? "produkt.provaText" : "produkt.provaTextFoto")}</p>
@@ -118,6 +126,7 @@ export default async function Produkt({ params }: Props) {
         </div>
       </section>
       <Liknande skor={liknande.slice(0, 7).map(kort)} />
+      <Senast handle={sko.handle} hoppa={sko.syskon} />
     </Texter>
   );
 }

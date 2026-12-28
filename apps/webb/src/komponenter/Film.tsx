@@ -36,6 +36,8 @@ interface Props {
 const nr = (i: number) => String(i + 1).padStart(3, "0");
 /** På en platta på höjden sänks bilden så här stor del av det som beskärs. */
 const SANK = 0.4;
+/** På en låg telefon sänks bilden så här många punkter, så att texten får plats ovanför skon. Samma uträkning som --sank i Vaggen.module.css. */
+const sankt = (h: number) => Math.min(34, Math.max(0, (600 - h) * 0.6));
 /** Fler punkter än en 4K-skärm har ritas aldrig. */
 const MEST = 3840 * 2160;
 
@@ -111,6 +113,8 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
     /* En telefon på bredden: bilden ligger mot överkanten, så att hela skon syns ovanför menyraden. Samma gräns som i Vaggen.module.css. */
     const liggande = matchMedia("(max-height: 520px) and (min-aspect-ratio: 5/4)");
     let hojd = 0.5;
+    /** Andelen av det beskurna som ligger ovanför skärmen. Bilden är dubbelt så hög som den är bred. */
+    const lag = () => { const { clientWidth: b, clientHeight: h } = c; return b > 0 && b <= h && 2 * b > h ? 1 - sankt(h) / (2 * b - h) : 1; };
     const nyDetalj = { da: () => void laggDetalj("da"), dz: () => void laggDetalj("dz") };
 
     const avkoda = async (i: number) => {
@@ -233,7 +237,7 @@ export function Film({ namn, langd, stilla, fast, className, children, start = 0
         format = nytt;
         if (nara) { nollstall(); void hamta(); }
       }
-      hojd = nere ? (liggande.matches ? 0 : platta.matches ? 1 - SANK : 1) : 0.5;
+      hojd = nere ? (liggande.matches ? 0 : platta.matches ? 1 - SANK : lag()) : 0.5;
       mat();
       begar();
     };

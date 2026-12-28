@@ -6,6 +6,9 @@
 .forslag > nav:first-of-type { margin-top: 20px; max-width: 80rem; }
 .forslag button { padding: 9px 0; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); font-weight: 500; text-align: left; line-height: 1.35; }
 .forslag button:hover { color: var(--lank); }
+.sedda { display: grid; gap: 12px; margin-top: 18px; }
+.sedda h3 { font: inherit; letter-spacing: 0; }
+@media (max-width: 47.49875em) { .sedda > div { grid-template-columns: repeat(4, minmax(0, 40vw)); overflow-x: auto; margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); scrollbar-width: none; } }
 .traffar { margin-top: 24px; display: grid; gap: 18px; }
 .rutnat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(12px, 1.4vw, 24px); }
 @media (max-width: 67.5em) { .rutnat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

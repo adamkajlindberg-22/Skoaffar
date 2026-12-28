@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Slinga } from "@/komponenter/Slinga";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
@@ -20,10 +20,10 @@ export default async function Fragesidan({ params }: PageProps<"/[locale]/fraga"
   setRequestLocale(locale);
   const skor = await allaSkor(locale);
   return (
-    <Texter namn={["fraga", "underlag", "vader", "farg"]}>
+    <Texter namn={["fraga", "underlag", "vader", "farg", "matcha"]}>
       <UrAdressen>
         <Fraga skor={skor}>
-          <Slinga namn="disk" engang bild={<Image src="/bilder/disk.webp" alt="" fill priority sizes="max(100vw, 178vh)" quality={86} />} />
+          <Slinga namn="disk" engang bild={<Foto src="/bilder/disk.webp" alt="" fill priority sizes="max(100vw, 178vh)" quality={86} />} />
         </Fraga>
       </UrAdressen>
     </Texter>

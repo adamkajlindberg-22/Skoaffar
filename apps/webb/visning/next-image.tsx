@@ -5,7 +5,9 @@ interface Props extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> { src: 
 const fyll: CSSProperties = { position: "absolute", height: "100%", width: "100%", inset: 0, color: "transparent" };
 
 /** Samma som next/image, fast storlekarna är färdigräknade. Adressen ligger sist, så att webbläsaren väljer storlek innan den hämtar. */
-export function getImageProps({ src, alt, fill, quality: _, priority, preload, style, sizes, loading, ...rest }: Props) {
+export function getImageProps({ src: vag, alt, fill, quality: _, priority, preload, style, sizes, loading, ...rest }: Props) {
+  /* En hylla som flyttats hit från sajten har adresser från roten. Här ligger bilderna bredvid sidan. */
+  const src = vag.startsWith("/") ? vag.slice(1) : vag;
   const mindre = __BILDER__[src]?.slice(0, -1) ?? [];
   const fil = (b: number) => src.replace(/\.webp$/, `-${b}.webp`);
   return {

@@ -42,7 +42,7 @@ export const en: Innehall = {
       titel: "Cookies", beskrivning: "We only use cookies that are needed for the site to work.", rubrik: "Only the ones we need.", ingress: "There is no advertising and no tracking on the site. That is why you do not meet a cookie box.",
       delar: [
         { id: "kakor", rubrik: "Cookies", stycken: [["NEXT_LOCALE remembers whether you read in Swedish or English. Gone when you close the browser.", "kardua_korg remembers your cart for 14 days. In the example shop it is called kardua_exempelkorg.", "kardua_gast counts how many pictures and questions you have made without an account. Set only when you use the Studio or Ask, and stays for a year.", "kardua_inloggning exists for at most 15 minutes while you sign in.", "kardua_konto keeps you signed in for 30 days. It is encrypted."]] },
-        { id: "webblasaren", rubrik: "Saved in the browser", stycken: ["Foot passport, shelf, taste, city and cart are saved in the browser's own storage, under names that start with kardua. They are not sent to us unless you sign in. Delete them on the [Account](/konto) page or in the browser settings."] },
+        { id: "webblasaren", rubrik: "Saved in the browser", stycken: ["Foot passport, shelf, taste, city and cart are saved in the browser's own storage, under names that start with kardua. The tab remembers the shoes you just looked at until you close it. They are not sent to us unless you sign in. Delete them on the [Account](/konto) page or in the browser settings."] },
         { id: "framover", rubrik: "If we want to measure more", stycken: ["If we start measuring visits in a way that needs your yes, we ask first. No will be as easy to press as yes."] },
       ],
     },

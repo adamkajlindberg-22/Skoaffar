@@ -5,13 +5,16 @@
 .ruta[data-form="hoger"] { inset: 0 0 0 auto; width: min(500px, 100vw); height: 100vh; height: 100dvh; transform: translateX(100%); }
 .ruta[data-form="hoger"][open] { transform: none; }
 @starting-style { .ruta[data-form="hoger"][open] { transform: translateX(100%); } }
-.ruta[data-form="hel"] { inset: 0; width: 100vw; height: 100vh; height: 100dvh; transform: translateY(-100%); }
-.ruta[data-form="hel"][open] { transform: none; }
-@starting-style { .ruta[data-form="hel"][open] { transform: translateY(-100%); } }
+.ruta:is([data-form="hel"], [data-form="film"]) { inset: 0; width: 100vw; height: 100vh; height: 100dvh; transform: translateY(-100%); }
+.ruta:is([data-form="hel"], [data-form="film"])[open] { transform: none; }
+@starting-style { .ruta:is([data-form="hel"], [data-form="film"])[open] { transform: translateY(-100%); } }
 .ruta[data-form="mitt"] { inset: 0; margin: auto; width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); }
 .inre { min-height: 100%; display: flex; flex-direction: column; padding: 18px clamp(20px, 3vw, 32px) calc(24px + env(safe-area-inset-bottom)); }
 .ruta[data-form="hel"] .inre { padding-inline: max(var(--sida), calc((100% - var(--bredd)) / 2)); }
 .topp { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; margin-bottom: 18px; }
+.ruta[data-form="film"] .topp { position: absolute; z-index: 2; top: calc(18px + env(safe-area-inset-top)); right: var(--sida); }
+.ruta[data-form="film"] .topp h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 1/1) { .ruta[data-form="film"] .stang { padding-inline: 14px; border-radius: var(--radie); background: var(--botten); box-shadow: none; } }
 .stang { min-height: 44px; font-size: 1rem; font-stretch: 105%; font-weight: 560; box-shadow: inset 0 -2px 0 currentColor; }
 @media (max-width: 47.49875em) {
   .ruta[data-form="hoger"] { inset: auto 0 0; width: 100vw; height: 88vh; height: 88dvh; transform: translateY(100%); }

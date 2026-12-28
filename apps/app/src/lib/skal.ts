@@ -9,7 +9,9 @@ export function varfor(sko: Sko, skal: readonly Skal[]): string {
   const last = skal.find((s) => s.typ === "last");
   const klack = skal.find((s) => s.typ === "klack");
   const fint = skal.some((s) => s.typ === "fint");
+  const plagg = skal.find((s) => s.typ === "plagg");
   const delar = [
+    plagg && t("fraga.skal.plagg", { plagg: t(`matcha.plagg.${plagg.varde}`).toLowerCase() }),
     farg && tfri(`farg.${farg.varde}`).toLowerCase(),
     last && tfri(`passning.last_${last.varde}`).toLowerCase(),
     (plats.length || vader.length) && t("app.fraga.gjordFor", { vad: rada([...plats, ...vader]) }),

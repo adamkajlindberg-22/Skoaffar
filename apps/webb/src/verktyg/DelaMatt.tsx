@@ -25,7 +25,7 @@ export function DelaMatt({ person }: { person: Person }) {
   const bild = async () => {
     const { ritaFotkort } = await import("@/lib/fotkort");
     const { fot, sida } = langstaFoten(person.par);
-    const blob = await ritaFotkort({ namn: t("klart", { namn: person.namn }), mm: fot.langd, rad: t("bildRad", { v: person.par.vanster.langd, h: person.par.hoger.langd }), text: sida === "lika" ? "" : t(`langst.${sida}`, { mm: langstaFoten(person.par).skillnad }) });
+    const blob = await ritaFotkort({ foto: "/bilder/fotpass.webp", x: 0.62, y: 0.4, topp: t("klart", { namn: person.namn }), stort: `${fot.langd} mm`, rader: [t("bildRad", { v: person.par.vanster.langd, h: person.par.hoger.langd }), sida === "lika" ? "" : t(`langst.${sida}`, { mm: langstaFoten(person.par).skillnad })] });
     if (blob) await sparaFil(blob, "kardua-fotpass.jpg");
   };
   return (

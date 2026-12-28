@@ -17,6 +17,7 @@ export async function GET() {
     `- [Fotpasset](${bas}/sv/fotpasset): mät fötterna och få rätt storlek per skotyp`,
     `- [Skoröntgen](${bas}/sv/skorontgen): se hur en sko sitter på en fot med ett visst mått`,
     `- [Studion](${bas}/sv/studion): ställ en sko i ett eget foto, utan att fotot lämnar webbläsaren`,
+    `- [Matcha](${bas}/sv/matcha): välj färgen på byxorna eller kostymen och se vilka skor som går till`,
     `- [Jämför](${bas}/sv/jamfor): två skor i samma skala, med innermått`,
     `- [Alla verktyg](${bas}/sv/verktyg)`, "",
     "## Guider", "",

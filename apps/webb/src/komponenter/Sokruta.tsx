@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
+import { useForrad } from "@/lib/lager";
 import { horRop } from "@/lib/ropa";
+import { senast } from "@/lib/senast";
 import { sorter, sorterI } from "@/lib/sorter";
 import { sokVerktyg } from "@/lib/verktygsok";
 import { useBristtext } from "./brist";
@@ -43,6 +45,7 @@ export function Sokruta() {
   const bristtext = useBristtext(skor ?? []);
   const nara = useMemo(() => (skor && traffar && !traffar.length ? sokNara(skor, sen) : null), [skor, sen, traffar]);
   const hittade = useMemo(() => sokVerktyg(sen, (n) => `${t(`verktygsnamn.${n}`)} ${t(`verktygsord.${n}`)}`).slice(0, 4), [sen, t]);
+  const sedda = useForrad(senast).skor.flatMap((h) => skor?.find((s) => s.handle === h) ?? []).slice(0, 4);
   const forslag = [t("forslag1"), t("forslag2"), t("forslag3")];
 
   return (
@@ -56,6 +59,7 @@ export function Sokruta() {
         <div className={css.forslag}>
           <p className="tyst">{t("tipsa")}</p>
           <ul>{forslag.map((f) => <li key={f}><button type="button" onClick={() => sattText(f)}>{f}</button></li>)}</ul>
+          {sedda.length > 0 && <section className={css.sedda}><h3 className="tyst">{t("sedda")}</h3><div className={css.rutnat}>{sedda.map((s) => <Skokort key={s.handle} sko={s} />)}</div></section>}
           <nav aria-label={t("sorter")}><Sorter sorter={skor ? sorterI(skor) : sorter} gor={() => satt(false)} /></nav>
           <nav className={css.genvagar} aria-label={t("genvagar")}>
             <p className="tyst">{t("genvagar")}</p>

@@ -2,7 +2,7 @@
 
 import { behover, langstaFoten } from "@kardua/passform";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Link } from "@/i18n/navigation";
 import { somPar } from "@/lib/hylla";
 import { idag, useFotpass, useGillade, useKund } from "@/lib/kund";
@@ -20,6 +20,7 @@ interface Utseende {
 const utseende: Record<Verktygsnamn, Utseende> = {
   fotpasset: { bilder: [["/bilder/fotpass.webp", "62% 40%"]], bredd: 7 },
   rontgen: { bilder: [["/bilder/omvag-rontgen.webp", "50% 46%"]], bredd: 5 },
+  matcha: { bilder: [["/bilder/matcha-1.webp", "50% 78%"], ["/bilder/matcha-2.webp", "50% 78%"], ["/bilder/matcha-3.webp", "50% 78%"]], bredd: 12 },
   jamfor: { bilder: [["/bilder/omvag.webp", "50% 50%"], ["/bilder/kvarter.webp", "50% 50%"]], bredd: 4 },
   svep: { bilder: [["/bilder/svep.webp", "78% 50%"]], bredd: 4 },
   fraga: { bilder: [["/bilder/disk.webp", "62% 88%"]], bredd: 4 },
@@ -74,7 +75,7 @@ export function Verktygslada({ skor }: { /** Skorna som finns i 3D. Den första 
                 return (
                   <li key={namn} data-namn={namn} data-bredd={bredd} data-forst={forst || undefined}>
                     <Link href={href}>
-                      <span className={css.bild}>{bilder.map(([src, fokus]) => <span key={src}><Image src={src} alt="" fill sizes={`(min-width: 900px) ${Math.max(Math.round(bredd * 8.4), 42)}vw, 100vw`} quality={86} preload={!i && !j} style={{ objectPosition: fokus }} /></span>)}</span>
+                      <span className={css.bild}>{bilder.map(([src, fokus]) => <span key={src}><Foto src={src} alt="" fill sizes={`(min-width: 900px) ${Math.max(Math.round(bredd * 8.4), 42)}vw, 100vw`} quality={86} preload={!i && !j} style={{ objectPosition: fokus }} /></span>)}</span>
                       <span className={css.text}>
                         <span className="mellan">{t(`${namn}.namn`)}</span>
                         <span>{t(`${namn}.text`)}</span>

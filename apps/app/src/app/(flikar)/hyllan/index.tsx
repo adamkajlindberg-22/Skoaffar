@@ -1,6 +1,7 @@
 import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
 import { useRouter } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Aretband } from "@/komponenter/Aretband";
 import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -28,7 +29,7 @@ export default function Hylla() {
         <Knapp sort="text" farg="lank" etikett={t("hyllan.laggTill")} onPress={() => router.push("/hyllan/lagg-till")}>{t("produkt.laggTill")}</Knapp>
       </View>
       <Vagg skor={hylla} bredd={width} />
-      <Sammanfattning hylla={hylla} />
+      <Sammanfattning hylla={hylla} bredd={width} />
     </Skarm>
   );
 }
@@ -49,7 +50,7 @@ function Rad({ sko }: { sko: Hyllsko }) {
 }
 
 /** En mening om den sko som säger mest: först den som behöver vård, annars den som gett mest för pengarna. */
-function Sammanfattning({ hylla }: { hylla: Hyllsko[] }) {
+function Sammanfattning({ hylla, bredd }: { hylla: Hyllsko[]; bredd: number }) {
   const router = useRouter();
   const dag = idag();
   const raknade = hylla.flatMap((s) => { const k = kostnadPerGang(s); return k === null ? [] : [{ s, k, v: behover(s, dag) }]; }).sort((a, b) => Number(!!b.v) - Number(!!a.v) || a.k - b.k);
@@ -59,6 +60,7 @@ function Sammanfattning({ hylla }: { hylla: Hyllsko[] }) {
       {basta && <Text>{t("app.hyllan.summa", { namn: basta.s.namn, pris: visaPris({ belopp: basta.k, valuta: "SEK" }) })} {basta.v ? t(vardnyckel[basta.v]) : ""}</Text>}
       <Knapp onPress={() => router.push("/hyllan/dagens")}>{t("hyllan.dagens")}</Knapp>
       <View>{hylla.map((s) => <Rad key={s.id} sko={s} />)}</View>
+      <Aretband hylla={hylla} bredd={bredd} />
       <Verktygen />
       <Text sort="liten" farg="tyst">{t("app.hyllan.sparas")}</Text>
     </View>

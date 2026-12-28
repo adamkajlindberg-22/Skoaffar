@@ -44,6 +44,26 @@ export function exempelhylla(skor: readonly Sko[]): Hyllsko[] {
   });
 }
 
+/** Exemplets år, så att Ditt skoår går att titta i innan man har egna skor på hyllan. */
+export function exempelar(hylla: readonly Hyllsko[], nu: string): Hyllsko[] {
+  const dag = (i: number) => { const d = new Date(`${nu}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - i); return d; };
+  const dagarna = Array.from({ length: 196 }, (_, i) => dag(i));
+  const skriv = (d: Date) => d.toISOString().slice(0, 10);
+  const nar: Record<string, (d: Date, i: number) => boolean> = {
+    omvag: (d) => d.getUTCDay() === 5, sent: (d, i) => (d.getUTCDay() === 1 && i % 2 === 0) || (d.getUTCDay() === 3 && i % 3 > 0), backe: (d, i) => d.getUTCDay() === 6 && i % 3 === 0,
+  };
+  return hylla.map((s) => {
+    const burna = dagarna.filter((d, i) => nar[s.handle ?? ""]?.(d, i)).map(skriv).sort();
+    return { ...s, burna, forut: Math.max(0, s.forut - burna.length), tillagd: skriv(dag(s.handle === "vals" ? 124 : 210)) };
+  });
+}
+
+/** Ett helt foto av skon: i sin miljö om den är köpt här, annars kundens eget eller det lånade. andra ger ett annat foto av samma sko. */
+export function fotoAv(s: Pick<Hyllsko, "bild">, vara?: Sko, andra = false): string {
+  if (vara) return andra ? (vara.bilder.nara[0]?.src ?? vara.bilder.kort) : vara.bilder.par;
+  return s.bild?.replace(/-fri\.webp$/, ".webp") ?? "/bilder/hyllan-fylld.webp";
+}
+
 /** Vädret man väljer mellan för skor som inte är köpta här. Vi gissar aldrig vad de tål. */
 export const vaderval = ["torrt", "varme", "regn", "slask", "minusgrader"] as const satisfies readonly Vader[];
 

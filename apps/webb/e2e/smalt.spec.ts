@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /* Den minsta telefonen, och telefoner på bredden. Sidan får aldrig gå att skrolla i sidled. */
-const sidor = ["", "skor", "skor/kangor", "skor/sneakers/omvag", "skor/ballerinor/torg", "verktyg", "fotpasset", "skorontgen", "studion", "fraga", "svep", "jamfor", "skohyllan", "dagens-skor", "skovard", "snorningen", "packa", "provrundan", "varukorg", "konto", "kundservice", "frakt-och-retur", "guider", "om-oss"];
+const sidor = ["", "skor", "skor/kangor", "skor/sneakers/omvag", "skor/ballerinor/torg", "verktyg", "fotpasset", "skorontgen", "matcha", "studion", "fraga", "svep", "jamfor", "skohyllan", "dagens-skor", "skovard", "snorningen", "packa", "provrundan", "varukorg", "konto", "kundservice", "frakt-och-retur", "guider", "om-oss"];
 const engelska = ["", "shoes", "shoes/sneakers/omvag", "tools", "foot-passport", "shoe-xray", "studio", "ask", "compare", "shelf", "todays-shoes", "shoe-care", "lacing", "pack", "home-fitting", "cart"];
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });

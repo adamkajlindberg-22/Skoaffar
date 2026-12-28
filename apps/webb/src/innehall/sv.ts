@@ -42,7 +42,7 @@ export const sv: Innehall = {
       titel: "Kakor", beskrivning: "Vi använder bara kakor som behövs för att sidan ska fungera.", rubrik: "Bara de som behövs.", ingress: "Vi har ingen reklam och ingen spårning på sidan. Därför möts du inte av någon ruta om kakor.",
       delar: [
         { id: "kakor", rubrik: "Kakor", stycken: [["NEXT_LOCALE minns om du läser på svenska eller engelska. Försvinner när du stänger webbläsaren.", "kardua_korg minns din varukorg i 14 dagar. I exempelbutiken heter den kardua_exempelkorg.", "kardua_gast räknar hur många bilder och frågor du gjort utan konto. Sätts först när du använder Studion eller Fråga, och finns kvar i ett år.", "kardua_inloggning finns i högst 15 minuter medan du loggar in.", "kardua_konto håller dig inloggad i 30 dagar. Den är krypterad."]] },
-        { id: "webblasaren", rubrik: "Sparat i webbläsaren", stycken: ["Fotpass, hylla, smak, stad och varukorg sparas i webbläsarens eget minne, under namn som börjar med kardua. De skickas inte till oss om du inte loggar in. Radera dem på sidan [Konto](/konto) eller i webbläsarens inställningar."] },
+        { id: "webblasaren", rubrik: "Sparat i webbläsaren", stycken: ["Fotpass, hylla, smak, stad och varukorg sparas i webbläsarens eget minne, under namn som börjar med kardua. Skorna du nyss tittade på minns fliken tills du stänger den. De skickas inte till oss om du inte loggar in. Radera dem på sidan [Konto](/konto) eller i webbläsarens inställningar."] },
         { id: "framover", rubrik: "Om vi vill mäta mer", stycken: ["Börjar vi mäta besök på ett sätt som kräver ditt ja frågar vi först. Nej blir lika lätt att trycka på som ja."] },
       ],
     },

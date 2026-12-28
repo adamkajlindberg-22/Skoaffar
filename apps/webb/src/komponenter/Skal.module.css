@@ -8,7 +8,9 @@
 .over[data-topp] { background: transparent; color: var(--menyfarg, var(--natt)); }
 /* Över en fotograferad miljö är menyn genomskinlig tills man skrollar. */
 :global(body:has([data-miljo])) .meny[data-topp] { background: transparent; color: var(--natt); }
-:global(body:has([data-miljo="mork"])) .meny[data-topp] { color: var(--kalk); }
+/* Det mörkblå snöret i loggan försvinner mot ett mörkt foto. Där är det ljust, som i röntgen. */
+:global(body:has([data-miljo="mork"])) .meny[data-topp] { color: var(--kalk); --snore: var(--sken); }
+:global(html[data-genomlyst]) .over[data-topp] { --snore: var(--sken); }
 :global(body:has([data-nattsida])) .meny { background: var(--natt); color: var(--kalk); --snore: var(--sken); --lank: var(--sken); }
 /* När sorterna är framme är hela menyn ljus, så att skorna syns lika bra på varje sida. */
 .meny[data-oppen][data-oppen][data-oppen] { background: var(--kalk); color: var(--natt); --snore: var(--patio); --lank: var(--patio); }
@@ -33,10 +35,11 @@
 
 @media (max-width: 67.5em) { .huvud, .hoger { gap: 18px; } .meny { gap: 28px; } }
 @media (max-width: 56.1875em) {
-  .meny { height: calc(64px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
+  .meny { height: calc(64px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); display: grid; grid-template-columns: 1fr auto auto; gap: 22px; }
+  /* Loggan till vänster, så att snöret i startsidans foto hänger fritt mellan den och Sök. */
+  .logga { justify-self: start; }
   .huvud, .dator, .panel { display: none; }
-  .mobil { display: inline-flex; justify-self: start; }
-  .hoger { justify-self: end; }
+  .mobil { display: inline-flex; }
   .val { font-size: min(1rem, 4.6vw); }
   .flikar {
     position: fixed; inset: auto 0 0; z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr);

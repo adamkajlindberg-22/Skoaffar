@@ -57,8 +57,12 @@ const jobb = [
   /* Arbetsbordet i verkstaden, med skon och verktygen. */
   /* Skoväggen med alla sorter. Var varje sort står finns i paket/shopify/src/sorter.ts. */
   ["skovagg", 2400, 78],
+  /* Byxorna i Matcha är vita. Färgen och vecken läggs på i komponenter/Byxor.tsx. */
+  ...sneakers.map((n) => [`matcha-${n}`, 1290, 82, undefined, `matcha-${n}-telefon`]),
   ["verkstad", 1290, 78, { x: 0.1, y: 0.42, b: 0.52, h: 0.56 }],
 ];
+
+const writeWebp = (bild, namn, quality) => sharp(bild).webp({ quality, alphaQuality: 88, effort: 5 }).toFile(`${till}${namn}.webp`);
 
 await rm(till, { recursive: true, force: true });
 await mkdir(till, { recursive: true });
@@ -69,6 +73,30 @@ for (const [namn, bredd, quality, ut, kalla = namn] of jobb) {
     bild = bild.extract({ left: Math.round(ut.x * width), top: Math.round(ut.y * height), width: Math.round(ut.b * width), height: Math.round(ut.h * height) });
   }
   await bild.resize({ width: bredd, withoutEnlargement: true }).webp({ quality, alphaQuality: 90, effort: 5 }).toFile(`${till}${namn}.webp`);
+}
+/* Byxans form, som färgas i appen, och vecken som genomskinliga skuggor ovanpå. Tillsammans ger de samma färg som multiply på sajten, men fungerar i alla telefoner. */
+{
+  const S = 1290;
+  const lag = async (namn, kanal) => writeWebp(await sharp({ create: { width: S, height: S, channels: 3, background: kanal.farg } }).joinChannel(kanal.alfa, { raw: { width: S, height: S, channels: 1 } }).png().toBuffer(), namn, 86);
+  const gra = (f) => sharp(`${fran}${f}.webp`).resize(S, S).toColourspace("b-w").extractChannel(0).raw().toBuffer();
+  const [mask, foto] = await Promise.all([gra("matcha-mask-telefon"), gra("matcha-omvag-telefon")]);
+  const form = Buffer.from(mask.map((v) => 255 - v));
+  await lag("matcha-byxor", { farg: "#ffffff", alfa: form });
+  await lag("matcha-veck", { farg: "#000000", alfa: Buffer.from(form.map((v, i) => Math.round((v * (255 - foto[i])) / 255))) });
+}
+/* Tygprovet på samma sätt: formen med klippt kant, och väven ovanpå. */
+{
+  const [b, h, nx, ny] = [280, 200, 16, 11];
+  const kant = [];
+  for (let i = 0; i < nx * 2; i++) kant.push([(i / (nx * 2)) * b, i % 2 ? 0 : 9]);
+  for (let i = 0; i < ny * 2; i++) kant.push([b - (i % 2 ? 0 : 9), (i / (ny * 2)) * h]);
+  for (let i = 0; i < nx * 2; i++) kant.push([b - (i / (nx * 2)) * b, h - (i % 2 ? 0 : 9)]);
+  for (let i = 0; i < ny * 2; i++) kant.push([i % 2 ? 0 : 9, h - (i / (ny * 2)) * h]);
+  const form = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${b}" height="${h}"><polygon points="${kant.map((p) => p.join(",")).join(" ")}" fill="#fff"/></svg>`)).png().toBuffer();
+  await writeWebp(form, "tyg-form", 90);
+  const alfa = await sharp(form).extractChannel(3).raw().toBuffer();
+  const vav = await sharp(`${fran}tyg.webp`).resize(b, h).toColourspace("b-w").extractChannel(0).raw().toBuffer();
+  await writeWebp(await sharp({ create: { width: b, height: h, channels: 3, background: "#000000" } }).joinChannel(Buffer.from(alfa.map((v, i) => Math.round((v * (255 - vav[i])) / 255))), { raw: { width: b, height: h, channels: 1 } }).png().toBuffer(), "tyg-vav", 90);
 }
 let summa = 0;
 for (const f of await readdir(till)) summa += (await stat(till + f)).size;

@@ -1,6 +1,6 @@
 /** Verktygen man kan söka fram. Orden man kan tänkas skriva står i texterna, under sokning.verktygsord. */
 export const sokbara = [
-  ["fotpasset", "/fotpasset"], ["rontgen", "/skorontgen"], ["jamfor", "/jamfor"], ["svep", "/svep"], ["fraga", "/fraga"], ["studion", "/studion"], ["hyllan", "/skohyllan"], ["dagens", "/dagens-skor"],
+  ["fotpasset", "/fotpasset"], ["rontgen", "/skorontgen"], ["matcha", "/matcha"], ["jamfor", "/jamfor"], ["svep", "/svep"], ["fraga", "/fraga"], ["studion", "/studion"], ["hyllan", "/skohyllan"], ["dagens", "/dagens-skor"],
   ["packa", "/packa"], ["snorningen", "/snorningen"], ["skovard", "/skovard"], ["laga", { pathname: "/skovard", query: { visa: "laga" } }], ["provrundan", "/provrundan"], ["frakt", "/frakt-och-retur"],
 ] as const;
 export type Sokbart = (typeof sokbara)[number][0];

@@ -114,7 +114,8 @@
     "allaVerktyg": "All tools",
     "packa": "Pack",
     "snorningen": "Lacing",
-    "provrundan": "Home fitting"
+    "provrundan": "Home fitting",
+    "matcha": "Match"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -224,7 +225,7 @@
       "rubrik": "Tie. Go."
     },
     "verktyg": {
-      "rubrik": "Fourteen tools for your feet.",
+      "rubrik": "Fifteen tools for your feet.",
       "alla": "See all the tools",
       "text": "Free, and no account needed. Measure at home, see your foot inside the shoe and find out if it can be repaired."
     },
@@ -444,7 +445,8 @@
       "skovard": "Shoe care",
       "laga": "Repair",
       "frakt": "Shipping and returns",
-      "provrundan": "Home fitting"
+      "provrundan": "Home fitting",
+      "matcha": "Match"
     },
     "verktygsord": {
       "fotpasset": "measure measuring sheet foot feet size sizes guide",
@@ -460,7 +462,8 @@
       "skovard": "clean cleaning stain cream waterproof brush",
       "laga": "repair cobbler heel hole broken worn sole resole fix",
       "frakt": "return exchange shipping cancel parcel package order track shipping",
-      "provrundan": "try home keep exchange size tight return"
+      "provrundan": "try home keep exchange size tight return",
+      "matcha": "match clothes trousers jeans suit dress skirt colour color outfit"
     },
     "brist": {
       "bred": "None of them has a wide last. The closest we have is shown here.",
@@ -495,7 +498,8 @@
       "damherr": "We don’t divide our shoes into men’s and women’s. Go by your foot and you will get it right."
     },
     "sorter": "Kinds of shoes",
-    "nara": "The closest is:"
+    "nara": "The closest is:",
+    "sedda": "You just looked at"
   },
   "butik": {
     "rubrik": "Shoes",
@@ -581,7 +585,7 @@
     "saknasMatt": "The supplier has not given an inner measurement. We cannot say whether it fits.",
     "matDig": "Measure your feet",
     "ovandel": "Upper",
-    "annatGummi": "Other material, natural rubber",
+    "annatGummi": "Natural rubber (other material)",
     "gjordFor": "Made for",
     "skot": "Makes it last longer",
     "laggTill": "Add",
@@ -614,7 +618,8 @@
     "draLuppen": "Drag the magnifier over the shoe.",
     "altLupp": "{namn} through a magnifier. Drag it or move it with the arrow keys.",
     "nara": "{namn} up close",
-    "provaTextFoto": "Put the shoe in a photo of your own floor, or see it to scale next to another shoe. The pictures never leave your device."
+    "provaTextFoto": "Put the shoe in a photo of your own floor, or see it to scale next to another shoe. The pictures never leave your device.",
+    "senast": "You just looked at"
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -870,7 +875,7 @@
     "hylla": "Shelf with {antal, plural, one {# pair of shoes} other {# pairs of shoes}}",
     "sparasBara": "The shelf is only saved in this browser.",
     "dagar": "The last two weeks",
-    "dagarHjalp": "Tap a day you forgot.",
+    "dagarHjalp": "Tap a day you forgot. Other pairs you wore are shown fainter.",
     "dagBuren": "{dag}, worn",
     "dagInte": "{dag}, not worn",
     "andra": "Edit",
@@ -902,7 +907,30 @@
       "mjukt": "These do not need breaking in. They should feel right from the start.",
       "skaver": "If they still rub, send them back while you can return them."
     },
-    "behovs": "Name and weather are needed. The rest is optional."
+    "behovs": "Name and weather are needed. The rest is optional.",
+    "dagAndra": "Also that day: {namn}",
+    "aret": {
+      "rubrik": "Your year in shoes",
+      "ingress": "The shoes on your shelf have been out {ganger} times. See which ones walked the most, and which are waiting.",
+      "oppna": "See the year",
+      "exempel": "An example. Your own year starts with the first pair on the shelf.",
+      "dagar": "{antal, plural, one {# day} other {# days}}",
+      "ganger": "{antal, plural, one {# time} other {# times}}",
+      "dagarText": "That is how many days in the past year you noted what was on your feet.",
+      "gangerText": "That is how often the shoes on your shelf have been out.",
+      "mest": "{namn} walked the most.",
+      "varde": "That is all {namn} have cost per wear. Your best buy so far.",
+      "veckodag": "The day you note shoes most often, usually {namn}.",
+      "glomd": "That is how long {namn} have waited. Tomorrow, perhaps?",
+      "tillDagens": "Which should I wear today?",
+      "bildPris": "{namn} have cost {pris} per wear.",
+      "nr": "{nr} of {antal}",
+      "framat": "Next",
+      "bakat": "Back",
+      "spara": "Save as a picture",
+      "fel": "The picture could not be saved. Try again.",
+      "bildBada": "{namn} went out most, and have cost {pris} a time."
+    }
   },
   "svep": {
     "titel": "Swipe",
@@ -1200,7 +1228,8 @@
       "klack": "heel {mm} mm",
       "fint": "for dressier occasions",
       "snorlos": "no laces",
-      "utanLader": "no leather or suede"
+      "utanLader": "no leather or suede",
+      "plagg": "goes with {plagg}"
     },
     "fel": {
       "nat": "We could not answer just now. Try again in a while.",
@@ -1250,7 +1279,8 @@
       "uppgifter": "Your data",
       "skor": "All shoes"
     },
-    "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe."
+    "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe.",
+    "matcha": "See the shoes with {plagg} in a photo"
   },
   "konto": {
     "titel": "Account",
@@ -1411,9 +1441,9 @@
   },
   "verktyg": {
     "titel": "Tools",
-    "beskrivning": "Fourteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
+    "beskrivning": "Fifteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
     "rubrik": "Try things out.",
-    "ingress": "Fourteen tools for finding the right pair and keeping it for a long time. All of them are free.",
+    "ingress": "Fifteen tools for finding the right pair and keeping it for a long time. All of them are free.",
     "fotpasset": {
       "namn": "Foot passport",
       "text": "Measure your feet once. Then see your size in every shoe.",
@@ -1479,6 +1509,10 @@
     "provrundan": {
       "namn": "Home fitting",
       "text": "Your shoes have arrived. Four questions tell you whether to keep them, lace them again or exchange them."
+    },
+    "matcha": {
+      "namn": "Match",
+      "text": "Pick the colour of your trousers and see which shoes go with them."
     }
   },
   "snorningen": {
@@ -1832,5 +1866,122 @@
     "utanNamn": "A wish list for you.",
     "fotter": "The sizes are worked out from feet of {v} and {h} mm. Tap a shoe and the size is already chosen.",
     "ingaFotter": "There are no foot measurements here. Ask for the size before you buy."
+  },
+  "matcha": {
+    "titel": "Match shoes to clothes",
+    "beskrivning": "Pick the colour of your trousers, skirt or suit, or take a photo. You see which shoes go with it, and which we would skip.",
+    "rubrik": "What are you wearing?",
+    "ingress": "Pick the colour, and the trousers in the photo change with it.",
+    "farger": "Colour of the clothes",
+    "fota": "Photograph it",
+    "dinFarg": "The colour from your photo",
+    "scen": "Someone at a table in {plagg} trousers and {sko} sneakers",
+    "skon": "The shoe in the photo",
+    "plagg": {
+      "svart": "Black",
+      "antracit": "Charcoal",
+      "gra": "Grey",
+      "vit": "White",
+      "beige": "Beige",
+      "brun": "Brown",
+      "marin": "Navy",
+      "jeans": "Denim",
+      "ljusbla": "Light blue",
+      "gron": "Green",
+      "vinrod": "Burgundy",
+      "rod": "Red",
+      "rosa": "Pink",
+      "rost": "Rust",
+      "gul": "Yellow",
+      "lila": "Purple"
+    },
+    "byxor": {
+      "svart": "black",
+      "antracit": "charcoal",
+      "gra": "grey",
+      "vit": "white",
+      "beige": "beige",
+      "brun": "brown",
+      "marin": "navy",
+      "jeans": "denim",
+      "ljusbla": "light blue",
+      "gron": "green",
+      "vinrod": "burgundy",
+      "rod": "red",
+      "rosa": "pink",
+      "rost": "rust",
+      "gul": "yellow",
+      "lila": "purple"
+    },
+    "skor": {
+      "konjak": "cognac",
+      "vit": "white",
+      "svart": "black",
+      "marin": "navy",
+      "brun": "dark brown",
+      "vinrod": "burgundy",
+      "gra": "grey",
+      "gron": "dark green",
+      "beige": "sand"
+    },
+    "dom": {
+      "g3": "Works best.",
+      "g2": "Works well.",
+      "g1": "Fine, but adds nothing.",
+      "g0": "We would skip that."
+    },
+    "paret": "{namn} with {plagg}.",
+    "till": "Shoes to go with {plagg}",
+    "klader": "Where are you going?",
+    "val": {
+      "alla": "Everything",
+      "vardag": "Everyday",
+      "fint": "Dressed up"
+    },
+    "skal": {
+      "ton": {
+        "rubrik": "Tone on tone",
+        "text": "The same colour in the shoe as in the clothes. Calm and smart."
+      },
+      "vit": {
+        "rubrik": "White lifts it",
+        "text": "A white shoe brightens things up and goes with almost anything."
+      },
+      "varm": {
+        "rubrik": "Warm against cool",
+        "text": "A warm colour next to a cool one. Both stand out more."
+      },
+      "mork": {
+        "rubrik": "Dark against light",
+        "text": "A dark shoe gives a light colour something to stand on."
+      },
+      "lugn": {
+        "rubrik": "Calm",
+        "text": "The shoe steps back and lets the clothes be seen."
+      }
+    },
+    "ocksa": "Also works well",
+    "ingen": "None of those shoes go with {plagg}. Try another occasion.",
+    "hoppa": "What we would skip",
+    "hoppanara": "{farger} shoes with {plagg}. Close but not quite, and that looks like a mistake.",
+    "hoppastrider": "{farger} shoes with {plagg}. Two strong colours pulling in different directions.",
+    "har": "You already have a pair that works",
+    "harText": "Look at your shelf before you buy new ones.",
+    "burna": "{antal, plural, =0 {Not worn yet} one {Worn # time} other {Worn # times}}",
+    "tumregel": "These are our own rules of thumb. Your taste comes first.",
+    "foto": {
+      "rubrik": "Tap the clothes",
+      "text": "We read the colour where you tap. The photo never leaves your device.",
+      "valj": "Take or choose a photo",
+      "annat": "Choose another photo",
+      "last": "We read it as {plagg}.",
+      "ljus": "The light in the room tints the photo. If it is wrong, pick the colour among the swatches instead.",
+      "anvand": "Use this colour",
+      "punkt": "The photo of the clothes. Tap where the colour should be read, or move the point with the arrow keys."
+    },
+    "gartill": "Goes best with",
+    "gartillFler": "See shoes for more colours",
+    "och": "and",
+    "fler": "{antal, plural, one {Show # more shoe} other {Show # more shoes}}"
   }
 }

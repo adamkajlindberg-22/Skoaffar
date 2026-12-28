@@ -1,0 +1,87 @@
+/* Fotot går från kant till kant. På en bred skärm ligger tygproverna på golvet till vänster, där det är tomt. */
+.scen { position: relative; display: grid; color: #0B1330; }
+.foto { position: relative; overflow: hidden; isolation: isolate; background: #A9A297; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.lager { opacity: 0; transition: opacity var(--rorelse-delad) ease-out; }
+.lager[data-syns] { opacity: 1; z-index: 1; }
+/* Byxorna i fotot är vita. Här ligger färgen: masken gör allt utom byxorna vitt, och vitt ändrar ingenting i multiply. */
+.byxor { position: absolute; inset: 0; z-index: 2; isolation: isolate; background: var(--ton); mix-blend-mode: multiply; transition: background-color var(--rorelse-delad) ease-out; }
+.byxor img { mix-blend-mode: screen; }
+.topp { display: grid; gap: 10px; padding-inline: var(--sida); }
+.farger { display: grid; gap: 10px; padding-inline: var(--sida); align-content: start; }
+.rad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+.prover { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px clamp(4px, .6vw, 14px); }
+.prover button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-content: start; min-height: 44px; font-size: .8125rem; font-weight: 500; line-height: 1.2; text-align: center; border-radius: 2px; }
+.prover button > :last-child { justify-self: center; width: max-content; margin-inline: -8px; }
+.prover button > :first-child { width: 100%; transition: transform var(--rorelse-knapp) ease-out; }
+@media (hover: hover) { .prover button:hover > :first-child { transform: translateY(-3px); } }
+.prover [aria-checked="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; background: currentColor; }
+.skon { display: grid; gap: 4px; padding-inline: var(--sida); }
+.skon > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 30rem; }
+.skon button { position: relative; display: grid; align-items: end; min-height: 56px; padding: 6px 4px 9px; }
+.skon button img { width: 100%; height: auto; }
+.skon [aria-checked="true"]::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 3px; background: currentColor; }
+
+@media (min-width: 60em) and (min-aspect-ratio: 5/4) {
+  .scen { grid-template: 1fr auto auto / minmax(0, 43vw) minmax(0, 1fr); height: min(56.25vw, max(100vh, 700px)); height: min(56.25vw, max(100svh, 700px)); min-height: min(56.25vw, 660px); }
+  .foto { grid-area: 1 / 1 / 4 / 3; }
+  .topp { grid-area: 2 / 1; z-index: 3; padding-right: 0; }
+  .farger { grid-area: 3 / 1; z-index: 3; padding-right: 0; padding-block: clamp(14px, 1.6vw, 30px) clamp(28px, 2.6vw, 56px); }
+  .skon { grid-area: 3 / 2; z-index: 3; align-self: end; justify-self: end; width: 36vw; padding-bottom: clamp(24px, 2.2vw, 48px); }
+}
+@media (min-width: 75em) and (min-aspect-ratio: 5/4) { .valt { display: none; } }
+@media not ((min-width: 60em) and (min-aspect-ratio: 5/4)) {
+  .scen { gap: 16px; color: inherit; padding-top: calc(80px + env(safe-area-inset-top)); }
+  .foto { aspect-ratio: 16 / 9; }
+  @media (max-aspect-ratio: 1/1) { .foto { aspect-ratio: 1 / .9; max-height: 52vh; max-height: 52svh; width: 100%; } }
+  .prover { max-width: 44rem; }
+}
+/* Där proverna blir smala får alla ändå plats på två rader, så att byxorna i fotot syns medan man provar. Namnet på det valda står ovanför. */
+@media (max-width: 47.49875em) { .scen { gap: 12px; } }
+@media (max-width: 47.49875em), (min-aspect-ratio: 5/4) and (max-width: 74.99em) {
+  .topp p { display: none; }
+  .prover { gap: 8px 5px; }
+  .prover button { align-content: center; }
+  .prover button > :last-child:not(:first-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prover [aria-checked="true"]::after { bottom: 1px; }
+}
+@media (max-width: 20em) { .prover { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* Telefon på bredden: fotot står kvar till vänster medan valen rullar till höger. */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) and (max-width: 59.99em) {
+  .scen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px 16px; padding-top: calc(72px + env(safe-area-inset-top)); }
+  .foto { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 72px; aspect-ratio: auto; height: calc(100vh - 121px); height: calc(100svh - 121px - env(safe-area-inset-bottom)); }
+  .foto img { object-position: 96% 100%; }
+  .topp, .farger, .skon { grid-column: 2; padding-left: 0; }
+  .topp h1 { font-size: 1.75rem; }
+}
+
+.svar { display: grid; gap: clamp(36px, 4vw, 72px); padding-block: clamp(40px, 5vw, 88px) var(--luft); }
+.svarhuvud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 40px; }
+.grupp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 20px clamp(16px, 2vw, 40px); padding-top: 18px; border-top: 2px solid var(--text); }
+.grupp > :first-child { display: grid; gap: 8px; align-content: start; }
+.grupp > :first-child p { max-width: 24rem; }
+.kort { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 2.4vw, 40px) clamp(12px, 1.4vw, 24px); }
+.kort[data-kol="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kort[data-kol="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* En ensam sko får hela bredden och sitt miljöfoto. */
+.kort[data-kol="1"] { grid-template-columns: minmax(0, 1fr); }
+.kort[data-kol="1"] a > :first-child { flex: none; aspect-ratio: 21 / 9; min-height: 260px; }
+.fler { grid-column: 1 / -1; justify-self: start; }
+.mina { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(12px, 1.4vw, 24px); }
+.mina a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.mina img { width: 100%; height: 110px; object-fit: contain; object-position: 0 100%; margin-bottom: 8px; }
+.hoppa { display: grid; gap: 8px; padding-top: 18px; border-top: 2px solid var(--text); }
+.hoppa p { max-width: 38rem; }
+@media (max-width: 56.1875em) {
+  .grupp { grid-template-columns: minmax(0, 1fr); }
+  .kort, .kort[data-kol="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kort[data-kol="1"] a > :first-child { aspect-ratio: 3 / 2; }
+  .mina { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 17em) { .kort, .kort[data-kol], .mina { grid-template-columns: minmax(0, 1fr); } }
+
+.plaggfoto { display: grid; gap: 16px; }
+.duk { position: relative; cursor: crosshair; touch-action: manipulation; }
+.duk canvas { width: 100%; max-height: none; }
+.punkt { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 3px solid #FFFFFF; border-radius: 50%; box-shadow: 0 0 0 1.5px #050F33; pointer-events: none; }
+.last { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }

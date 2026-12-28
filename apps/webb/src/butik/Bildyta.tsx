@@ -2,7 +2,7 @@
 
 import { lampan, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { bildmatt, forladda } from "./forladda";
 import { Lampa } from "@/komponenter/Lampa";
@@ -59,7 +59,7 @@ export function Bildyta({ sko, familj }: { sko: Pick<Sko, "handle" | "namn" | "a
   /* Hämtningen börjar redan när fingret eller musen når knappen. */
   const forbered = () => { if (!sko.modell) return; void import("@/lib/tre").catch(() => {}); void fetch(sko.modell, { priority: "low" }).catch(() => {}); };
   const mork = lage === "rontgen" || (tre && genom);
-  const bild = (src: string, alt: string, forst = false) => <Image src={src} alt={alt} fill sizes={bildmatt.yta} quality={86} preload={forst} />;
+  const bild = (src: string, alt: string, forst = false) => <Foto src={src} alt={alt} fill sizes={bildmatt.yta} quality={86} preload={forst} />;
   const granser: { x: [number, number]; y: [number, number] } = { x: [12, 88], y: [16, 84] };
 
   return (
@@ -79,12 +79,12 @@ export function Bildyta({ sko, familj }: { sko: Pick<Sko, "handle" | "namn" | "a
               storlek={0.36}
             /></div></ViewTransition>
             {/* Luppen ligger ovanpå, så att skon syns medan det större fotot hämtas. */}
-            {lage === "lupp" && <Lampa className={css.lampa} dag={bild(sko.bilder.kort, "")} rontgen={<Image src={sko.bilder.kort} alt="" fill sizes={bildmatt.lupp} quality={86} loading="eager" />} hel={false} vila={sko.typ === "ballerina" ? { x: 42, y: 55 } : { x: 63, y: 50 }} granser={granser} storlek={0.4} lupp={{ ganger: 2.4, etikett: t("altLupp", { namn: sko.namn }) }} />}
+            {lage === "lupp" && <Lampa className={css.lampa} dag={bild(sko.bilder.kort, "")} rontgen={<Foto src={sko.bilder.kort} alt="" fill sizes={bildmatt.lupp} quality={86} loading="eager" />} hel={false} vila={sko.typ === "ballerina" ? { x: 42, y: 55 } : { x: 63, y: 50 }} granser={granser} storlek={0.4} lupp={{ ganger: 2.4, etikett: t("altLupp", { namn: sko.namn }) }} />}
           </div>
         </ViewTransition>
         {tre && (
           <div className={css.tre}>
-            <div className={css.horn} ref={horn}><Image src="/bilder/horn.webp" alt="" fill sizes="(min-width: 900px) 100vh, 100vw" quality={86} /></div>
+            <div className={css.horn} ref={horn}><Foto src="/bilder/horn.webp" alt="" fill sizes="(min-width: 900px) 100vh, 100vw" quality={86} /></div>
             <canvas ref={duk} role="img" aria-label={t("alt3d", { namn: sko.namn })} tabIndex={0} onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.4 : e.key === "ArrowRight" ? 0.4 : 0; if (d) { e.preventDefault(); vy.current?.snurra(d); } }} />
             {status === "vantar" && <div className={css.vanta}><Tradning text={t("hamtar3d")} /></div>}
             {status === "fel" && <p className={css.vanta} role="alert">{t("fel3d")}</p>}

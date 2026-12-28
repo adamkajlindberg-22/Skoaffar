@@ -12,6 +12,8 @@ export function Hyllbild({ sko, bredd, hojd, hel = false }: { sko: Hyllsko; bred
   const fri = ur?.bilder.fri ? bild(ur.bilder.fri, bredd) : null;
   const egen = sko.foto ? { uri: fotoUri(sko.foto) } : null;
   const kalla = egen ?? (hel && ur ? bild(ur.bilder.kort, bredd) : fri ?? (ur ? bild(ur.bilder.kort, bredd) : null));
+  /* I en liten ruta syns bara ett hörn av paketfotot. Där står kartongen för sig. */
+  if (!kalla && bredd < 80) return <Bild source={bild("/bilder/kartong-fri.webp", bredd)} style={{ width: bredd, height: hojd }} contentFit="contain" contentPosition="bottom" accessible={false} />;
   if (!kalla) return <Bild source={scener.paket} style={{ width: bredd, height: hojd }} accessible={false} />;
   const star = !hel && !egen && fri !== null;
   return (

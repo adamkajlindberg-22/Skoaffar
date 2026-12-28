@@ -1,6 +1,6 @@
 import { vaggplatser, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { Link } from "@/i18n/navigation";
 import { sorterI, tillfallen } from "@/lib/sorter";
 import css from "./Skovaggen.module.css";
@@ -24,7 +24,7 @@ export function Skovaggen({ skor }: { skor: Pick<Sko, "kategori" | "material">[]
       </div>
       <div className={css.ram}>
         <div className={css.vagg}>
-          <Image src="/bilder/skovagg.webp" alt={t("start.skovaggen.alt")} fill sizes="max(100vw, 64rem)" quality={86} />
+          <Foto src="/bilder/skovagg.webp" alt={t("start.skovaggen.alt")} fill sizes="max(100vw, 64rem)" quality={86} />
           <ul>
             {platser.map((p) => (
               <li key={p.sort + p.gummi} style={{ left: `${p.x}%`, width: `${p.b}%`, top: `${p.y}%`, height: `${p.h}%` }}>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Image from "next/image";
+import { Foto } from "@/komponenter/Foto";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { guidenamn, innehall, type Guidenamn } from "@/innehall";
@@ -35,7 +35,7 @@ export default async function Guidesida({ params }: Props) {
     <article>
       {g.miljo ? <Miljo bild={g.miljo} hel>{topp}</Miljo> : (
         <section className={`${miljo.miljo} ${miljo.hel}`} data-miljo="mork">
-          <div className={miljo.bild}><Image src={g.bild} alt={g.alt} fill priority sizes="max(100vw, 120vh)" quality={86} /></div>
+          <div className={miljo.bild}><Foto src={g.bild} alt={g.alt} fill priority sizes="max(100vw, 120vh)" quality={86} /></div>
           <div className={miljo.text}><div className="innehall">{topp}</div></div>
         </section>
       )}
@@ -45,7 +45,7 @@ export default async function Guidesida({ params }: Props) {
         <section className={css.guider} aria-label={t("guider.fler")}>
           {andra.map((n) => (
             <Link key={n} className={css.guide} data-par href={{ pathname: "/guider/[guide]", params: { guide: n } }}>
-              <div className={css.bild}><Image src={guider[n].bild} alt="" fill quality={86} sizes="(min-width: 900px) 50vw, 100vw" /></div>
+              <div className={css.bild}><Foto src={guider[n].bild} alt="" fill quality={86} sizes="(min-width: 900px) 50vw, 100vw" /></div>
               <h2 className="mellan">{guider[n].titel}</h2>
             </Link>
           ))}

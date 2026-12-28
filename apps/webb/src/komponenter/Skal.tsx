@@ -53,7 +53,7 @@ function useGomd() {
 }
 
 /* Verktygen som inte har en egen plats i menyn. Där lyser Verktyg. */
-const underVerktyg = new Set(["/fotpasset", "/skorontgen", "/svep", "/jamfor", "/dagens-skor", "/snorningen", "/packa", "/provrundan"]);
+const underVerktyg = new Set(["/fotpasset", "/skorontgen", "/svep", "/jamfor", "/dagens-skor", "/snorningen", "/packa", "/provrundan", "/matcha"]);
 const hor = (vag: string, href: string) => vag === href || vag.startsWith(`${href}/`);
 const har = (vag: string, href: string) => (hor(vag, href) ? "page" : href === "/verktyg" && underVerktyg.has(vag) ? "true" : undefined);
 
@@ -86,8 +86,8 @@ export function Skal() {
   return (
     <>
       <header className={klass(css.meny, over && css.over)} data-gomd={gomd || undefined} data-topp={topp || undefined} data-oppen={oppen || undefined} onBlur={(e) => { if (oppen && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget) stang(); }}>
-        <button type="button" className={klass(css.val, css.mobil)} onClick={oppnaSok}>{t("meny.sok")}</button>
         <Link href="/" className={css.logga} aria-label={t("meny.tillStart")}><Ordmarke tra /></Link>
+        <button type="button" className={klass(css.val, css.mobil)} onClick={oppnaSok}>{t("meny.sok")}</button>
         <nav aria-label={t("meny.namn")} className={css.huvud}>
           <span className={css.skor} onPointerEnter={strax(true)} onPointerLeave={strax(false)}>
             <Link href="/skor" className={css.val} aria-current={har(vag, "/skor")} onClick={stang}>{t("meny.skor")}</Link>

@@ -12,7 +12,7 @@
 .namn > span { display: block; max-width: 16cqw; overflow: hidden; text-overflow: ellipsis; }
 .sko[aria-pressed="true"] .namn { z-index: 1; }
 /* Öglan smalnar av i ändarna och får därför gå utanför namnet, annars korsar den första och sista bokstaven. */
-.namn svg { --lang: 3.4; inset: -.2em -.6em; width: calc(100% + 1.2em); height: calc(100% + .4em); }
+.namn svg { max-width: none; --lang: 3.4; inset: -.2em -.6em; width: calc(100% + 1.2em); height: calc(100% + .4em); }
 @media (min-width: 2000px) { .namn svg { --lang: 7; } }
 .sko:focus-visible { outline-offset: 8px; }
 /* Stående skärm: väggen är bredare än skärmen och man drar längs hyllan. */

@@ -1,14 +1,16 @@
 "use client";
 
-interface Kort { namn: string; mm: number; rad: string; text: string }
+interface Kort { foto: string; /** Punkten i fotot som ska synas, i andelar. */ x: number; y: number; topp: string; stort: string; rader: string[] }
 
 const B = 2160;
 const H = 2700;
 
-/** Fotpasset som bild: fotot av måttbandet, och måttet stort under. Ritas i webbläsaren. */
-export async function ritaFotkort({ namn, mm, rad, text }: Kort): Promise<Blob | null> {
+/** En bild att spara eller dela: ett foto, och en siffra stort under. Fotpasset och Ditt skoår. Ritas i webbläsaren. */
+export async function ritaFotkort({ foto: src, x, y, topp, stort, rader }: Kort): Promise<Blob | null> {
   const foto = new Image();
-  foto.src = "/bilder/fotpass.webp";
+  /* Leverantörernas bilder ligger på en annan adress. Utan det här går duken inte att spara. */
+  if (/^https?:/.test(src)) foto.crossOrigin = "anonymous";
+  foto.src = src;
   await Promise.all([foto.decode(), document.fonts.ready]);
   const stil = getComputedStyle(document.documentElement);
   const natt = stil.getPropertyValue("--natt").trim() || "#050F33";
@@ -24,20 +26,19 @@ export async function ritaFotkort({ namn, mm, rad, text }: Kort): Promise<Blob |
   const s = Math.max(B / foto.naturalWidth, fh / foto.naturalHeight);
   const kb = B / s;
   const kh = fh / s;
-  g.drawImage(foto, Math.min(foto.naturalWidth - kb, Math.max(0, foto.naturalWidth * 0.62 - kb / 2)), Math.min(foto.naturalHeight - kh, Math.max(0, foto.naturalHeight * 0.4 - kh / 2)), kb, kh, 0, 0, B, fh);
+  g.drawImage(foto, Math.min(foto.naturalWidth - kb, Math.max(0, foto.naturalWidth * x - kb / 2)), Math.min(foto.naturalHeight - kh, Math.max(0, foto.naturalHeight * y - kh / 2)), kb, kh, 0, 0, B, fh);
   g.fillStyle = kalk;
   g.textBaseline = "alphabetic";
-  const skriv = (t: string, x: number, y: number, storlek: number, vikt: number) => {
+  const skriv = (t: string, vx: number, vy: number, storlek: number, vikt: number) => {
     g.font = `${vikt} ${storlek}px ${familj}`;
     /* Långa namn krymper i stället för att klippas. */
     const bredd = g.measureText(t).width;
-    if (bredd > B - 2 * x) g.font = `${vikt} ${Math.floor((storlek * (B - 2 * x)) / bredd)}px ${familj}`;
-    g.fillText(t, x, y);
+    if (bredd > B - 2 * vx) g.font = `${vikt} ${Math.floor((storlek * (B - 2 * vx)) / bredd)}px ${familj}`;
+    g.fillText(t, vx, vy);
   };
-  skriv(namn, 140, 1720, 88, 580);
-  skriv(`${mm} mm`, 130, 2110, 400, 640);
-  skriv(rad, 140, 2300, 88, 520);
-  if (text) skriv(text, 140, 2420, 64, 430);
+  skriv(topp, 140, 1720, 88, 580);
+  skriv(stort, 130, 2110, 400, 640);
+  rader.slice(0, 2).forEach((r, i) => skriv(r, 140, 2300 + i * 120, i ? 64 : 88, i ? 430 : 520));
   skriv("kardua", 140, 2600, 84, 640);
   return new Promise((klar) => c.toBlob(klar, "image/jpeg", 0.92));
 }

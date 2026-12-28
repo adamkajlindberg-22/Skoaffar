@@ -90,6 +90,7 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
         <View style={{ gap: 24 }}>
           <Text sort="mellan" accessibilityLiveRegion="polite">{brist && brist.typ !== "last" ? bristtext(brist, skor) : t("fraga.utanAi", { antal: traffar.length })}</Text>
           {brist?.typ === "last" && <Text>{bristtext(brist, skor)}</Text>}
+          {svar.fraga.plagg && <Knapp sort="ram" style={stil.vanster} onPress={() => router.push({ pathname: "/matcha", params: { farg: svar.fraga.plagg! } })}>{t("fraga.matcha", { plagg: t(`matcha.plagg.${svar.fraga.plagg}`).toLowerCase() })}</Knapp>}
           {traffar.map(({ sko, skal }) => <Skorad key={sko.handle} sko={sko} varfor={varfor(sko, skal)} saknar={saknar(sko, svar.fraga)} />)}
         </View>
       ) : (

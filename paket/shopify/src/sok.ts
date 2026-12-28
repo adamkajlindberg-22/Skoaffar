@@ -1,5 +1,6 @@
 import { harSnoren, iAndraLander } from "@kardua/passform";
 import { gaBredvid, tolkaArende, type Arende } from "./arende";
+import { finnPlagg, grad, type Plagg } from "./matcha";
 import type { Fargnyckel, Kategori, Materialnyckel, Sko, Underlag, Vader } from "./typer";
 
 /** Det kunder ber om som butiken aldrig har haft. Då säger vi det, i stället för att låta som om det är slut. */
@@ -37,6 +38,8 @@ export interface Fraga {
   halkfri: boolean;
   /** Skog och stig. Skon ska klara mer än asfalt. */
   skog: boolean;
+  /** Plagget skorna ska gå till. "Till marinblå kostym" betyder inte marinblå skor. */
+  plagg: Plagg | null;
   okandSort: Okandsort | null;
   okandFarg: Okandfarg | null;
   /** Ord som kan vara namnet på en sko. */
@@ -54,11 +57,12 @@ export type Skal =
   | { typ: "fint" }
   | { typ: "snorlos" }
   | { typ: "utanLader" }
+  | { typ: "plagg"; varde: Plagg }
   | { typ: "namn"; varde: string };
 
 export interface Traff { sko: Sko; betyg: number; skal: Skal[] }
 
-export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, damherr: false, halkfri: false, skog: false, okandSort: null, okandFarg: null, ord: [], tom: true });
+export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, damherr: false, halkfri: false, skog: false, plagg: null, okandSort: null, okandFarg: null, ord: [], tom: true });
 
 const vik = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/æ/g, "a");
 
@@ -183,7 +187,9 @@ const tal = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
 export function tolkaFraga(text: string): Fraga {
   const f = tomFraga();
-  let rest = vik(text.slice(0, 400));
+  const till = finnPlagg(text.slice(0, 400));
+  let rest = till ? till.rest : vik(text.slice(0, 400));
+  if (till) { f.plagg = till.plagg; f.fint = till.klatt; }
   const ta = (monster: RegExp, gor: (m: RegExpMatchArray) => void) => {
     const m = rest.match(monster);
     if (!m) return;
@@ -255,7 +261,7 @@ export function tolkaFraga(text: string): Fraga {
   });
   /* "Vinter" betyder snö och minusgrader, men bara om inget mer exakt står där. */
   f.jobb = /\bkontor|\bjobbet\b|\bjobb\b|\boffice\b/.test(vik(text.slice(0, 400)));
-  f.tom = !(f.kategori.length || f.farg.length || f.inteFarg.length || f.material.length || f.underlag.length || f.vader.length || f.last.length || f.storlek || f.minPris || f.maxPris || f.maxKlack || f.fint || f.billigast || f.snorlos || f.vegan || f.bekvam || f.damherr || f.skog || f.okandSort || f.okandFarg);
+  f.tom = !(f.kategori.length || f.plagg || f.farg.length || f.inteFarg.length || f.material.length || f.underlag.length || f.vader.length || f.last.length || f.storlek || f.minPris || f.maxPris || f.maxKlack || f.fint || f.billigast || f.snorlos || f.vegan || f.bekvam || f.damherr || f.skog || f.okandSort || f.okandFarg);
   return f;
 }
 
@@ -296,6 +302,7 @@ export function tolkaSamtal(texter: readonly string[]): Fraga {
       damherr: n.damherr,
       halkfri: g.halkfri || n.halkfri,
       skog: g.skog || n.skog,
+      plagg: n.plagg ?? g.plagg,
       okandSort: n.okandSort,
       okandFarg: n.okandFarg ?? (n.farg.length ? null : g.okandFarg),
       ord: n.ord,
@@ -339,6 +346,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (!namntraff && f.kategori.length && !f.kategori.includes(sko.kategori)) continue;
     if (f.snorlos && harSkonSnoren(sko)) continue;
     if (f.vegan && !utanLader(sko)) continue;
+    if (f.plagg && !namntraff && (!sko.farg || grad(f.plagg, sko.farg) < 2)) continue;
     if (!namntraff && f.fint && !f.kategori.length && (aldrigFina.has(sko.kategori) || sko.material.ovandel === "gummi")) continue;
     /* Bekvämt är högst fyra centimeter klack, om kunden inte själv ber om en viss sort. */
     if (!namntraff && f.bekvam && !f.kategori.length && (sko.klackMm === null || sko.klackMm > 40)) continue;
@@ -359,6 +367,7 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (f.fint) { if (finaSorter.has(sko.kategori)) { betyg += 2; skal.push({ typ: "fint" }); } else if (sko.farg === "vit" || sko.farg === "svart") betyg += 1; else missar += 2; }
     if (f.jobb && !f.kategori.length) betyg += jobbar[sko.kategori] ?? 0;
     if (f.skog) { if (sko.underlag.includes("gras")) betyg += 3; else missar += 1; }
+    if (f.plagg && sko.farg && grad(f.plagg, sko.farg) >= 2) { betyg += grad(f.plagg, sko.farg) * 1.5; skal.push({ typ: "plagg", varde: f.plagg }); }
     if (f.snorlos) { betyg += 2; skal.push({ typ: "snorlos" }); }
     if (f.vegan) { betyg += 2; skal.push({ typ: "utanLader" }); }
     if (f.bekvam) { betyg += 1 + (f.kategori.length ? 0 : (mjuka[sko.kategori] ?? 0)); if (sko.klackMm !== null && f.maxKlack === null) skal.push({ typ: "klack", varde: sko.klackMm }); }
@@ -389,7 +398,7 @@ export type Brist =
 export interface Samtal { fraga: Fraga; traffar: Traff[]; brist: Brist | null; /** Ingenting i frågan gick att läsa. */ oklar: boolean; /** Det nästa fråga bygger vidare på. */ minns: string[] }
 
 /** Frågan säger själv vad skon ska klara eller vara. Bara storlek och pris räcker inte. */
-const harAmne = (f: Fraga) => f.kategori.length + f.farg.length + f.underlag.length + f.vader.length > 0 || f.fint || f.snorlos || f.vegan || f.bekvam || f.skog;
+const harAmne = (f: Fraga) => f.kategori.length + f.farg.length + f.underlag.length + f.vader.length > 0 || f.fint || f.snorlos || f.vegan || f.bekvam || f.skog || f.plagg !== null;
 
 function finnBrist(skor: readonly Sko[], f: Fraga, traffar: Traff[]): { brist: Brist | null; traffar: Traff[] } {
   const sort = f.okandSort ?? f.kategori.find((k) => !skor.some((s) => s.kategori === k));
