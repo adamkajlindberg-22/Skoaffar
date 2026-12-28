@@ -1,4 +1,4 @@
-import { langstaFoten, matfel } from "@kardua/passform";
+import { langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass } from "@/lib/kund";
+import { langdrad, sakerhet } from "@/lib/fotmatt";
 import { kannVal } from "@/lib/kann";
 import { basta, exempelfot, harMatt, mattFor } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
@@ -63,8 +64,8 @@ function Rontgenskarm() {
           <>
             <Knapp onPress={tillSkon}>{t("rontgen.tillSkon", { namn: sko.namn })}</Knapp>
             <View>
-              <Text>{t("fotpasset.vh", { v: pass.par.vanster.langd, h: pass.par.hoger.langd })}</Text>
-              <Text sort="liten" farg="tyst">{t("fotpasset.sakert.linjal", { mm: matfel.linjal })}</Text>
+              <Text>{langdrad(pass.par)}</Text>
+              <Text sort="liten" farg="tyst">{sakerhet(pass.par)}</Text>
               <Knapp sort="text" onPress={mat}>{t("fotpasset.matOm")}</Knapp>
             </View>
           </>

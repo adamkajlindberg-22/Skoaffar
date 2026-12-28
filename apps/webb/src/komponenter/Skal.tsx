@@ -7,6 +7,7 @@ import type { EnkelVag } from "@/i18n/routing";
 import { klass } from "@/lib/form";
 import { useKorg, korgforrad } from "@/lib/korg";
 import { useArKlient } from "@/lib/lager";
+import { ropa } from "@/lib/ropa";
 import { Ikon } from "./Ikon";
 import { Ordmarke } from "./Ordmarke";
 import css from "./Skal.module.css";
@@ -63,7 +64,7 @@ export function Skal() {
   const { korg } = useKorg();
   const antal = klient ? (korg?.rader.reduce((n, r) => n + r.antal, 0) ?? 0) : 0;
   const over = vag === "/";
-  const oppnaSok = () => window.dispatchEvent(new CustomEvent("kardua:sok"));
+  const oppnaSok = () => ropa("kardua:sok");
   const oppnaKorg = () => korgforrad.skriv((k) => ({ ...k, oppen: true }));
 
   return (

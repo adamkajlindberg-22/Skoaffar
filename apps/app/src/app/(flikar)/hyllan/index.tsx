@@ -8,6 +8,7 @@ import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
 import { Vagg } from "@/komponenter/Vagg";
+import { Verktygsrad } from "@/komponenter/Verktygsrad";
 import { scener } from "@/lib/bilder";
 import { vardnyckel } from "@/lib/dagens";
 import { idag } from "@/lib/datum";
@@ -58,7 +59,7 @@ function Sammanfattning({ hylla }: { hylla: Hyllsko[] }) {
       {basta && <Text>{t("app.hyllan.summa", { namn: basta.s.namn, pris: visaPris({ belopp: basta.k, valuta: "SEK" }) })} {basta.v ? t(vardnyckel[basta.v]) : ""}</Text>}
       <Knapp onPress={() => router.push("/hyllan/dagens")}>{t("hyllan.dagens")}</Knapp>
       <View>{hylla.map((s) => <Rad key={s.id} sko={s} />)}</View>
-      <Knapp sort="text" onPress={() => router.push("/hyllan/vard")}>{t("skovard.titel")}</Knapp>
+      <Verktygen />
       <Text sort="liten" farg="tyst">{t("app.hyllan.sparas")}</Text>
     </View>
   );
@@ -74,9 +75,23 @@ function Tom() {
       <View style={stil.tom}>
         <Text>{t("app.hyllan.tomText")}</Text>
         <Knapp onPress={() => router.push("/hyllan/lagg-till")}>{t("hyllan.laggTill")}</Knapp>
-        <Knapp sort="text" onPress={() => router.push("/hyllan/vard")}>{t("skovard.titel")}</Knapp>
+        <Verktygen />
       </View>
     </Skarm>
+  );
+}
+
+/** Det man gör med skor man redan har. */
+function Verktygen() {
+  const router = useRouter();
+  return (
+    <View>
+      <Text sort="mellan" style={stil.verktyg}>{t("verktyg.grupp.ha")}</Text>
+      <Verktygsrad namn="packa" gor={() => router.push("/hyllan/packa")} />
+      <Verktygsrad namn="skovard" gor={() => router.push("/hyllan/vard")} />
+      <Verktygsrad namn="laga" gor={() => router.push("/hyllan/laga")} />
+      <Verktygsrad namn="snorningen" gor={() => router.push("/hyllan/snorning")} />
+    </View>
   );
 }
 
@@ -86,4 +101,5 @@ const stil = StyleSheet.create({
   namn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 8 },
   panel: { paddingHorizontal: SIDA, paddingTop: 22, gap: 18 },
   tom: { paddingHorizontal: SIDA, gap: 16 },
+  verktyg: { paddingTop: 14, paddingBottom: 10 },
 });

@@ -1331,7 +1331,8 @@
       "gras": "gräs",
       "sno": "snö",
       "inne": "golv inomhus"
-    }
+    },
+    "inteNog": "Det räcker inte för {vad}."
   },
   "laga": {
     "rubrik": "Går de att rädda?",

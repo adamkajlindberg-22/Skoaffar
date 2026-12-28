@@ -84,7 +84,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}
         {!sko ? (
           /* Enda gången appen föreslår ett köp: när hyllan inte har något som klarar vädret. */
-          <><Text>{t("dagens.ingetPar")}</Text><Knapp sort="ram" onPress={() => router.navigate("/")}>{t("dagens.seSkor", { vader: t(`vader.${vader.lage}`).toLowerCase() })}</Knapp></>
+          <><Text>{t("dagens.ingetPar")}</Text><Knapp sort="ram" onPress={() => router.navigate({ pathname: "/", params: { klarar: vader.lage } })}>{t("dagens.seSkor", { vader: t(`vader.${vader.lage}`).toLowerCase() })}</Knapp></>
         ) : (
           <>
             <Text>{t(`dagens.varfor.${vader.lage}`)} {vardrad(val)}</Text>
@@ -103,6 +103,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
           </>
         )}
         <Paminnelse />
+        <Knapp sort="text" onPress={() => router.push("/hyllan/packa")}>{t("hyllan.packa")}</Knapp>
         {vader.timmar
           ? <View><Knapp sort="text" onPress={bytStad}>{t("dagens.bytStad")}</Knapp><Text sort="liten" farg="tyst">{t("dagens.kalla")}</Text></View>
           : <View><Text sort="liten" farg="tyst">{t("app.dagens.sjalv")}</Text><Knapp sort="text" onPress={() => valjVader(null)}>{t("app.dagens.bytVader")}</Knapp></View>}

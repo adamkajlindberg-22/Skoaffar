@@ -1,3 +1,4 @@
+import type { Snorningsnamn } from "@kardua/passform";
 import type { ImageSource } from "expo-image";
 import { PixelRatio } from "react-native";
 import { iBredd } from "./bildbredd";
@@ -34,7 +35,20 @@ export const scener = {
   sno: require("../../assets/bilder/plats-sno.webp"),
   tra: require("../../assets/bilder/plats-tra.webp"),
   trappa: require("../../assets/bilder/plats-trappa.webp"),
+  snorning: require("../../assets/bilder/snorning.webp"),
+  packa: require("../../assets/bilder/packa.webp"),
+  verkstad: require("../../assets/bilder/verkstad.webp"),
 } as const satisfies Record<string, number>;
+
+/** Snöret efter varje steg, som genomskinliga lager ovanpå scener.snorning. Görs med npm run snorning. */
+export const snoren: Record<Snorningsnamn, readonly number[]> = {
+  halen: [require("../../assets/snorning/halen-1.webp"), require("../../assets/snorning/halen-2.webp"), require("../../assets/snorning/halen-3.webp"), require("../../assets/snorning/halen-4.webp")],
+  vrist: [require("../../assets/snorning/vrist-1.webp"), require("../../assets/snorning/vrist-2.webp"), require("../../assets/snorning/vrist-3.webp"), require("../../assets/snorning/vrist-4.webp")],
+  rak: [require("../../assets/snorning/rak-1.webp"), require("../../assets/snorning/rak-2.webp"), require("../../assets/snorning/rak-3.webp"), require("../../assets/snorning/rak-4.webp")],
+  framfot: [require("../../assets/snorning/framfot-1.webp"), require("../../assets/snorning/framfot-2.webp"), require("../../assets/snorning/framfot-3.webp")],
+  stortan: [require("../../assets/snorning/stortan-1.webp"), require("../../assets/snorning/stortan-2.webp"), require("../../assets/snorning/stortan-3.webp"), require("../../assets/snorning/stortan-4.webp")],
+  vanlig: [require("../../assets/snorning/vanlig-1.webp"), require("../../assets/snorning/vanlig-2.webp"), require("../../assets/snorning/vanlig-3.webp")],
+};
 
 /** Upp till den här bredden på skärmen räcker den lilla bilden. */
 const LITEN = 200;

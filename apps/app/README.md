@@ -4,12 +4,15 @@ Expo SDK 58, React Native 0.88. Fem flikar: Skor, Röntgen, Studion, Hyllan och 
 
 | Verktyg | Var | Vad kunden gör |
 | --- | --- | --- |
-| Fotpasset | `src/app/fotpass.tsx` | Mäter längden på båda fötterna, och bredden om man vill. Bredden döms på den bredaste foten. |
+| Fotpasset | `src/app/fotpass.tsx` | Mäter längden på båda fötterna, och bredden om man vill. Bredden döms på den bredaste foten. Utan linjal räknas längden från en sko som sitter, helst från innersulans mått. Storleken visas även i UK, US och centimeter. |
 | Svep | `src/app/svep.tsx` | Sveper själv eller två tillsammans. De gillade skorna finns under Gillade i Skor. |
 | Studion | `src/komponenter/Stall.tsx` | Ställer en friställd sko i sitt eget foto eller på en av fyra platser. Inget foto lämnar telefonen. |
 | Hyllan | `src/app/(flikar)/hyllan` | Fyller i glömda dagar två veckor bakåt och ändrar namn, pris och antal gånger. |
+| Snörningen | `src/app/(flikar)/hyllan/snorning.tsx` | Säger var skon känns fel och ser den omsnörd, ett steg i taget. |
+| Packa | `src/app/(flikar)/hyllan/packa.tsx` | Väljer väder, underlag och dagar, och får så få par som möjligt ur sin egen hylla. |
+| Laga | `src/app/(flikar)/hyllan/laga.tsx` | Väljer skadan och ser vem som lagar den, vad man gör nu och om det är värt skomakarens pris. |
 | Skovård | `src/app/(flikar)/hyllan/vard.tsx` | Bockar av tre steg. Krämen har en äggklocka på tio minuter. På slutet noteras vården på skon. |
-| Fråga | `src/app/(flikar)/fraga.tsx` | Frågar vidare med det förra i minnet. Ett snabbval visas bara om det ger minst en sko. |
+| Fråga | `src/app/(flikar)/fraga.tsx` | Frågar vidare med det förra i minnet. Ett snabbval visas bara om det ger minst en sko. Gäller frågan skor man redan har visas vägen till Snörningen, Laga, Packa eller Skovård. |
 
 Appen ligger med flit utanför rotens npm-arbetsyta, eftersom sajten har en annan version av React. Den har eget `package.json` och eget lås. Den delade koden läses direkt ur `../../paket` (se `metro.config.js`), så kopiera den aldrig hit.
 
@@ -29,7 +32,7 @@ npx expo export --platform ios       # packar utan att bygga
 npx expo export --platform android
 ```
 
-`npm run bilder` gör om bilderna i `assets/bilder` från sajtens bilder. Skobilderna görs i två storlekar, den lilla heter `-liten`. Starta om Metro efteråt. `npm run ikoner` ritar ikonerna ur logotypen i `@kardua/design`.
+`npm run bilder` gör om bilderna i `assets/bilder` från sajtens bilder. Skobilderna görs i två storlekar, den lilla heter `-liten`. Starta om Metro efteråt. `npm run snorning` ritar snöret i Snörningen, ett genomskinligt lager per steg, med sajtens egen `rita.ts`. Ändras fotot eller snörningen på sajten körs båda om. `npm run ikoner` ritar ikonerna ur logotypen i `@kardua/design`.
 
 ## Så hålls den jämn
 
@@ -42,7 +45,7 @@ npx expo export --platform android
 
 | Namn | Vad den gör |
 | --- | --- |
-| `EXPO_PUBLIC_KARDUA_ADRESS` | Sajtens adress. Behövs för skor ur Shopify, väder, Studion och kassan. |
+| `EXPO_PUBLIC_KARDUA_ADRESS` | Sajtens adress. Behövs för skor ur Shopify, väder, Studion och kassan. Med den visas också länkarna till måttbladet i Fotpasset och till På golvet på skons sida. |
 
 Utan den arbetar appen helt i telefonen: exempelskorna visas, man väljer vädret själv och i Studion ställer man skon i fotot själv. AI-provningen syns först när servern säger att den är öppen.
 

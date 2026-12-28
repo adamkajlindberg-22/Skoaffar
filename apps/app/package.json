@@ -11,6 +11,7 @@
     "typer": "tsc --noEmit",
     "test": "node ../../node_modules/vitest/vitest.mjs run",
     "bilder": "node skript/bilder.mjs",
+    "snorning": "node skript/snorning.mjs",
     "ikoner": "node skript/ikoner.mjs"
   },
   "dependencies": {

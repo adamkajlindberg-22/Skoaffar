@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { tidigaTryck } from "../src/lib/tidigatryck";
 
 /* Småsakerna som gör att det går lätt: markören står rätt, inget är tomt och inget ligger utanför bild. */
 const med = (page: Page, k: object) => page.addInitScript((v) => { if (!localStorage.getItem("kardua.kund.v1")) localStorage.setItem("kardua.kund.v1", JSON.stringify(v)); }, { personer: [], aktiv: null, hylla: [], svep: [], stad: null, ...k });
@@ -142,4 +143,28 @@ test("ett tryck innan sidan har vaknat räknas, en gång", async ({ page }) => {
   await page.getByRole("radio", { name: "Från sidan" }).click();
   await expect(tre).toHaveAttribute("aria-checked", "false");
   expect(await page.evaluate(() => window.kardua_tidiga?.length)).toBe(0);
+});
+
+test("ett tryck som React kastar medan sidan vaknar görs om tills det kommer fram, en gång", async ({ page }) => {
+  await page.setContent(`<script>${tidigaTryck}</script><button type="button" id="k">Sök</button>`);
+  const antal = await page.evaluate(async () => {
+    let vaken = false;
+    let antal = 0;
+    /* Så här gör React: det lyssnar på dokumentet och stoppar trycket så länge sidan inte är klar. */
+    Object.assign(document, { __reactContainer$prov: {} });
+    document.addEventListener("click", (e) => { if (!vaken) e.stopPropagation(); }, true);
+    const knapp = document.querySelector<HTMLButtonElement>("#k")!;
+    knapp.addEventListener("click", () => antal++);
+    const vanta = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    knapp.click();
+    await vanta(350);
+    const fore = antal;
+    vaken = true;
+    await vanta(500);
+    const efter = antal;
+    knapp.click();
+    await vanta(300);
+    return [fore, efter, antal, window.kardua_tidiga!.length];
+  });
+  expect(antal).toEqual([0, 1, 2, 0]);
 });

@@ -20,7 +20,9 @@ const falt = { keyboardType: "decimal-pad", inputMode: "decimal", enhet: "mm", m
 export function Matning({ klart }: { klart: () => void }) {
   const { width, fontScale } = useWindowDimensions();
   const bredvid = fontScale <= 1.4;
-  const par = useFotpass()?.par;
+  const sparat = useFotpass()?.par;
+  /* Ett mått som är räknat från en sko får inte stå i fälten som om det kom från linjalen. */
+  const par = sparat?.metod === "linjal" ? sparat : undefined;
   const hoger = useRef<TextInputInstance>(null);
   const hogerBredd = useRef<TextInputInstance>(null);
   const [v, sattV] = useState(String(par?.vanster.langd ?? ""));

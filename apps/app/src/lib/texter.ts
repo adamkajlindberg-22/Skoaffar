@@ -26,11 +26,11 @@ const plocka = (o: object, vag: string) => {
 };
 plocka(alla[sprak], "");
 
-export const t = (nyckel: Nyckel, varden?: Varden): string => formatera(platt.get(nyckel) ?? nyckel, varden);
+export const t = (nyckel: Nyckel, varden?: Varden): string => formatera(platt.get(nyckel) ?? nyckel, varden, skrivTal);
 /** För nycklar som byggs av data, till exempel skons färg. */
 export const tfri = (nyckel: string, varden?: Varden): string => t(nyckel as Nyckel, varden);
 
-/** Halva storlekar skrivs 42,5 på svenska och 42.5 på engelska. */
+/** Halva storlekar skrivs 42,5 på svenska och 42.5 på engelska. Tal som skickas till t() skrivs redan så. */
 export const skrivTal = (n: number): string => String(n).replace("-", "\u2212").replace(".", sprak === "sv" ? "," : ".");
 
 /** "nyfiken på gräs, klack och färg" */

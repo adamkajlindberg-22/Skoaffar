@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas></canvas>
+<script type="module">
+  import { snorningar } from "@kardua/passform";
+  import { arUnderst, bitar, DUK, ritaBit } from "/apps/webb/src/snorning/rita.ts";
+
+  const vav = new Image();
+  vav.src = "/apps/webb/public/bilder/snorvav.webp";
+  await vav.decode();
+  /* Biten som går under lädret på båda sidor ritas först, precis som på sajten där den har en egen duk. */
+  window.rita = (namn, till, skala) => {
+    const duk = document.querySelector("canvas");
+    duk.width = Math.round(DUK.b * skala);
+    duk.height = Math.round(DUK.h * skala);
+    const penna = duk.getContext("2d");
+    penna.setTransform(skala, 0, 0, skala, -DUK.x * skala, -DUK.y * skala);
+    const alla = bitar(snorningar[namn]).filter((x) => x.steg < till);
+    for (const under of [true, false]) for (const { bit } of alla) if (arUnderst(bit) === under) ritaBit(penna, vav, bit, 1, skala);
+    return duk.toDataURL("image/png");
+  };
+  window.data = { DUK, antal: Object.fromEntries(Object.entries(snorningar).map(([n, s]) => [n, s.steg.length + (s.oglor ? 1 : 0) + 1])) };
+</script>

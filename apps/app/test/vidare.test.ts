@@ -1,5 +1,8 @@
 import { exempelskor, tolkaSamtal } from "@kardua/shopify";
+import { texter as delade } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
+import { egnaVerktyg, forEgnaSkor, type Eget } from "@/lib/egnaskor";
+import { formatera } from "@/lib/formatera";
 import { saknar } from "@/lib/skal";
 import { snabbval, svara } from "@/lib/vidare";
 
@@ -55,4 +58,27 @@ it("säger vad en föreslagen sko inte är gjord för", () => {
   const omvag = exempelskor.find((s) => s.handle === "omvag")!;
   expect(saknar(omvag, tolkaSamtal(["för regn"]))).toBe("Inte gjord för regn.");
   expect(saknar(omvag, tolkaSamtal(["för gata"]))).toBeNull();
+});
+
+describe("frågor om skor man redan har", () => {
+  const ord = ({ sokning }: typeof delade.sv | typeof delade.en) => (n: Eget) => `${sokning.verktygsnamn[n]} ${sokning.verktygsord[n]}`;
+  const [sv, en] = [ord(delade.sv), ord(delade.en)];
+  it("pekar på rätt verktyg", () => {
+    for (const n of egnaVerktyg) expect([sv(n).length, en(n).length].every((l) => l > 8), n).toBe(true);
+    expect(forEgnaSkor("Hälen glider i mina sneakers")).toEqual(["snorningen"]);
+    expect(forEgnaSkor("Går det att laga ett hål i sulan?")).toEqual(["laga"]);
+    expect(forEgnaSkor("Vad ska jag packa till resan?")).toEqual(["packa"]);
+    expect(forEgnaSkor("Can a cobbler fix them?", en)).toEqual(["laga"]);
+  });
+  it("men inte när man letar efter nya", () => {
+    for (const f of ["Något vitt till ett bröllop på gräs, under 1 500 kronor", "Kängor som klarar slask", "Svarta sneakers i 42", "Ballerina med låg klack", "Hållbara skor till jobbet"]) expect(forEgnaSkor(f, sv), f).toEqual([]);
+    for (const f of ["Something white for a wedding on grass", "Boots for slush", "Black sneakers in 42", "Ballet flats with a low heel"]) expect(forEgnaSkor(f, en), f).toEqual([]);
+  });
+});
+
+it("tal i texterna skrivs som språket vill ha dem", () => {
+  const komma = (n: number) => String(n).replace(".", ",");
+  expect(formatera("{mm} mm", { mm: 2.5 }, komma)).toBe("2,5 mm");
+  expect(formatera("{antal, plural, one {# par} other {# par i {eu}}}", { antal: 2, eu: 42.5 }, komma)).toBe("2 par i 42,5");
+  expect(formatera("{storlek} sitter", { storlek: "10.5" }, komma)).toBe("10.5 sitter");
 });

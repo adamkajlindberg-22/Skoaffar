@@ -1,4 +1,5 @@
 import type { Sko } from "@kardua/shopify";
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { Falt } from "@/komponenter/Falt";
@@ -8,11 +9,15 @@ import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skorad } from "@/komponenter/Skorad";
 import { Text } from "@/komponenter/Text";
 import { Tryck } from "@/komponenter/Tryck";
+import { Verktygsrad } from "@/komponenter/Verktygsrad";
+import { forEgnaSkor, type Eget } from "@/lib/egnaskor";
 import { saknar, varfor } from "@/lib/skal";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
 import { snabbval, svara } from "@/lib/vidare";
 
+/** Verktygens skärmar. */
+const vagar = { packa: "/hyllan/packa", snorningen: "/hyllan/snorning", skovard: "/hyllan/vard", laga: "/hyllan/laga" } as const satisfies Record<Eget, string>;
 const forslag = [t("sokning.forslag1"), t("sokning.forslag2"), t("sokning.forslag3")];
 
 export default function Fraga() {
@@ -61,6 +66,7 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
         {forut.length > 0 && <Text sort="liten" farg="tyst" accessibilityLabel={`${t("app.fraga.samtal")}: ${forut.join(". ")}`}>{forut.join("\n")}</Text>}
         <View accessible accessibilityLabel={`${t("app.fraga.din")}: ${senast}`} style={[stil.fraga, { backgroundColor: ljus.yta }]}><Text sort="stark">{senast}</Text></View>
       </View>
+      {!vard && <Egna text={senast} />}
       {traffar.length ? (
         <View style={{ gap: 24 }}>
           <Text sort="mellan" accessibilityLiveRegion="polite">{t("fraga.utanAi", { antal: traffar.length })}</Text>
@@ -72,6 +78,7 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
           <Text>{t(vard ? "app.fraga.vardText" : "app.fraga.ingetTips")}{!vard && minns.length > 0 ? ` ${t("app.fraga.kvar")}` : ""}</Text>
         </View>
       )}
+      {vard && <Egna text={senast} />}
       <View style={{ gap: 12, paddingTop: 8 }}>
         <Text sort="stark" accessibilityRole="header">{t("fraga.vidare")}</Text>
         {val.length > 0 && <View style={stil.val}>{val.map((v) => <Knapp key={v} sort="ram" onPress={() => fraga(v)}>{v}</Knapp>)}</View>}
@@ -81,6 +88,20 @@ function Svaret({ skor, samtal, fraga, borjaOm }: { skor: Sko[]; samtal: string[
       </View>
       {!vard && <Text sort="liten" farg="tyst">{t("app.fraga.sa")} {traffar[0]?.sko.exempel ? t("gemensamt.exempel") : ""}</Text>}
     </>
+  );
+}
+
+/* Hyllan läggs under verktyget, annars skulle fliken Hyllan bara visa verktyget. Topprad går tillbaka hit. */
+/** Vägen till verktyget för den som frågar om skor de redan har. Står före förslagen på nya skor, men efter hänvisningen till vården. */
+function Egna({ text }: { text: string }) {
+  const router = useRouter();
+  const hittade = forEgnaSkor(text);
+  if (!hittade.length) return null;
+  return (
+    <View style={{ gap: 10 }}>
+      <Text sort="mellan">{t("app.fraga.egna")}</Text>
+      <View>{hittade.map((n) => <Verktygsrad key={n} namn={n} gor={() => router.push({ pathname: vagar[n], params: { fran: "fraga" } }, { withAnchor: true })} />)}</View>
+    </View>
   );
 }
 

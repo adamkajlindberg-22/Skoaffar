@@ -1,5 +1,5 @@
 import { behover } from "@kardua/passform";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Klocka } from "@/komponenter/Klocka";
@@ -10,6 +10,7 @@ import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Val } from "@/komponenter/Val";
 import { Vardklar } from "@/komponenter/Vardklar";
+import { Verktygsrad } from "@/komponenter/Verktygsrad";
 import { avbokaKlocka } from "@/lib/avisering";
 import { idag } from "@/lib/datum";
 import { kannVal } from "@/lib/kann";
@@ -22,6 +23,7 @@ type Vag = { id?: string; gor?: string; material?: string };
 /** Skovård i tre steg, för en sko på hyllan eller för vilken sko som helst. */
 export default function Vard() {
   const vag = useLocalSearchParams<Vag>();
+  const router = useRouter();
   const sko = useHyllsko(vag.id) ?? null;
   const kant = [sko?.material, vag.material].find((m): m is Vardmaterial => !!m && arVardmaterial(m));
   const [valt, sattMaterial] = useState<Vardmaterial>(kant ?? (vag.gor === "borste" ? "mocka" : "lader"));
@@ -49,6 +51,7 @@ export default function Vard() {
         <Steg syssla={syssla} nyckel={`${sko?.id ?? material}:${syssla}`} sok={`${sko ? `id=${encodeURIComponent(sko.id)}` : `material=${material}`}&gor=${syssla}`} kant={ljus.kant}>
           <Vardklar sko={sko} material={material} syssla={syssla} byt={sattVal} />
         </Steg>
+        <Verktygsrad namn="laga" gor={() => router.push(sko ? { pathname: "/hyllan/laga", params: { id: sko.id } } : "/hyllan/laga")} />
       </View>
     </Skarm>
   );

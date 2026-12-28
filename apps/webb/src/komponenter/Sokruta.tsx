@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
+import { horRop } from "@/lib/ropa";
 import { sokVerktyg } from "@/lib/verktygsok";
 import { Ruta } from "./Ruta";
 import { Skokort } from "./Skokort";
@@ -27,9 +28,9 @@ export function Sokruta() {
       const falt = (e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]");
       if ((e.key === "/" && !falt) || (e.key === "k" && (e.metaKey || e.ctrlKey))) { e.preventDefault(); oppna(); }
     };
-    addEventListener("kardua:sok", oppna);
+    const slutaHora = horRop("kardua:sok", oppna);
     addEventListener("keydown", tangent);
-    return () => { removeEventListener("kardua:sok", oppna); removeEventListener("keydown", tangent); };
+    return () => { slutaHora(); removeEventListener("keydown", tangent); };
   }, []);
   const [forraVag, sattForra] = useState(vag);
   if (forraVag !== vag) { sattForra(vag); satt(false); }

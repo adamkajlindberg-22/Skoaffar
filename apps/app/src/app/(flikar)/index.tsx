@@ -18,6 +18,7 @@ import { sockelns } from "@/lib/foten";
 import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
+import { arKrav, somKlarar } from "@/lib/resa";
 import { useSkor } from "@/lib/skor";
 import { visaAppen } from "@/lib/start";
 import { t } from "@/lib/texter";
@@ -43,20 +44,23 @@ export default function Skor() {
   const router = useRouter();
   const lista = useRef<FlatListInstance>(null);
   useScrollToTop(lista);
-  const { visa } = useLocalSearchParams<{ visa?: string }>();
+  const { visa, klarar } = useLocalSearchParams<{ visa?: string; klarar?: string }>();
+  /* Den som kommer från Packa eller Dagens skor ser skorna som klarar det som saknades. */
+  const krav = arKrav(klarar) ? klarar : null;
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
   const fraga = useDeferredValue(text.trim());
 
-  const traffar = fraga ? sok(skor, tolkaFraga(fraga)).map((r) => r.sko) : skor;
+  const urval = krav ? somKlarar(skor, krav) : skor;
+  const traffar = fraga ? sok(urval, tolkaFraga(fraga)).map((r) => r.sko) : urval;
   /* De gillade visas alltid, även de som inte sitter. Det står på varje sko. */
   const bara = visa === "gillade";
   const gillade = useGillade();
   const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter);
   const data = rader(visas, fontScale > 1.4 || width < 340);
-  const svepEfter = bara || fraga ? -1 : Math.min(1, data.length - 1);
+  const svepEfter = bara || fraga || krav ? -1 : Math.min(1, data.length - 1);
   const rad = [pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
-  const rensa = () => sattText("");
+  const rensa = () => { sattText(""); if (krav) router.setParams({ klarar: undefined }); };
   useEffect(() => { if (pass) visaAppen(); }, [pass]);
 
   return (
@@ -82,9 +86,9 @@ export default function Skor() {
                 {antal > 0 && <Knapp sort="text" farg="lank" onPress={() => router.push("/korg")}>{t("app.skor.korg", { antal })}</Knapp>}
               </View>
               <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
-              {fraga !== "" && traffar.length > 0 && (
+              {(fraga !== "" || krav) && traffar.length > 0 && (
                 <View style={stil.svar}>
-                  <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{t("sokning.antal", { antal: visas.length })}</Text>
+                  <Text farg="tyst" accessibilityLiveRegion="polite" style={stil.vaxer}>{[t("sokning.antal", { antal: visas.length }), krav && t("packa.klarar", { vad: t(`packa.ord.${krav}`) })].filter(Boolean).join(". ")}</Text>
                   <Knapp sort="text" etikett={t("app.skor.visaIgen")} onPress={rensa}>{t("app.skor.rensa")}</Knapp>
                 </View>
               )}
@@ -96,7 +100,7 @@ export default function Skor() {
           </View>
         }
         ListEmptyComponent={
-          fraga && !traffar.length ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
+          (fraga || krav) && !traffar.length ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }

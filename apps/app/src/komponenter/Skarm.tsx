@@ -22,12 +22,14 @@ interface Props {
   /** Sidor utanför flikarna måste själva undvika hemstrecket. */
   utanFlikar?: boolean;
   ljusStatus?: boolean;
+  /** Vilket av barnen som stannar överst när resten rullar, till exempel en bild som ändras av valen under den. */
+  stannar?: number;
   botten?: "botten" | "yta";
   style?: StyleProp<ViewStyle>;
   ref?: RefObject<ScrollViewInstance | null>;
 }
 
-export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, ljusStatus = false, botten = "botten", style, ref }: Props) {
+export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", style, ref }: Props) {
   const ljus = useLjus();
   const kant = useSafeAreaInsets();
   const egen = useRef<ScrollViewInstance>(null);
@@ -39,8 +41,10 @@ export function Skarm({ children, fot, utanTopp = false, utanFlikar = false, lju
       <Statusrad ljus={ljusStatus} />
       <ScrollView
         ref={rulle}
-        style={stil.full}
-        contentContainerStyle={[{ paddingTop: utanTopp ? 0 : kant.top + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
+        /* Det som stannar överst ska ligga under klockan, inte bakom den. */
+        style={[stil.full, stannar !== undefined && { marginTop: kant.top }]}
+        stickyHeaderIndices={stannar === undefined ? undefined : [stannar]}
+        contentContainerStyle={[{ paddingTop: utanTopp ? 0 : (stannar === undefined ? kant.top : 0) + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"

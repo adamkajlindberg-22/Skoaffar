@@ -28,6 +28,20 @@ test("Packa tar så få par som möjligt och säger vad som saknas", async ({ pa
   await expect(page.getByText("Välj väder eller underlag")).toBeVisible();
 });
 
+test("Packa säger aldrig att paret räcker när något fattas", async ({ page }) => {
+  const ett = {"id": "b", "handle": "omvag", "namn": "Omväg", "bild": "/bilder/omvag-fri.webp", "form": "lag", "eu": 42, "pris": 1799, "material": "lader", "vader": ["torrt", "varme"], "underlag": ["gata"], "burna": ["2026-12-20", "2026-12-23", "2026-12-26"], "forut": 41, "vardad": null, "paVag": false, "tillagd": "2026-10-01", "svar": null};
+  await page.addInitScript((k) => localStorage.setItem("kardua.kund.v1", k), JSON.stringify({ ...matt, hylla: [ett] }));
+  await page.goto("/sv/packa");
+  const rubrik = page.getByRole("heading", { level: 2 }).first();
+  for (const n of ["Minusgrader", "Snö", "Torrt", "Regn"]) {
+    const knapp = page.getByRole("button", { name: n, exact: true });
+    if (await knapp.getAttribute("aria-pressed") !== "true") await knapp.click();
+  }
+  await expect(rubrik).toContainText("Det räcker inte för");
+  await expect(rubrik).not.toContainText("räcker.");
+  await expect(page.getByText(/^Inget på hyllan klarar/).first()).toBeVisible();
+});
+
 test("Laga öppnas från Verktyg och ger ett ärligt svar", async ({ page }) => {
   await page.goto("/sv/verktyg");
   await page.getByRole("link", { name: /^Laga/ }).click();

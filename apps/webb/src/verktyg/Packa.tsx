@@ -39,6 +39,7 @@ export function Packa({ skor }: { skor: Sko[] }) {
   const vaxla = <T,>(alla: T[], x: T) => (alla.includes(x) ? alla.filter((y) => y !== x) : [...alla, x]);
   const tomt = !vader.length && !underlag.length;
   const namn = lista(val.par.map((p) => p.sko.namn));
+  const fattas = tomt ? [] : [...val.saknas.vader, ...val.saknas.underlag];
   const nu = idag();
   const klarar = (p: (typeof mina)[number]) => [...vader.filter((v) => p.vader.includes(v) || (v === "varme" && p.vader.includes("torrt"))), ...underlag.filter((u) => (p.underlag as string[]).includes(u))].map(ord);
 
@@ -75,7 +76,7 @@ export function Packa({ skor }: { skor: Sko[] }) {
       <div className={`innehall ${delat.under}`}>
         <section className={delat.tva} data-topp="">
           <div className={delat.hog} aria-live="polite">
-            <h2 className="rubrik">{tomt ? t("valj") : val.par.length ? <>{t("ta", { namn })} {t("racker", { antal: val.par.length })}</> : t("inget")}</h2>
+            <h2 className="rubrik">{tomt ? t("valj") : val.par.length ? <>{t("ta", { namn })} {fattas.length ? t("inteNog", { vad: lista(fattas.map(ord)) }) : t("racker", { antal: val.par.length })}</> : t("inget")}</h2>
             {!egna && <p>{t("exempel")}</p>}
             <Link href="/skohyllan" className="knapp knapp-ram">{t(egna ? "tillHyllan" : "laggTill")}</Link>
           </div>

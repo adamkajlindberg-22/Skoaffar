@@ -38,6 +38,12 @@ const jobb = [
   /* Fyra platser att ställa skon på i Studion, i en kvadrat runt det ställe där den får plats. */
   ...Object.entries({ kullersten: 0.21875, sno: 0.17875, tra: 0.21875, trappa: 0.15875 }).map(([n, x]) => [`plats-${n}`, 1290, 74, { x, y: 0, b: 0.5625, h: 1 }]),
   ["svep-tva", 1290, 78, { x: 0.45, y: 0.08, b: 0.44, h: 0.74 }, "svep"],
+  /* Den osnörda skon. Snöret ligger som egna lager i assets/snorning, se snorning.mjs. Måtten står i komponenter/Snorbild.tsx. */
+  ["snorning", 1769, 78, { x: 46 / 3584, y: 1240 / 4800, b: 3538 / 3584, h: 2480 / 4800 }],
+  /* Bänken och resväskan. Var skorna står räknas ut i komponenter/Bank.tsx. */
+  ["packa", 1440, 80, { x: 0.185, y: 0.14, b: 0.76, h: 0.8 }],
+  /* Arbetsbordet i verkstaden, med skon och verktygen. */
+  ["verkstad", 1290, 78, { x: 0.1, y: 0.42, b: 0.52, h: 0.56 }],
 ];
 
 await rm(till, { recursive: true, force: true });

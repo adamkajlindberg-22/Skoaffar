@@ -1,4 +1,4 @@
-import { antalGanger, behover, kostnadPerGang } from "@kardua/passform";
+import { antalGanger, behover, kostnadPerGang, type Skotyp } from "@kardua/passform";
 import { exempelvard } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Uppgifter } from "@/komponenter/Uppgifter";
+import { Verktygsrad } from "@/komponenter/Verktygsrad";
 import { idag, somDatum } from "@/lib/datum";
 import { visaKortDag, visaPris } from "@/lib/form";
 import { taBortFoto } from "@/lib/foto";
@@ -20,6 +21,8 @@ import { andraHyllsko, angraTaPa, taBortHyllsko, taPa, useHyllsko } from "@/lib/
 import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
+/** Sorterna som har snören. Om en egen sko vet vi inte, så där visas vägen ändå. */
+const snoras: ReadonlySet<Skotyp> = new Set(["sneaker", "kanga", "lopsko"]);
 const kr = (belopp: number) => visaPris({ belopp, valuta: "SEK" });
 const dagtext = (d: string) => visaKortDag(somDatum(d));
 
@@ -78,6 +81,12 @@ export default function Hyllskon() {
               {sko.vardad && <Text sort="liten" farg="tyst">{t("app.hyllan.vard")}: {dagtext(sko.vardad)}.</Text>}
             </View>
           </>
+        )}
+        {!sko.paVag && (
+          <View>
+            {(!ur || snoras.has(ur.typ)) && <Verktygsrad namn="snorningen" gor={() => router.push("/hyllan/snorning")} />}
+            <Verktygsrad namn="laga" gor={() => router.push({ pathname: "/hyllan/laga", params: { id: sko.id } })} />
+          </View>
         )}
         <Uppgifter rader={rader} />
         <Knapp sort="text" etikett={t("hyllan.andraRubrik", { namn: sko.namn })} onPress={() => router.push({ pathname: "/hyllan/andra", params: { id: sko.id } })}>{t("hyllan.andra")}</Knapp>

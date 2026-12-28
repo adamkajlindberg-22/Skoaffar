@@ -2,7 +2,7 @@ import { langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { Linking, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DeladBild } from "@/komponenter/DeladBild";
@@ -24,6 +24,7 @@ import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
 import { gilla, useArGillad, useFotpass } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, mattFor } from "@/lib/passa";
+import { pagolvet } from "@/lib/sajten";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 
@@ -65,6 +66,8 @@ function Skon({ sko }: { sko: Sko }) {
   /* Utan vald storlek visas den som passar foten, så att bilden aldrig är tom. */
   const visad = storlek ?? sko.storlekar.find((s) => s.eu === basta(sko, par, { raknade: true, slut: true })?.storlek.eu) ?? sko.storlekar[0]!;
   const rontgen = bild(sko.bilder.rontgen, width);
+  /* Kameran finns på sajten. Skon ställs på golvet i den storlek som visas här. */
+  const golv = pagolvet(sko, visad.eu);
   const slut = storlek !== null && !storlek.iLager;
   const koptext = !storlek ? t("produkt.valjStorlek") : slut ? t("passning.slut", { storlek: skrivTal(storlek.eu) }) : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
   const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
@@ -137,7 +140,12 @@ function Skon({ sko }: { sko: Sko }) {
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         <Text>{sko.beskrivning[sprak]}</Text>
-        {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
+        {(sko.bilder.fri || golv) && (
+          <View>
+            {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
+            {golv && <Knapp sort="text" lank onPress={() => void Linking.openURL(golv)}>{t("golvet.knapp")}</Knapp>}
+          </View>
+        )}
         <Fakta sko={sko} />
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}

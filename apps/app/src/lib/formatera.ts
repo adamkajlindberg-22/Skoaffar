@@ -31,7 +31,8 @@ function grenar(text: string): Record<string, string> {
   return ut;
 }
 
-export function formatera(text: string, varden: Varden = {}): string {
+/** `tal` skriver siffrorna så som språket vill ha dem, 42,5 eller 42.5. */
+export function formatera(text: string, varden: Varden = {}, tal: (n: number) => string = String): string {
   let ut = "";
   let i = 0;
   while (i < text.length) {
@@ -46,8 +47,8 @@ export function formatera(text: string, varden: Varden = {}): string {
     if (typ?.trim() === "plural") {
       const n = Number(varde ?? 0);
       const val = grenar(rest.join(","));
-      ut += formatera((val[`=${n}`] ?? val[form(n)] ?? val.other ?? "").replace(/#/g, String(n)), varden);
-    } else ut += varde ?? "";
+      ut += formatera((val[`=${n}`] ?? val[form(n)] ?? val.other ?? "").replace(/#/g, tal(n)), varden, tal);
+    } else ut += typeof varde === "number" ? tal(varde) : (varde ?? "");
     i = slut + 1;
   }
   return ut;

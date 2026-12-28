@@ -13,15 +13,15 @@ import { useAdress } from "@/lib/adress";
 import type { Rum, Rumssko } from "@/lib/golvet";
 import { skrivTal } from "@/lib/form";
 import { golvsatt, type Golvsatt } from "@/lib/golvkoll";
+import { horRop, ropa } from "@/lib/ropa";
 import css from "./Golvet.module.css";
 
-const HANDELSE = "kardua:golvet";
 type Fas = "letar" | "hittat" | "star";
 
 /** Knappen längre ner på sidan öppnar samma ruta som den vid storleken. */
 export function Golvknapp({ className }: { className?: string }) {
   const t = useTranslations("golvet");
-  return <button type="button" className={className} onClick={() => window.dispatchEvent(new CustomEvent(HANDELSE))}>{t("knapp")}</button>;
+  return <button type="button" className={className} onClick={() => ropa("kardua:golvet")}>{t("knapp")}</button>;
 }
 
 /** Skon på kundens eget golv, genom telefonens kamera, i verklig storlek. 3D-koden hämtas först när rutan öppnas. */
@@ -47,17 +47,13 @@ export function Golvet({ sko, eu, valj }: { sko: Pick<Sko, "handle" | "kategori"
   const ordning = sko.storlekar.map((s) => s.eu);
   const granne = (steg: number) => ordning[ordning.indexOf(eu) + steg];
 
-  useEffect(() => {
-    const f = () => { sattOppen(true); void golvsatt().then(sattSatt); };
-    window.addEventListener(HANDELSE, f);
-    return () => window.removeEventListener(HANDELSE, f);
-  }, []);
+  useEffect(() => horRop("kardua:golvet", () => { sattOppen(true); void golvsatt().then(sattSatt); }), []);
   /* Kommer man hit från datorns ruta öppnas skon direkt, i storleken som var vald där. */
   useEffect(() => {
     if (fran === null) return;
     const n = Number(fran);
     if (ordning.includes(n)) valj(n);
-    window.dispatchEvent(new CustomEvent(HANDELSE));
+    ropa("kardua:golvet");
   }, [fran]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Modellen hämtas en gång. På iPhone görs filen om när storleken ändras. */

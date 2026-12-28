@@ -1331,7 +1331,8 @@
       "gras": "grass",
       "sno": "snow",
       "inne": "indoor floors"
-    }
+    },
+    "inteNog": "That will not cover {vad}."
   },
   "laga": {
     "rubrik": "Can they be saved?",

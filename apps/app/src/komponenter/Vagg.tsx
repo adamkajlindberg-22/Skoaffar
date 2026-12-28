@@ -17,7 +17,7 @@ const KANT = 0.0208;
 const GOLV = 0.835;
 const MITT = [0.275, 0.7253] as const;
 /** b: skons bredd. h: bildens höjd mot bredden. fot: luften under sulan i den frilagda bilden, där skuggan ligger. */
-const former = {
+export const former = {
   kangor: { b: 0.337, h: 0.6962, fot: 0.084 },
   ballerinor: { b: 0.397, h: 0.4714, fot: 0.174 },
   kartong: { b: 0.381, h: 0.5386, fot: 0.174 },
