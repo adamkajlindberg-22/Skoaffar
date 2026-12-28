@@ -11,6 +11,7 @@ import { EGET, fotoyta, platser, platsnamn, type Plats } from "@/lib/stall";
 import { t } from "@/lib/texter";
 import { Knapp } from "./Knapp";
 import { useLjus } from "./Ljus";
+import { Sedan } from "./Sedan";
 import { SIDA, Statusrad } from "./Skarm";
 import { Skovaljare } from "./Skovaljare";
 import { Stallyta, useSkolage } from "./Stallyta";
@@ -110,6 +111,7 @@ export function Stall({ skor, vald, valj, children }: Props) {
           <Knapp sort="text" lank onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}>{t("studion.stall.tillSkon", { sko: sko.namn })}</Knapp>
           {sko.exempel && <Text sort="liten" farg="tyst">{t("gemensamt.exempel")}</Text>}
         </View>
+        <Sedan fran="studion" utanFoto />
       </ScrollView>
     </View>
   );
