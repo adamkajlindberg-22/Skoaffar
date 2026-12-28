@@ -1,0 +1,29 @@
+/* Fotot fyller vänstra halvan från menyn och ner. På en stående skärm ligger det kvar överst medan stegen rullar. */
+.sida { --meny: 88px; padding-top: var(--meny); display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "scen topp" "scen text"; }
+.topp { grid-area: topp; display: grid; gap: 18px; align-content: start; padding: clamp(24px, 3vw, 56px) var(--sida) 0 clamp(28px, 4vw, 80px); }
+.topp > p { max-width: 34rem; }
+.topp fieldset { margin-top: 8px; }
+.scen { grid-area: scen; position: sticky; top: var(--meny); height: calc(100vh - var(--meny)); height: calc(100svh - var(--meny)); min-height: 480px; overflow: hidden; overflow: clip; background: #2C1810; }
+/* Fotot är 3584 × 4800. Bredden väljs så att fotot alltid täcker scenen, och snöret hamnar mitt i. */
+.foto { position: absolute; left: 50%; top: 50%; width: max(100%, calc((100vh - 88px) * .8)); aspect-ratio: 3584 / 4800; transform: translate(-50.5%, -48%); }
+.foto > img { object-fit: cover; }
+.duk { position: absolute; }
+.duk canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.text { grid-area: text; display: grid; gap: 24px; justify-items: start; align-content: start; padding: clamp(24px, 2.4vw, 44px) var(--sida) var(--luft) clamp(28px, 4vw, 80px); }
+.text > * { max-width: 40rem; }
+.namn { display: grid; gap: 8px; }
+.steg { width: 100%; border-bottom: 1px solid var(--kant); }
+.steg li { border-top: 1px solid var(--kant); }
+.steg button { width: 100%; min-height: 56px; padding: 14px 0; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; text-align: left; color: var(--text-tyst); font-size: inherit; line-height: 1.45; transition: color var(--rorelse-knapp) linear; }
+.steg button:hover, .steg li[data-nu] button { color: var(--text); }
+.nr { font-size: 1.5rem; font-stretch: 125%; font-weight: 640; line-height: 1; }
+.steg li[data-nu] .nr { color: var(--lank); }
+@media (max-aspect-ratio: 1/1) {
+  .sida { --meny: calc(64px + env(safe-area-inset-top)); padding-top: calc(80px + env(safe-area-inset-top)); grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "topp" "scen" "text"; }
+  .topp { padding: 0 var(--sida) 24px; }
+  .scen { top: 0; height: 52vh; height: 52svh; min-height: 300px; z-index: 1; }
+  .foto { width: max(168%, 60vh); transform: translate(-50.5%, -47%); }
+  .text { padding-inline: var(--sida); }
+}
+/* Låg och bred skärm, som en liggande telefon. */
+@media (max-height: 30em) and (min-aspect-ratio: 1/1) { .scen { min-height: 0; } }

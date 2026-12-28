@@ -12,6 +12,7 @@ const steg = (b, h, namn) => {
   if (b >= 5120) return [2048, 3840];
   if (b === 3840) return [2048];
   if (b === h && b < 2048) return [640];
+  if (h > b && b > 2160) return [1200, 2048];
   return namn.includes("-telefon") || (b > 2160 && b >= h) ? [1200] : [];
 };
 
@@ -19,7 +20,7 @@ const aldre = async (mal, kalla) => { try { return (await stat(mal)).mtimeMs < (
 const kopiera = async (mapp, fil) => { if (await aldre(`${ut}${mapp}/${fil}`, `${fran}${mapp}/${fil}`)) await copyFile(`${fran}${mapp}/${fil}`, `${ut}${mapp}/${fil}`); };
 export async function media() {
   await mkdir(`${ut}bilder`, { recursive: true });
-  for (const m of ["slinga", "3d", "film/vaggen", "film/vaggen/bred", "film/vaggen/hog", "film/isar", "film/isar/bred", "film/isar/hog"]) {
+  for (const m of ["slinga", "3d", "matt", "film/vaggen", "film/vaggen/bred", "film/vaggen/hog", "film/isar", "film/isar/bred", "film/isar/hog"]) {
     await mkdir(ut + m, { recursive: true });
     for (const f of await readdir(fran + m, { withFileTypes: true })) if (f.isFile() && (pages || !f.name.includes("-av1"))) await kopiera(m, f.name);
   }

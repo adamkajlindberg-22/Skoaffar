@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Bildyta } from "@/butik/Bildyta";
 import { Kopruta } from "@/butik/Kopruta";
+import { Golvknapp } from "@/butik/Golvet";
 import { Horsteg } from "@/butik/Horsteg";
 import { Liknande, Vardval } from "@/butik/Under";
 import { getPathname, Link } from "@/i18n/navigation";
@@ -64,7 +65,7 @@ export default async function Produkt({ params }: Props) {
   const kontakt = (k: Sko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
 
   return (
-    <Texter namn={["produkt", "farg"]}>
+    <Texter namn={["produkt", "farg", "golvet"]}>
       {!sko.exempel && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(produktdata(sko, locale)).replace(/</g, "\\u003c") }} />}
       <article className={css.produkt}>
         <Bildyta sko={{ handle: sko.handle, namn: sko.namn, alt: sko.alt, bilder: sko.bilder, modell: sko.modell, typ: sko.typ }} />
@@ -82,7 +83,8 @@ export default async function Produkt({ params }: Props) {
           <h2 className="rubrik">{t("produkt.provaRubrik")}</h2>
           <p className="ingress">{t("produkt.provaText")}</p>
           <div className={css.knappar}>
-            <Link href={{ pathname: "/studion", query: { sko: sko.handle } }} className="knapp">{t("produkt.prova")}</Link>
+            {sko.modell && <Golvknapp className="knapp" />}
+            <Link href={{ pathname: "/studion", query: { sko: sko.handle } }} className={sko.modell ? "knapp knapp-ram" : "knapp"}>{t("produkt.prova")}</Link>
             <Link href={{ pathname: "/jamfor", query: { a: sko.handle } }} className="knapp knapp-ram">{t("produkt.jamfor")}</Link>
           </div>
         </div>

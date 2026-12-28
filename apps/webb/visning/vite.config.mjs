@@ -38,7 +38,7 @@ export default defineConfig(async () => {
     plugins: [{
       name: "kardua-adresser",
       enforce: "pre",
-      transform: (kod, id) => (/node_modules/.test(id) || !/\.tsx?$/.test(id) ? null : { code: kod.replace(/^"use client";/, "").replace(/(["'`])\/(bilder|film|slinga|3d)\//g, "$1$2/"), map: null }),
+      transform: (kod, id) => (/node_modules/.test(id) || !/\.tsx?$/.test(id) ? null : { code: kod.replace(/^"use client";/, "").replace(/(["'`])\/(bilder|film|slinga|3d|matt)\//g, "$1$2/"), map: null }),
       /* På GitHub Pages kan vem som helst öppna sidan. Den ska inte hamna i Google förrän butiken är på riktigt. */
       transformIndexHtml: (html) => (pages ? html.replace(/<meta name="claude:search"[^>]*>/, '<meta name="robots" content="noindex">') : html),
     }],

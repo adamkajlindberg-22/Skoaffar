@@ -12,3 +12,6 @@ export function piltangent(e: KeyboardEvent<HTMLElement>) {
   nasta?.focus();
   nasta?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+
+/** Har kunden bett om mindre rörelse? Då visas slutläget direkt. */
+export const arLugn = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

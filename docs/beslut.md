@@ -30,3 +30,9 @@
 | Skokorten säger inget om storlek förrän kunden har mätt | Ett omdöme om någon annans fot hjälper ingen. |
 | 3D-skorna värms upp del för del i en osynlig bild | Allt på en gång frös sidan när skon dök upp. Nu tar varje del ett litet steg, se `apps/webb/src/lib/varm.ts`. |
 | Tryck innan sidan har vaknat sparas och utförs sedan | På en långsam telefon försvann de annars. Se `TidigaTryck.tsx` och skriptet i `layout.tsx`. |
+| Skon på kundens golv visas med telefonens egen kameravisare | iPhone får en USDZ-fil som görs i telefonen, Android använder WebXR. Datorn visar en kod att fotografera. Inget kostar något och inga kamerabilder lämnar enheten. Se `apps/webb/src/lib/golvet.ts`. |
+| Skalan på golvet går inte att ändra med fingrarna | Poängen är den riktiga storleken. Man byter skostorlek i stället. |
+| Snöret ritas i webbläsaren ovanpå ett foto | Sex snörningar steg för steg skulle annars kräva över 50 bilder, och de skulle inte stämma med varandra. Väven kommer ur fotot av skovården. |
+| Packa tar högst tre par | Fler än så bär ingen. Från tre dagar läggs ett par till så att läder hinner torka. |
+| Laga räknar på kundens egna siffror | Vi gissar aldrig vad en skomakare tar. Kunden skriver priset, och sidan räknar ut hur många gånger till skorna måste användas. |
+| Tretton verktyg i tre grupper | Nio i rad gick att överblicka, inte tretton. Sökningen hittar dem också på det man känner, som "hälen glider". |

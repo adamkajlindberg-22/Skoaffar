@@ -19,6 +19,8 @@ export function leveransdag(dagar: number, nu = new Date()): Date {
   return d;
 }
 
+/** Ett tal med komma på svenska och punkt på engelska. */
+export const skrivTal = (n: number, sprak: string) => n.toLocaleString(sprak === "sv" ? "sv-SE" : "en-GB", { maximumFractionDigits: 1 });
 export const visaDag = (d: Date, sprak: string) => d.toLocaleDateString(bcp(sprak), { weekday: "long", day: "numeric", month: "long" });
 export const klass = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(" ");
 export type { Sprak };

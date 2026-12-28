@@ -20,7 +20,7 @@ export default async function Skovard({ params }: PageProps<"/[locale]/skovard">
   setRequestLocale(locale);
   const [t, varor] = await Promise.all([getTranslations("skovard"), allVard(locale)]);
   return (
-    <Texter namn={["skovard", "material", "hyllan", "produkt"]}>
+    <Texter namn={["skovard", "laga", "material", "hyllan", "produkt"]}>
       <Miljo bild="skovard" hel>
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>

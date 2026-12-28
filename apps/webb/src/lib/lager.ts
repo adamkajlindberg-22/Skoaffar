@@ -19,7 +19,11 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
     if (!text) return start;
     try {
       const last = JSON.parse(text) as Partial<T>;
-      return last && typeof last === "object" ? { ...start, ...last } : start;
+      if (!last || typeof last !== "object") return start;
+      const hel = { ...start, ...last };
+      /* En lista som blivit något annat får inte fälla sidan. Den börjar om, och resten finns kvar. */
+      for (const [k, v] of Object.entries(start)) if (Array.isArray(v)) { const l: unknown = hel[k as keyof T]; Object.assign(hel, { [k]: Array.isArray(l) ? l.filter((x) => x !== null && x !== undefined) : v }); }
+      return hel;
     } catch {
       return start;
     }
@@ -31,6 +35,11 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
     return varde;
   };
   const ropa = () => lyssnare.forEach((f) => f());
+  const annanFlik = (e: StorageEvent) => {
+    if (e.key !== full) return;
+    varde = fran(e.newValue);
+    ropa();
+  };
 
   return {
     start,
@@ -43,15 +52,10 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
     },
     lyssna(f) {
       lyssnare.add(f);
-      const annanFlik = (e: StorageEvent) => {
-        if (e.key !== full) return;
-        varde = fran(e.newValue);
-        ropa();
-      };
       if (lyssnare.size === 1) window.addEventListener("storage", annanFlik);
       return () => {
         lyssnare.delete(f);
-        window.removeEventListener("storage", annanFlik);
+        if (!lyssnare.size) window.removeEventListener("storage", annanFlik);
       };
     },
   };

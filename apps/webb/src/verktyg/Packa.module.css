@@ -1,0 +1,32 @@
+/* Bänken går från kant till kant. På en bred skärm står frågorna på väggen ovanför, annars ovanför fotot. */
+.scen { position: relative; display: grid; color: #0B1330; }
+.foto { overflow: hidden; background: #D9D3CB; }
+.bank { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; }
+.bank > img { object-fit: cover; }
+.topp { display: grid; gap: 10px; padding-inline: var(--sida); }
+.valen { display: grid; gap: 22px; padding-inline: var(--sida); }
+/* Skon står med sulan på bänken. Fotot är 16:9, så höjden följer bredden. */
+.sko { position: absolute; top: 67.6%; width: var(--b); transform: translate(-50%, -100%); }
+.sko img { display: block; width: 100%; height: auto; transform: translateY(var(--fot)); }
+.sko[data-foto] img { aspect-ratio: 4 / 5; object-fit: cover; border: .4cqw solid #FBFAF7; box-shadow: .4cqw .3cqw .8cqw rgba(20, 24, 46, .38); }
+@media (prefers-reduced-motion: no-preference) {
+  .sko { animation: stall var(--rorelse-delad) var(--kurva); }
+  @keyframes stall { from { transform: translate(-50%, -112%); opacity: 0; } 40% { opacity: 1; } }
+}
+@media (min-width: 64em) and (min-aspect-ratio: 5/4) {
+  .scen { grid-template-rows: auto auto 1fr; }
+  .foto { grid-area: 1 / 1 / 4 / 2; aspect-ratio: 16 / 7.9; }
+  .topp { grid-area: 1 / 1; z-index: 1; grid-template-columns: max-content minmax(0, 27rem); align-items: end; column-gap: clamp(28px, 4vw, 72px); padding-block: calc(88px + clamp(10px, 1.6vw, 44px)) clamp(16px, 1.8vw, 40px); }
+  .valen { grid-area: 2 / 1; z-index: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; gap: 20px clamp(28px, 4vw, 80px); }
+  .valen fieldset { max-width: 26rem; }
+  .valen button:not([aria-pressed="true"], [aria-checked="true"]) { background: rgba(250, 249, 246, .8); }
+}
+@media not ((min-width: 64em) and (min-aspect-ratio: 5/4)) {
+  .scen { gap: 22px; color: inherit; padding-top: calc(80px + env(safe-area-inset-top)); }
+  /* Fotot beskärs till bänken och väskan, så att skorna inte blir små. */
+  .bank { width: 135%; margin-left: -28%; }
+}
+.rad { display: grid !important; grid-template-columns: minmax(6rem, .32fr) minmax(0, 1fr); align-items: baseline !important; justify-content: start !important; gap: 4px 24px !important; }
+@media (max-width: 30em) { .rad { grid-template-columns: minmax(0, 1fr); } }
+.tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 20px clamp(24px, 4vw, 72px); counter-reset: tips; }
+.tips li { padding-top: 14px; border-top: 2px solid var(--text); }

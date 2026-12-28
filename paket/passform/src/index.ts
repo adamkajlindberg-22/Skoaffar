@@ -4,6 +4,8 @@
  */
 
 export * from "./hylla";
+export * from "./resa";
+export * from "./snorning";
 
 export type Sida = "vanster" | "hoger";
 export type Matmetod = "linjal" | "foto" | "sko";
@@ -162,6 +164,24 @@ export function fotFranSko(eu: number, typ: Skotyp, satt: "tajt" | "sitter" | "r
   const luft = satt === "tajt" ? min - MARGINAL / 2 : satt === "rymlig" ? max + MARGINAL / 2 : (min + max) / 2;
   return { langd: Math.round(((inreLangd ?? raknadLangd(eu)) - luft) * 2) / 2, fel: matfel.sko };
 }
+
+/** Innersulan går att lägga linjalen mot, så den är säkrare än siffran i skon. Hur skon satt är fortfarande en känsla. */
+const FEL_INNERSULA = 4;
+
+/** Fotens längd, räknad från en innersula som kunden själv har mätt. */
+export const fotFranInnersula = (langd: number, typ: Skotyp, satt: "tajt" | "sitter" | "rymlig"): Fot => ({ ...fotFranSko(0, typ, satt, langd), fel: FEL_INNERSULA });
+
+/**
+ * Ungefär samma storlek i Storbritannien och USA. Lästen räknas i engelska tum: UK = längden × 3 − 25, till närmaste halva storlek.
+ * USA ligger en storlek över för herr och två och en halv för dam. Märkena skiljer sig åt, så talen visas alltid som ungefärliga.
+ */
+export function iAndraLander(eu: number): { uk: number; usHerr: number; usDam: number } {
+  const uk = Math.round((raknadLangd(eu) / 25.4) * 6 - 50) / 2;
+  return { uk, usHerr: uk + 1, usDam: uk + 2.5 };
+}
+
+/** Storleken i centimeter, som i Japan: fotens längd, uppåt till närmaste halva centimeter. */
+export const iCentimeter = (fotMm: number): number => Math.ceil(fotMm / 5) / 2;
 
 export type TolkatMatt = { ok: true; mm: number } | { ok: false; fel: "tomt" | "for_kort" | "for_langt" | "storlek" };
 

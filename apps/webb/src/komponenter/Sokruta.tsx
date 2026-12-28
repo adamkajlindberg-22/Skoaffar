@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
+import { sokVerktyg } from "@/lib/verktygsok";
 import { Ruta } from "./Ruta";
 import { Skokort } from "./Skokort";
 import css from "./Sokruta.module.css";
@@ -34,6 +35,7 @@ export function Sokruta() {
   if (forraVag !== vag) { sattForra(vag); satt(false); }
 
   const traffar = useMemo(() => (skor && sen.trim().length > 1 ? sok(skor, tolkaFraga(sen)) : null), [skor, sen]);
+  const hittade = useMemo(() => sokVerktyg(sen, (n) => `${t(`verktygsnamn.${n}`)} ${t(`verktygsord.${n}`)}`).slice(0, 4), [sen, t]);
   const forslag = [t("forslag1"), t("forslag2"), t("forslag3")];
 
   return (
@@ -55,9 +57,15 @@ export function Sokruta() {
           </nav>
         </div>
       )}
+      {hittade.length > 0 && (
+        <nav className={css.genvagar} aria-label={t("verktyg")}>
+          <p className="tyst">{t("verktyg")}</p>
+          <ul>{hittade.map(([n, vagen]) => <li key={n}><Link href={vagen} onClick={() => satt(false)}>{t(`verktygsnamn.${n}`)}</Link></li>)}</ul>
+        </nav>
+      )}
       {fel && <p className="fel" role="alert">{t("fel")}</p>}
       {text.trim().length > 1 && !skor && !fel && <Tradning text={t("letar")} />}
-      {traffar && (
+      {traffar && (traffar.length > 0 || !hittade.length) && (
         <div className={css.traffar}>
           <p role="status" className="tyst">{t("antal", { antal: traffar.length })}</p>
           {traffar.length > 0

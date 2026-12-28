@@ -6,3 +6,4 @@
 .dagar button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--botten); }
 .dagar button[aria-pressed="true"] span { color: inherit; }
 @media (max-width: 24em) { .dagar { gap: 4px; } }
+.snora { margin-top: 14px; }

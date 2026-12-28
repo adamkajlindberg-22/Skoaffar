@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Lampa } from "@/komponenter/Lampa";
+import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useFotpass, useKund, valjPerson } from "@/lib/kund";
@@ -86,6 +87,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
           <div aria-live="polite" className={egen.dom}>
             <h2 className="mellan">{p(dom.passning, { storlek: skriv(eu) })}.</h2>
             <p className="ingress">{luft} {bredd && p(`bredd_${bredd}`)}</p>
+            {pass && <Snorhjalp typ={sko.typ} passning={dom.passning} bredd={bredd} />}
             <p className="liten tyst">{p(storlek.matt?.kalla === "uppmatt" ? "uppmatt" : storlek.matt?.kalla === "tabell" ? "tabell" : storlek.matt ? "leverantor" : "raknad")}. {!pass && p("exempelfot")}</p>
           </div>
           <div>

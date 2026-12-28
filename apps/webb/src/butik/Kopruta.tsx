@@ -1,18 +1,21 @@
 "use client";
 
-import { bedomBredd, bredasteFoten, langstaFoten } from "@kardua/passform";
+import { bedomBredd, bredasteFoten, iAndraLander, langstaFoten } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Gilla } from "@/komponenter/Gilla";
+import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
+import { UrAdressen } from "@/lib/adress";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { basta, doma, exempelfot, harMatt } from "@/lib/passa";
+import { Golvet, Golvknapp } from "./Golvet";
 import css from "./Kopruta.module.css";
 
 /** Namn, pris, storlek, dom och köp. Storleken som sitter är vald från början när vi känner foten. */
@@ -38,6 +41,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
   const dom = doma(sko, visad, par);
   const skriv = (n: number) => String(n).replace(".", sprak === "sv" ? "," : ".");
   const luft = dom.luft < 0 ? t("passning.ingenLuft", { mm: -dom.luft }) : t(dom.sida === "hoger" ? "passning.luftHoger" : dom.sida === "vanster" ? "passning.luftVanster" : "passning.luftLika", { mm: dom.luft });
+  const andra = iAndraLander(visad.eu);
   const breddom = visad.matt ? bedomBredd(bredasteFoten(par), visad.matt, sko.typ) : null;
 
   useEffect(() => {
@@ -79,6 +83,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       <div>
         <div className={css.storleksrad}><h2 id="storlek">{t("passning.storlek")}</h2><span className="liten tyst">{t(`passning.last_${sko.last ?? "saknas"}`)}</span></div>
         <Storlekar ref={lista} sko={sko} eu={eu} valj={(n) => { valj(n); sattSaknar(false); sattKlar(false); }} etikett="storlek" />
+        <p className={`liten tyst ${css.andra}`}>{t("passning.andraLander", { eu: skriv(visad.eu), uk: skriv(andra.uk), herr: skriv(andra.usHerr), dam: skriv(andra.usDam) })}</p>
       </div>
 
       <div className={css.dom} data-ljus="rontgen">
@@ -88,12 +93,15 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
             <>
               <p className="stark">{t(`passning.${dom.passning}`, { storlek: skriv(visad.eu) })}. {luft}</p>
               {breddom && <p className="liten">{t(`passning.bredd_${breddom}`)}</p>}
+              {klient && pass && visad.matt && <Snorhjalp className="liten" typ={sko.typ} passning={dom.passning} bredd={breddom} />}
               {forslag?.alternativ && forslag.storlek.eu === visad.eu && <p className="liten">{t("passning.tvaStorlekar", { a: skriv(forslag.storlek.eu), b: skriv(forslag.alternativ.eu) })}</p>}
             </>
           ) : <p className="stark">{t("produkt.saknasMatt")}</p>}
           <p className="liten tyst">{klient && pass ? t(`passning.${visad.matt?.kalla === "uppmatt" ? "uppmatt" : visad.matt?.kalla === "tabell" ? "tabell" : visad.matt ? "leverantor" : "raknad"}`) : t("passning.exempelfot")} {!pass && <Link href="/fotpasset">{t("produkt.matDig")}</Link>}</p>
         </div>
       </div>
+
+      {sko.modell && <><Golvknapp className={`textknapp ${css.golv}`} /><UrAdressen><Golvet sko={sko} eu={visad.eu} valj={(n) => { valj(n); sattSaknar(false); sattKlar(false); }} /></UrAdressen></>}
 
       <div className={css.handla}>
         <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || jobbar} onClick={lagg}>{klar ? t("produkt.iKorgen") : koptext}</button>

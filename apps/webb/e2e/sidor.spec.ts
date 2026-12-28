@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const par: [string, string][] = [
   ["", ""], ["skor", "shoes"], ["skor/kangor", "shoes/kangor"], ["skor/sneakers/omvag", "shoes/sneakers/omvag"], ["skor/kangor/trapp", "shoes/kangor/trapp"],
-  ["verktyg", "tools"], ["fotpasset", "foot-passport"], ["skorontgen", "shoe-xray"], ["studion", "studio"], ["fraga", "ask"], ["svep", "swipe"], ["jamfor", "compare"], ["skohyllan", "shelf"], ["dagens-skor", "todays-shoes"], ["skovard", "shoe-care"],
+  ["verktyg", "tools"], ["fotpasset", "foot-passport"], ["skorontgen", "shoe-xray"], ["studion", "studio"], ["fraga", "ask"], ["svep", "swipe"], ["jamfor", "compare"], ["skohyllan", "shelf"], ["dagens-skor", "todays-shoes"], ["skovard", "shoe-care"], ["snorningen", "lacing"], ["packa", "pack"],
   ["varukorg", "cart"], ["tack", "thank-you"], ["konto", "account"], ["angra", "withdraw"], ["kundservice", "customer-service"], ["frakt-och-retur", "shipping-and-returns"],
   ["guider", "guides"], ["guider/mata-foten", "guides/mata-foten"], ["guider/brollop-pa-gras", "guides/brollop-pa-gras"], ["kopvillkor", "terms"], ["integritet", "privacy"], ["kakor", "cookies"], ["tillganglighet", "accessibility"], ["om-oss", "about"], ["finns-inte", "not-here"],
 ];

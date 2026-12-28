@@ -5,6 +5,7 @@ import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { bcp, visaPris } from "@/lib/form";
 import { exempelhylla, somPar } from "@/lib/hylla";
 import { andraHyllsko, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
@@ -50,6 +51,7 @@ export function Hylla({ skor }: { skor: Sko[] }) {
         {sko && <Detalj key={sko.id} sko={sko} vara={skor.find((s) => s.handle === sko.handle)} exempel={arExempel} />}
         <div className={css.rad}>
           <Link href="/dagens-skor" className="knapp knapp-ram">{t("dagens")}</Link>
+          <Link href="/packa" className="textknapp">{t("packa")}</Link>
           <p className="liten tyst">{t(kontoOppet ? "sparas" : "sparasBara")}</p>
         </div>
       </div>
@@ -93,6 +95,7 @@ function Detalj({ sko, vara, exempel }: { sko: Hyllsko; vara?: Sko; exempel: boo
               <div>
                 <p className="stark" id="hursatt">{t("hurSatt")}</p>
                 <div className={css.val} role="group" aria-labelledby="hursatt" style={{ marginTop: 8 }}>{svaren.map((s) => <button key={s} type="button" aria-pressed={sko.svar === s} onClick={() => andraHyllsko(sko.id, { svar: s })}>{t(`svar.${s}`)}</button>)}</div>
+                {sko.svar && <Snorhjalp className={egen.snora} typ={sko.form ?? ""} passning={sko.svar} />}
               </div>
             </>
           ))}

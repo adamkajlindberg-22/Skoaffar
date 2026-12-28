@@ -14,6 +14,8 @@ export const routing = defineRouting({
     "/fotpasset": { en: "/foot-passport" },
     "/studion": { en: "/studio" },
     "/skovard": { en: "/shoe-care" },
+    "/snorningen": { en: "/lacing" },
+    "/packa": { en: "/pack" },
     "/fraga": { en: "/ask" },
     "/svep": { en: "/swipe" },
     "/jamfor": { en: "/compare" },

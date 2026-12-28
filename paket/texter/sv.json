@@ -73,7 +73,9 @@
     "sprak": "Språk",
     "svenska": "Svenska",
     "engelska": "English",
-    "allaVerktyg": "Alla verktyg"
+    "allaVerktyg": "Alla verktyg",
+    "packa": "Packa",
+    "snorningen": "Snörningen"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -103,7 +105,11 @@
     "last_smal": "Smal läst",
     "last_normal": "Normal läst",
     "last_bred": "Bred läst",
-    "last_saknas": "Läst saknas"
+    "last_saknas": "Läst saknas",
+    "snora_halen": "Glider hälen kan snöret hålla kvar den.",
+    "snora_framfot": "Tar det emot över framfoten kan snöret ge mer plats.",
+    "snoraOm": "Se hur",
+    "andraLander": "EU {eu} är ungefär UK {uk}, US herr {herr} och US dam {dam}."
   },
   "start": {
     "hero": {
@@ -162,6 +168,10 @@
     },
     "rosett": {
       "rubrik": "Knyt. Gå."
+    },
+    "verktyg": {
+      "rubrik": "Prova hemma. Ha dem länge.",
+      "alla": "Se alla verktyg"
     }
   },
   "underlag": {
@@ -319,7 +329,37 @@
     "mat": "Fotpasset",
     "verktyg": "Verktygen",
     "konto": "Ditt konto",
-    "hjalp": "Kundservice"
+    "hjalp": "Kundservice",
+    "verktygsnamn": {
+      "fotpasset": "Fotpasset",
+      "rontgen": "Skoröntgen",
+      "jamfor": "Jämför två skor",
+      "svep": "Svep",
+      "fraga": "Fråga",
+      "studion": "Studion",
+      "hyllan": "Skohyllan",
+      "dagens": "Dagens skor",
+      "packa": "Packa",
+      "snorningen": "Snörningen",
+      "skovard": "Skovård",
+      "laga": "Laga",
+      "frakt": "Frakt och retur"
+    },
+    "verktygsord": {
+      "fotpasset": "mäta mått måttblad fot fötter storlek storlekar storleksguide",
+      "rontgen": "passform passar sitter inuti",
+      "jamfor": "jämföra skillnad",
+      "svep": "smak gilla",
+      "fraga": "hjälp råd tips",
+      "studion": "foto prova bild",
+      "hyllan": "mina hylla garderob",
+      "dagens": "väder idag",
+      "packa": "packa resa resan semester väska packning",
+      "snorningen": "snöre snören snöra snörning knyta hälen glider trycker skav skaver skavsår klämmer",
+      "skovard": "putsa rengöra fläck kräm impregnera borsta vårda",
+      "laga": "laga lagas skomakare klack hål trasig trasiga sula sulan sulor reparera",
+      "frakt": "returnera byta byte leverans ångra"
+    }
   },
   "butik": {
     "rubrik": "Skor",
@@ -400,7 +440,7 @@
     "laggTill": "Lägg till",
     "tillagd": "Tillagd",
     "provaRubrik": "Se den hemma hos dig.",
-    "provaText": "Ta ett foto på golvet i hallen och ställ dit skon i 3D. Fotot lämnar aldrig din webbläsare.",
+    "provaText": "Rikta mobilen mot golvet, så står skon där i din storlek. Du kan också ställa den i ett foto. Bilderna lämnar aldrig din enhet.",
     "prova": "Ställ den i mitt foto",
     "jamfor": "Jämför med en annan sko",
     "omdomen": "Omdömen",
@@ -485,7 +525,7 @@
     "typ": "Typ av sko",
     "storlek": "Storlek",
     "ingen": "Ingen",
-    "storlekarText": "Uträknat från storleken. Skor med samma siffra kan skilja en centimeter inuti, så titta på siffran vid varje sko.",
+    "storlekarText": "Uträknat från storleken. Märkena skiljer sig åt, så UK och US är ungefärliga. Titta på siffran vid varje sko.",
     "familj": "Fler fötter",
     "vh": "Vänster {v} mm, höger {h} mm",
     "taBortPerson": "Ta bort {namn}",
@@ -504,7 +544,12 @@
       "sitter": "Precis lagom",
       "rymlig": "Lite rymlig",
       "harMatt": "Vi har skons innermått, så vi räknar från det.",
-      "saknarMatt": "Vi har inte innermåttet på den skon. Då räknar vi från storleken, och svaret blir osäkrare än med linjal."
+      "saknarMatt": "Vi har inte innermåttet på den skon. Då räknar vi från storleken, och svaret blir osäkrare än med linjal.",
+      "inner": "Innersulans längd i millimeter, om du kan mäta den",
+      "innerHjalp": "Ta ur innersulan och mät från häl till tå. Då behövs ingen storlek, och svaret blir säkrare.",
+      "innerFel": "Innersulan brukar vara mellan 200 och 330 millimeter. Mät en gång till, eller lämna det tomt.",
+      "harInner": "Räknat från innersulan, ±{mm} mm.",
+      "eller": "Eller storleken i skon (EU)"
     },
     "matIstallet": "Mät med linjal i stället",
     "sparasBara": "Fotpasset sparas bara i den här webbläsaren.",
@@ -528,7 +573,15 @@
     },
     "delaFel": "Det gick inte att kopiera. Prova att spara som bild.",
     "bildRad": "V {v}  H {h}",
-    "dina": "Se dina mått"
+    "dina": "Se dina mått",
+    "ingenLinjal": "Ingen linjal?",
+    "mattblad": "Skriv ut måttbladet",
+    "mattbladText": "Ett A4 med färdig skala, upp till 285 mm. Du ställer dig på det och läser av.",
+    "eu": "EU",
+    "uk": "UK",
+    "usHerr": "US herr",
+    "usDam": "US dam",
+    "cm": "Foten är {cm} i centimeterstorlek, som i Japan."
   },
   "rontgen": {
     "titel": "Skoröntgen",
@@ -657,7 +710,8 @@
     "andraRubrik": "Ändra {namn}",
     "andraSpara": "Spara",
     "summa": "{antal, plural, one {# par} other {# par}} på hyllan. Mest går du i {namn}, {ganger} gånger.",
-    "gangerForut": "Gånger innan hyllan"
+    "gangerForut": "Gånger innan hyllan",
+    "packa": "Packa för en resa"
   },
   "svep": {
     "titel": "Svep",
@@ -900,7 +954,8 @@
       "tillSkon": "Till {sko}",
       "markning": "Skon är en 3D-modell. Bilden visar hur den ser ut, inte hur den sitter.",
       "aiSenare": "Att få skon på dina egna ben, med AI, öppnar när butiken öppnar.",
-      "fotofel": "Bilden gick inte att öppna. Prova en annan."
+      "fotofel": "Bilden gick inte att öppna. Prova en annan.",
+      "golvet": "Se den på ditt golv"
     },
     "galleriStangt": "När butiken öppnar kan du stå här själv, i skon du tittar på."
   },
@@ -953,7 +1008,8 @@
       "regn": "De ska klara regn",
       "fint": "Lite finare"
     },
-    "borjaOm": "Börja om"
+    "borjaOm": "Börja om",
+    "egna": "Gäller det skor du redan har? Prova"
   },
   "konto": {
     "titel": "Konto",
@@ -1089,9 +1145,9 @@
   },
   "verktyg": {
     "titel": "Verktyg",
-    "beskrivning": "Nio verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "beskrivning": "Tretton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
     "rubrik": "Prova dig fram.",
-    "ingress": "Nio verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "ingress": "Tretton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
     "fotpasset": {
       "namn": "Fotpasset",
       "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
@@ -1131,6 +1187,242 @@
       "namn": "Skovård",
       "text": "Tre steg för läder, mocka och textil. Vi håller klockan.",
       "har": "{antal, plural, one {# par väntar} other {# par väntar}}"
+    },
+    "grupper": "Hoppa till",
+    "grupp": {
+      "hitta": "Hitta rätt par",
+      "prova": "Prova hemma",
+      "ha": "Ha dem länge"
+    },
+    "golvet": {
+      "namn": "På golvet",
+      "text": "Skon på ditt eget golv genom telefonens kamera, i din storlek."
+    },
+    "packa": {
+      "namn": "Packa",
+      "text": "Så få par som möjligt till resan, ur din egen hylla."
+    },
+    "snorningen": {
+      "namn": "Snörningen",
+      "text": "Trycker skon eller glider hälen? Snöra om den, ett steg i taget."
+    },
+    "laga": {
+      "namn": "Laga",
+      "text": "Går de att rädda, vem gör det och är det värt pengarna?"
     }
+  },
+  "snorningen": {
+    "titel": "Snörningen",
+    "beskrivning": "Glider hälen eller trycker det över vristen? Snöra om skorna du redan har. Sex sätt, steg för steg.",
+    "rubrik": "Snöra om innan du ger upp.",
+    "ingress": "Samma sko kan sitta på sex sätt. Säg var det känns, så visar vi hur snöret ska gå.",
+    "fraga": "Var känns det?",
+    "bild": "Högersko uppifrån med blått snöre, snörad enligt {namn}",
+    "steg": "Steg {nr}",
+    "spela": "Visa från början",
+    "alla": "Hela snörningen",
+    "arlig": "En ny snörning flyttar trycket. Den gör inte en för liten sko större.",
+    "mat": "Se om storleken är rätt",
+    "vansterfot": "Bilden visar höger sko. Gör likadant på vänster, fast spegelvänt.",
+    "val": {
+      "halen": "Hälen glider",
+      "vrist": "Trycker på vristen",
+      "rak": "Hög vrist",
+      "framfot": "Trångt över framfoten",
+      "stortan": "Stortån tar i",
+      "vanlig": "Allt känns bra"
+    },
+    "satt": {
+      "halen": {
+        "namn": "Hällåset",
+        "varfor": "Två små öglor håller fast hälen utan att du drar åt hårdare över foten.",
+        "1": "Snöra i kors upp till det näst översta hålet.",
+        "2": "Stick ner varje ände i det översta hålet på samma sida. Låt det bli en liten ögla.",
+        "3": "Korsa ändarna och dra dem genom öglan på andra sidan.",
+        "4": "Dra ändarna nedåt mot hälen tills foten sitter fast. Knyt."
+      },
+      "vrist": {
+        "namn": "Fönstret",
+        "varfor": "Snöret hoppar över stället där det trycker. Resten sitter lika hårt som förut.",
+        "1": "Snöra i kors upp till hålet under det ömma stället. Här är det tredje hålet.",
+        "2": "Gå rakt upp till nästa hål på samma sida, utan att korsa.",
+        "3": "Korsa som vanligt därifrån.",
+        "4": "Knyt. Trycker det fortfarande flyttar du fönstret ett hål uppåt eller nedåt."
+      },
+      "rak": {
+        "namn": "Raka band",
+        "varfor": "Inga kors ligger ovanpå foten. Trycket fördelas över hela vristen.",
+        "1": "Lägg snöret tvärs över de två nedersta hålen och stick ner ändarna.",
+        "2": "Gå snett upp under lädret till andra sidan och rakt över ovanpå. Ändarna tar varannan rad.",
+        "3": "Fortsätt likadant till det översta hålet.",
+        "4": "Knyt. Dra åt nerifrån och upp, ett band i taget."
+      },
+      "framfot": {
+        "namn": "Öppen framfot",
+        "varfor": "De två nedersta korsen försvinner, så att lädret kan ge efter där foten är bredast.",
+        "1": "Dra varje ände rakt upp längs sidan till det tredje hålet, utan att korsa.",
+        "2": "Korsa som vanligt därifrån och upp.",
+        "3": "Knyt. Låt det vara löst nertill och dra åt vid ankeln."
+      },
+      "stortan": {
+        "namn": "Tålyftet",
+        "varfor": "Den ena änden går från stortån till toppen. När du drar i den lyfts lädret från tån.",
+        "1": "Lägg snöret tvärs över de två nedersta hålen. Vid stortån räcker en kort ände.",
+        "2": "Dra den korta änden snett under lädret till det översta hålet på andra sidan.",
+        "3": "Snöra med den långa änden: snett upp under lädret, rakt över ovanpå.",
+        "4": "Dra i den korta änden tills tån är fri. Knyt."
+      },
+      "vanlig": {
+        "namn": "Vanligt kors",
+        "varfor": "Den snörning de flesta skor kommer med. Lätt att dra åt och jämn över foten.",
+        "1": "Trä snöret underifrån genom de två nedersta hålen. Gör ändarna lika långa och korsa dem.",
+        "2": "Fortsätt korsa hela vägen upp. Kom underifrån genom varje hål.",
+        "3": "Knyt."
+      }
+    }
+  },
+  "packa": {
+    "titel": "Packa",
+    "beskrivning": "Hur länge, vilket väder och var ska du gå? Kardua väljer så få par som möjligt ur din egen hylla.",
+    "rubrik": "Vilka skor ska med?",
+    "ingress": "Välj resan, så tar vi så få par som möjligt ur din egen hylla.",
+    "dagar": "Hur länge?",
+    "dag": {
+      "1": "En natt",
+      "2": "En helg",
+      "7": "En vecka",
+      "14": "Längre"
+    },
+    "vader": "Vilket väder?",
+    "underlag": "Var ska du gå?",
+    "bank": "På bänken bredvid resväskan: {namn}",
+    "tomBank": "Tom bänk bredvid en resväska",
+    "ta": "Ta {namn}.",
+    "racker": "{antal, plural, one {Ett par räcker.} =2 {Två par räcker.} other {# par, inte fler.}}",
+    "klarar": "Klarar {vad}.",
+    "byte": "Följer med så att de andra hinner torka. Läder behöver en dag mellan gångerna.",
+    "saknas": "Inget på hyllan klarar {vad}.",
+    "seSkor": "Se skor för {vad}",
+    "inget": "Inget på hyllan passar den här resan.",
+    "valj": "Välj väder eller underlag, så plockar vi fram skorna.",
+    "exempel": "Skorna är exempel. Ställ dina egna på hyllan, så väljer vi bland dem.",
+    "laggTill": "Lägg till dina skor",
+    "tillHyllan": "Till hyllan",
+    "vard": {
+      "impregnering": "Impregnera dem innan du åker.",
+      "kram": "Ge dem kräm innan du åker.",
+      "borste": "Borsta dem innan du åker."
+    },
+    "saGor": "Så gör du",
+    "rad": "Så packar du dem",
+    "tips": {
+      "1": "Ha de tyngsta på dig när du reser.",
+      "2": "Fyll skorna med strumpor. De håller formen och tar ingen plats.",
+      "3": "Lägg dem sula mot sula i en tygpåse, längst ner i väskan."
+    },
+    "ord": {
+      "torrt": "torrt väder",
+      "regn": "regn",
+      "slask": "slask",
+      "minusgrader": "kyla",
+      "varme": "värme",
+      "gata": "gata",
+      "kullersten": "kullersten",
+      "gras": "gräs",
+      "sno": "snö",
+      "inne": "golv inomhus"
+    }
+  },
+  "laga": {
+    "rubrik": "Går de att rädda?",
+    "ingress": "Välj det som är trasigt, så säger vi vad en skomakare kan göra.",
+    "vad": "Vad har hänt?",
+    "dom": {
+      "sjalv": "Det klarar du själv.",
+      "skomakare": "Gå till en skomakare.",
+      "kanske": "Det beror på sulan.",
+      "sent": "Det går inte att laga helt."
+    },
+    "skada": {
+      "klack": {
+        "namn": "Klacken är sned",
+        "gor": "Skomakaren byter ut klacklappen, den tunna sulan under klacken.",
+        "nu": "Gör det innan slitaget når själva klacken. Då räcker det med lappen."
+      },
+      "hal": {
+        "namn": "Hål i sulan",
+        "gor": "En sydd sula går att byta helt. På en limmad sula kan skomakaren lägga en halvsula.",
+        "nu": "Känn inuti skon. Är innersulan också genomsliten är det oftast för sent."
+      },
+      "slapp": {
+        "namn": "Sulan har släppt",
+        "gor": "Skomakaren gör rent glipan, limmar och pressar ihop den.",
+        "nu": "Sluta gå i dem. Smuts i glipan gör att limmet fäster sämre."
+      },
+      "som": {
+        "namn": "En söm har gått upp",
+        "gor": "Skomakaren syr om sömmen i samma hål.",
+        "nu": "Dra inte i tråden. Ju kortare bit som har gått upp, desto enklare."
+      },
+      "halkappa": {
+        "namn": "Fodret vid hälen är slitet",
+        "gor": "Skomakaren lägger in nytt foder vid hälen.",
+        "nu": "Använd skohorn. Och se efter om hälen glider, för då slits fodret igen."
+      },
+      "repa": {
+        "namn": "Repor i lädret",
+        "gor": "Gnid in kräm i skons färg och borsta när den har torkat. Ytliga repor försvinner nästan.",
+        "nu": "Är repan djup kan en skomakare fylla och färga den."
+      },
+      "salt": {
+        "namn": "Vita saltränder",
+        "gor": "Torka med en trasa fuktad med lika delar vatten och ättika. Låt torka i rumsvärme och kräma sedan.",
+        "nu": "Gäller slätt läder. Prova först där det inte syns. På mocka borstar du torrt."
+      },
+      "spricka": {
+        "namn": "Lädret har spruckit",
+        "gor": "En skomakare kan fylla och färga sprickan så att den syns mindre, men lädret blir inte helt igen.",
+        "nu": "Kräma regelbundet, så kommer inte nästa spricka."
+      }
+    },
+    "halen": "Lås hälen med snöret",
+    "kram": "Kräma i tre steg",
+    "vart": {
+      "rubrik": "Är det värt det?",
+      "text": "Skriv vad skomakaren tar, så jämför vi med vad skorna har kostat dig hittills.",
+      "pris": "Skomakarens pris i kronor",
+      "vilka": "Vilka skor?",
+      "svar": "Gå i dem {antal, plural, one {# gång} other {# gånger}} till, så har lagningen kostat lika mycket per gång som skorna, {pris}.",
+      "saknas": "Skriv in vad skorna kostade på hyllan, så kan vi räkna."
+    }
+  },
+  "golvet": {
+    "knapp": "Se den på ditt golv",
+    "rubrik": "På ditt golv",
+    "storlek": "Storlek",
+    "matt": "{namn} i storlek {eu} är {cm} cm lång. Så stor blir den på golvet.",
+    "mattText": "Uträknat från skons innermått och 3D-modellen.",
+    "forbereder": "Gör i ordning skon",
+    "oppna": "Öppna kameran",
+    "iphone": "Rikta telefonen mot golvet. Skon ställer sig där i verklig storlek, och du kan gå runt den.",
+    "android": "Rikta telefonen mot golvet och tryck där skon ska stå.",
+    "dator": "Rikta mobilens kamera mot rutan. Då öppnas skon i mobilen, i samma storlek.",
+    "qr": "Kod som öppnar {namn} i mobilen",
+    "kopiera": "Kopiera länken",
+    "kopierad": "Länken är kopierad",
+    "inget": "Den här enheten kan inte ställa skon på golvet. Ta ett foto på golvet i stället, så ställer du dit skon där.",
+    "foto": "Ställ den i ett foto",
+    "fel": "Skon gick inte att hämta. Prova igen om en stund.",
+    "nekad": "Kameran öppnades inte. Tillåt kameran för sidan och prova igen.",
+    "igen": "Prova igen",
+    "privat": "Kamerabilden stannar i telefonen.",
+    "letar": "Rör telefonen sakta över golvet.",
+    "hittat": "Tryck där skon ska stå.",
+    "star": "Dra med fingret för att vrida den.",
+    "flytta": "Flytta",
+    "stang": "Stäng",
+    "mindre": "En storlek mindre",
+    "storre": "En storlek större",
+    "nuStorlek": "Storlek {eu}"
   }
 }

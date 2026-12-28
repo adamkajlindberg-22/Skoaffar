@@ -9,3 +9,9 @@
 .fardig { display: grid; gap: 14px; justify-items: start; padding-top: 24px; border-top: 2px solid var(--patio); }
 .nr { font-size: clamp(2.75rem, 4.4vw, 4.75rem); font-stretch: 125%; font-weight: 640; line-height: 1; }
 @media (max-width: 47.49875em) { .steg { grid-template-columns: minmax(0, 1fr); } .steg li { grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; } }
+.laga { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 96px); align-items: start; margin-top: clamp(24px, 4vw, 72px); padding-top: clamp(28px, 4vw, 64px); border-top: 1px solid var(--kant); scroll-margin-top: 90px; }
+.dom, .vart { display: grid; gap: 12px; justify-items: start; }
+.dom { min-height: 13rem; align-content: start; }
+.vart { padding-top: 24px; border-top: 1px solid var(--kant); }
+.vart > :global(.falt) { width: min(100%, 22rem); }
+@media (max-width: 56.1875em) { .laga { grid-template-columns: minmax(0, 1fr); } .dom { min-height: 0; } }

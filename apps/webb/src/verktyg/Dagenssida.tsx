@@ -101,7 +101,10 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
             {klart && <Vaderstaplar timmar={klart.timmar} etikett={`${dagen} ${t("grader", { min: klart.dagen.min, max: klart.dagen.max })}`} />}
             {vader.lage === "fel" && <p role="status">{t("vaderFel")}</p>}
             {harVader && <p className="liten tyst">{t("kalla")}</p>}
-            {vet && <Link href="/skohyllan" className="textknapp">{h("titel")}</Link>}
+            <div className={css.rad}>
+              {vet && <Link href="/skohyllan" className="textknapp">{h("titel")}</Link>}
+              <Link href="/packa" className="textknapp">{h("packa")}</Link>
+            </div>
           </div>
         </div>
       </div>

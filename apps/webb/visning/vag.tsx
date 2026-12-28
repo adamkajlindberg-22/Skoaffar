@@ -39,6 +39,9 @@ function tolka(href: Href, sprak: Sprakkod): { namn: string; fraga: string } {
   return { namn: namnPa({ sprak, vag: pathname as Vag, params }), fraga };
 }
 
+/** Hela adressen, så att länken fungerar även i en ny flik eller på en annan enhet. */
+const adress = (href: Href, sprak: Sprakkod) => { const { namn, fraga } = tolka(href, sprak); return `#${namn}${fraga ? `?${fraga}` : ""}`; };
+
 const skroll = new Map<string, number>();
 let nyckel = "";
 let lyssnare: (byt: { namn: string; fraga: string; y: number | null }) => void = () => {};
@@ -50,8 +53,9 @@ function las(y: number | null) {
   const t = tillstand();
   if (!t.nyckel) history.replaceState({ ...t, nyckel: nyNyckel() }, "");
   nyckel = tillstand().nyckel!;
-  /* En delad länk har mer efter namnet: #fotpasset?v=264. Sidan läser det själv. */
-  lyssnare({ namn: location.hash.slice(1).split("?")[0]!, fraga: tillstand().fraga ?? "", y });
+  /* En delad länk har mer efter namnet: #fotpasset?v=264. */
+  const [namn, ...resten] = location.hash.slice(1).split("?");
+  lyssnare({ namn: namn!, fraga: tillstand().fraga ?? resten.join("?"), y });
 }
 
 let sjalv = false;
@@ -102,7 +106,7 @@ export function Link({ href, locale, replace, scroll, prefetch: _, onClick, targ
       {...rest}
       target={target}
       data-vag=""
-      href={`#${tolka(href, till).namn}`}
+      href={adress(href, till)}
       onClick={(e) => {
         onClick?.(e);
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || target) return;
@@ -114,7 +118,7 @@ export function Link({ href, locale, replace, scroll, prefetch: _, onClick, targ
 }
 
 export const usePathname = () => use(Plats).vag;
-export const getPathname = ({ locale, href }: { locale: Sprakkod; href: Href }) => `#${tolka(href, locale).namn}`;
+export const getPathname = ({ locale, href }: { locale: Sprakkod; href: Href }) => adress(href, locale);
 export function useRouter() {
   const sprak = useLocale();
   return {

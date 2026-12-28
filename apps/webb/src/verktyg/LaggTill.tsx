@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
-import { franButik, krympFoto, sorter, type Sort } from "@/lib/hylla";
+import { garPa, franButik, krympFoto, sorter, type Sort } from "@/lib/hylla";
 import { laggPaHyllan } from "@/lib/kund";
 import css from "./LaggTill.module.css";
 import v from "./Verktyg.module.css";
@@ -56,7 +56,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
     <form className={css.form} noValidate onSubmit={(e) => {
       e.preventDefault();
       if (!namn.trim()) { sattFel("namn"); return; }
-      klar(laggPaHyllan({ namn: namn.trim(), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader: [...sorter[sort].vader] }));
+      klar(laggPaHyllan({ namn: namn.trim(), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader: [...sorter[sort].vader], underlag: [...garPa[sorter[sort].form]] }));
     }}>
       <div className="falt">
         <label htmlFor="hnamn">{t("namn")}</label>

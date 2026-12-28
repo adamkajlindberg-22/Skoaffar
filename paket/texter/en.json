@@ -73,7 +73,9 @@
     "sprak": "Language",
     "svenska": "Svenska",
     "engelska": "English",
-    "allaVerktyg": "All tools"
+    "allaVerktyg": "All tools",
+    "packa": "Pack",
+    "snorningen": "Lacing"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -103,7 +105,11 @@
     "last_smal": "Narrow last",
     "last_normal": "Regular last",
     "last_bred": "Wide last",
-    "last_saknas": "Last not stated"
+    "last_saknas": "Last not stated",
+    "snora_halen": "If your heel slips, the lace can hold it in place.",
+    "snora_framfot": "If it is tight over the forefoot, the lace can give you more room.",
+    "snoraOm": "See how",
+    "andraLander": "EU {eu} is about UK {uk}, US men {herr} and US women {dam}."
   },
   "start": {
     "hero": {
@@ -162,6 +168,10 @@
     },
     "rosett": {
       "rubrik": "Tie. Go."
+    },
+    "verktyg": {
+      "rubrik": "Try them at home. Keep them longer.",
+      "alla": "See all the tools"
     }
   },
   "underlag": {
@@ -319,7 +329,37 @@
     "mat": "Foot passport",
     "verktyg": "The tools",
     "konto": "Your account",
-    "hjalp": "Customer service"
+    "hjalp": "Customer service",
+    "verktygsnamn": {
+      "fotpasset": "Foot passport",
+      "rontgen": "Shoe X-ray",
+      "jamfor": "Compare two shoes",
+      "svep": "Swipe",
+      "fraga": "Ask",
+      "studion": "Studio",
+      "hyllan": "The shelf",
+      "dagens": "Today’s shoes",
+      "packa": "Pack",
+      "snorningen": "Lacing",
+      "skovard": "Shoe care",
+      "laga": "Repair",
+      "frakt": "Delivery and returns"
+    },
+    "verktygsord": {
+      "fotpasset": "measure measuring sheet foot feet size sizes guide",
+      "rontgen": "fit fits inside",
+      "jamfor": "comparison difference",
+      "svep": "taste like",
+      "fraga": "help advice tips",
+      "studion": "photo try picture",
+      "hyllan": "mine wardrobe",
+      "dagens": "weather today",
+      "packa": "travel trip bag holiday vacation packing",
+      "snorningen": "lace laces lacing tie heel slips slip slipping pressure pinch pinches rub rubs blister blisters",
+      "skovard": "clean cleaning stain cream waterproof brush",
+      "laga": "repair cobbler heel hole broken worn sole resole fix",
+      "frakt": "return exchange shipping cancel"
+    }
   },
   "butik": {
     "rubrik": "Shoes",
@@ -400,7 +440,7 @@
     "laggTill": "Add",
     "tillagd": "Added",
     "provaRubrik": "See it at your place.",
-    "provaText": "Take a photo of your hallway floor and place the shoe there in 3D. The photo never leaves your browser.",
+    "provaText": "Point your phone at the floor and the shoe stands there in your size. You can also place it in a photo. The images never leave your device.",
     "prova": "Place it in my photo",
     "jamfor": "Compare with another shoe",
     "omdomen": "Reviews",
@@ -485,7 +525,7 @@
     "typ": "Type of shoe",
     "storlek": "Size",
     "ingen": "None",
-    "storlekarText": "Worked out from the size. Shoes with the same number can differ by a centimetre inside, so look at the number next to each shoe.",
+    "storlekarText": "Worked out from the size. Brands differ, so UK and US are approximate. Look at the number next to each shoe.",
     "familj": "More feet",
     "vh": "Left {v} mm, right {h} mm",
     "taBortPerson": "Remove {namn}",
@@ -504,7 +544,12 @@
       "sitter": "Just right",
       "rymlig": "A bit roomy",
       "harMatt": "We have the inner length of this shoe, so we use that.",
-      "saknarMatt": "We do not have the inner length of that shoe. We work from the size instead, which is less certain than a ruler."
+      "saknarMatt": "We do not have the inner length of that shoe. We work from the size instead, which is less certain than a ruler.",
+      "inner": "Length of the insole in millimetres, if you can measure it",
+      "innerHjalp": "Take out the insole and measure from heel to toe. Then you need no size, and the answer is more certain.",
+      "innerFel": "An insole is usually between 200 and 330 millimetres. Measure again or leave it empty.",
+      "harInner": "Worked out from the insole, ±{mm} mm.",
+      "eller": "Or the size in the shoe (EU)"
     },
     "matIstallet": "Measure with a ruler instead",
     "sparasBara": "The foot passport is only saved in this browser.",
@@ -528,7 +573,15 @@
     },
     "delaFel": "Copying didn’t work. Try saving it as a picture.",
     "bildRad": "L {v}  R {h}",
-    "dina": "See your measurements"
+    "dina": "See your measurements",
+    "ingenLinjal": "No ruler?",
+    "mattblad": "Print the measuring sheet",
+    "mattbladText": "One A4 page with a ready scale, up to 285 mm. Stand on it and read the number.",
+    "eu": "EU",
+    "uk": "UK",
+    "usHerr": "US men",
+    "usDam": "US women",
+    "cm": "Your foot is a {cm} in centimetre sizes, as used in Japan."
   },
   "rontgen": {
     "titel": "Shoe X-ray",
@@ -657,7 +710,8 @@
     "andraRubrik": "Edit {namn}",
     "andraSpara": "Save",
     "summa": "{antal, plural, one {# pair} other {# pairs}} on the shelf. You wear {namn} the most, {ganger} times.",
-    "gangerForut": "Times before the shelf"
+    "gangerForut": "Times before the shelf",
+    "packa": "Pack for a trip"
   },
   "svep": {
     "titel": "Swipe",
@@ -900,7 +954,8 @@
       "tillSkon": "Go to {sko}",
       "markning": "The shoe is a 3D model. The picture shows how it looks, not how it fits.",
       "aiSenare": "Seeing the shoe on your own legs, with AI, opens when the shop opens.",
-      "fotofel": "That picture couldn’t be opened. Try another one."
+      "fotofel": "That picture couldn’t be opened. Try another one.",
+      "golvet": "See it on your floor"
     },
     "galleriStangt": "When the shop opens you can stand here yourself, in the shoe you are looking at."
   },
@@ -953,7 +1008,8 @@
       "regn": "They should handle rain",
       "fint": "A bit dressier"
     },
-    "borjaOm": "Start over"
+    "borjaOm": "Start over",
+    "egna": "Is it about shoes you already have? Try"
   },
   "konto": {
     "titel": "Account",
@@ -1089,9 +1145,9 @@
   },
   "verktyg": {
     "titel": "Tools",
-    "beskrivning": "Nine tools that help you choose the right shoes, and keep them for longer. They are free and need no account.",
+    "beskrivning": "Thirteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
     "rubrik": "Try things out.",
-    "ingress": "Nine tools for finding the right pair and keeping it for years. All of them are free.",
+    "ingress": "Thirteen tools for finding the right pair and keeping it for a long time. All of them are free.",
     "fotpasset": {
       "namn": "Foot passport",
       "text": "Measure your feet once. Then see your size in every shoe.",
@@ -1131,6 +1187,242 @@
       "namn": "Shoe care",
       "text": "Three steps for leather, suede and textile. We keep the time.",
       "har": "{antal, plural, one {# pair is waiting} other {# pairs are waiting}}"
+    },
+    "grupper": "Jump to",
+    "grupp": {
+      "hitta": "Find the right pair",
+      "prova": "Try them at home",
+      "ha": "Keep them longer"
+    },
+    "golvet": {
+      "namn": "On your floor",
+      "text": "The shoe on your own floor through your phone camera, in your size."
+    },
+    "packa": {
+      "namn": "Pack",
+      "text": "As few pairs as possible for the trip, from your own shelf."
+    },
+    "snorningen": {
+      "namn": "Lacing",
+      "text": "Does the shoe press, or does your heel slip? Lace it again, one step at a time."
+    },
+    "laga": {
+      "namn": "Repair",
+      "text": "Can they be saved, who does it and is it worth the money?"
     }
+  },
+  "snorningen": {
+    "titel": "Lacing",
+    "beskrivning": "Heel slipping, or pressure on your instep? Re-lace the shoes you already own. Six ways, step by step.",
+    "rubrik": "Re-lace them before you give up.",
+    "ingress": "The same shoe can fit six ways. Tell us where you feel it and we show you where the lace should go.",
+    "fraga": "Where do you feel it?",
+    "bild": "Right shoe from above with a blue lace, tied as {namn}",
+    "steg": "Step {nr}",
+    "spela": "Show from the start",
+    "alla": "The whole lacing",
+    "arlig": "New lacing moves the pressure. It does not make a shoe that is too small any bigger.",
+    "mat": "Check the size",
+    "vansterfot": "The picture shows the right shoe. Do the same on the left, mirrored.",
+    "val": {
+      "halen": "My heel slips",
+      "vrist": "Pressure on the instep",
+      "rak": "High instep",
+      "framfot": "Tight across the forefoot",
+      "stortan": "Big toe hits the shoe",
+      "vanlig": "It all feels fine"
+    },
+    "satt": {
+      "halen": {
+        "namn": "The heel lock",
+        "varfor": "Two small loops hold your heel in place without tightening the lace over your foot.",
+        "1": "Criss-cross up to the second hole from the top.",
+        "2": "Push each end down into the top hole on the same side. Leave a small loop.",
+        "3": "Cross the ends and pull each one through the loop on the other side.",
+        "4": "Pull the ends down towards your heel until your foot is held. Tie."
+      },
+      "vrist": {
+        "namn": "The window",
+        "varfor": "The lace skips the spot where it presses. The rest stays as tight as before.",
+        "1": "Criss-cross up to the hole below the sore spot. Here it is the third hole.",
+        "2": "Go straight up to the next hole on the same side, without crossing.",
+        "3": "Criss-cross as usual from there.",
+        "4": "Tie. If it still presses, move the window one hole up or down."
+      },
+      "rak": {
+        "namn": "Straight bars",
+        "varfor": "No crosses lie on top of your foot. The pressure is spread over the whole instep.",
+        "1": "Lay the lace straight across the two lowest holes and push the ends down.",
+        "2": "Go diagonally up under the leather to the other side, then straight across on top. The ends take every other row.",
+        "3": "Carry on the same way to the top hole.",
+        "4": "Tie. Tighten from the bottom up, one bar at a time."
+      },
+      "framfot": {
+        "namn": "Open forefoot",
+        "varfor": "The two lowest crosses are gone, so the leather can give where your foot is widest.",
+        "1": "Take each end straight up the side to the third hole, without crossing.",
+        "2": "Criss-cross as usual from there.",
+        "3": "Tie. Leave it loose at the bottom and tighten at the ankle."
+      },
+      "stortan": {
+        "namn": "The toe lift",
+        "varfor": "One end runs from your big toe to the top. Pull it and the leather lifts off the toe.",
+        "1": "Lay the lace straight across the two lowest holes. A short end is enough at the big toe.",
+        "2": "Take the short end diagonally under the leather to the top hole on the other side.",
+        "3": "Lace with the long end: diagonally up under the leather, straight across on top.",
+        "4": "Pull the short end until your toe is free. Tie."
+      },
+      "vanlig": {
+        "namn": "Criss-cross",
+        "varfor": "The lacing most shoes come with. Easy to tighten and even across the foot.",
+        "1": "Thread the lace up through the two lowest holes. Make the ends equal and cross them.",
+        "2": "Keep crossing all the way up. Come up from below through each hole.",
+        "3": "Tie."
+      }
+    }
+  },
+  "packa": {
+    "titel": "Pack",
+    "beskrivning": "How long, what weather and where will you walk? Kardua picks as few pairs as possible from your own shelf.",
+    "rubrik": "Which shoes are coming?",
+    "ingress": "Choose the trip and we take as few pairs as possible from your own shelf.",
+    "dagar": "How long?",
+    "dag": {
+      "1": "One night",
+      "2": "A weekend",
+      "7": "A week",
+      "14": "Longer"
+    },
+    "vader": "What weather?",
+    "underlag": "Where will you walk?",
+    "bank": "On the bench next to the travel bag: {namn}",
+    "tomBank": "An empty bench next to a travel bag",
+    "ta": "Take {namn}.",
+    "racker": "{antal, plural, one {One pair is enough.} =2 {Two pairs are enough.} other {# pairs, no more.}}",
+    "klarar": "Handles {vad}.",
+    "byte": "Comes along so the others have time to dry. Leather needs a day between wears.",
+    "saknas": "Nothing on your shelf handles {vad}.",
+    "seSkor": "See shoes for {vad}",
+    "inget": "Nothing on your shelf suits this trip.",
+    "valj": "Choose weather or surface and we bring out the shoes.",
+    "exempel": "These shoes are examples. Put your own on the shelf and we choose from them.",
+    "laggTill": "Add your shoes",
+    "tillHyllan": "To the shelf",
+    "vard": {
+      "impregnering": "Waterproof them before you go.",
+      "kram": "Give them cream before you go.",
+      "borste": "Brush them before you go."
+    },
+    "saGor": "How to",
+    "rad": "How to pack them",
+    "tips": {
+      "1": "Wear the heaviest pair when you travel.",
+      "2": "Fill the shoes with socks. They keep their shape and take no space.",
+      "3": "Lay them sole to sole in a cloth bag, at the bottom of your bag."
+    },
+    "ord": {
+      "torrt": "dry weather",
+      "regn": "rain",
+      "slask": "slush",
+      "minusgrader": "cold",
+      "varme": "heat",
+      "gata": "streets",
+      "kullersten": "cobblestones",
+      "gras": "grass",
+      "sno": "snow",
+      "inne": "indoor floors"
+    }
+  },
+  "laga": {
+    "rubrik": "Can they be saved?",
+    "ingress": "Choose what is broken and we tell you what a cobbler can do.",
+    "vad": "What happened?",
+    "dom": {
+      "sjalv": "You can do this yourself.",
+      "skomakare": "Take them to a cobbler.",
+      "kanske": "It depends on the sole.",
+      "sent": "It cannot be fully repaired."
+    },
+    "skada": {
+      "klack": {
+        "namn": "The heel is worn down",
+        "gor": "The cobbler replaces the heel tip, the thin layer under the heel.",
+        "nu": "Do it before the wear reaches the heel itself. Then the tip is enough."
+      },
+      "hal": {
+        "namn": "A hole in the sole",
+        "gor": "A stitched sole can be replaced entirely. On a glued sole the cobbler can add a half sole.",
+        "nu": "Feel inside the shoe. If the insole is worn through too, it is usually too late."
+      },
+      "slapp": {
+        "namn": "The sole has come loose",
+        "gor": "The cobbler cleans the gap, glues it and presses it together.",
+        "nu": "Stop wearing them. Dirt in the gap makes the glue hold less well."
+      },
+      "som": {
+        "namn": "A seam has opened",
+        "gor": "The cobbler sews the seam again through the same holes.",
+        "nu": "Do not pull the thread. The shorter the gap, the easier it is."
+      },
+      "halkappa": {
+        "namn": "The heel lining is worn",
+        "gor": "The cobbler puts in a new heel lining.",
+        "nu": "Use a shoehorn. And check whether your heel slips, or the lining will wear out again."
+      },
+      "repa": {
+        "namn": "Scratches in the leather",
+        "gor": "Rub in cream in the colour of the shoe and brush when it has dried. Light scratches almost disappear.",
+        "nu": "If the scratch is deep, a cobbler can fill and colour it."
+      },
+      "salt": {
+        "namn": "White salt marks",
+        "gor": "Wipe with a cloth dampened with equal parts water and vinegar. Let them dry at room temperature, then add cream.",
+        "nu": "For smooth leather. Try a hidden spot first. On suede, brush dry."
+      },
+      "spricka": {
+        "namn": "The leather has cracked",
+        "gor": "A cobbler can fill and colour the crack so that it shows less, but the leather will not be whole again.",
+        "nu": "Use cream regularly and the next crack stays away."
+      }
+    },
+    "halen": "Lock your heel with the lace",
+    "kram": "Cream in three steps",
+    "vart": {
+      "rubrik": "Is it worth it?",
+      "text": "Enter what the cobbler charges and we compare it with what the shoes have cost you so far.",
+      "pris": "The cobbler's price in kronor",
+      "vilka": "Which shoes?",
+      "svar": "Wear them {antal, plural, one {# more time} other {# more times}} and the repair has cost as much per wear as the shoes, {pris}.",
+      "saknas": "Enter what the shoes cost on your shelf and we can work it out."
+    }
+  },
+  "golvet": {
+    "knapp": "See it on your floor",
+    "rubrik": "On your floor",
+    "storlek": "Size",
+    "matt": "{namn} in size {eu} is {cm} cm long. That is how big it will be on your floor.",
+    "mattText": "Worked out from the inner length of the shoe and the 3D model.",
+    "forbereder": "Getting the shoe ready",
+    "oppna": "Open the camera",
+    "iphone": "Point your phone at the floor. The shoe stands there in real size, and you can walk around it.",
+    "android": "Point your phone at the floor and tap where the shoe should stand.",
+    "dator": "Point your phone camera at the code. The shoe opens on your phone, in the same size.",
+    "qr": "Code that opens {namn} on your phone",
+    "kopiera": "Copy the link",
+    "kopierad": "Link copied",
+    "inget": "This device cannot put the shoe on your floor. Take a photo of the floor instead and place the shoe there.",
+    "foto": "Place it in a photo",
+    "fel": "The shoe could not be loaded. Try again in a moment.",
+    "nekad": "The camera did not open. Allow the camera for this page and try again.",
+    "igen": "Try again",
+    "privat": "The camera image stays on your phone.",
+    "letar": "Move your phone slowly over the floor.",
+    "hittat": "Tap where the shoe should stand.",
+    "star": "Drag to turn it.",
+    "flytta": "Move",
+    "stang": "Close",
+    "mindre": "One size down",
+    "storre": "One size up",
+    "nuStorlek": "Size {eu}"
   }
 }

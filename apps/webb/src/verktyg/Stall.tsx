@@ -218,6 +218,7 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
           {kanDela && <button type="button" className="textknapp" disabled={status !== "klar" || sparar} onClick={() => void ut("dela")}>{t("dela")}</button>}
           <button type="button" className="textknapp" onClick={() => sattLage((l) => ({ ...startFor(plats), par: l.par }))}>{t("stallRatt")}</button>
           <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }} className="textknapp">{t("tillSkon", { sko: sko.namn })}</Link>
+          {sko.modell && <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, query: { golv: "" } }} className="textknapp">{t("golvet")}</Link>}
         </div>
         <p className="liten tyst">{t("markning")}</p>
       </div>

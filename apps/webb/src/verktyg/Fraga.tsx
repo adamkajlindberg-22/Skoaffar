@@ -11,6 +11,7 @@ import { visaPris } from "@/lib/form";
 import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
 import { useOppet } from "@/lib/oppet";
+import { forEgnaSkor } from "@/lib/verktygsok";
 import { iLager } from "@/lib/rad";
 import css from "./Fraga.module.css";
 
@@ -77,7 +78,7 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
               {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
               <h2 className="mellan">{x.text || t("baraFoto")}</h2>
             </div>
-            {x.rad ? <Svar rad={x.rad} skor={skor} /> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+            {x.rad ? <><Egna text={x.text} /><Svar rad={x.rad} skor={skor} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
           </article>
         ))}
         {turer.length > 0 && !arbetar && (
@@ -90,6 +91,15 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
       </div>
     </>
   );
+}
+
+/** Den som skriver att hälen glider har redan skor. Då pekar vi på verktyget innan vi föreslår nya. */
+function Egna({ text }: { text: string }) {
+  const t = useTranslations("sokning");
+  const f = useTranslations("fraga");
+  const hittade = forEgnaSkor(text, (n) => `${t(`verktygsnamn.${n}`)} ${t(`verktygsord.${n}`)}`);
+  if (!hittade.length) return null;
+  return <p className="ingress">{f("egna")} {hittade.map(([n, vag], i) => <span key={n}>{i > 0 && ", "}<Link href={vag}>{t(`verktygsnamn.${n}`)}</Link></span>)}</p>;
 }
 
 /** Följdfrågor med ett tryck. Bara sådana som ger minst en sko i lager visas. */

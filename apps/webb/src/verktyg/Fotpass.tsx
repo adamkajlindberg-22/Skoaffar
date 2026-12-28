@@ -1,11 +1,11 @@
 "use client";
 
-import { bastaStorlek, fotFranSko, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, type Fotpar, type Skotyp } from "@kardua/passform";
+import { bastaStorlek, fotFranInnersula, fotFranSko, iAndraLander, iCentimeter, inreMatt, langstaFoten, matfel, tolkaBredd, tolkaMatt, type Fotpar, type Skotyp } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { bcp } from "@/lib/form";
+import { bcp, skrivTal } from "@/lib/form";
 import { GRANS_UTAN_KONTO, sparaPerson, taBortPerson, useFotpass, useKund, valjPerson } from "@/lib/kund";
 import type { Kortsko } from "@/lib/kort";
 import { useArKlient } from "@/lib/lager";
@@ -24,6 +24,7 @@ const heltal = Array.from({ length: 16 }, (_, i) => inreMatt(34 + i));
 export function Fotpass({ skor }: { skor: Kortsko[] }) {
   const t = useTranslations("fotpasset");
   const g = useTranslations("gemensamt");
+  const sprak = useLocale();
   const klient = useArKlient();
   const oppet = useOppet();
   const pass = useFotpass();
@@ -101,6 +102,7 @@ export function Fotpass({ skor }: { skor: Kortsko[] }) {
         <p className={css.steg}>{t("steg", { nu: sida === "vanster" ? 1 : 2 })}</p>
         <h2 className="mellan">{t(`fraga.${sida}`)}</h2>
         <ol className={css.lista}>{(["papper", "streck", "linjal"] as const).map((s) => <li key={s}>{t(`gor.${s}`)}</li>)}</ol>
+        {sida === "vanster" && <p>{t("ingenLinjal")} <a href={sprak === "sv" ? "/matt/mattblad-sv.pdf" : "/matt/mattblad-en.pdf"} download={`kardua-${sprak === "sv" ? "mattblad" : "foot-measure"}.pdf`}>{t("mattblad")}</a>. <span className="tyst">{t("mattbladText")}</span></p>}
         <div className="falt">
           <label htmlFor="fotmatt">{t(`falt.${sida}`)}</label>
           <input key={sida} id="fotmatt" ref={falt} className="inmatning" inputMode="decimal" autoComplete="off" enterKeyHint="next" value={text[sida]} aria-invalid={!!fel} aria-describedby={fel ? "fotfel" : "fothjalp"} onChange={(e) => { sattText((x) => ({ ...x, [sida]: e.target.value })); sattFel(null); }} />
@@ -166,10 +168,14 @@ function Klart({ skor, pass, personer, mat, ny, sko }: { skor: Kortsko[]; pass: 
         <div className={css.hog}>
           <h2 className="mellan">{t("storlekar")}</h2>
           <table className={css.tabell}>
-            <thead><tr><th scope="col">{t("typ")}</th><th scope="col">{t("storlek")}</th></tr></thead>
-            <tbody>{typer.map((s) => <tr key={s}><td>{typ(s)}</td><td className="stark">{storlek(s) ?? t("ingen")}</td></tr>)}</tbody>
+            <thead><tr><th scope="col">{t("typ")}</th>{(["eu", "uk", "usHerr", "usDam"] as const).map((x) => <th key={x} scope="col">{t(x)}</th>)}</tr></thead>
+            <tbody>{typer.map((s) => {
+              const eu = storlek(s);
+              const andra = eu ? iAndraLander(eu) : null;
+              return <tr key={s}><td>{typ(s)}</td><td className="stark">{eu ?? t("ingen")}</td>{(["uk", "usHerr", "usDam"] as const).map((x) => <td key={x}>{andra && skrivTal(andra[x], sprak)}</td>)}</tr>;
+            })}</tbody>
           </table>
-          <p className="liten tyst">{t("storlekarText")}</p>
+          <p className="liten tyst">{t("cm", { cm: skrivTal(iCentimeter(fot.langd), sprak) })} {t("storlekarText")}</p>
         </div>
         <div className={css.hog}>
           <h2 className="mellan">{t("familj")}</h2>
@@ -198,13 +204,17 @@ function FranSko({ skor, tillbaka, klar }: { skor: Pick<Sko, "handle" | "namn" |
   const [val, sattVal] = useState("");
   const [typ, sattTyp] = useState<Skotyp>("sneaker");
   const [eu, sattEu] = useState("");
+  const [inner, sattInner] = useState("");
   const [satt, sattSatt] = useState<Satt>("sitter");
   const [fel, sattFel] = useState(false);
   const sko = mattsatta.find((s) => s.handle === val);
   const tal = Number(eu.replace(",", "."));
   const giltig = tal >= 30 && tal <= 52;
   const inre = sko?.storlekar.find((s) => s.eu === tal)?.matt?.inreLangd;
-  const fot = giltig ? fotFranSko(tal, sko?.typ ?? typ, satt, inre) : null;
+  const sula = tolkaMatt(inner);
+  const innerFel = fel && !sko && inner.trim() !== "" && !sula.ok;
+  const fot = !sko && inner.trim() ? (sula.ok ? fotFranInnersula(sula.mm, typ, satt) : null) : giltig ? fotFranSko(tal, sko?.typ ?? typ, satt, inre) : null;
+  const storleksfel = fel && !fot && !innerFel;
   return (
     <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); if (!fot) { sattFel(true); return; } klar({ vanster: fot, hoger: fot, metod: "sko" }); }}>
       <div className={css.mork} data-ljus="rontgen"><Matband langd={fot?.langd ?? 264} sida="hoger" text={t("bild", { mm: fot?.langd ?? 264 })} /></div>
@@ -223,16 +233,23 @@ function FranSko({ skor, tillbaka, klar }: { skor: Pick<Sko, "handle" | "namn" |
             <select id="skotyp" className="inmatning" value={typ} onChange={(e) => sattTyp(e.target.value as Skotyp)}>{typer.map((s) => <option key={s} value={s}>{typnamn(s)}</option>)}</select>
           </div>
         )}
+        {!sko && (
+          <div className="falt">
+            <label htmlFor="skoinner">{t("sko.inner")}</label>
+            <input id="skoinner" className="inmatning" inputMode="decimal" autoComplete="off" value={inner} aria-invalid={innerFel} aria-describedby="innertext" onChange={(e) => { sattInner(e.target.value); sattFel(false); }} />
+            <p id="innertext" className={innerFel ? "fel" : "liten tyst"} role={innerFel ? "alert" : undefined}>{innerFel ? t("sko.innerFel") : !sko && inner.trim() && fot ? t("sko.harInner", { mm: fot.fel }) : t("sko.innerHjalp")}</p>
+          </div>
+        )}
         <div className="falt">
-          <label htmlFor="skostl">{t("sko.storlek")}</label>
-          <input id="skostl" className="inmatning" inputMode="decimal" value={eu} aria-invalid={fel && !giltig} aria-describedby={fel && !giltig ? "skofel" : undefined} onChange={(e) => sattEu(e.target.value)} />
-          {fel && !giltig && <p id="skofel" className="fel" role="alert">{t("sko.fel")}</p>}
+          <label htmlFor="skostl">{t(sko ? "sko.storlek" : "sko.eller")}</label>
+          <input id="skostl" className="inmatning" inputMode="decimal" value={eu} aria-invalid={storleksfel} aria-describedby={storleksfel ? "skofel" : undefined} onChange={(e) => sattEu(e.target.value)} />
+          {storleksfel && <p id="skofel" className="fel" role="alert">{t("sko.fel")}</p>}
         </div>
         <fieldset>
           <legend className="stark" style={{ marginBottom: 8 }}>{t("sko.satt")}</legend>
           <div className={css.val}>{(["tajt", "sitter", "rymlig"] as const).map((s) => <button key={s} type="button" aria-pressed={satt === s} onClick={() => sattSatt(s)}>{t(`sko.${s}`)}</button>)}</div>
         </fieldset>
-        <p className="liten tyst">{t(inre ? "sko.harMatt" : "sko.saknarMatt")}</p>
+        {(sko || !inner.trim()) && <p className="liten tyst">{t(inre ? "sko.harMatt" : "sko.saknarMatt")}</p>}
         <div className={css.rad}>
           <button type="submit" className="knapp">{g("nasta")}</button>
           <button type="button" className="textknapp" onClick={tillbaka}>{t("matIstallet")}</button>

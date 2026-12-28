@@ -81,6 +81,15 @@ export const antalGanger = (sko: Pick<Hyllpar, "burna" | "forut">): number => sk
 export const kostnadPerGang = (sko: Pick<Hyllpar, "pris" | "burna" | "forut">): number | null =>
   sko.pris === null || antalGanger(sko) === 0 ? null : Math.round(sko.pris / antalGanger(sko));
 
+/**
+ * Så många gånger till man behöver gå i skorna för att lagningen inte ska kosta mer per gång än skorna har gjort hittills.
+ * null när vi inte vet vad skorna kostade eller hur ofta de har burits.
+ */
+export const gangerForLagning = (lagning: number, sko: Pick<Hyllpar, "pris" | "burna" | "forut">): number | null => {
+  const ganger = antalGanger(sko);
+  return !sko.pris || ganger === 0 || !(lagning > 0) ? null : Math.ceil((lagning * ganger) / sko.pris);
+};
+
 const grannar: Record<Vaderlage, Partial<Record<Vaderlage, number>>> = {
   torrt: { varme: 2, regn: 1, minusgrader: 0.5 },
   varme: { torrt: 2 },

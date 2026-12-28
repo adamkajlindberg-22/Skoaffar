@@ -10,6 +10,7 @@ import { Vardval } from "@/butik/Under";
 import { somPar } from "@/lib/hylla";
 import { andraHyllsko, idag, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
+import { Laga } from "./Laga";
 import css from "./Verktyg.module.css";
 import egen from "./Vardguide.module.css";
 
@@ -73,6 +74,7 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
         <p className="tyst">{t(`guide.${sysla}.nar`)}</p>
       </section>
       <Vardval key={`${material}${sysla}`} varor={visa} />
+      <Laga krama={() => visaGuide("kram", "lader")} />
     </>
   );
 }

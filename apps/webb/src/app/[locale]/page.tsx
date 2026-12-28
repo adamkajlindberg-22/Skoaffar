@@ -11,9 +11,9 @@ import { Provning } from "@/start/Provning";
 import { Rontgenscen } from "@/start/Rontgenscen";
 import { Skorna } from "@/start/Skorna";
 import { Vaggen } from "@/start/Vaggen";
+import { Verktygen } from "@/start/Verktygen";
 
 export const revalidate = 600;
-
 
 export default async function Start({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -47,6 +47,7 @@ export default async function Start({ params }: PageProps<"/[locale]">) {
       />
       <Skorna skor={skor.slice(0, 8).map(kort)} />
       <Dagens bild={<Image src="/bilder/regn.webp" alt={skor.find((s) => s.handle === "backe")?.alt[locale as "sv"] ?? ""} fill sizes="(min-width: 900px) 55vw, 100vw" quality={86} />} />
+      <Verktygen sko={skor.find((s) => s.modell && s.handle === "torg") ?? skor.find((s) => s.modell)} />
       <Provning bilder={{ kullersten: golv("kullersten"), sno: golv("sno"), tra: golv("tra") }} />
     </Texter>
   );
