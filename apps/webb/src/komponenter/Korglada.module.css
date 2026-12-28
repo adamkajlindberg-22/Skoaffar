@@ -32,3 +32,6 @@
   .korg[data-sida] > * { grid-column: 1; }
   .korg[data-sida] > .summa { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; position: sticky; top: 112px; }
 }
+
+/* På telefonen får antalet och storleken plats på samma rad, in under priset. */
+@media (min-width: 22em) and (max-width: 30em) { .antal { margin-right: -72px; } }

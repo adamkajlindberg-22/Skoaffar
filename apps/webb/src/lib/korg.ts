@@ -13,10 +13,13 @@ interface Korglage {
 }
 
 /** Korgen bor på servern. Här ligger bara det som visas just nu. */
-export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: false, hamtad: false }, false, ["oppen", "jobbar", "fel"]);
+const helRad = (r: Korgrad) => typeof r?.id === "string" && typeof r.pris?.belopp === "number" && typeof r.antal === "number" && !!r.detalj;
+/** En sparad korg som inte går att läsa hämtas om från servern. */
+const helKorg = (k: Korg) => Array.isArray(k.rader) && k.rader.every(helRad) && typeof k.summa?.belopp === "number";
+export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: false, hamtad: false }, false, ["oppen", "jobbar", "fel"], (k) => (k.korg && !helKorg(k.korg) ? { ...k, korg: null } : k));
 
 /** Det som följde med till kassan. Används på tacksidan när köpet är klart. */
-export const kopforrad = skapaForrad<{ rader: Korgrad[]; klara: Korgrad[] }>("kop.v1", { rader: [], klara: [] });
+export const kopforrad = skapaForrad<{ rader: Korgrad[]; klara: Korgrad[] }>("kop.v1", { rader: [], klara: [] }, false, [], (k) => ({ rader: k.rader.filter(helRad), klara: k.klara.filter(helRad) }));
 
 let senaste = 0;
 async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<boolean> {

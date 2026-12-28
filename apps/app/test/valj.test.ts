@@ -32,6 +32,12 @@ describe("Hjälp mig välja i appen", () => {
       }
     }
   });
+  it("förklarar varför storleken är en annan än den man brukar ha", () => {
+    const rad = (handle: string, f: Svar["for"], eu: number) => { const sko = exempelskor.find((s) => s.handle === handle)!; return skalen({ sko, over: 0, krock: false, sits: sitsen(sko, brukar(eu)) }, { for: f, storlek: eu }, brukar(eu)).find((r) => r.includes("brukar ha"))!; };
+    expect(rad("backe", "skog", 42)).toMatch(/^43 .*kort inuti för sin storlek/);
+    expect(rad("foaje", "kontor", 42)).toMatch(/^41 .*närmare foten än en sneaker/);
+    expect(rad("omvag", "sommar", 42)).toBe("42 borde sitta. Räknat på att du brukar ha 42.");
+  });
   it("den som brukar ha 42 får 42 eller storleken intill", () => {
     for (const sko of exempelskor) {
       const rad = skalen({ sko, over: 0, krock: false, sits: sitsen(sko, brukar(42)) }, { for: "kontor", storlek: 42 }, brukar(42)).find((r) => /borde sitta/.test(r));

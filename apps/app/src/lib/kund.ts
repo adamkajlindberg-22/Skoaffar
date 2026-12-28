@@ -1,4 +1,4 @@
-import type { Fotpar, Passvar, Vaderlage } from "@kardua/passform";
+import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar, type Vaderlage } from "@kardua/passform";
 import { idag } from "./datum";
 import { skapaForrad, useForrad } from "./forrad";
 import type { Stad } from "./stader";
@@ -48,7 +48,11 @@ export interface Kund {
 }
 
 export const tomKund: Kund = { fotpass: null, hylla: [], stad: null, egetVader: null, avisering: false, svep: [] };
-export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
+export const stadaKund = (k: Kund): Kund => ({
+  ...k, fotpass: stadaPerson(k.fotpass, {}), hylla: stadaLista(k.hylla, (s) => stadaHyllsko(s, { foto: null })) as unknown as Hyllsko[], svep: stadaSvep(k.svep),
+  egetVader: typeof k.egetVader?.dag === "string" && typeof k.egetVader.lage === "string" ? k.egetVader : null, avisering: k.avisering === true,
+});
+export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund, stadaKund);
 /* Varje skärm läser bara sin del, så att ett svep inte ritar om skorna och en burna dag inte ritar om butiken. */
 const useKund = <D,>(del: (k: Kund) => D): D => useForrad(kundforrad, del);
 export const useFotpass = () => useKund((k) => k.fotpass);

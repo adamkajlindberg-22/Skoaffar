@@ -1,6 +1,6 @@
 import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
-import { bristFor, exempelskor, finnArende, fotIText, kategoriAv, saknadLast, samtala, sok, sokLista, sokNara, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
+import { bristFor, deBasta, exempelskor, finnArende, fotIText, kategoriAv, saknadLast, samtala, sok, sokLista, sokNara, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 
@@ -329,4 +329,21 @@ describe("frågor som butiken får varje dag", () => {
     expect(sokNara(exempelskor, "hälen glider")).toBeNull();
     expect(sokNara(exempelskor, "vita sneakers")).toBeNull();
   });
+});
+
+describe("skorna i svaret", () => {
+  const tre = (q: string) => deBasta(samtala(exempelskor, [q]).traffar).map((t) => t.sko);
+  it("samma sko i flera färger tar inte alla platserna när en annan stämmer nästan lika bra", () => {
+    for (const q of ["Något bekvämt till kontoret under 1500 kronor", "sommarskor", "skor till fest", "Jag går till jobbet i regn och slask varje dag.", "bekväma skor att stå i hela dagen"]) {
+      const s = tre(q);
+      expect(s, q).toHaveLength(3);
+      expect(new Set(s.map((x) => x.kategori)).size, `${q}: ${s.map((x) => x.namn)}`).toBeGreaterThan(1);
+    }
+  });
+  it("den bästa står först, och en sämre sko går aldrig före för omväxlingens skull", () => {
+    expect(tre("Något bekvämt till kontoret under 1500 kronor").map((s) => s.kategori)).toEqual(["sneakers", "ballerinor", "sneakers"]);
+    expect(tre("Bröllop på gräs i juni. Jag står inte ut i klack. Under 1 500 kronor.").map((s) => s.namn)).toEqual(["Torg", "Kvarter", "Vals"]);
+  });
+  it("ber kunden om en sort får den sorten alla platserna", () => expect(tre("sneakers").every((s) => s.kategori === "sneakers")).toBe(true));
+  it("färre träffar än tre går bra", () => { expect(tre("vita sneakers")).toHaveLength(1); expect(deBasta([])).toEqual([]); });
 });

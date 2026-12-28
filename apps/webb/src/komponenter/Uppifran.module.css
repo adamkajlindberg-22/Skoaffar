@@ -1,4 +1,5 @@
-.vy { position: relative; width: 100%; aspect-ratio: 350 / 140; }
+/* De största skorna gör bildens genomskinliga kant bredare än skärmen. */
+.vy { position: relative; width: 100%; aspect-ratio: 350 / 140; overflow: hidden; overflow: clip; }
 .lager { position: absolute; inset: 0; transition: transform var(--rorelse-rontgen) var(--kurva); }
 .ritning { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .andra { transition: transform var(--rorelse-rontgen) var(--kurva); }

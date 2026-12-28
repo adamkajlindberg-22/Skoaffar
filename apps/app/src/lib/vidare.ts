@@ -1,9 +1,7 @@
-import { finnArende, samtala, type Arende, type Samtal, type Sko } from "@kardua/shopify";
+import { deBasta, finnArende, samtala, type Arende, type Samtal, type Sko } from "@kardua/shopify";
 import { visaPris } from "./form";
 import { arVardfraga } from "./skal";
 import { t, tfri } from "./texter";
-
-const HOGST = 3;
 
 export interface Svar extends Samtal { vard: boolean; /** En praktisk fråga, som frakt eller retur. Står ensam eller före skorna. */ arende: Arende | null }
 
@@ -16,7 +14,7 @@ export function svara(skor: readonly Sko[], samtal: readonly string[]): Svar {
     const arende = praktiskt?.arende ?? null;
     if (vard || praktiskt?.ensam) { svar = { ...samtala(skor, []), minns: svar.minns, vard, arende }; continue; }
     const s = samtala(skor, [...svar.minns, text]);
-    svar = { ...s, traffar: s.traffar.slice(0, HOGST), vard, arende };
+    svar = { ...s, traffar: deBasta(s.traffar), vard, arende };
   }
   return svar;
 }
@@ -31,7 +29,7 @@ export function snabbval(skor: readonly Sko[], { fraga, traffar, minns, brist: s
     .sort((a, b) => Number(b === "svart") - Number(a === "svart"));
   const billigast = traffar.map((x) => x.sko.pris).reduce((a, b) => (b.belopp < a.belopp ? b : a));
   /* Ett förslag som bara leder till "det har vi inte" är inget förslag. */
-  const ny = (text: string) => { const s = samtala(skor, [...minns, text]); return s.brist ? [] : s.traffar.slice(0, HOGST); };
+  const ny = (text: string) => { const s = samtala(skor, [...minns, text]); return s.brist ? [] : deBasta(s.traffar); };
   const andrar = (text: string) => ny(text).some((x) => !visade.has(x.sko.handle)) || (ny(text).length > 0 && ny(text).length < visade.size);
   const regn = t("fraga.snabb.regn");
   return [

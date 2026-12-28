@@ -1,7 +1,7 @@
 "use client";
 
 import { storlekFor } from "@kardua/passform";
-import { finnPlagg, fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
+import { deBasta, finnPlagg, fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -139,7 +139,7 @@ function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (t
     ...(nu.vader.includes("regn") ? [] : [t("snabb.regn")]),
     ...(nu.fint ? [] : [t("snabb.fint")]),
     ...(nu.maxKlack === null && bast.klackMm !== null && bast.klackMm > 30 ? [t("snabb.platt")] : []),
-  ].filter((x) => { const s = samtala(finns, [...sagt, x]); const nya = s.traffar.slice(0, 3); return !s.brist && nya.length > 0 && (nya.length !== visade.size || nya.some((n) => !visade.has(n.sko.handle))); }).slice(0, 4);
+  ].filter((x) => { const s = samtala(finns, [...sagt, x]); const nya = deBasta(s.traffar); return !s.brist && nya.length > 0 && (nya.length !== visade.size || nya.some((n) => !visade.has(n.sko.handle))); }).slice(0, 4);
   if (!val.length) return null;
   return <div className={css.snabb} role="group" aria-label={t("vidare")}>{val.map((x) => <button key={x} type="button" onClick={() => fraga(x)}>{x}</button>)}</div>;
 }
@@ -211,9 +211,9 @@ function Svar({ rad, skor, text }: { rad: Rad; skor: Sko[]; text: string }) {
       {rad.brist?.typ === "sort" && !traffar.length && <p><Link href="/skor" className="knapp knapp-ram">{alla("sokning.allaSkor")}</Link></p>}
       {traffar.length > 0 && (
         <ol className={css.skor} data-antal={traffar.length}>
-          {traffar.map(({ sko, varfor, skal }) => (
+          {traffar.map(({ sko, varfor, skal }, i) => (
             <li key={sko.handle}>
-              <Skokort sko={sko} sizes="(min-width: 900px) 30vw, 80vw" />
+              <Skokort sko={sko} sizes={i ? "(min-width: 641px) 30vw, 46vw" : "(min-width: 641px) 30vw, 92vw"} />
               <p>{varfor ?? (skal.filter((s) => s.typ !== "pris").slice(0, 3).map(skriv).filter(Boolean).map((s) => `${s[0]!.toUpperCase()}${s.slice(1)}.`).join(" ") || `${sko.rubrik[sprak].replace(/\.$/, "")}.`)}</p>
             </li>
           ))}

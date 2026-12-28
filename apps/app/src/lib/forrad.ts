@@ -17,7 +17,8 @@ export function laddaForraden() {
   return Promise.all(forraden.map((f) => f.ladda()));
 }
 
-export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<T> {
+/** `stada` lagar det som lästs in, när en äldre version kan ha skrivit det. */
+export function skapaForrad<T extends object>(nyckel: string, start: T, stada: (v: T) => T = (v) => v): Forrad<T> {
   const full = `kardua.${nyckel}`;
   const lyssnare = new Set<() => void>();
   let varde = start;
@@ -56,7 +57,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T): Forrad<
         .then((text) => {
           const last = text ? (JSON.parse(text) as Partial<T>) : null;
           if (!last || typeof last !== "object") return;
-          varde = sparat = { ...start, ...last };
+          varde = sparat = stada({ ...start, ...last });
           lyssnare.forEach((f) => f());
         })
         .catch(() => {})),

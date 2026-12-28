@@ -383,6 +383,18 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
   return bara(klararAllt, (s) => !f.last.length || f.last.includes(s.last)).sort((a, b) => (f.billigast ? a.sko.pris.belopp - b.sko.pris.belopp : 0) || b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
 }
 
+/**
+ * Skorna som visas i svaret. Samma modell i flera färger tar inte alla platserna när en annan sko stämmer nästan lika bra.
+ * Skiljer det mer än ett steg i betyg går det kunden bad om före omväxlingen.
+ */
+export function deBasta(traffar: readonly Traff[], antal = 3): Traff[] {
+  const golv = (traffar[0]?.betyg ?? 0) - 1;
+  const ut: Traff[] = [];
+  for (const t of traffar) if (ut.length < antal && t.betyg >= golv && !ut.some((x) => x.sko.syskon.includes(t.sko.handle))) ut.push(t);
+  for (const t of traffar) if (ut.length < antal && !ut.includes(t)) ut.push(t);
+  return ut;
+}
+
 /** Det kunden bad om som vi inte har. Sägs alltid rakt ut, före de närmaste skorna. */
 export type Brist =
   | { typ: "last"; varde: "bred" | "smal" }

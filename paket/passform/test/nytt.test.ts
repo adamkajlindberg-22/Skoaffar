@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fotFranInnersula, gangerForLagning, halen, iAndraLander, iCentimeter, inreMatt, packa, snorningar, spar, bedom, harSnoren, utrymme, type Hyllpar, type Skotyp, type Snorning } from "../src";
+import { fotFranInnersula, gangerForLagning, halen, iAndraLander, iCentimeter, inreMatt, packa, snorningar, spar, bedom, harSnoren, utrymme, type Hyllpar, type Skotyp, type Snorning, storleksskal } from "../src";
 
 describe("storlekar i andra länder", () => {
   it("följer de vanliga tabellerna för EU, UK och US", () => {
@@ -139,4 +139,15 @@ describe("sorterna", () => {
     expect(alla.filter(harSnoren).sort()).toEqual(["finsko", "kanga", "lopsko", "sneaker"]);
     expect(alla).toHaveLength(10);
   });
+});
+
+describe("varför en annan storlek", () => {
+  it("säger inget när storleken är den vanliga", () => { for (const t of ["sneaker", "pump", "kanga"] as const) expect(storleksskal(42, inreMatt(42, 270), t)).toBeNull(); });
+  it("sorter som sitter närmare foten ger en mindre storlek", () => { for (const t of ["loafer", "ballerina", "pump"] as const) expect(storleksskal(42, inreMatt(41, 273), t)).toBe("tatt"); });
+  it("skor som är korta eller långa inuti får skulden själva", () => {
+    expect(storleksskal(42, inreMatt(43, 280), "kanga")).toBe("kort");
+    expect(storleksskal(42, inreMatt(41, 279), "sneaker")).toBe("lang");
+  });
+  it("kängor med vanlig längd behöver mer plats framför tårna", () => expect(storleksskal(42, inreMatt(43, 287), "kanga")).toBe("rymd"));
+  it("gissar aldrig en förklaring som inte stämmer med måttet", () => { expect(storleksskal(42, inreMatt(43, 290), "sneaker")).toBeNull(); expect(storleksskal(42, inreMatt(41, 273), "finsko")).toBeNull(); });
 });

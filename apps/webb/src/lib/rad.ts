@@ -1,4 +1,4 @@
-import { finnArende, samtala, type Arende, type Brist, type Skal, type Sko } from "@kardua/shopify";
+import { deBasta, finnArende, samtala, type Arende, type Brist, type Skal, type Sko } from "@kardua/shopify";
 
 export interface Rad {
   ai: boolean;
@@ -31,5 +31,5 @@ export function enkeltRad(skor: readonly Sko[], texter: readonly string[]): Rad 
   const fast = fastSvar(sista);
   if (fast) return fast;
   const { traffar, brist, oklar } = samtala(skor.filter(iLager), texter);
-  return { ai: false, typ: "skor", svar: null, arende: finnArende(sista)?.arende ?? null, brist, oklar, skor: traffar.slice(0, 3).map((t) => ({ handle: t.sko.handle, varfor: null, skal: t.skal })) };
+  return { ai: false, typ: "skor", svar: null, arende: finnArende(sista)?.arende ?? null, brist, oklar, skor: deBasta(traffar).map((t) => ({ handle: t.sko.handle, varfor: null, skal: t.skal })) };
 }

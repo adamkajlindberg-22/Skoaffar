@@ -1,6 +1,6 @@
 "use client";
 
-import type { Fotpar, Passvar } from "@kardua/passform";
+import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar } from "@kardua/passform";
 import type { Friform } from "@kardua/shopify";
 import { useMemo } from "react";
 import { skapaForrad, useForrad } from "./lager";
@@ -50,7 +50,12 @@ export interface Kund {
 }
 
 export const tomKund: Kund = { personer: [], aktiv: null, hylla: [], svep: [], stad: null };
-export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund);
+const tomSko = { bild: null, form: null, underlag: [], forut: 0, svar: null };
+export function stadaKund(k: Kund): Kund {
+  const personer = stadaLista(k.personer, (p) => stadaPerson(p, { namn: "Du" })) as Person[];
+  return { ...k, personer, aktiv: personer.some((p) => p.id === k.aktiv) ? k.aktiv : (personer[0]?.id ?? null), hylla: stadaLista(k.hylla, (s) => stadaHyllsko(s, tomSko)) as unknown as Hyllsko[], svep: stadaSvep(k.svep), stad: typeof k.stad === "string" ? k.stad : null };
+}
+export const kundforrad = skapaForrad<Kund>("kund.v1", tomKund, false, [], stadaKund);
 
 export const useKund = () => useForrad(kundforrad);
 export const useFotpass = (): Person | null => {

@@ -169,6 +169,17 @@ export function fotFranSko(eu: number, typ: Skotyp, satt: "tajt" | "sitter" | "r
   return { langd: Math.round(((inreLangd ?? raknadLangd(eu)) - luft) * 2) / 2, fel: matfel.sko };
 }
 
+/** Varför skon ska köpas i en annan storlek än den kunden brukar ha, räknat i sneakers. null när storleken är densamma. */
+export type Storleksskal = "tatt" | "rymd" | "kort" | "lang";
+const SKILLNAD = 2; // mm. Mindre än så skiljer sig skor av samma storlek alltid åt.
+export function storleksskal(vanlig: number, sko: Skostorlek, typ: Skotyp): Storleksskal | null {
+  if (sko.eu === vanlig) return null;
+  const mitt = (t: Skotyp) => (utrymme[t][0] + utrymme[t][1]) / 2;
+  const inuti = sko.inreLangd - raknadLangd(sko.eu), plats = mitt(typ) - mitt("sneaker");
+  if (sko.eu > vanlig) return inuti < -SKILLNAD ? "kort" : plats > 0 ? "rymd" : null;
+  return plats < 0 ? "tatt" : inuti > SKILLNAD ? "lang" : null;
+}
+
 /** Innersulan går att lägga linjalen mot, så den är säkrare än siffran i skon. Hur skon satt är fortfarande en känsla. */
 const FEL_INNERSULA = 4;
 

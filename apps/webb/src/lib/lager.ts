@@ -18,9 +18,10 @@ export const useSparfel = (): boolean => useSyncExternalStore((f) => { nekadLyss
 
 /**
  * `besok` glöms när fliken stängs. Det räcker för det man håller på med just nu.
+ * `stada` lagar det som lästs in, när äldre eller trasiga uppgifter kan finnas kvar.
  * `flikens` gäller bara fliken man står i: att korgen är öppen här ska inte öppna den i alla andra flikar.
  */
-export function skapaForrad<T extends object>(nyckel: string, start: T, besok = false, flikens: readonly (keyof T)[] = []): Forrad<T> {
+export function skapaForrad<T extends object>(nyckel: string, start: T, besok = false, flikens: readonly (keyof T)[] = [], stada: (v: T) => T = (v) => v): Forrad<T> {
   const minne = () => (besok ? sessionStorage : localStorage);
   let varde: T | null = null;
   const lyssnare = new Set<() => void>();
@@ -34,7 +35,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
       const hel = { ...start, ...last, ...Object.fromEntries(flikens.map((k) => [k, start[k]])) };
       /* En lista som blivit något annat får inte fälla sidan. Den börjar om, och resten finns kvar. */
       for (const [k, v] of Object.entries(start)) if (Array.isArray(v)) { const l: unknown = hel[k as keyof T]; Object.assign(hel, { [k]: Array.isArray(l) ? l.filter((x) => x !== null && x !== undefined) : v }); }
-      return hel;
+      return stada(hel);
     } catch {
       return start;
     }

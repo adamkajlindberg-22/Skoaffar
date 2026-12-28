@@ -102,3 +102,7 @@
 | Säger webbläsaren nej till att spara får kunden veta det | Annars försvinner fotpasset utan ett ord när fliken stängs. |
 | Appen har ett fotpass, sajten flera | Telefonen är personlig. Kommer flera personer med i flytten gäller den som var vald på sajten. |
 | Det går att radera allt i appen på ett ställe | Skärmen Dina uppgifter visar också vad som finns sparat och flyttar det till och från sajten. |
+| Sparade uppgifter kontrolleras fält för fält när de läses | Sajten och appen byter form ibland, och en rad från en äldre version fick Packa att stanna helt. Det som går att läsa behålls. Går måtten inte att läsa får kunden mäta om, hellre än fel storlek. Se `paket/passform/src/stada.ts`. |
+| En annan storlek än den vanliga förklaras | Hjälp mig välja säger om skon är kort eller lång inuti, eller om sorten sitter närmare foten än en sneaker. Stämmer ingen förklaring med måttet sägs ingen. Se `storleksskal`. |
+| Fråga visar inte samma modell i tre färger | Stämmer en annan sko nästan lika bra, inom ett betygssteg, får den plats. Ber kunden om en sort får den sorten alla platserna. Se `deBasta` i `paket/shopify/src/sok.ts`. |
+| Sidfoten börjar aldrig på första skärmen | Varukorgen och svaren hämtas i webbläsaren, och sidfoten hoppade när de kom. På telefonen visar den fem verktyg i stället för åtta, eftersom alla ligger bakom Alla verktyg. |

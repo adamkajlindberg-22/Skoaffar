@@ -2068,7 +2068,13 @@
       "ingenBrukar": "Ingen storlek sitter på den som brukar ha {eu}.",
       "vetInte": "Vi vet inte hur den sitter på dig än.",
       "saknas": "Leverantören har inte lämnat innermåttet, så vi vet inte hur den sitter.",
-      "over": "Det är {pris} över din gräns."
+      "over": "Det är {pris} över din gräns.",
+      "varfor": {
+        "tatt": "Den här sorten ska sitta närmare foten än en sneaker, därför en mindre storlek.",
+        "rymd": "Den här sorten behöver mer plats framför tårna än en sneaker, därför en större storlek.",
+        "kort": "Skon är kort inuti för sin storlek, därför en större.",
+        "lang": "Skon är lång inuti för sin storlek, därför en mindre."
+      }
     },
     "tillbaka": "Tillbaka till frågorna"
   },

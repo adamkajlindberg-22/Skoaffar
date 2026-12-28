@@ -2068,7 +2068,13 @@
       "ingenBrukar": "No size fits someone who usually wears {eu}.",
       "vetInte": "We don’t know how it fits you yet.",
       "saknas": "The supplier hasn’t given the inside length, so we don’t know how it fits.",
-      "over": "That is {pris} over your limit."
+      "over": "That is {pris} over your limit.",
+      "varfor": {
+        "tatt": "This kind should sit closer to the foot than a sneaker, so go down a size.",
+        "rymd": "This kind needs more room in front of the toes than a sneaker, so go up a size.",
+        "kort": "The shoe is short inside for its size, so go up.",
+        "lang": "The shoe is long inside for its size, so go down."
+      }
     },
     "tillbaka": "Back to the questions"
   },

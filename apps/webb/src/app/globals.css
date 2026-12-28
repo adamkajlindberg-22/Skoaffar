@@ -110,6 +110,8 @@ input[type="range"]:focus-visible::-moz-range-thumb { background: var(--fokus); 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+/* Sidfoten börjar aldrig på första skärmen, så den hoppar inte när varukorgen eller ett svar kommer fram. */
+main { min-height: 100vh; min-height: 100svh; }
 /* Kunden har valt mycket stor text på en smal skärm: ord får avstavas och inget sticker utanför. */
 @media (max-width: 17em) {
   main { overflow-wrap: anywhere; hyphens: auto; }

@@ -7,7 +7,11 @@
 .spalter h2 { font-size: 0.9375rem; font-weight: 500; font-stretch: 100%; line-height: 1.4; letter-spacing: 0; color: var(--text-tyst); margin-bottom: 8px; }
 .spalter a { display: inline-block; padding: 7px 0; color: var(--text); font-size: 1.0625rem; font-weight: 480; line-height: 1.35; text-decoration: none; background: linear-gradient(currentColor, currentColor) right calc(100% - 5px) / 0 1.5px no-repeat; transition: background-size var(--rorelse-delad) var(--kurva); }
 .spalter a:hover { background-size: 100% 1.5px; background-position-x: left; }
-@media (max-width: 47.49875em) { .spalter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* På telefonen räcker de fyra vanligaste verktygen. Resten ligger bakom Alla verktyg, som står först. */
+@media (max-width: 47.49875em) {
+  .spalter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spalter [data-spalt="verktyg"] li:nth-child(n + 6) { display: none; }
+}
 /* Med dubbel textstorlek på en telefon får bara en spalt plats. */
 @media (max-width: 17em) { .spalter { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 56.1875em) { .fot { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }
