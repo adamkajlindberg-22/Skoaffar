@@ -18,6 +18,8 @@ interface Ruta {
   style?: StyleProp<ViewStyle>;
   draggable?: boolean;
   priority?: ImageProps["priority"];
+  /** Bilden gick inte att hämta. */
+  onError?: () => void;
 }
 
 /* Fotona är tagna i dagsljus, så rutan är ljus även i Röntgen och Svep. */
@@ -53,11 +55,11 @@ export function Fotoruta({ vag, vitt, motiv, bredd, hojd = bredd, plats, delad, 
 export const Skobild = ({ sko, ...resten }: Ruta & { sko: Pick<Sko, "bilder"> }) => <Fotoruta vag={sko.bilder.kort} vitt={sko.bilder.vitt} motiv={sko.bilder.motiv?.kort} {...resten} />;
 
 /** Skon ur en produktbild, utan ruta, för hyllan och bänken. Ytan bakom måste vara ljus. */
-export function Vitsko({ vag, vitt, bredd }: { vag: string; vitt: Vitbild; bredd: number }) {
+export function Vitsko({ vag, vitt, bredd, fel }: { vag: string; vitt: Vitbild; bredd: number; fel?: () => void }) {
   const form = vittform(vitt), mal = { width: bredd, height: bredd / form }, l = vitlage(vitt, form, ENSAM);
   return (
     <View style={[mal, { overflow: "hidden", mixBlendMode: "multiply" }]}>
-      <Bild source={bild(vag, bredd * l.hamta)} contentFit="contain" style={[mal, { transform: [{ translateX: l.x * mal.width }, { translateY: l.y * mal.height }, { scale: l.skala }] }]} accessible={false} />
+      <Bild source={bild(vag, bredd * l.hamta)} contentFit="contain" style={[mal, { transform: [{ translateX: l.x * mal.width }, { translateY: l.y * mal.height }, { scale: l.skala }] }]} accessible={false} onError={fel} />
     </View>
   );
 }

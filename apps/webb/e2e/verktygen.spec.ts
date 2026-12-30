@@ -137,7 +137,7 @@ test("lampan ligger på skon och går att dra på produktsidan för en sko från
 
 test("gummi får egna råd, utan impregnering", async ({ page }) => {
   await page.goto("/sv/skovard");
-  await page.getByRole("button", { name: "Naturgummi" }).click();
+  await page.getByRole("button", { name: "Gummi" }).click();
   await expect(page.getByRole("heading", { name: "Skölj av leran." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Impregnera" })).toHaveCount(0);
   for (const n of [1, 2, 3]) await page.getByRole("button", { name: `Klart med steg ${n}` }).click();

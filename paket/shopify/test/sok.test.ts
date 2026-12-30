@@ -1,6 +1,6 @@
 import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
-import { bristFor, deBasta, exempelskor, finnArende, fotIText, kategoriAv, saknadLast, samtala, sok, sokLista, sokNara, tolkaArende, tolkaFraga, tolkaSamtal } from "../src";
+import { bristFor, deBasta, exempelskor, finnArende, fotIText, kategoriAv, saknadLast, samtala, sok, sokLista, sokNara, tolkaArende, tolkaFraga, tolkaSamtal, type Sko } from "../src";
 
 const namn = (fraga: string) => sok(exempelskor, tolkaFraga(fraga)).map((t) => t.sko.namn);
 

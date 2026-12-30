@@ -294,7 +294,7 @@
     "lader": "Läder",
     "mocka": "Mocka",
     "textil": "Textil",
-    "gummi": "Naturgummi",
+    "gummi": "Gummi",
     "vaxad_bomull": "Vaxad bomull",
     "annat": "Annat material",
     "saknas": "Uppgift saknas"
@@ -614,7 +614,7 @@
     "saknasMatt": "Leverantören har inte lämnat innermått. Vi kan inte säga om den sitter.",
     "matDig": "Mät dina fötter",
     "ovandel": "Ovandel",
-    "annatGummi": "Naturgummi (annat material)",
+    "annatGummi": "Gummi (annat material)",
     "gjordFor": "Gjord för",
     "skot": "Så håller den längre",
     "laggTill": "Lägg till",

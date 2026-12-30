@@ -2,7 +2,7 @@ import { vittform, type Friform } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { bild, scener } from "@/lib/bilder";
-import { hyllfoto, type Hyllfoto } from "@/lib/hyllfoto";
+import { useHyllfoto, type Hyllfoto } from "@/lib/hyllfoto";
 import type { Hyllsko } from "@/lib/kund";
 import { platsPa, rader } from "@/lib/vagg";
 import { Bild } from "./Bild";
@@ -54,7 +54,7 @@ export function Vagg({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
 }
 
 /** Dagens sko, ensam på ett plan. Ett eget foto visas som i Hyllbild. */
-export function Ensam({ foto, bredd, alt }: { foto: Exclude<Hyllfoto, { sort: "tavla" }>; bredd: number; alt: string }) {
+export function Ensam({ foto, bredd, alt, fel }: { foto: Exclude<Hyllfoto, { sort: "tavla" }>; bredd: number; alt: string; fel: () => void }) {
   const zoom = 1.8497;
   const hojd = bredd * zoom * PLANHOJD;
   const m = former[foto.sort === "fri" ? foto.form : "lag"];
@@ -64,15 +64,15 @@ export function Ensam({ foto, bredd, alt }: { foto: Exclude<Hyllfoto, { sort: "t
     <View style={{ width: bredd, height: hojd, overflow: "hidden" }}>
       <Bild source={scener.hyllplan} style={StyleSheet.absoluteFill} accessible={false} />
       {foto.sort === "vitt"
-        ? <View style={{ position: "absolute", left: (bredd - b) / 2, bottom: hojd * (1 - GOLV[0]) - 3, mixBlendMode: "multiply" }} accessible accessibilityLabel={alt}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} /></View>
-        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: (bredd - b) / 2, top: hojd * GOLV[0] - h + m.fot * h, width: b, height: h }} accessible accessibilityLabel={alt} />}
+        ? <View style={{ position: "absolute", left: (bredd - b) / 2, bottom: hojd * (1 - GOLV[0]) - 3, mixBlendMode: "multiply" }} accessible accessibilityLabel={alt}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} fel={fel} /></View>
+        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: (bredd - b) / 2, top: hojd * GOLV[0] - h + m.fot * h, width: b, height: h }} accessible accessibilityLabel={alt} onError={fel} />}
     </View>
   );
 }
 
 function Star({ sko, bredd, plan, antal, rad, kol }: { sko: Hyllsko; bredd: number; plan: number; antal: number; rad: number; kol: 0 | 1 }) {
   const router = useRouter();
-  const foto = hyllfoto(sko);
+  const { foto: hittat, fel } = useHyllfoto(sko), foto = hittat!;
   const m = former[foto.sort === "fri" ? foto.form : "lag"];
   const b = foto.sort === "vitt" ? vittbredd(vittform(foto.vitt), m.b * 0.92 * bredd, plan * 0.82) : m.b * bredd;
   const h = b * m.h;
@@ -81,9 +81,9 @@ function Star({ sko, bredd, plan, antal, rad, kol }: { sko: Hyllsko; bredd: numb
   const golv = plan * GOLV[i]!;
   return (
     <Tryck ner={0.985} accessible={false} onPress={() => router.push({ pathname: "/hyllan/[id]", params: { id: sko.id } })} style={{ position: "absolute", left: (kol * bredd) / 2, top: rad * plan, width: bredd / 2, height: plan * 1.02, ...(foto.sort === "vitt" && { mixBlendMode: "multiply" }) }}>
-      {foto.sort === "vitt" ? <View style={{ position: "absolute", left: x - b / 2, bottom: plan * 1.02 - golv - 2 }}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} /></View>
-        : foto.sort === "tavla" ? <Bild source={foto.kalla} style={[stil.tavla, { left: x - bredd * 0.104, bottom: plan * 1.02 - golv, width: bredd * 0.208, height: bredd * 0.26 }]} accessible={false} />
-        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: x - b / 2, top: golv - h + m.fot * h, width: b, height: h }} accessible={false} />}
+      {foto.sort === "vitt" ? <View style={{ position: "absolute", left: x - b / 2, bottom: plan * 1.02 - golv - 2 }}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} fel={fel} /></View>
+        : foto.sort === "tavla" ? <Bild source={foto.kalla} onError={fel} style={[stil.tavla, { left: x - bredd * 0.104, bottom: plan * 1.02 - golv, width: bredd * 0.208, height: bredd * 0.26 }]} accessible={false} />
+        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: x - b / 2, top: golv - h + m.fot * h, width: b, height: h }} accessible={false} onError={fel} />}
       <Text sort="knapp" numberOfLines={1} maxFontSizeMultiplier={1.15} style={[stil.namn, { top: plan * NAMN[i]!, left: x - bredd * 0.22, width: bredd * 0.44 }]}>{sko.namn}</Text>
     </Tryck>
   );

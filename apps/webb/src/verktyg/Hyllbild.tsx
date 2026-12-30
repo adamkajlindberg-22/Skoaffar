@@ -25,5 +25,5 @@ export function Hyllbild({ sort, fil, vitt, fel, sizes }: ReturnType<typeof useH
       ? <img src={fil} alt="" className={css.tavla} onError={fel} />
       : <Image src={fil} alt="" width={800} height={1000} sizes={sizes} quality={86} className={css.tavla} onError={fel} />;
   }
-  return <Image src={fil} alt="" width={friMatt(sort).bredd} height={friMatt(sort).hojd} sizes={sizes} quality={86} className={css.fri} />;
+  return <Image src={fil} alt="" width={friMatt(sort).bredd} height={friMatt(sort).hojd} sizes={sizes} quality={86} className={css.fri} onError={sort === "kartong" ? undefined : fel} />;
 }

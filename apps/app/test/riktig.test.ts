@@ -78,10 +78,14 @@ describe("korgen och kassan", () => {
     kopKlart(korg);
     const [min] = kundforrad.las().hylla;
     expect(min).toMatchObject({ handle: "riktig", paVag: true, bild: sko.bilder.kort, vitt, typ: sko.typ, eu: rad.eu, pris: 999 });
+    const { hyllfoto } = await import("@/lib/hyllfoto");
+    /* Har leverantören bytt foto tar det nya över. */
+    expect(hyllfoto({ ...min!, bild: "https://cdn.shopify.com/gammal.jpg" }, 84, "https://cdn.shopify.com/gammal.jpg")).toEqual({ sort: "vitt", vag: sko.bilder.kort, vitt });
     svar = () => [200, { skor: [] }];
     await uppdateraSkor();
-    const { hyllfoto } = await import("@/lib/hyllfoto");
     expect(hyllfoto(min!)).toEqual({ sort: "vitt", vag: sko.bilder.kort, vitt });
+    /* Är fotot borta och skon inte längre i butiken står kartongen där. */
+    expect(hyllfoto(min!, 84, sko.bilder.kort)).toMatchObject({ sort: "fri", form: "kartong" });
     expect(hyllfoto({ ...min!, handle: null, bild: null, form: null, vitt: null })).toMatchObject({ sort: "fri", form: "kartong" });
   });
 });

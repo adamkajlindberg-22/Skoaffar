@@ -294,7 +294,7 @@
     "lader": "Leather",
     "mocka": "Suede",
     "textil": "Textile",
-    "gummi": "Natural rubber",
+    "gummi": "Rubber",
     "vaxad_bomull": "Waxed cotton",
     "annat": "Other material",
     "saknas": "Not stated"
@@ -614,7 +614,7 @@
     "saknasMatt": "The supplier has not given an inner measurement. We cannot say whether it fits.",
     "matDig": "Measure your feet",
     "ovandel": "Upper",
-    "annatGummi": "Natural rubber (other material)",
+    "annatGummi": "Rubber (other material)",
     "gjordFor": "Made for",
     "skot": "Makes it last longer",
     "laggTill": "Add",

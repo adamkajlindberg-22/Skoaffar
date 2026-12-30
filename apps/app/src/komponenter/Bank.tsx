@@ -2,7 +2,7 @@ import { vittform } from "@kardua/shopify";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInUp, useReducedMotion } from "react-native-reanimated";
 import { bild, scener } from "@/lib/bilder";
-import { hyllfoto } from "@/lib/hyllfoto";
+import { hyllfoto, useHyllfoto } from "@/lib/hyllfoto";
 import type { Hyllsko } from "@/lib/kund";
 import { Bild } from "./Bild";
 import { Vitsko } from "./Skobild";
@@ -34,13 +34,13 @@ export function Bank({ skor, alt }: { skor: readonly Hyllsko[]; alt: string }) {
 }
 
 function Paret({ sko, foto }: { sko: Hyllsko; foto: number }) {
-  const bilden = hyllfoto(sko);
-  if (bilden.sort === "vitt") { const b = vittbredd(vittform(bilden.vitt), foto * BREDD.lag * 0.94, foto * 0.13); return <View style={{ position: "absolute", left: -b / 2, bottom: -2, mixBlendMode: "multiply" }}><Vitsko vag={bilden.vag} vitt={bilden.vitt} bredd={b} /></View>; }
-  if (bilden.sort === "tavla") return <Bild source={bilden.kalla} style={[stil.tavla, { width: foto * 0.09, height: foto * 0.1125, left: -foto * 0.045 }]} accessible={false} />;
+  const { foto: hittat, fel } = useHyllfoto(sko), bilden = hittat!;
+  if (bilden.sort === "vitt") { const b = vittbredd(vittform(bilden.vitt), foto * BREDD.lag * 0.94, foto * 0.13); return <View style={{ position: "absolute", left: -b / 2, bottom: -2, mixBlendMode: "multiply" }}><Vitsko vag={bilden.vag} vitt={bilden.vitt} bredd={b} fel={fel} /></View>; }
+  if (bilden.sort === "tavla") return <Bild source={bilden.kalla} onError={fel} style={[stil.tavla, { width: foto * 0.09, height: foto * 0.1125, left: -foto * 0.045 }]} accessible={false} />;
   const sort = bilden.form;
   const b = BREDD[sort] * foto;
   const h = b * former[sort].h;
-  return <Bild source={bild(bilden.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: -b / 2, bottom: -former[sort].fot * h, width: b, height: h }} accessible={false} />;
+  return <Bild source={bild(bilden.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: -b / 2, bottom: -former[sort].fot * h, width: b, height: h }} accessible={false} onError={fel} />;
 }
 
 const stil = StyleSheet.create({

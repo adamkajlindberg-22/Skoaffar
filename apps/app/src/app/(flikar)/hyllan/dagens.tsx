@@ -27,7 +27,7 @@ import { finnSko } from "@/lib/skor";
 import { stader, stadlista } from "@/lib/stader";
 import { sprak, t } from "@/lib/texter";
 import { useDagensVader, valjStad, valjVader } from "@/lib/vader";
-import { hyllfoto } from "@/lib/hyllfoto";
+import { useHyllfoto } from "@/lib/hyllfoto";
 
 const lagen: readonly Vaderlage[] = ["torrt", "varme", "regn", "slask", "minusgrader"];
 
@@ -68,7 +68,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
   const { sko } = val;
   const retur = sko && oppetKop(sko, dag);
   const ur = finnSko(sko?.handle);
-  const foto = sko && hyllfoto(sko, width);
+  const { foto, fel } = useHyllfoto(sko, width);
   const rubrik = `${vaderrad(vader)} ${sko ? parrad(val) : ""}`.trim();
   const vat = vader.lage === "regn" || vader.lage === "slask";
 
@@ -82,7 +82,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
       {sko && (sko.handle === "backe" && vat
         ? <Bild source={scener.regn} style={{ width, height: width * 0.84 }} accessible={false} />
         : foto && foto.sort !== "tavla"
-          ? <Ensam foto={foto} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
+          ? <Ensam foto={foto} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} fel={fel} />
           : <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} />)}
       <View style={[stil.panel, { backgroundColor: ljus.botten }]}>
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}

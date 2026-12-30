@@ -159,3 +159,11 @@ test("Studion: utan 3D-modeller är den ett provrum, och säger att fotot skicka
   await inteForBred(page);
   expect(fel).toEqual([]);
 });
+
+test("Skohyllan: har leverantören tagit bort fotot står skon i sin kartong, inte som en trasig bild", async ({ page, request }) => {
+  const s = (await skorna(request)).find((x) => x.bilder.vitt)!;
+  const rad = { id: "a", handle: "saljs-inte-langre", namn: "Borta", bild: "https://cdn.shopify.com/s/files/1/0900/1234/files/finns-inte.jpg", eu: 42, pris: 999, material: "lader", vader: ["torrt"], underlag: ["gata"], burna: [], forut: 0, vardad: null, paVag: false, tillagd: "2026-10-01", svar: null };
+  await page.addInitScript((k) => localStorage.setItem("kardua.kund.v1", k), JSON.stringify({ personer: [], aktiv: null, stad: null, svep: [], hylla: [{ ...rad, form: "lag", vitt: null }, { ...rad, id: "b", namn: "Vit", form: null, vitt: s.bilder.vitt }, { ...rad, id: "c", namn: "Tavla", form: null, vitt: null }] }));
+  await page.goto("/sv/skohyllan");
+  for (const namn of ["Borta", "Vit", "Tavla"]) await expect(page.getByRole("button", { name: namn, exact: true }).locator("img").first()).toHaveAttribute("src", /kartong-fri/);
+});
