@@ -1,6 +1,6 @@
 node_modules
 .next
-.next-prov
+.next-prov*
 out
 dist
 .expo

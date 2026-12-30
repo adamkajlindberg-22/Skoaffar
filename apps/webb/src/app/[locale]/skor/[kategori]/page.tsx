@@ -22,15 +22,17 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skor/[ka
   const { locale, kategori } = await params;
   if (!ar(kategori)) return {};
   const t = await getTranslations({ locale: locale as "sv" });
-  return sidmeta((await params).locale, t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } }, delas[kategori]);
+  const finns = (await allaSkor(locale as "sv")).some((s) => s.kategori === kategori);
+  /* En sort som är slut för stunden har kvar sin sida, men sökmotorerna får vänta tills det finns något på den. */
+  return { ...sidmeta((await params).locale, t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } }, delas[kategori]), ...(!finns && { robots: { index: false, follow: true } }) };
 }
 
 export default async function Kategorisida({ params }: PageProps<"/[locale]/skor/[kategori]">) {
   const { locale, kategori } = await params;
   setRequestLocale(locale as "sv");
+  if (!ar(kategori)) notFound();
   const skor = await allaSkor(locale as "sv");
   const mina = skor.filter((s) => s.kategori === kategori);
-  if (!ar(kategori) || !mina.length) notFound();
   const t = await getTranslations();
   const bild = miljo[kategori];
   const rubrik = t(`kategori.${kategori}`);

@@ -22,8 +22,9 @@ const HEM = `http://localhost:${PORT}`;
 const rot = new URL("../../../", import.meta.url).pathname;
 const bilder = new URL("../public/bilder/", import.meta.url).pathname;
 
-const produkter = sortiment();
-const alla = [...produkter, ...vardvaror];
+/* KARDUA_PROVANTAL: så få skor som på öppningsdagen. 0 är en tom butik. */
+const hela = sortiment(), produkter = hela.slice(0, Number(process.env.KARDUA_PROVANTAL ?? 1e9));
+const alla = [...hela, ...vardvaror];
 const lage = {};
 const logg = { mejl: [], anrop: {}, fel: [] };
 
@@ -128,7 +129,7 @@ export function gorOrder({ kund = "7001", dagar = 3, status = "FULFILLED", rader
   ordrar.unshift(o);
   return o;
 }
-const kop = (p, k) => produkter[p].variants.filter((v) => v.availableForSale)[k].id;
+const kop = (p, k) => hela[p].variants.filter((v) => v.availableForSale)[k].id;
 gorOrder({ dagar: 40, rader: [[kop(2, 3), 1]] });
 gorOrder({ dagar: 9, rader: [[kop(70, 4), 1], [vardvaror[0].variants[0].id, 1]] });
 gorOrder({ dagar: 1, status: "UNFULFILLED", rader: [[kop(5, 5), 1]] });

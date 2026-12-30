@@ -239,7 +239,8 @@
       "alla": "{antal, plural, one {See the shoe} other {See all # shoes}}",
       "gummistovlar": "Wellies",
       "alt": "A limewashed wall with three shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers.",
-      "sorter": "All kinds"
+      "sorter": "All kinds",
+      "textKort": "Press the kind you need."
     },
     "erbjudande": {
       "rubrik": "We stay longer than the checkout.",
@@ -545,7 +546,7 @@
     "antal": "{antal, plural, =0 {No shoes} one {# shoe} other {# shoes}}.",
     "dolda": "{antal, plural, one {# shoe is hidden because it does} other {# shoes are hidden because they do}} not fit {namn, select, Du {you} You {you} other {{namn}}}.",
     "utanMatt": "{antal} more without inside measurements.",
-    "visaAlla": "Show those too",
+    "visaAlla": "{antal, plural, one {Show that one too} other {Show those too}}",
     "inga": "Nothing in the shop matches everything you chose.",
     "rensa": "Clear the filters",
     "hamtar": "Fetching the shoes",
@@ -585,7 +586,9 @@
     "taBort": "Remove {namn}",
     "visar": "Showing {antal} of {alla} shoes.",
     "visaFler": "{antal, plural, one {Show # more} other {Show # more}}",
-    "tom": "The shoes are on their way in. Measure your feet meanwhile, and you will know at once what fits."
+    "tom": "The shoes are on their way in. Measure your feet meanwhile, and you will know at once what fits.",
+    "ingaISorten": "We have no {sort} right now.",
+    "tomMatt": "The shoes are on their way in. Your measurements are saved, so you will know at once what fits."
   },
   "lastord": {
     "smal": "Narrow",

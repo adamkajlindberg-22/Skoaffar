@@ -59,6 +59,7 @@ export function Korgforslag({ skor: valda, fler }: Urval) {
   /* Resten av skorna behövs bara för den som har gillat något. */
   const { skor } = useSkor({ skor: valda, fler: fler && gillade.length > 0 });
   if (!hamtad || korg?.rader.length) return null;
+  if (!skor.length) return null;
   const mina = skor.filter((s) => gillade.includes(s.handle));
   return (
     <section className={css.forslag} aria-labelledby="korgforslag">

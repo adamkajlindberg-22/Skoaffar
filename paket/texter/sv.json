@@ -239,7 +239,8 @@
       "alla": "{antal, plural, one {Se skon} other {Se alla # skor}}",
       "gummistovlar": "Gummistövlar",
       "alt": "En kalkad vägg med tre hyllplan i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor.",
-      "sorter": "Alla sorter"
+      "sorter": "Alla sorter",
+      "textKort": "Tryck på den sort du behöver."
     },
     "erbjudande": {
       "rubrik": "Vi är med längre än till kassan.",
@@ -545,7 +546,7 @@
     "antal": "{antal, plural, =0 {Inga skor} one {# sko} other {# skor}}.",
     "dolda": "{antal, plural, one {# sko är dold för att den} other {# skor är dolda för att de}} inte sitter på {namn, select, Du {dig} You {dig} other {{namn}}}.",
     "utanMatt": "{antal} till saknar innermått.",
-    "visaAlla": "Visa dem också",
+    "visaAlla": "{antal, plural, one {Visa den också} other {Visa dem också}}",
     "inga": "Inget i butiken stämmer på allt du valt.",
     "rensa": "Rensa filtren",
     "hamtar": "Hämtar skorna",
@@ -585,7 +586,9 @@
     "taBort": "Ta bort {namn}",
     "visar": "Du ser {antal} av {alla} skor.",
     "visaFler": "{antal, plural, one {Visa # till} other {Visa # till}}",
-    "tom": "Skorna är på väg in. Mät fötterna så länge, så vet du direkt vad som sitter."
+    "tom": "Skorna är på väg in. Mät fötterna så länge, så vet du direkt vad som sitter.",
+    "ingaISorten": "Vi har inga {sort} just nu.",
+    "tomMatt": "Skorna är på väg in. Dina mått är sparade, så du ser direkt vad som sitter."
   },
   "lastord": {
     "smal": "Smal",

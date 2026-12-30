@@ -1,5 +1,7 @@
 .sorter { display: flex; gap: clamp(8px, 1vw, 20px); border-bottom: 1px solid var(--kant); }
 .sorter li { flex: 1 1 0; min-width: 0; }
+/* Med bara några sorter ska skorna inte växa över hela skärmen. */
+.sorter:not(.rutor) li { max-width: 13rem; }
 .sorter a { position: relative; display: grid; gap: 10px; height: 100%; align-content: end; padding: 4px 0 14px; color: var(--text-tyst); text-decoration: none; text-align: center; font-size: 1rem; font-stretch: 100%; font-weight: 540; line-height: 1.2; }
 .sorter a:hover, .sorter a[aria-current] { color: var(--text); }
 .sorter a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--snore); transform: scaleX(0); transition: transform var(--rorelse-delad) var(--kurva); }

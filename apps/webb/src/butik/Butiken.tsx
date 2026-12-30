@@ -100,7 +100,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
         {rubrik && <div className={css.rubrik}>
           <div className={css.hrad}>
             <h1 className="rubrik">{!lista ? rubrik : lista.namn ? t("onskelista.fran", { namn: lista.namn }) : t("onskelista.utanNamn")}</h1>
-            {!lista && <Link href="/hjalp-mig-valja" className="textknapp">{t("sokning.verktygsnamn.valj")}</Link>}
+            {!lista && !tomt && <Link href="/hjalp-mig-valja" className="textknapp">{t("sokning.verktygsnamn.valj")}</Link>}
           </div>
           {lista ? <p className="ingress">{lista.par ? t("onskelista.fotter", { v: lista.par.vanster.langd, h: lista.par.hoger.langd }) : t("onskelista.ingaFotter")}</p> : ingress && <p className="ingress">{ingress}</p>}
         </div>}
@@ -111,19 +111,19 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
         </form>
       </header>
 
-      <nav aria-label={t("butik.kategorier")}>
+      {!tomt && <nav aria-label={t("butik.kategorier")}>
         <Sorter sorter={sorter} vald={kategori ?? null} />
-      </nav>
+      </nav>}
 
-      <div className={css.vanster}>
+      {!tomt && mina.length > 0 && <div className={css.vanster}>
         {pass
           ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter", { namn: vems })}</button>
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
         {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
         {filter.urval.length > 0 && <button type="button" className="knapp knapp-ram" aria-pressed="true" onClick={() => andra({ urval: [] })}>{t("butik.urval", { antal: hela ? skor.filter((s) => filter.urval.includes(s.handle)).length : filter.urval.length })}</button>}
-        {!tomt && <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>}
+        <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
         <Vems />
-      </div>
+      </div>}
 
       {valda.length > 0 && (
         <ul className={css.valda} aria-label={t("butik.valda")}>
@@ -131,7 +131,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
         </ul>
       )}
 
-      {!tomt && <div className={css.rad}>
+      {!tomt && !(hela && kategori && !mina.length) && <div className={css.rad}>
         <p className={css.antal} role="status">{vantar ? t("butik.hamtar") : t("butik.antal", { antal: traffar })}</p>
         <label className={css.sort}>
           <span className="dold">{t("butik.sortera")}</span>
@@ -145,7 +145,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
       {filter.gillade && gillade.length > 0 && <Onskelista skor={gillade} />}
       {brist && <p className={`${css.antal} ${css.dolda}`}>{bristtext(brist)}</p>}
       {sitterPa && !vantar && dolda + utanMatt > 0 && (
-        <p className={`${css.antal} ${css.dolda}`}>{dolda > 0 && `${t("butik.dolda", { antal: dolda, namn: vems })} `}{utanMatt > 0 && t(dolda ? "butik.utanMatt" : "butik.utanMattBara", { antal: utanMatt })} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla")}</button></p>
+        <p className={`${css.antal} ${css.dolda}`}>{dolda > 0 && `${t("butik.dolda", { antal: dolda, namn: vems })} `}{utanMatt > 0 && t(dolda ? "butik.utanMatt" : "butik.utanMattBara", { antal: utanMatt })} <button type="button" className={css.inlank} onClick={() => andra({ sitter: false })}>{t("butik.visaAlla", { antal: dolda + utanMatt })}</button></p>
       )}
 
       {visa.length > 0 ? (
@@ -167,8 +167,13 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
         </div>
       ) : tomt ? (
         <div className={css.tom}>
-          <p className="ingress">{t("butik.tom")}</p>
-          <div className={css.vanster}><Link href="/fotpasset" className="knapp">{t("start.skor.mat")}</Link><Link href="/verktyg" className="knapp knapp-ram">{t("sokning.verktyg")}</Link></div>
+          <p className="ingress">{t(pass ? "butik.tomMatt" : "butik.tom")}</p>
+          <div className={css.vanster}>{!pass && <Link href="/fotpasset" className="knapp">{t("start.skor.mat")}</Link>}<Link href="/verktyg" className={pass ? "knapp" : "knapp knapp-ram"}>{t("sokning.verktyg")}</Link></div>
+        </div>
+      ) : hela && kategori && !mina.length ? (
+        <div className={css.tom}>
+          <p className="ingress">{t("butik.ingaISorten", { sort: t(`kategori.${kategori}`).toLowerCase() })}</p>
+          <div className={css.vanster}><Link href="/skor" className="knapp">{t("start.skovaggen.alla", { antal: skor.length })}</Link></div>
         </div>
       ) : vantar ? <div className={css.tom}><Tradning text={t("butik.hamtar")} /></div> : (
         <div className={css.tom}>

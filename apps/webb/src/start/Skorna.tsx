@@ -16,6 +16,7 @@ export function Skorna({ skor }: { skor: Kortsko[] }) {
   const pass = useFotpass();
   const namn = useVems();
   const antal = pass ? skor.filter((s) => sitter(s as Sko, pass.par)).length : 0;
+  if (!skor.length) return null;
   return (
     <section className={`innehall ${css.scen}`}>
       <div className={css.topp}>

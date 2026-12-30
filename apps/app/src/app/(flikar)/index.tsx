@@ -152,7 +152,7 @@ export default function Skor() {
           !skor.length ? <View style={stil.huvud}><Ingaskor /></View>
           : (fraga || krav) && (!traffar.length || (bara && gillade.length > 0)) ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
-          : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
+          : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla", { antal: traffar.length })} gor={() => sattSitter(false)} />
         }
         ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <>{kortad && <View style={stil.fler}><Text sort="liten" farg="tyst">{t("butik.visar", { antal: FORST, alla: visas.length })}</Text><Knapp sort="ram" onPress={() => visaHela(true)}>{t("butik.visaFler", { antal: visas.length - FORST })}</Knapp></View>}<Erbjudandet bredd={width} /></> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}

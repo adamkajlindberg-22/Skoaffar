@@ -174,7 +174,7 @@ function Valet({ skor, hela, fel }: Skorna) {
       </div>
     </div>
   );
-  if (!forst) return <Fraga bild={<Still src="/bilder/disk.webp" fokus="68% 88%" />}>{rubrik(t("svar.tomt"))}{andrarad}</Fraga>;
+  if (!forst) return <Fraga bild={<Still src="/bilder/disk.webp" fokus="68% 88%" />}>{rubrik(t("svar.tomt"))}{andrarad}<Link href="/skor" className="knapp knapp-ram">{alla("skoval.tillButiken")}</Link></Fraga>;
 
   const b = par ? basta(forst.sko, par) : null;
   const storlek = b && forst.sko.storlekar.find((x) => x.eu === b.storlek.eu);

@@ -31,7 +31,7 @@ const lagen: Lage[] = ["stall", "prova", "look", "miljo", "fritt"];
 const kandaFel = new Set<string>(["prova", "manad", "dag", "tak", "barn", "naken", "ingen_person", "oklart", "onskan", "bild", "stangd"]);
 
 /** Studion. Skon i 3D i kundens eget foto, och när AI:n är igång även på kundens ben. children är fotot av papperet man ställer sig framför. Till AI:n skickas fotot först när man trycker på knappen. */
-export const Studio = medSkor(Studion, { ur: ["sko"], minst: 1 });
+export const Studio = medSkor(Studion, { ur: ["sko"], minst: 1, barnenMed: true });
 
 function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
   const { skor } = skorna;
