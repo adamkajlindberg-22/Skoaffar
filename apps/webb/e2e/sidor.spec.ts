@@ -24,7 +24,7 @@ for (const [sv, en] of par) for (const vag of [`/sv/${sv}`, `/en/${en}`]) {
     const bredd = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     expect(bredd[0], "sidan får inte gå att skrolla i sidled").toBeLessThanOrEqual(bredd[1]!);
     const { violations } = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.any[0]?.message ?? ""}`).slice(0, 4).join(" | ")}`)).toEqual([]);
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.any[0]?.message ?? ""} bakom: ${n.any[0]?.relatedNodes?.map((r) => r.target.join(" ")).join(", ") ?? ""}`).slice(0, 4).join(" | ")}`)).toEqual([]);
     expect(fel).toEqual([]);
   });
 }

@@ -173,13 +173,19 @@ test("skon i Studion finns kvar när telefonen har lånat grafikkortet", async (
     return { malat, ljus: malat ? ljus / malat / 3 : 0 };
   });
   await expect.poll(async () => (await prov()).malat).toBeGreaterThan(40);
-  await page.waitForTimeout(800);
-  const fore = await prov();
+  /* På en långsam dator kan ljuset från fotot komma efter skon. Mät först när bilden står still. */
+  let fore = await prov();
+  await expect.poll(async () => { const forra = fore; await page.waitForTimeout(600); fore = await prov(); return JSON.stringify(fore) === JSON.stringify(forra); }, { timeout: 20_000 }).toBe(true);
   await duk.evaluate(async (c: HTMLCanvasElement) => {
+    for (const h of ["webglcontextlost", "webglcontextrestored"]) c.addEventListener(h, () => { c.dataset.lan = `${c.dataset.lan ?? ""} ${h}`; });
     const lan = c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
     lan.loseContext();
     await new Promise((r) => setTimeout(r, 300));
     lan.restoreContext();
   });
-  await expect.poll(async () => { const p = await prov(); return Math.abs(p.malat - fore.malat) + Math.abs(p.ljus - fore.ljus); }, { timeout: 15_000 }).toBeLessThan(4);
+  /* Går det fel står det vad som syntes, eftersom det bara har hänt på GitHubs datorer. */
+  await expect.poll(async () => {
+    const p = await prov();
+    return Math.abs(p.malat - fore.malat) + Math.abs(p.ljus - fore.ljus) < 4 ? "som förut" : JSON.stringify({ fore, nu: p, lan: await duk.evaluate((c: HTMLCanvasElement) => [c.dataset.lan, c.getContext("webgl2")?.isContextLost(), c.width, c.height]) });
+  }, { timeout: 20_000 }).toBe("som förut");
 });

@@ -1432,7 +1432,8 @@
     "ingressInne": "Fotpass, hylla och ordrar på ett ställe.",
     "hej": "Hej {namn}.",
     "visaOrder": "Visa ordern",
-    "reklamera": "Något fel på skorna?"
+    "reklamera": "Något fel på skorna?",
+    "raderar": "Raderar"
   },
   "textsidor": {
     "paSidan": "På den här sidan",

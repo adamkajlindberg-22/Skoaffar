@@ -213,6 +213,7 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/order/")) return skicka(200, `<!doctype html><title>Order</title><h1>Order ${url.pathname.slice(7)}</h1>`);
     if (url.pathname.startsWith("/supabase/")) {
       if (lage.databas === "nere") return skicka(503, { message: "nere" });
+      if (lage.databas === "seg") await new Promise((k) => setTimeout(k, 6000));
       const [status, svar] = await supabase(req.method, url.pathname.slice(9), url.searchParams, json(), req.headers);
       return skicka(status, status === 204 ? null : JSON.stringify(svar), { "Content-Type": "application/json" });
     }

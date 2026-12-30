@@ -106,6 +106,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
   const { sparat } = useKonto();
   const [sakert, fraga] = useState(false);
   const [klart, sattKlart] = useState<"raderat" | "fel" | null>(null);
+  const [raderar, sattRaderar] = useState(false);
   const tomt = !kund.personer.length && !kund.hylla.length && !kund.svep.length;
 
   const hamta = () => {
@@ -113,7 +114,10 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
   };
   const radera = async () => {
     if (inloggad) {
+      sattRaderar(true);
+      sattKlart(null);
       const r = await fetch("/api/konto/data", { method: "DELETE" }).catch(() => null);
+      sattRaderar(false);
       if (!r?.ok) return sattKlart("fel");
     }
     kundforrad.skriv(tomKund);
@@ -138,7 +142,7 @@ function Sparat({ inloggad }: { inloggad: boolean }) {
       {klient && !tomt && (sakert ? (
         <div className={css.sakert}>
           <p className="stark">{t(inloggad ? "sakertKonto" : "sakertHar")}</p>
-          <div className={v.rad}><button type="button" className="knapp" onClick={() => void radera()}>{t("raderaJa")}</button><button type="button" className="textknapp" onClick={() => fraga(false)}>{t("behall")}</button></div>
+          <div className={v.rad}><button type="button" className="knapp" disabled={raderar} onClick={() => void radera()}>{t(raderar ? "raderar" : "raderaJa")}</button><button type="button" className="textknapp" disabled={raderar} onClick={() => fraga(false)}>{t("behall")}</button></div>
         </div>
       ) : (
         <div className={v.rad}>
