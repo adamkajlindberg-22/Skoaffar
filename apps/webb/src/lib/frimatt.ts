@@ -1,4 +1,4 @@
-import type { Vitbild } from "@kardua/shopify";
+import { vittform, type Vitbild } from "@kardua/shopify";
 import type { Hyllsko } from "./kund";
 
 /** De friställda fotonas storlek i pixlar, och luften under sulan i procent av höjden. Där ligger skuggan. Talen skrivs ut av bildverkstad/bilder.py. */
@@ -21,8 +21,7 @@ export const friMatt = (f: Fri) => matt[f];
 export type Hyllsort = Fri | "vitt" | "tavla";
 export const hyllsort = (s: Pick<Hyllsko, "bild" | "form" | "vitt">): Hyllsort => (!s.bild ? "kartong" : (s.form ?? (s.vitt ? "vitt" : "tavla")));
 
-/** Skons bredd delat med höjden i en produktbild. */
-export const vittform = (v: Vitbild) => (v.b * v.form) / v.h;
+export { vittform };
 /** Bredden som får plats i en ruta, i samma enhet som måtten. */
 export const breddI = (sort: Hyllsort, v: Vitbild | null | undefined, bredd: number, hojd: number) =>
   Math.min(bredd, hojd * (sort === "vitt" && v ? vittform(v) : sort === "tavla" || sort === "vitt" ? 0.8 : matt[sort].bredd / matt[sort].hojd));

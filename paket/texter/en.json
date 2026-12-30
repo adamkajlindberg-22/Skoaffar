@@ -431,7 +431,8 @@
       "slutrad": "A size in the cart has sold out. Remove it or choose another size, and you can go to checkout.",
       "hamta": "The cart could not be fetched right now. What you put in it is still there."
     },
-    "slut": "Out of stock. Choose another size or remove the shoe."
+    "slut": "Out of stock. Choose another size or remove the shoe.",
+    "angerratt": "How to withdraw"
   },
   "sokning": {
     "rubrik": "Search",

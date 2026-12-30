@@ -20,9 +20,11 @@ import { adress } from "@/lib/server";
 import { useSkor } from "@/lib/skor";
 import { hamtaStatus, provaIStudion, type Studiofel } from "@/lib/studion";
 import { t } from "@/lib/texter";
+import { medSkor } from "@/komponenter/Butiken";
 
 /** Två sätt: ställa dit skon själv, som alltid går, och få den på fötterna med AI, som kräver en server som är igång. */
-export default function Studion() {
+export default medSkor(Studion, true);
+function Studion() {
   const router = useRouter();
   const skor = useSkor();
   const { sko: vald } = useLocalSearchParams<{ sko?: string }>();

@@ -31,6 +31,8 @@ import { useNyss } from "@/lib/senast";
 import { useSkor } from "@/lib/skor";
 import { visaAppen } from "@/lib/start";
 import { t } from "@/lib/texter";
+import { Skobild } from "@/komponenter/Skobild";
+import { Ingaskor } from "@/komponenter/Butiken";
 
 /** En stor bild, sedan två bredvid varandra. Med stor text står korten under varandra. */
 function rader(skor: readonly Sko[], enspalt: boolean): Sko[][] {
@@ -141,7 +143,8 @@ export default function Skor() {
           </View>
         }
         ListEmptyComponent={
-          (fraga || krav) && (!traffar.length || (bara && gillade.length > 0)) ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
+          !skor.length ? <View style={stil.huvud}><Ingaskor /></View>
+          : (fraga || krav) && (!traffar.length || (bara && gillade.length > 0)) ? <Tomt text={t("sokning.inga")} knapp={t("app.skor.visaIgen")} gor={rensa} />
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }
@@ -189,7 +192,7 @@ function Nyss({ skor }: { skor: readonly Sko[] }) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={stil.rulle} contentContainerStyle={stil.genvagar}>
         {visas.map((s) => (
           <Tryck key={s.handle} accessibilityRole="link" accessibilityLabel={`${s.namn}. ${visaPris(s.pris)}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: s.handle } })} style={{ width: bredd, gap: 6 }}>
-            <Bild source={bild(s.bilder.kort, bredd)} style={{ width: bredd, height: bredd }} accessible={false} />
+            <Skobild sko={s} bredd={bredd} />
             <Text sort="liten">{s.namn}</Text>
           </Tryck>
         ))}

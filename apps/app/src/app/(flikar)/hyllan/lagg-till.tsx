@@ -20,6 +20,9 @@ import { kannKlart } from "@/lib/kann";
 import { basta } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
+import { Skobild } from "@/komponenter/Skobild";
+import { Ingaskor } from "@/komponenter/Butiken";
+import { franButik } from "@kardua/shopify";
 
 type Sort = "kardua" | "egen";
 const material = ["lader", "mocka", "textil", "gummi", "annat"] as const;
@@ -57,13 +60,13 @@ function UrButiken() {
   if (vald) {
     const spara = () => {
       if (!ganger.ok) return;
-      laggPaHyllan({ forut: ganger.antal, namn: vald.namn, handle: vald.handle, eu, pris: vald.pris.belopp, material: vald.material.ovandel ?? "annat", vader: [...vald.vader] });
+      laggPaHyllan({ ...franButik(vald, eu), forut: ganger.antal });
       kannKlart();
       router.back();
     };
     return (
       <>
-        <Bild source={bild(vald.bilder.kort, width)} style={{ width, height: width * 0.8, marginHorizontal: -SIDA }} accessible={false} />
+        <Skobild sko={vald} bredd={width} hojd={width * 0.8} style={{ marginHorizontal: -SIDA }} />
         <View style={{ gap: 6 }}>
           <Text sort="mellan">{vald.namn}</Text>
           <Text>{t("app.hyllan.storlek")}</Text>
@@ -75,11 +78,12 @@ function UrButiken() {
       </>
     );
   }
+  if (!skor.length) return <Ingaskor />;
   return (
     <View style={stil.rutnat}>
       {blanda(skor).map((s) => (
         <Tryck key={s.handle} ner={0.985} accessibilityLabel={s.namn} onPress={() => valj(s)} style={{ width: b, gap: 8 }}>
-          <Bild source={bild(s.bilder.kort, b)} style={{ width: b, height: b }} accessible={false} />
+          <Skobild sko={s} bredd={b} />
           <Text sort="stark">{s.namn}</Text>
         </Tryck>
       ))}

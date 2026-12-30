@@ -13,6 +13,7 @@ import { kundforrad } from "@/lib/kund";
 import { uppdateraMorgonen } from "@/lib/morgon";
 import { visaAppen } from "@/lib/start";
 import { rorMorgonen, vakna } from "@/lib/vakna";
+import { hamtaForstaSkorna } from "@/lib/skor";
 
 export { Felsida as ErrorBoundary } from "@/komponenter/Felsida";
 /* Öppnas en länk rakt in i appen ligger flikarna ändå under, så att det finns något att gå tillbaka till. */
@@ -38,7 +39,7 @@ export default function Rot() {
   const klar = laddat && (typsnitt || !!typsnittsfel);
 
   useEffect(() => {
-    void laddaForraden().then(() => { visaSparadKorg(); sattLaddat(true); });
+    void laddaForraden().then(() => { visaSparadKorg(); hamtaForstaSkorna(); sattLaddat(true); });
   }, []);
 
   /* Ändras hyllan, vädret eller valet av avisering ska morgonen räknas om. Väntar en stund så att flera ändringar blir en. */

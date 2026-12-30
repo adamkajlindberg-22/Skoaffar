@@ -30,7 +30,7 @@ export default function Packa() {
   const [vader, sattVader] = useState<readonly Vaderlage[]>(["torrt", "minusgrader"]);
   const [underlag, sattUnderlag] = useState<readonly Underlag[]>(["gata"]);
   const egna = hylla.length > 0;
-  const mina = (egna ? hylla : exempelhylla(butiken)).map((s) => tillResa(s, butiken));
+  const mina = (egna ? hylla : exempelhylla()).map((s) => tillResa(s, butiken));
   const krav: Krav[] = [...vader, ...underlag];
   const val = packa(mina, { dagar, vader, underlag });
   const namn = rada(val.par.map((p) => p.namn));

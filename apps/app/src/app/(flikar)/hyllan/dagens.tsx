@@ -14,7 +14,7 @@ import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
-import { Ensam, KARTONG } from "@/komponenter/Vagg";
+import { Ensam } from "@/komponenter/Vagg";
 import { Val } from "@/komponenter/Val";
 import { avbokaAviseringar, avbokaRetur, beOmLov } from "@/lib/avisering";
 import { scener } from "@/lib/bilder";
@@ -27,6 +27,7 @@ import { finnSko } from "@/lib/skor";
 import { stader, stadlista } from "@/lib/stader";
 import { sprak, t } from "@/lib/texter";
 import { useDagensVader, valjStad, valjVader } from "@/lib/vader";
+import { hyllfoto } from "@/lib/hyllfoto";
 
 const lagen: readonly Vaderlage[] = ["torrt", "varme", "regn", "slask", "minusgrader"];
 
@@ -67,6 +68,7 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
   const { sko } = val;
   const retur = sko && oppetKop(sko, dag);
   const ur = finnSko(sko?.handle);
+  const foto = sko && hyllfoto(sko, width);
   const rubrik = `${vaderrad(vader)} ${sko ? parrad(val) : ""}`.trim();
   const vat = vader.lage === "regn" || vader.lage === "slask";
 
@@ -79,8 +81,8 @@ function Paret({ vader, dag, stad, bytStad }: { vader: Dagsvader; dag: string; s
       </View>
       {sko && (sko.handle === "backe" && vat
         ? <Bild source={scener.regn} style={{ width, height: width * 0.84 }} accessible={false} />
-        : !sko.foto && (!ur || ur.bilder.fri)
-          ? <Ensam fri={ur?.bilder.fri ?? KARTONG} form={ur ? (ur.bilder.form ?? "lag") : "kartong"} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
+        : foto && foto.sort !== "tavla"
+          ? <Ensam foto={foto} bredd={width} alt={ur?.alt[sprak] ?? sko.namn} />
           : <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} />)}
       <View style={[stil.panel, { backgroundColor: ljus.botten }]}>
         {vader.timmar && vader.grader && <Vaderstaplar timmar={vader.timmar} {...vader.grader} />}

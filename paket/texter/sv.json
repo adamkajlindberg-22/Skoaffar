@@ -431,7 +431,8 @@
       "slutrad": "En storlek i korgen har tagit slut. Ta bort den eller välj en annan storlek, så kan du gå till kassan.",
       "hamta": "Varukorgen gick inte att hämta just nu. Det du har lagt i den finns kvar."
     },
-    "slut": "Slut i lager. Välj en annan storlek eller ta bort skon."
+    "slut": "Slut i lager. Välj en annan storlek eller ta bort skon.",
+    "angerratt": "Så ångrar du ett köp"
   },
   "sokning": {
     "rubrik": "Sök",

@@ -1,6 +1,7 @@
 import type { Vaderlage } from "@kardua/passform";
 import type { Sko, Underlag } from "@kardua/shopify";
 import type { Hyllsko } from "./kund";
+import { t } from "./texter";
 
 export const langder = [1, 2, 7, 14] as const;
 export const vaderval: readonly Vaderlage[] = ["torrt", "regn", "slask", "minusgrader", "varme"];
@@ -10,7 +11,7 @@ export const underlagsval: readonly Underlag[] = ["gata", "kullersten", "gras", 
 export type Resesko = Hyllsko & { underlag: readonly string[] };
 export function tillResa(sko: Hyllsko, butiken: readonly Sko[]): Resesko {
   const ur = sko.handle ? butiken.find((s) => s.handle === sko.handle) : undefined;
-  return { ...sko, underlag: ur?.underlag.length ? ur.underlag : ["gata"] };
+  return { ...sko, underlag: sko.underlag?.length ? sko.underlag : ur?.underlag.length ? ur.underlag : ["gata"] };
 }
 
 export type Krav = Vaderlage | Underlag;
@@ -23,10 +24,13 @@ export const klarar = (sko: Uppgifter, krav: readonly Krav[]): Krav[] => krav.fi
 export const arKrav = (k: string | undefined): k is Krav => !!k && ([...vaderval, ...underlagsval] as string[]).includes(k);
 export const somKlarar = (butiken: readonly Sko[], k: Krav): Sko[] => butiken.filter((s) => klararEtt(s, k));
 
-/** Vad som visas innan man har ställt något eget på hyllan. Samma skor och tal som på sajten, och de kallas exempel. */
-const exempeltal: readonly (readonly [handle: string, forut: number])[] = [["omvag", 48], ["sent", 112], ["backe", 31], ["kvarter", 9], ["vals", 4]];
-export const exempelhylla = (butiken: readonly Sko[]): Hyllsko[] =>
-  exempeltal.flatMap(([handle, forut]) => {
-    const s = butiken.find((x) => x.handle === handle);
-    return s ? [{ id: `exempel-${handle}`, handle, namn: s.namn, foto: null, eu: null, pris: s.pris.belopp, material: s.material.ovandel ?? "annat", vader: [...s.vader], burna: [], forut, vardad: null, paVag: false, tillagd: "2026-11-01" }] : [];
-  });
+/** Vad som visas innan man har ställt något eget på hyllan: våra egna foton, inte skor ur butiken. Samma par och tal som på sajten, och de kallas exempel. */
+const exemplen = [
+  { id: "omvag", form: "lag", typ: "sneaker", pris: 1299, forut: 48, vader: ["torrt", "varme"], underlag: ["gata", "kullersten", "inne"] },
+  { id: "sent", form: "lag", typ: "sneaker", pris: 1199, forut: 112, vader: ["torrt", "regn"], underlag: ["gata", "kullersten", "inne"] },
+  { id: "backe", form: "hog", typ: "kanga", pris: 1799, forut: 31, vader: ["regn", "slask", "minusgrader"], underlag: ["gata", "kullersten", "sno", "gras"] },
+  { id: "kvarter", form: "lag", typ: "sneaker", pris: 1199, forut: 9, vader: ["torrt", "varme"], underlag: ["gata", "gras", "inne"] },
+  { id: "vals", form: "ballerina", typ: "ballerina", pris: 899, forut: 4, vader: ["torrt", "varme"], underlag: ["inne", "gata"] },
+] as const;
+export const exempelhylla = (): Hyllsko[] =>
+  exemplen.map((s) => ({ ...s, vader: [...s.vader], underlag: [...s.underlag], id: `exempel-${s.id}`, handle: null, namn: t(`skoval.exempel.${s.id}`), foto: null, bild: `/bilder/${s.id}-fri.webp`, eu: 42, material: "lader", burna: [], vardad: null, paVag: false, tillagd: "2026-11-01" }));

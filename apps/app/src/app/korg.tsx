@@ -1,7 +1,7 @@
 import type { Korg, Korgrad } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { useLjus } from "@/komponenter/Ljus";
@@ -15,12 +15,14 @@ import { Tryck } from "@/komponenter/Tryck";
 import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { oppnaKassa } from "@/lib/kassa";
-import { andraAntal, hamtaKorg, kopKlart, laggIKorgen, useKorg } from "@/lib/korg";
+import { andraAntal, arBetald, hamtaKassan, hamtaKorg, kopKlart, laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
 import { adress } from "@/lib/server";
 import { finnSko, useSkor } from "@/lib/skor";
 import { skrivTal, sprak, t } from "@/lib/texter";
+import { Fotoruta } from "@/komponenter/Skobild";
+import { sidlank } from "@/lib/sajten";
 
 export default function Varukorg() {
   const router = useRouter();
@@ -43,11 +45,11 @@ export default function Varukorg() {
         {tom && jobbar && <Tradning text={t("korg.hamtar")} />}
         {tom && !jobbar && (
           <>
-            <Text>{adress && !korg && fel ? t("app.korg.utanNat") : t("korg.tom")}</Text>
+            <Text>{adress && !korg && fel === "hamta" ? t("app.korg.utanNat") : t("korg.tom")}</Text>
             <Knapp onPress={tillSkorna}>{t("korg.seSkor")}</Knapp>
           </>
         )}
-        {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t("korg.fel.korg")}</Text>}
+        {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t(`korg.fel.${fel}`)}</Text>}
         {korg?.rader.map((r) => <Rad key={r.id} rad={r} rader={korg.rader} exempel={korg.exempel} jobbar={jobbar} taBort={() => { sattBorta(r); void andraAntal(r.id, 0); }} />)}
         {korg?.exempel && !korg.kassa && !tom && <Text sort="liten" farg="tyst">{t("korg.exempel")}</Text>}
       </View>
@@ -95,7 +97,7 @@ function Rad({ rad, rader, exempel, jobbar, taBort }: { rad: Korgrad; rader: rea
   return (
     <View style={[stil.vara, { borderTopColor: ljus.kant }]}>
       <View style={stil.rad}>
-        {sko ? <Tryck accessibilityRole="link" accessibilityLabel={rubrik(rad)} onPress={tillSkon}><Bild source={rad.bild ? bild(rad.bild, 104) : null} style={stil.bild} accessible={false} /></Tryck> : <Bild source={rad.bild ? bild(rad.bild, 104) : null} style={stil.bild} accessible={false} />}
+        {sko ? <Tryck accessibilityRole="link" accessibilityLabel={rubrik(rad)} onPress={tillSkon}><Fotoruta vag={rad.bild} vitt={rad.vitt} bredd={104} /></Tryck> : <Fotoruta vag={rad.bild} vitt={rad.vitt} bredd={104} />}
         <View style={stil.text}>
           <View style={stil.namn}>
             <Text sort="stark">{rad.namn}</Text>
@@ -103,7 +105,8 @@ function Rad({ rad, rader, exempel, jobbar, taBort }: { rad: Korgrad; rader: rea
           </View>
           <Text sort="liten" farg="tyst">{rad.eu !== null ? t("app.korg.storlek", { storlek: skrivTal(rad.eu) }) : rad.detalj[sprak]}</Text>
           {sitter && <Text sort="knapp">{sitter}</Text>}
-          {!exempel && rad.leveransdagar && <Text sort="liten" farg="tyst">{t("korg.hosDig", { dag: visaDag(leveransdag(rad.leveransdagar[1])) })}</Text>}
+          {rad.slut && <Text sort="liten" farg="fel">{t("korg.slut")}</Text>}
+          {!exempel && !rad.slut && rad.leveransdagar && <Text sort="liten" farg="tyst">{t("korg.hosDig", { dag: visaDag(leveransdag(rad.leveransdagar[1])) })}</Text>}
           <View style={stil.andra}>
             <View style={stil.antal}>
               <Stegknapp tecken="−" etikett={t("korg.farre", { namn: rad.namn })} av={jobbar || rad.antal <= 1} onPress={() => void andraAntal(rad.id, rad.antal - 1)} />
@@ -132,7 +135,13 @@ function Stegknapp({ tecken, etikett, av, onPress }: { tecken: string; etikett: 
 /** Exempelskor har ingen kassa, och det står på knappen. Bara servern kan släppa fram ett provköp. */
 function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
   const router = useRouter();
-  const kassa = korg.kassa;
+  /* Exempelkorgen får aldrig en kassa. I en riktig butik frågar vi servern först när kunden trycker. */
+  const oppen = !korg.exempel || !!korg.kassa;
+  const villkor = sidlank("villkor"), angra = sidlank("angra");
+  const ga = async () => {
+    const kassa = await hamtaKassan();
+    if (kassa) await oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); }, arBetald);
+  };
   return (
     <View style={{ gap: 10 }}>
       <View style={stil.namn}>
@@ -140,12 +149,19 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
         <Text sort="stark">{visaPris(korg.summa)}</Text>
       </View>
       {!korg.exempel && <Text sort="liten" farg="tyst">{t("korg.moms")} {t("korg.oppetKop")}</Text>}
-      <Knapp av={!kassa || jobbar} onPress={() => kassa && void oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); })}>{t(kassa ? "korg.tillKassan" : "app.korg.exempelknapp")}</Knapp>
+      <Knapp av={!oppen || jobbar} onPress={() => void ga()}>{t(oppen ? "korg.tillKassan" : "app.korg.exempelknapp")}</Knapp>
+      {oppen && villkor && angra && (
+        <View style={stil.lagen}>
+          <Knapp sort="text" lank onPress={() => void Linking.openURL(villkor)}>{t("sidfot.villkor")}</Knapp>
+          <Knapp sort="text" lank onPress={() => void Linking.openURL(angra)}>{t("korg.angerratt")}</Knapp>
+        </View>
+      )}
     </View>
   );
 }
 
 const stil = StyleSheet.create({
+  lagen: { flexDirection: "row", flexWrap: "wrap", columnGap: 20 },
   del: { paddingHorizontal: SIDA, gap: 20, paddingTop: 8 },
   forslag: { gap: 18, paddingTop: 40 },
   par: { flexDirection: "row", flexWrap: "wrap", gap: 2 },

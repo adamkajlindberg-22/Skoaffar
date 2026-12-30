@@ -2,6 +2,8 @@ import type { Hyllpar, Skotyp } from "@kardua/passform";
 import type { Fargnyckel, Materialnyckel, Sko, Underlag, Vader } from "@kardua/shopify";
 import type { Hyllform, Hyllsko } from "./kund";
 
+export { franButik, innermatt } from "@kardua/shopify";
+
 /** Sorterna man kan ställa på hyllan utan att skon är köpt här. Varje sort lånar ett friställt foto. */
 export const sorter = {
   sneaker: { form: "lag", gar: ["gata", "kullersten", "inne"], foto: { konjak: "omvag", vit: "kvarter", svart: "sent", marin: "kaj" } },
@@ -25,20 +27,11 @@ export const sortenAv = (s: Pick<Hyllsko, "bild" | "typ">): Skotyp | null =>
 export const fargenAv = (s: Pick<Hyllsko, "bild" | "farg">): Fargnyckel | null =>
   s.farg ?? Object.values(sorter).flatMap((x) => Object.entries(x.foto) as [Fargnyckel, string][]).find(([, n]) => s.bild === `/bilder/${n}-fri.webp`)?.[0] ?? null;
 
-/** Skons uppmätta längd inuti i en viss storlek. */
-export const innermatt = (sko: Pick<Sko, "storlekar">, eu: number | null) => sko.storlekar.find((s) => s.eu === eu)?.matt?.inreLangd ?? null;
-
 /** Storleken så som kunden skriver den: 42, 42,5 eller 42.5. */
 export function tolkaStorlek(text: string): number | null {
   const n = Math.round(Number(text.replace(",", ".").trim()) * 2) / 2;
   return n >= 15 && n <= 55 ? n : null;
 }
-
-/** En sko ur butiken, så som den ställs på hyllan. */
-export const franButik = (sko: Sko, eu: number | null = null): Pick<Hyllsko, "handle" | "namn" | "bild" | "form" | "vitt" | "typ" | "farg" | "pris" | "material" | "vader" | "underlag" | "eu" | "inre"> => ({
-  eu, inre: innermatt(sko, eu), handle: sko.handle, namn: sko.namn.slice(0, 80), typ: sko.typ, farg: sko.farg, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? sko.bilder.form : null, vitt: sko.bilder.fri ? null : (sko.bilder.vitt ?? null),
-  pris: (sko.storlekar.find((s) => s.eu === eu)?.pris ?? sko.pris).belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
-});
 
 /** Vad hyllan visar innan man har ställt dit något eget: våra egna foton, inte skor ur butiken. Talen är exempel. */
 const exemplen = [

@@ -8,4 +8,6 @@ export * from "./lampan";
 export * from "./matcha";
 export * from "./arende";
 export * from "./valj";
+export * from "./vitbild";
+export * from "./hyllan";
 export { helgdag, kortnamn, leveransdag } from "./form";

@@ -16,9 +16,11 @@ import { svaraSvep, useSvep } from "@/lib/kund";
 import { useSkor } from "@/lib/skor";
 import { allaKort, angra, fas, lamnaOver, mina, nyaKort, svara, type Omgang } from "@/lib/svep";
 import { t } from "@/lib/texter";
+import { medSkor } from "@/komponenter/Butiken";
 
 /** Svep. Korten ligger på gatan. Höger för gilla, vänster för nästa, själv eller två tillsammans. */
-export default function Svep() {
+export default medSkor(Svep);
+function Svep() {
   const skor = useSkor();
   const svep = useSvep();
   /* Svaren som fanns innan omgången började, så att ångra kan lägga tillbaka dem. */

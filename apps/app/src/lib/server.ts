@@ -2,7 +2,7 @@
 export const adress: string | null = process.env.EXPO_PUBLIC_KARDUA_ADRESS?.replace(/\/+$/, "") || null;
 
 export class Serverfel extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, /** Det servern skrev, till exempel vilket fel det var. */ readonly svar: Record<string, unknown> = {}) {
     super(`Servern svarade ${status}`);
   }
 }
@@ -14,7 +14,7 @@ export async function hamta<T>(vag: string, init: RequestInit = {}, vanta = 12_0
   const klocka = setTimeout(() => avbryt.abort(), vanta);
   try {
     const svar = await fetch(`${adress}${vag}`, { ...init, signal: avbryt.signal });
-    if (!svar.ok) throw new Serverfel(svar.status);
+    if (!svar.ok) throw new Serverfel(svar.status, (await svar.json().catch(() => ({}))) as Record<string, unknown>);
     return (await svar.json()) as T;
   } finally {
     clearTimeout(klocka);

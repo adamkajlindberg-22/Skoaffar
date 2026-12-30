@@ -1,12 +1,12 @@
-import type { Friform } from "@kardua/shopify";
+import { vittform, type Friform } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { bild, scener } from "@/lib/bilder";
-import { fotoUri } from "@/lib/foto";
+import { hyllfoto, type Hyllfoto } from "@/lib/hyllfoto";
 import type { Hyllsko } from "@/lib/kund";
-import { finnSko } from "@/lib/skor";
 import { platsPa, rader } from "@/lib/vagg";
 import { Bild } from "./Bild";
+import { Vitsko } from "./Skobild";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
@@ -30,8 +30,8 @@ export const former = {
   skaft: { b: 0.39, h: 0.8387, fot: 0.034 },
 } as const satisfies Record<Friform | "kartong", { b: number; h: number; fot: number }>;
 
-/** Skor utan foto står i sin kartong, så att platsen aldrig gapar tom. */
-export const KARTONG = "/bilder/kartong-fri.webp";
+/** En produktbild på vit botten: lika bred som en låg sko, men aldrig högre än planet. */
+export const vittbredd = (form: number, bredd: number, hojd: number) => Math.min(bredd, hojd * form);
 
 /** Hyllan i väggen, fotograferad. Skärmläsaren får samma skor som en lista under bilden, med dagar och vård. */
 export function Vagg({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
@@ -53,36 +53,37 @@ export function Vagg({ skor, bredd }: { skor: Hyllsko[]; bredd: number }) {
   );
 }
 
-/** Dagens sko, ensam på ett plan. Eget foto och skor utan bild visas som i Hyllbild. */
-export function Ensam({ fri, form, bredd, alt }: { fri: string; form: keyof typeof former; bredd: number; alt: string }) {
+/** Dagens sko, ensam på ett plan. Ett eget foto visas som i Hyllbild. */
+export function Ensam({ foto, bredd, alt }: { foto: Exclude<Hyllfoto, { sort: "tavla" }>; bredd: number; alt: string }) {
   const zoom = 1.8497;
   const hojd = bredd * zoom * PLANHOJD;
-  const m = former[form];
-  const b = m.b * zoom * bredd;
+  const m = former[foto.sort === "fri" ? foto.form : "lag"];
+  const b = foto.sort === "vitt" ? vittbredd(vittform(foto.vitt), m.b * zoom * 0.92 * bredd, hojd * 0.8) : m.b * zoom * bredd;
   const h = b * m.h;
   return (
     <View style={{ width: bredd, height: hojd, overflow: "hidden" }}>
       <Bild source={scener.hyllplan} style={StyleSheet.absoluteFill} accessible={false} />
-      <Bild source={bild(fri, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: (bredd - b) / 2, top: hojd * GOLV[0] - h + m.fot * h, width: b, height: h }} accessible accessibilityLabel={alt} />
+      {foto.sort === "vitt"
+        ? <View style={{ position: "absolute", left: (bredd - b) / 2, bottom: hojd * (1 - GOLV[0]) - 3, mixBlendMode: "multiply" }} accessible accessibilityLabel={alt}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} /></View>
+        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: (bredd - b) / 2, top: hojd * GOLV[0] - h + m.fot * h, width: b, height: h }} accessible accessibilityLabel={alt} />}
     </View>
   );
 }
 
 function Star({ sko, bredd, plan, antal, rad, kol }: { sko: Hyllsko; bredd: number; plan: number; antal: number; rad: number; kol: 0 | 1 }) {
   const router = useRouter();
-  const ur = finnSko(sko.handle);
-  const foto = sko.foto ? { uri: fotoUri(sko.foto) } : ur && !ur.bilder.fri ? bild(ur.bilder.kort, 84) : null;
-  const m = former[ur ? (ur.bilder.form ?? "lag") : "kartong"];
-  const b = m.b * bredd;
+  const foto = hyllfoto(sko);
+  const m = former[foto.sort === "fri" ? foto.form : "lag"];
+  const b = foto.sort === "vitt" ? vittbredd(vittform(foto.vitt), m.b * 0.92 * bredd, plan * 0.82) : m.b * bredd;
   const h = b * m.h;
   const x = MITT[kol] * bredd - (kol * bredd) / 2;
   const i = planFor(rad, antal);
   const golv = plan * GOLV[i]!;
   return (
-    <Tryck ner={0.985} accessible={false} onPress={() => router.push({ pathname: "/hyllan/[id]", params: { id: sko.id } })} style={{ position: "absolute", left: (kol * bredd) / 2, top: rad * plan, width: bredd / 2, height: plan * 1.02 }}>
-      {foto
-        ? <Bild source={foto} style={[stil.tavla, { left: x - bredd * 0.104, bottom: plan * 1.02 - golv, width: bredd * 0.208, height: bredd * 0.26 }]} accessible={false} />
-        : <Bild source={bild(ur?.bilder.fri ?? KARTONG, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: x - b / 2, top: golv - h + m.fot * h, width: b, height: h }} accessible={false} />}
+    <Tryck ner={0.985} accessible={false} onPress={() => router.push({ pathname: "/hyllan/[id]", params: { id: sko.id } })} style={{ position: "absolute", left: (kol * bredd) / 2, top: rad * plan, width: bredd / 2, height: plan * 1.02, ...(foto.sort === "vitt" && { mixBlendMode: "multiply" }) }}>
+      {foto.sort === "vitt" ? <View style={{ position: "absolute", left: x - b / 2, bottom: plan * 1.02 - golv - 2 }}><Vitsko vag={foto.vag} vitt={foto.vitt} bredd={b} /></View>
+        : foto.sort === "tavla" ? <Bild source={foto.kalla} style={[stil.tavla, { left: x - bredd * 0.104, bottom: plan * 1.02 - golv, width: bredd * 0.208, height: bredd * 0.26 }]} accessible={false} />
+        : <Bild source={bild(foto.vag, b)} contentFit="contain" contentPosition="bottom" style={{ position: "absolute", left: x - b / 2, top: golv - h + m.fot * h, width: b, height: h }} accessible={false} />}
       <Text sort="knapp" numberOfLines={1} maxFontSizeMultiplier={1.15} style={[stil.namn, { top: plan * NAMN[i]!, left: x - bredd * 0.22, width: bredd * 0.44 }]}>{sko.namn}</Text>
     </Tryck>
   );

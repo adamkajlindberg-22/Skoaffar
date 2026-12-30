@@ -1,10 +1,9 @@
 import type { Sko } from "@kardua/shopify";
 import { StyleSheet, View } from "react-native";
-import { bild } from "@/lib/bilder";
 import { kannVal } from "@/lib/kann";
 import { sprak, t } from "@/lib/texter";
-import { Bild } from "./Bild";
 import { useLjus } from "./Ljus";
+import { Skobild } from "./Skobild";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
@@ -20,7 +19,7 @@ export function Fargval({ sko, skor, valj }: { sko: Sko; skor: readonly Sko[]; v
         const vald = s === sko;
         return (
           <Tryck key={s.handle} accessibilityRole="radio" accessibilityState={{ checked: vald }} aria-checked={vald} accessibilityLabel={`${s.namn}. ${s.rubrik[sprak]}`} onPress={() => { if (!vald) { kannVal(); valj(s.handle); } }} style={[stil.sko, { borderColor: vald ? ljus.lank : "transparent" }]}>
-            <Bild source={bild(s.bilder.kort, 72)} style={stil.bild} accessible={false} />
+            <Skobild sko={s} bredd={68} />
             <Text sort={vald ? "knapp" : "liten"} numberOfLines={1} maxFontSizeMultiplier={1.3} style={stil.namn}>{s.namn}</Text>
           </Tryck>
         );
@@ -33,6 +32,5 @@ const stil = StyleSheet.create({
   /* Ramen ligger utanför bilden, så raden börjar lika långt till vänster som texten. */
   rad: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -6, gap: 2 },
   sko: { borderWidth: 3, padding: 3, gap: 4 },
-  bild: { width: 68, height: 68 },
   namn: { maxWidth: 68 },
 });

@@ -1,9 +1,10 @@
-import type { Korg, Korgrad } from "@kardua/shopify";
+import { franButik, type Korg, type Korgrad } from "@kardua/shopify";
 import { useSyncExternalStore } from "react";
 import { skapaForrad } from "./forrad";
 import { laggPaHyllan } from "./kund";
-import { adress, hamta } from "./server";
+import { adress, hamta, Serverfel } from "./server";
 import { allaSkor, finnSko } from "./skor";
+import { sprak } from "./texter";
 
 /**
  * Varukorgen. Med server är den Shopifys, samma som på sajten. Utan server ligger den i telefonen
@@ -16,13 +17,15 @@ export function byggExempelkorg(rader: readonly Lokalrad[], skor = allaSkor()): 
   const klara = rader.flatMap(([variantId, antal]): Korgrad[] => {
     const sko = skor.find((s) => s.storlekar.some((x) => x.variantId === variantId));
     if (!sko) return [];
-    return [{ id: variantId, variantId, handle: sko.handle, namn: sko.namn, detalj: sko.rubrik, eu: sko.storlekar.find((x) => x.variantId === variantId)!.eu, antal, pris: sko.pris, bild: sko.bilder.kort, leveransdagar: sko.leveransdagar, leverantor: sko.leverantor }];
+    return [{ id: variantId, variantId, handle: sko.handle, namn: sko.namn, detalj: sko.rubrik, eu: sko.storlekar.find((x) => x.variantId === variantId)!.eu, antal, pris: sko.pris, bild: sko.bilder.kort, ...(sko.bilder.vitt && { vitt: sko.bilder.vitt }), leveransdagar: sko.leveransdagar, leverantor: sko.leverantor }];
   });
   return { id: "exempel", rader: klara, summa: { belopp: klara.reduce((s, r) => s + r.pris.belopp * r.antal, 0), valuta: "SEK" }, kassa: null, exempel: true };
 }
 
-interface Lage { korg: Korg | null; jobbar: boolean; fel: boolean }
-let lage: Lage = { korg: null, jobbar: false, fel: false };
+/** Samma fel och samma ord som på sajten, se korg.fel i texterna. */
+export type Korgfel = "hamta" | "korg" | "slut" | "farre" | "kassa" | "slutrad";
+interface Lage { korg: Korg | null; jobbar: boolean; fel: Korgfel | null }
+let lage: Lage = { korg: null, jobbar: false, fel: null };
 const lyssnare = new Set<() => void>();
 const satt = (ny: Partial<Lage>) => {
   /* Korgen läses varje gång appen tas fram. Är den likadan som förut ska inget ritas om. */
@@ -42,13 +45,14 @@ export const useKorgenJobbar = () => useSyncExternalStore(lyssna, () => lage.job
 
 async function anropa(init?: RequestInit): Promise<boolean> {
   /* Att läsa en korg som redan visas ska inte låsa köpknappen. */
-  satt({ jobbar: init !== undefined || !lage.korg, fel: false });
+  satt({ jobbar: init !== undefined || !lage.korg, fel: null });
   try {
-    const { korg } = await hamta<{ korg: Korg | null }>("/api/korg", init && { ...init, headers: { "Content-Type": "application/json" } });
-    satt({ korg, jobbar: false });
-    return true;
-  } catch {
-    satt({ jobbar: false, fel: init !== undefined });
+    const { korg } = await hamta<{ korg: Korg | null }>(`/api/korg?sprak=${sprak}`, init && { ...init, headers: { "Content-Type": "application/json" } });
+    satt({ korg, jobbar: false, fel: korg?.varning ?? null });
+    return korg?.varning !== "slut";
+  } catch (e) {
+    const fel = e instanceof Serverfel ? e.svar.fel : null;
+    satt({ jobbar: false, fel: fel === "slut" || fel === "farre" ? fel : init === undefined ? "hamta" : "korg" });
     return false;
   }
 }
@@ -71,12 +75,28 @@ export const andraRader = (rader: readonly Lokalrad[], radId: string, antal: num
 export const andraAntal = async (radId: string, antal: number, variantId?: string): Promise<boolean> =>
   adress ? anropa({ method: "PATCH", body: JSON.stringify({ radId, antal, variantId }) }) : lokalt((r) => andraRader(r, radId, antal, variantId));
 
+/** Adressen till Shopifys kassa, på kundens språk. Hämtas först när kunden går dit, så att den är färsk och servern har kollat lagret. null när det inte går, och då står det varför. */
+export async function hamtaKassan(): Promise<string | null> {
+  satt({ jobbar: true, fel: null });
+  try {
+    const { kassa } = await hamta<{ kassa: string }>(`/api/kassa?sprak=${sprak}`, { method: "POST" });
+    satt({ jobbar: false });
+    return kassa;
+  } catch (e) {
+    const { fel, korg } = (e instanceof Serverfel ? e.svar : {}) as { fel?: string; korg?: Korg | null };
+    satt({ jobbar: false, ...(korg !== undefined && { korg }), fel: fel === "slutrad" ? fel : fel === "tom" ? null : "kassa" });
+    return null;
+  }
+}
+/** Shopify glömmer en betald korg. Finns den inte längre när kunden kommer tillbaka från kassan är köpet klart. */
+export const arBetald = async (): Promise<boolean> => (await hamtaKorg()) && lage.korg === null;
+
 /** Efter köpet ställs skorna på hyllan med texten "På väg". */
 export function kopKlart(korg: Korg): void {
   for (const r of korg.rader) {
     if (r.eu === null) continue;
     const sko = finnSko(r.handle);
-    laggPaHyllan({ namn: r.namn, handle: r.handle, eu: r.eu, pris: r.pris.belopp, material: sko?.material.ovandel ?? "annat", vader: sko?.vader ?? [], paVag: true });
+    laggPaHyllan({ ...(sko && franButik(sko, r.eu)), namn: r.namn.slice(0, 80), handle: r.handle, eu: r.eu, pris: r.pris.belopp, paVag: true });
   }
-  satt({ korg: null });
+  satt({ korg: null, fel: null });
 }

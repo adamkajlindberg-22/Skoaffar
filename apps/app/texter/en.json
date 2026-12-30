@@ -14,7 +14,11 @@
       "ingetSitter": "No shoe in the shop fits your feet. We would rather say so than sell you the wrong one.",
       "visaIgen": "Show all shoes",
       "rensa": "Clear",
-      "nyss": "Recently viewed"
+      "nyss": "Recently viewed",
+      "hamtar": "Getting the shoes",
+      "utanNat": "The shoes could not be loaded. Check that your phone is online and try again.",
+      "tomt": "The shop is empty right now. Look in again a little later.",
+      "igen": "Try again"
     },
     "sko": {
       "exempel": "This shoe is an example and cannot be bought. Feel free to put it in the cart and see how it works.",

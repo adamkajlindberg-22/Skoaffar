@@ -14,7 +14,11 @@
       "ingetSitter": "Ingen sko i butiken sitter just på dina fötter. Vi säger hellre det än säljer fel.",
       "visaIgen": "Visa alla skor",
       "rensa": "Rensa",
-      "nyss": "Nyss sedda"
+      "nyss": "Nyss sedda",
+      "hamtar": "Hämtar skorna",
+      "utanNat": "Skorna gick inte att hämta. Se efter att telefonen har nät och försök igen.",
+      "tomt": "Butiken är tom just nu. Titta in igen lite senare.",
+      "igen": "Försök igen"
     },
     "sko": {
       "exempel": "Skon är ett exempel och går inte att köpa. Lägg den gärna i korgen och se hur det fungerar.",

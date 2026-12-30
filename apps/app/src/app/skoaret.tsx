@@ -10,20 +10,18 @@ import { SIDA, Statusrad } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { punkten, Tryck } from "@/komponenter/Tryck";
 import { Vagg } from "@/komponenter/Vagg";
-import { bild, scener } from "@/lib/bilder";
+import { scener } from "@/lib/bilder";
 import { idag } from "@/lib/datum";
 import { delaYta, kanDela } from "@/lib/dela";
-import { fotoUri } from "@/lib/foto";
 import { kannVal } from "@/lib/kann";
 import { useHylla } from "@/lib/kund";
-import { finnSko } from "@/lib/skor";
-import { skoaret, skofoto, type Bladfoto } from "@/lib/skoaret";
+import { skoaret, type Bladfoto } from "@/lib/skoaret";
 import { t } from "@/lib/texter";
+import { arsfoto } from "@/lib/hyllfoto";
 
 const kalla = (f: Bladfoto) => {
   if ("scen" in f) return scener.kullersten;
-  const vara = finnSko(f.sko.handle);
-  return f.sko.foto ? { uri: fotoUri(f.sko.foto) } : (vara && bild(skofoto(vara, f.andra))) || scener.hyllan;
+  return arsfoto(f.sko, f.andra) ?? scener.hyllan;
 };
 
 /** Ditt skoår. Hyllans dagar som några foton med varsin siffra. Räknas ut i telefonen, och delas bara om man skickar bilden. */

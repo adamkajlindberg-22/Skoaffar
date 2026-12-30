@@ -66,10 +66,11 @@ describe("Snörningen", () => {
 });
 
 describe("Packa", () => {
-  const hylla = exempelhylla(exempelskor).map((s) => tillResa(s, exempelskor));
+  const hylla = exempelhylla().map((s) => tillResa(s, exempelskor));
   it("vet var butikens skor går, men gissar inte om dina egna", () => {
     const backe = exempelskor.find((s) => s.handle === "backe")!;
-    expect(hylla.find((s) => s.handle === "backe")!.underlag).toEqual(backe.underlag);
+    expect(tillResa(hyllsko({ handle: "backe" }), exempelskor).underlag).toEqual(backe.underlag);
+    expect(tillResa(hyllsko({ handle: "slutsald", underlag: ["sno"] }), exempelskor).underlag).toEqual(["sno"]);
     expect(tillResa(hyllsko(), exempelskor).underlag).toEqual(["gata"]);
     expect(tillResa(hyllsko({ handle: "slutsald" }), exempelskor).underlag).toEqual(["gata"]);
   });

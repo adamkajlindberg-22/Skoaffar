@@ -19,8 +19,10 @@ import { kannVal } from "@/lib/kann";
 import { basta, exempelfot, harMatt, mattFor, narmast } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { t } from "@/lib/texter";
+import { medSkor } from "@/komponenter/Butiken";
 
-export default function Rontgen() {
+export default medSkor(Rontgen, true);
+function Rontgen() {
   return <Ljus namn="rontgen"><Rontgenskarm /></Ljus>;
 }
 

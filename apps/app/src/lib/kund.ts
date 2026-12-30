@@ -1,4 +1,5 @@
-import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar, type Vaderlage } from "@kardua/passform";
+import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar, type Skotyp, type Vaderlage } from "@kardua/passform";
+import type { Fargnyckel, Friform, Vitbild } from "@kardua/shopify";
 import { idag } from "./datum";
 import { skapaForrad, useForrad } from "./forrad";
 import type { Stad } from "./stader";
@@ -16,6 +17,15 @@ export interface Hyllsko {
   namn: string;
   /** Eget foto, sparat som filnamn i appens mapp. Se foto.ts. */
   foto: string | null;
+  /** Skon ur butiken, så som den såg ut när den ställdes dit. Finns kvar när skon har slutat säljas. Samma fält som på sajten. */
+  bild?: string | null;
+  form?: Friform | null;
+  vitt?: Vitbild | null;
+  typ?: Skotyp | null;
+  farg?: Fargnyckel | null;
+  underlag?: string[];
+  /** Skons längd inuti i mm, när den är uppmätt. */
+  inre?: number | null;
   eu: number | null;
   pris: number | null;
   material: string;

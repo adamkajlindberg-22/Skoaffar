@@ -1,6 +1,6 @@
 import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
-import { lampan, plaggTill, plaggton, type Fargnyckel, type Sko } from "@kardua/shopify";
+import { lampan, MITT, plaggTill, plaggton, type Fargnyckel, type Helsko, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Linking, Share, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
@@ -24,16 +24,20 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { fotkant } from "@/lib/foten";
-import { laggIKorgen, useKorgenJobbar } from "@/lib/korg";
+import { laggIKorgen, useKorg } from "@/lib/korg";
 import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
 import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, harMatt, mattFor, motHyllan, narmast } from "@/lib/passa";
 import { pagolvet, skolank } from "@/lib/sajten";
 import { sag } from "@/lib/senast";
-import { useSkor } from "@/lib/skor";
+import { useHelsko, useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
+import { medSkor } from "@/komponenter/Butiken";
+import { Skobild } from "@/komponenter/Skobild";
+import { Bevaka } from "@/komponenter/Bevaka";
 
-export default function Skosida() {
+export default medSkor(Skosida);
+function Skosida() {
   const { handle, storlek } = useLocalSearchParams<{ handle: string; storlek?: string }>();
   const router = useRouter();
   const sko = useSkor().find((s) => s.handle === handle);
@@ -57,7 +61,8 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const pass = useFotpass();
   const hylla = useHylla();
   const butiken = useSkor();
-  const jobbar = useKorgenJobbar();
+  const { jobbar, fel } = useKorg();
+  const hela = useHelsko(sko.handle);
   const rulle = useRef<ScrollViewInstance>(null);
   const storlekarna = useRef(0);
   const [hel, sattHel] = useState(false);
@@ -86,7 +91,9 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const sammaSort = iStorleken.filter((s) => s.kategori === sko.kategori);
   const andraMed = (sammaSort.length ? sammaSort : iStorleken).map((s) => s.handle);
   const koptext = !storlek ? t("produkt.valjStorlek") : t("produkt.lagg", { storlek: skrivTal(storlek.eu) });
-  const dagbild = <DeladBild handle={sko.handle} source={bild(rontgen ? sko.bilder.dag : sko.bilder.kort, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />;
+  const dagbild = rontgen
+    ? <DeladBild handle={sko.handle} source={bild(sko.bilder.dag, width)} style={{ width, height: width }} accessibilityLabel={sko.alt[sprak]} />
+    : <Skobild sko={sko} bredd={width} delad={sko.handle} plats={MITT} alt={sko.alt[sprak]} />;
 
   const lagg = async () => {
     /* Knappen är aldrig död. Saknas storleken visar den var man väljer. */
@@ -109,11 +116,12 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           : slut ? (
             <View style={{ gap: 10 }}>
               <Text sort="liten" farg="tyst">{t("passning.slut", { storlek: skrivTal(storlek.eu) })}</Text>
+              <Bevaka key={storlek.eu} handle={sko.handle} eu={storlek.eu} />
               <Knapp av={!andraMed.length} onPress={() => router.dismissTo({ pathname: "/", params: { urval: andraMed.join(","), klarar: undefined, visa: undefined } })}>{t("app.sko.andraI", { storlek: skrivTal(storlek.eu) })}</Knapp>
             </View>
           ) : (
             <View style={{ gap: 10 }}>
-              {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t("korg.fel.korg")}</Text>}
+              {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t(`korg.fel.${fel ?? "korg"}`)}</Text>}
               <Knapp av={jobbar} onPress={lagg}>{koptext}</Knapp>
             </View>
           )
@@ -134,14 +142,15 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
       <View style={[stil.del, !rontgen && { paddingTop: 24 }]} onLayout={(e) => { storlekarna.current = e.nativeEvent.layout.y; }}>
         <View style={{ gap: 4 }}>
           <View style={stil.namn}>
-            <Text sort="rubrik">{sko.namn}</Text>
+            <Text sort={sko.namn.length > 34 ? "mellan" : "rubrik"} accessibilityRole="header">{sko.namn}</Text>
             <View style={stil.pris}>
-              {sko.forePris && <Text farg="tyst" style={{ textDecorationLine: "line-through" }}>{visaPris(sko.forePris)}</Text>}
-              <Text sort="mellan" accessibilityRole="none">{visaPris(sko.pris)}</Text>
+              {sko.forePris && !storlek?.pris && <Text farg="tyst" style={{ textDecorationLine: "line-through" }}>{visaPris(sko.forePris)}</Text>}
+              <Text sort="mellan" accessibilityRole="none">{visaPris(storlek?.pris ?? sko.pris)}</Text>
             </View>
           </View>
           <Text farg="tyst">{sko.rubrik[sprak]}</Text>
-          {sko.lagstaPris30 && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}</Text>}
+          {sko.omdomen && <Text>{t("produkt.betyg", { snitt: skrivTal(sko.omdomen.snitt), antal: sko.omdomen.antal })}</Text>}
+          {sko.lagstaPris30 && !storlek?.pris && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}</Text>}
         </View>
         {/* Den valda storleken följer med till den andra färgen, och domen räknas om för den. */}
         <Fargval sko={sko} skor={butiken} valj={(n) => router.setParams({ handle: n, storlek: giltigt ? String(giltigt.eu) : undefined })} />
@@ -162,10 +171,10 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
         </Panel>
       </Ljus>
 
-      <Narbilder sko={sko} />
+      <Narbilder namn={sko.namn} foton={(hela ?? sko).bilder.nara} />
 
       <View style={[stil.del, { paddingTop: 28 }]}>
-        <Text>{sko.beskrivning[sprak]}</Text>
+        {hela && <View>{hela.beskrivning[sprak].split("\n").filter(Boolean).map((s, i) => <Text key={i} style={{ marginTop: !i ? 0 : s.startsWith("– ") ? 4 : 14 }}>{s}</Text>)}</View>}
           <View>
             {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
             <Knapp sort="text" onPress={() => router.push({ pathname: "/jamfor", params: { a: sko.handle } })}>{t("app.jamfor.med")}</Knapp>
@@ -174,6 +183,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           </View>
         {sko.farg && <Gartill farg={sko.farg} />}
         <Fakta sko={sko} />
+        {hela && <Tillverkaren sko={hela} />}
         <Text sort="liten" farg="tyst">
           {sko.exempel ? t("app.sko.exempel") : `${sko.leveransdagar ? `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1])) })} ` : ""}${t("korg.oppetKop")}`}
         </Text>
@@ -238,6 +248,17 @@ function Panel({ children }: { children: React.ReactNode }) {
   return <View style={{ backgroundColor: useLjus().botten, paddingVertical: 24, gap: 12 }}>{children}</View>;
 }
 
+/** Vem som har gjort skon och vem som svarar för den i EU. Det ska stå vid varje vara som säljs på distans. */
+function Tillverkaren({ sko }: { sko: Helsko }) {
+  const kontakt = (k: Helsko["tillverkare"]) => (k ? `${k.namn}, ${k.adress}, ${k.epost}` : t("produkt.saknasUppgift"));
+  return (
+    <View style={{ gap: 10 }}>
+      <Text sort="stark" accessibilityRole="header">{t("produkt.tillverkare")}</Text>
+      <Uppgifter rader={[[t("produkt.tillverkadAv"), kontakt(sko.tillverkare)], [t("produkt.ansvarig"), kontakt(sko.ansvarigEu)]]} />
+    </View>
+  );
+}
+
 function Fakta({ sko }: { sko: Sko }) {
   const m = (k: string | null) => tfri(`material.${k ?? "saknas"}`);
   /* Raden under namnet brukar redan säga vilken läst det är. En gång räcker. */
@@ -245,7 +266,7 @@ function Fakta({ sko }: { sko: Sko }) {
   return (
     <Uppgifter
       rader={[
-        [t("produkt.gjordFor"), versal(rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].map((s) => s.toLowerCase())))],
+        [t("produkt.gjordFor"), versal(rada([...sko.underlag.map((u) => t(`underlag.${u}`)), ...sko.vader.map((v) => t(`vader.${v}`))].map((s) => s.toLowerCase()))) || t("jamfor.saknas")],
         [t("produkt.ovandel"), m(sko.material.ovandel)],
         [t("jamfor.sula"), m(sko.material.yttersula)],
         ...(sko.rubrik[sprak].toLowerCase().includes(last.toLowerCase()) ? [] : [[t("butik.falt.last"), last] as const]),

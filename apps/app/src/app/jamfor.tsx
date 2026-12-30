@@ -20,9 +20,12 @@ import { useFotpass } from "@/lib/kund";
 import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri } from "@/lib/texter";
+import { medSkor } from "@/komponenter/Butiken";
+import { Fotoruta, Skobild } from "@/komponenter/Skobild";
 
 /** Två skor i samma skala, med samma fot i, och skillnaderna i millimeter. */
-export default function Jamfor() {
+export default medSkor(Jamfor);
+function Jamfor() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const ljus = useLjus();
@@ -73,7 +76,7 @@ export default function Jamfor() {
       <View style={stil.par} accessibilityRole="radiogroup" accessibilityLabel={t("app.jamfor.byt")}>
         {skorna.map((r, i) => (
           <Tryck key={i} ner={0.985} accessibilityRole="radio" accessibilityState={{ checked: byter === i }} aria-checked={byter === i} accessibilityLabel={`${t(i ? "jamfor.andra" : "jamfor.forsta")}, ${r.sko.namn}`} onPress={() => sattByter(i as 0 | 1)} style={[stil.sko, { borderBottomColor: byter === i ? ljus.text : ljus.kant }]}>
-            <Bild source={bild(r.sko.bilder.dag, width / 2)} style={{ width: width / 2 - 2, height: width / 2 - 2 }} accessible={false} />
+            {r.sko.bilder.dag === r.sko.bilder.kort ? <Skobild sko={r.sko} bredd={width / 2 - 2} /> : <Fotoruta vag={r.sko.bilder.dag} bredd={width / 2 - 2} />}
             <Text sort={byter === i ? "stark" : undefined} style={stil.namn}>{r.sko.namn}</Text>
           </Tryck>
         ))}

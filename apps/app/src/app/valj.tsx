@@ -28,6 +28,8 @@ import { useSkor } from "@/lib/skor";
 import { skrivTal, sprak, t } from "@/lib/texter";
 import { punkten } from "@/lib/verktygsbild";
 import { brukar, fragorna, nastaFraga, sitsen, skalen, type Falt, type Svar } from "@/lib/valj";
+import { medSkor } from "@/komponenter/Butiken";
+import { Skobild } from "@/komponenter/Skobild";
 
 const platser: Record<Tillfalle, [source: Parameters<typeof Bild>[0]["source"], punkt: [number, number]]> = {
   regn: [scener.regn, [50, 70]], kontor: [scener.kontor, [62, 84]], fest: [scener.dans, [60, 82]], lopning: [scener.kullersten, [50, 60]],
@@ -35,7 +37,8 @@ const platser: Record<Tillfalle, [source: Parameters<typeof Bild>[0]["source"], 
 };
 
 /** Hjälp mig välja. Fyra frågor i varsin miljö, och sedan ett par med skälen. Samma frågor och samma svar som på sajten. */
-export default function Valj() {
+export default medSkor(Valj);
+function Valj() {
   const router = useRouter();
   const { width, height, fontScale } = useWindowDimensions();
   const kant = useSafeAreaInsets();
@@ -144,7 +147,7 @@ export default function Valj() {
   const tillSkon = () => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle, ...(b && !pass && { storlek: String(b.storlek.eu) }) } });
   return ram(<>
     <Tryck ner={0.985} accessibilityRole="link" accessibilityLabel={t("valj.svar.se", { namn: sko.namn })} onPress={tillSkon}>
-      <Bild source={bild(sko.bilder.kort, width)} style={{ width, height: Math.min(width, height * 0.42) }} accessibilityLabel={sko.alt[sprak]} />
+      <Skobild sko={sko} bredd={width} hojd={Math.min(width, height * 0.42)} alt={sko.alt[sprak]} />
     </Tryck>
     <View style={[stil.del, { paddingTop: 20 }]}>
       {!stammer && <Text sort="ingress">{t("valj.svar.narmast")}</Text>}

@@ -2,13 +2,12 @@ import { utanLast, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
 import { basta, harMatt, slutsaldFor } from "@/lib/passa";
 import { skrivTal, sprak, t } from "@/lib/texter";
-import { DeladBild } from "./DeladBild";
 import { SIDA } from "./Skarm";
+import { Skobild } from "./Skobild";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
@@ -38,7 +37,7 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={{ width: bredd }}
     >
-      <DeladBild handle={sko.handle} source={bild(sko.bilder.kort, bredd)} style={{ width: bredd, height: bredd }} accessible={false} />
+      <Skobild sko={sko} bredd={bredd} delad={sko.handle} />
       <View style={[stil.text, plats === "vanster" && { paddingRight: 8 }, plats === "hoger" && { paddingLeft: 12 }]}>
         <View style={[stil.rad, halvt && stil.intill]}>
           <Text sort="stark">{sko.namn}</Text>

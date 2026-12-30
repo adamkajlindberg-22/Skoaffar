@@ -12,6 +12,7 @@ import { sveptAt } from "@/lib/smak";
 import { sprak, t } from "@/lib/texter";
 import { Bild } from "./Bild";
 import { Text } from "./Text";
+import { Skobild } from "./Skobild";
 
 interface Props {
   sko: Sko;
@@ -91,7 +92,7 @@ export function Svepkort({ sko, sida, bredd, lage, ja, svara }: Props) {
             accessibilityActions={[{ name: "ja", label: t("svep.gilla") }, { name: "nej", label: t("svep.nasta") }]}
             onAccessibilityAction={(e) => svara(e.nativeEvent.actionName === "ja")}
           >
-            <Bild source={bild(sko.bilder.kort, sida)} style={{ width: sida - KANT * 2, height: sida - KANT * 2 }} accessible={false} draggable={false} />
+            <Skobild sko={sko} bredd={sida - KANT * 2} draggable={false} />
             <View style={stil.text}>
               <Text sort="stark" style={stil.black}>{sko.namn}</Text>
               <Text style={stil.black}>{visaPris(sko.pris)}</Text>

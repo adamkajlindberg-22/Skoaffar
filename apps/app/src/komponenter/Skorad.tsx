@@ -1,10 +1,9 @@
 import type { Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { t } from "@/lib/texter";
-import { Bild } from "./Bild";
+import { Skobild } from "./Skobild";
 import { useSittrad } from "./Skokort";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
@@ -21,7 +20,7 @@ export function Skorad({ sko, varfor, saknar }: { sko: Sko; varfor: string; sakn
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={stil.rad}
     >
-      <Bild source={bild(sko.bilder.kort, 116)} style={stil.bild} accessible={false} />
+      <Skobild sko={sko} bredd={116} />
       <View style={stil.text}>
         <View style={stil.namn}>
           <Text sort="stark">{sko.namn}</Text>
@@ -40,7 +39,6 @@ export const Tomrad = ({ children }: { children?: string }) => <Text farg="tyst"
 
 const stil = StyleSheet.create({
   rad: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
-  bild: { width: 116, height: 116 },
   text: { flex: 1, minWidth: 0, gap: 3 },
   namn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 },
 });

@@ -1,24 +1,28 @@
 import { View } from "react-native";
 import { bild, scener } from "@/lib/bilder";
-import { fotoUri } from "@/lib/foto";
+import { hyllfoto, KARTONG } from "@/lib/hyllfoto";
 import type { Hyllsko } from "@/lib/kund";
 import { finnSko } from "@/lib/skor";
 import { sprak } from "@/lib/texter";
 import { Bild } from "./Bild";
+import { Fotoruta } from "./Skobild";
 
 /** Skon som den står på hyllan: frilagd om den kommer från butiken, annars kundens eget foto. Utan bild står kartongen där. */
 export function Hyllbild({ sko, bredd, hojd, hel = false }: { sko: Hyllsko; bredd: number; hojd: number; hel?: boolean }) {
   const ur = finnSko(sko.handle);
-  const fri = ur?.bilder.fri ? bild(ur.bilder.fri, bredd) : null;
-  const egen = sko.foto ? { uri: fotoUri(sko.foto) } : null;
-  const kalla = egen ?? (hel && ur ? bild(ur.bilder.kort, bredd) : fri ?? (ur ? bild(ur.bilder.kort, bredd) : null));
+  const foto = hyllfoto(sko, bredd);
+  const alt = hel ? (ur?.alt[sprak] ?? sko.namn) : undefined;
+  /* Stort visas skon i sin miljö, så länge den finns i butiken. */
+  if (hel && ur && !sko.foto) return <Fotoruta vag={ur.bilder.kort} vitt={ur.bilder.vitt} motiv={ur.bilder.motiv?.kort} bredd={bredd} hojd={hojd} alt={alt} />;
+  if (foto.sort === "vitt") return <Fotoruta vag={foto.vag} vitt={foto.vitt} bredd={bredd} hojd={hojd} alt={alt} />;
+  if (foto.sort === "tavla") return <Bild source={foto.kalla} style={{ width: bredd, height: hojd }} accessible={hel} accessibilityLabel={alt} />;
   /* I en liten ruta syns bara ett hörn av paketfotot. Där står kartongen för sig. */
-  if (!kalla && bredd < 80) return <Bild source={bild("/bilder/kartong-fri.webp", bredd)} style={{ width: bredd, height: hojd }} contentFit="contain" contentPosition="bottom" accessible={false} />;
-  if (!kalla) return <Bild source={scener.paket} style={{ width: bredd, height: hojd }} accessible={false} />;
-  const star = !hel && !egen && fri !== null;
+  if (foto.form === "kartong") return bredd < 80
+    ? <Bild source={bild(KARTONG, bredd)} style={{ width: bredd, height: hojd }} contentFit="contain" contentPosition="bottom" accessible={false} />
+    : <Bild source={scener.paket} style={{ width: bredd, height: hojd }} accessible={false} />;
   return (
-    <View style={{ width: bredd, height: hojd, paddingHorizontal: star ? bredd * 0.08 : 0 }}>
-      <Bild source={kalla} style={{ flex: 1 }} contentFit={star ? "contain" : "cover"} contentPosition={star ? "bottom" : "center"} accessible={hel} accessibilityLabel={ur?.alt[sprak] ?? sko.namn} />
+    <View style={{ width: bredd, height: hojd, paddingHorizontal: bredd * 0.08 }}>
+      <Bild source={bild(foto.vag, bredd)} style={{ flex: 1 }} contentFit="contain" contentPosition="bottom" accessible={hel} accessibilityLabel={alt} />
     </View>
   );
 }

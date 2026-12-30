@@ -2,7 +2,7 @@ import { antalGanger, behover, gaIn, kostnadPerGang, oppetKop } from "@kardua/pa
 import { exempelvard } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, Linking, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Dagar } from "@/komponenter/Dagar";
 import { Hyllbild } from "@/komponenter/Hyllbild";
 import { Knapp } from "@/komponenter/Knapp";
@@ -23,6 +23,7 @@ import { andraHyllsko, angraTaPa, framme, taBortHyllsko, taPa, useHylla, useHyll
 import { snorad } from "@/lib/passa";
 import { finnSko } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
+import { sidlank } from "@/lib/sajten";
 
 /** Sorterna som har snören. Om en egen sko vet vi inte, så där visas vägen ändå. */
 const kr = (belopp: number) => visaPris({ belopp, valuta: "SEK" });
@@ -65,7 +66,7 @@ export default function Hyllskon() {
       <Topprad />
       <Hyllbild sko={sko} bredd={width} hojd={width * 0.8} hel />
       <View style={stil.del}>
-        <Text sort="rubrik">{sko.namn}</Text>
+        <Text sort={sko.namn.length > 34 ? "mellan" : "rubrik"} accessibilityRole="header">{sko.namn}</Text>
         <Oppetkop sko={sko} />
         {ingang && <View style={{ gap: 4 }}><Text sort="stark">{t("hyllan.gaIn.rubrik")}</Text><Text>{t(`hyllan.gaIn.${ingang}`)}{oppetKop(sko, dag) ? ` ${t("hyllan.gaIn.skaver")}` : ""}</Text></View>}
         {sko.paVag ? (
@@ -99,6 +100,7 @@ export default function Hyllskon() {
         )}
         <Uppgifter rader={rader} />
         <Knapp sort="text" etikett={t("hyllan.andraRubrik", { namn: sko.namn })} onPress={() => router.push({ pathname: "/hyllan/andra", params: { id: sko.id } })}>{t("hyllan.andra")}</Knapp>
+        {sko.kom && sidlank("reklamation") && <Knapp sort="text" lank onPress={() => void Linking.openURL(sidlank(oppetKop(sko, dag) ? "angra" : "reklamation")!)}>{t(oppetKop(sko, dag) ? "konto.angra" : "konto.reklamera")}</Knapp>}
         {ur && <Knapp sort="text" lank onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: ur.handle } })}>{t("hyllan.tillSkon")}</Knapp>}
         <Knapp sort="text" farg="fel" onPress={taBort}>{t("hyllan.taBort")}</Knapp>
       </View>

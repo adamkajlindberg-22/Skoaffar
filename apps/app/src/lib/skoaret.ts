@@ -1,5 +1,4 @@
 import { skoar } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
 import type { Hyllsko } from "./kund";
 import { visaPris } from "./form";
 import { sprak, t, versal } from "./texter";
@@ -24,6 +23,3 @@ export function skoaret(hylla: readonly Hyllsko[], idag: string): { ganger: numb
   ];
   return { ganger, mest: mest.sko, blad };
 }
-
-/** Skons foto till ett blad: i sin miljö om den är köpt här. En andra bild när samma sko är med två gånger. */
-export const skofoto = (vara: Sko, andra = false): string => (andra ? (vara.bilder.nara[0]?.src ?? vara.bilder.kort) : vara.bilder.kort);

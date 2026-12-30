@@ -1,0 +1,87 @@
+import { exempelskor, latt, type Korg, type Sko } from "@kardua/shopify";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import "./telefon";
+
+vi.mock("@/lib/bilder", () => ({ bild: (vag: string) => ({ uri: vag }), scener: {} }));
+vi.mock("@/lib/foto", () => ({ fotoUri: (n: string) => n }));
+
+/* Appen mot en riktig butik: servern svarar, svarar nej eller inte alls. */
+const vitt = { x: 0.1, y: 0.3, b: 0.8, h: 0.4, form: 1, ljus: 1.02 };
+const sko: Sko = { ...latt(exempelskor[0]!), id: "1", handle: "riktig", namn: "Riktig sko", exempel: false, bilder: { ...exempelskor[0]!.bilder, kort: "https://cdn.shopify.com/s/a.jpg", vitt, fri: null, form: null } };
+const rad = { id: "r", variantId: sko.storlekar[3]!.variantId, handle: sko.handle, namn: sko.namn, detalj: sko.rubrik, eu: sko.storlekar[3]!.eu, antal: 1, pris: { belopp: 999, valuta: "SEK" }, bild: null, leveransdagar: null, leverantor: "x" };
+const korg = { id: "k", rader: [rad], summa: { belopp: 999, valuta: "SEK" }, kassa: null, exempel: false } as unknown as Korg;
+
+let anrop: string[] = [];
+let svar: (vag: string, init?: RequestInit) => [number, unknown];
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv("EXPO_PUBLIC_KARDUA_ADRESS", "https://kardua.invalid/");
+  anrop = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const vag = url.replace("https://kardua.invalid", "");
+    anrop.push(`${init?.method ?? "GET"} ${vag}`);
+    const [status, data] = svar(vag, init);
+    if (status === 0) throw new TypeError("inget nät");
+    return new Response(JSON.stringify(data), { status });
+  });
+});
+
+describe("skorna", () => {
+  it("utan nät visas aldrig exempelskor i en riktig butik", async () => {
+    svar = () => [0, null];
+    const { allaSkor, uppdateraSkor } = await import("@/lib/skor");
+    await uppdateraSkor();
+    expect(allaSkor()).toEqual([]);
+  });
+  it("hämtas på kundens språk, och de gamla ligger kvar när servern krånglar", async () => {
+    svar = () => [200, { skor: [sko] }];
+    const { allaSkor, uppdateraSkor } = await import("@/lib/skor");
+    await uppdateraSkor();
+    expect(anrop).toEqual(["GET /api/skor/sv"]);
+    svar = () => [502, { fel: "skor" }];
+    await uppdateraSkor();
+    expect(allaSkor().map((s) => s.handle)).toEqual(["riktig"]);
+  });
+});
+
+describe("korgen och kassan", () => {
+  it("säger varför det inte gick, med samma ord som sajten", async () => {
+    const { laggIKorgen, hamtaKorg } = await import("@/lib/korg");
+    const { t } = await import("@/lib/texter");
+    svar = () => [409, { fel: "slut" }];
+    expect(await laggIKorgen("v")).toBe(false);
+    svar = () => [0, null];
+    expect(await hamtaKorg()).toBe(false);
+    for (const f of ["hamta", "korg", "slut", "farre", "kassa", "slutrad"] as const) expect(t(`korg.fel.${f}`)).not.toBe(`korg.fel.${f}`);
+    expect(anrop).toEqual(["POST /api/korg?sprak=sv", "GET /api/korg?sprak=sv"]);
+  });
+  it("hämtar kassans adress först när kunden går dit, och stannar om något har tagit slut", async () => {
+    const { arBetald, hamtaKassan, hamtaKorg } = await import("@/lib/korg");
+    svar = (vag) => (vag.startsWith("/api/kassa") ? [200, { kassa: "https://butik.invalid/kassa" }] : [200, { korg }]);
+    await hamtaKorg();
+    expect(await hamtaKassan()).toBe("https://butik.invalid/kassa");
+    expect(await arBetald()).toBe(false);
+    svar = () => [409, { fel: "slutrad", korg: { ...korg, rader: [{ ...rad, slut: true }] } }];
+    expect(await hamtaKassan()).toBeNull();
+    /* En betald korg finns inte längre. Utan nät vet vi inget, och då påstås inget köp. */
+    svar = () => [0, null];
+    expect(await arBetald()).toBe(false);
+    svar = () => [200, { korg: null }];
+    expect(await arBetald()).toBe(true);
+  });
+  it("skorna man köpt ställs på hyllan med bild och mått, och bilden finns kvar när skon har slutat säljas", async () => {
+    svar = () => [200, { skor: [sko] }];
+    const { uppdateraSkor } = await import("@/lib/skor");
+    await uppdateraSkor();
+    const { kopKlart } = await import("@/lib/korg");
+    const { kundforrad } = await import("@/lib/kund");
+    kopKlart(korg);
+    const [min] = kundforrad.las().hylla;
+    expect(min).toMatchObject({ handle: "riktig", paVag: true, bild: sko.bilder.kort, vitt, typ: sko.typ, eu: rad.eu, pris: 999 });
+    svar = () => [200, { skor: [] }];
+    await uppdateraSkor();
+    const { hyllfoto } = await import("@/lib/hyllfoto");
+    expect(hyllfoto(min!)).toEqual({ sort: "vitt", vag: sko.bilder.kort, vitt });
+    expect(hyllfoto({ ...min!, handle: null, bild: null, form: null, vitt: null })).toMatchObject({ sort: "fri", form: "kartong" });
+  });
+});
