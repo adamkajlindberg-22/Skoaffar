@@ -207,6 +207,20 @@ test("ett tryck räknas även om knappen byts ut medan musknappen är nere", asy
   await expect(page).toHaveTitle("xx");
 });
 
+/* Skoväljaren visar skons namn. Den nya knappen heter därför något annat än den man tryckte ner, men har samma id. */
+test("ett tryck räknas även om knappen byts ut och får ett nytt namn medan musknappen är nere", async ({ page }) => {
+  await page.setContent(`<script>${tidigaTryck}</script><button type="button" id="sko-a">Omväg</button>`);
+  await page.evaluate(() => {
+    Object.assign(document, { __reactContainer$prov: {} });
+    addEventListener("byt", () => { const k = document.createElement("button"); k.type = "button"; k.id = "sko-a"; k.textContent = "Premiär"; k.addEventListener("click", () => { document.title = `${document.title}x`; }); document.querySelector("button")!.replaceWith(k); });
+  });
+  await page.locator("#sko-a").hover();
+  await page.mouse.down();
+  await page.evaluate(() => dispatchEvent(new Event("byt")));
+  await page.mouse.up();
+  await expect(page).toHaveTitle("x");
+});
+
 test("menyn går att läsa när sidan laddas om längre ner", async ({ page }) => {
   await page.goto("/sv");
   await page.evaluate(() => scrollTo(0, 1400));
@@ -214,4 +228,48 @@ test("menyn går att läsa när sidan laddas om längre ner", async ({ page }) =
   await page.reload();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(24);
   await expect(page.locator("header").first()).not.toHaveAttribute("data-topp", /.*/);
+});
+
+test("text som skrivs innan sidan har vaknat finns kvar när sidan byggs om efter adressen", async ({ page }) => {
+  const mejl = page.getByLabel("Mejladress");
+  await langsam(page, "/sv/angra?order=%231002", async () => { await mejl.fill("alva@exempel.invalid"); });
+  await expect(page.getByLabel("Ordernummer")).toHaveValue("#1002");
+  await expect(mejl).toHaveValue("alva@exempel.invalid");
+  await expect(mejl).toBeFocused();
+});
+
+test("går inloggningen fel syns beskedet direkt", async ({ page }) => {
+  await page.goto("/sv/konto?fel=nat");
+  await expect(page.locator("main").getByRole("alert").first()).toBeInViewport();
+});
+
+test("ett tidigt tryck på skoväljaren kommer fram, fast skon i adressen hämtas först och knappen byter namn", async ({ page }) => {
+  await langsam(page, "/sv/jamfor?a=premiar&b=stig", async () => { await page.locator("#sko-a").click(); });
+  await expect(page.getByRole("dialog").getByRole("searchbox")).toBeVisible({ timeout: 12_000 });
+  await expect(page.locator("#sko-a")).toContainText("Premiär");
+  await expect.poll(() => page.evaluate(() => window.kardua_tidiga?.length)).toBe(0);
+});
+
+/* Skickar webbläsaren formuläret själv hamnar mejladressen i adressfältet och i serverns logg. */
+test("ett formulär som skickas innan sidan har vaknat väntar, och inget hamnar i adressen", async ({ page }) => {
+  const mejl = `tidig-${Date.now()}@exempel.invalid`;
+  await langsam(page, "/sv/angra?order=%231002", async () => {
+    await page.getByLabel("Mejladress").fill(mejl);
+    await page.getByRole("button", { name: "Bekräfta att jag ångrar köpet" }).click();
+    await page.waitForTimeout(300);
+    expect(page.url()).not.toContain("exempel.invalid");
+  });
+  /* Utan mejltjänst säger sidan att det är stängt. Med svaret vet vi att formuläret kom fram, med allt ifyllt. */
+  await expect(page.locator("main").getByRole("alert").or(page.getByRole("heading", { name: "Du har ångrat köpet." })).first()).toBeVisible({ timeout: 15_000 });
+  expect(page.url()).not.toContain("exempel.invalid");
+});
+
+test("en sökning som skickas innan sidan har vaknat kommer fram", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 900, "Sökfältet i butiken visas på datorn.");
+  for (const vag of ["/sv/skor?sitter=0", "/sv/skor"]) {
+    await langsam(page, vag, async () => { await page.locator("#butiksok").fill("svarta"); await page.keyboard.press("Enter"); });
+    await expect(page).toHaveURL(/q=svarta/, { timeout: 15_000 });
+    await expect(page.locator("#butiksok")).toHaveValue("svarta");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
 });

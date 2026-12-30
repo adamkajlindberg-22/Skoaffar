@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
 import { Sparfel } from "@/komponenter/Sparfel";
@@ -35,6 +35,9 @@ export function Konto() {
   const p = useAdress();
   const [svar, sattSvar] = useState<Svar | null>(null);
   const [fel, sattFel] = useState<string | null>(p.get("fel"));
+  /* Gick inloggningen fel kommer kunden tillbaka hit. Beskedet ligger under fotot och ska synas direkt. */
+  const besked = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { besked.current?.scrollIntoView({ block: "center" }); }, []);
 
   useEffect(() => {
     fetch("/api/konto", { cache: "no-store" }).then(async (r) => {
@@ -58,7 +61,7 @@ export function Konto() {
   return (
     <div className={css.konto}>
       <Flyttat />
-      {fel && <p className="fel" role="alert">{t(fel === "avbruten" ? "fel.avbruten" : fel === "stangt" ? "fel.stangt" : "fel.nat")}</p>}
+      {fel && <p ref={besked} className="fel" role="alert">{t(fel === "avbruten" ? "fel.avbruten" : fel === "stangt" ? "fel.stangt" : "fel.nat")}</p>}
       {!svar && !fel && <Tradning text={t("hamtar")} />}
       {svar?.inloggad ? (
         <section className={v.hog} aria-labelledby="ordrar">
