@@ -81,7 +81,7 @@ export const somPar = (s: Hyllsko): Hyllpar => ({ ...s, forut: s.forut ?? 0 });
 export type { Materialnyckel };
 
 /** Gör fotot litet nog att spara i webbläsaren. Plats och tid ur kameran följer inte med. */
-export async function krympFoto(fil: File, langsta = 900): Promise<string> {
+export async function krympFoto(fil: File, langsta = 760): Promise<string> {
   const b = await createImageBitmap(fil, { imageOrientation: "from-image" });
   const k = Math.min(1, langsta / Math.max(b.width, b.height));
   const c = document.createElement("canvas");

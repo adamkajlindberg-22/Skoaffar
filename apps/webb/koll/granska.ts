@@ -27,8 +27,9 @@ export function granskaMiljo(m: Miljo): Punkt[] {
   ut.push(m.KARDUA_PROVKOP?.trim() ? stopp("KARDUA_PROVKOP är påslaget.", "Ta bort det, annars går exempelskor att lägga i kassan innan sajten är öppen.") : bra("Provköpet är avstängt"));
   krav("Besked när en storlek finns igen", ["SHOPIFY_WEBHOOKHEMLIGHET"], "Då visas inte Säg till, och ändringar i Shopify syns först efter tio minuter.", bor);
   krav("Fråga med AI", ["ANTHROPIC_API_KEY"], "Då svarar Karduas egen sökning.", bor);
-  ut.push(!m.FASHN_API_KEY && !m.FAL_KEY ? bor("Studions provning på egna ben är stängd. FASHN_API_KEY och FAL_KEY saknas.", "Att ställa skon i sitt foto fungerar ändå.") : m.FASHN_API_KEY && m.FAL_KEY ? bra("Studions provning") : bor(`Studion har ingen reserv. ${m.FASHN_API_KEY ? "FAL_KEY" : "FASHN_API_KEY"} saknas.`));
-  if ((m.FASHN_API_KEY || m.FAL_KEY) && !m.ANTHROPIC_API_KEY) ut.push(stopp("Studion är på men ANTHROPIC_API_KEY saknas.", "Fotona måste granskas innan de skickas vidare."));
+  ut.push(!m.FASHN_API_KEY || !m.ANTHROPIC_API_KEY
+    ? bor(`Studions provning på egna ben är stängd. ${har("FASHN_API_KEY", "ANTHROPIC_API_KEY").join(" och ")} saknas.`, "Fotona måste granskas innan de skickas vidare. Att ställa skon i sitt foto fungerar ändå.")
+    : m.FAL_KEY ? bra("Studions provning") : bor("Studion har ingen reserv och inga andra platser. FAL_KEY saknas."));
   krav("Vädret i Dagens skor", ["KARDUA_VADERKONTAKT"], "Då väljer kunden vädret själv.", bor);
   for (const n of ["KARDUA_FRAGETAK", "KARDUA_STUDIOTAK"]) if (m[n] && !/^\d+$/.test(m[n]!)) ut.push(stopp(`${n} ska vara ett heltal.`));
   ut.push(m.KARDUA_OPPEN === "1" ? bra("Sökmotorerna får visa sajten") : bor("KARDUA_OPPEN är inte 1.", "Sätt den sist, när allt annat är klart."));

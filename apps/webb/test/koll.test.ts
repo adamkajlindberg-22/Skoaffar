@@ -22,7 +22,7 @@ describe("startkontrollen", () => {
   });
   it.each([
     ["KARDUA_ADRESS", "http://kardua.exempel"], ["KARDUA_ADRESS", "https://kardua.exempel/"], ["KARDUA_HEMLIGHET", "kort"], ["KARDUA_AVSANDARE", "hej@kardua.exempel"],
-    ["KARDUA_PROVKOP", "1"], ["KARDUA_FRAGETAK", "tusen"], ["ANTHROPIC_API_KEY", ""],
+    ["KARDUA_PROVKOP", "1"], ["KARDUA_FRAGETAK", "tusen"],
   ])("stannar på %s = %s", (namn, varde) => expect(stopp(granskaMiljo({ ...klar, [namn]: varde })).join()).toContain(namn));
 
   it("hittar löften om text som ska skrivas senare, men inte dem som bara syns när en inställning saknas", () => {

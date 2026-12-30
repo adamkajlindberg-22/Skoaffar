@@ -432,7 +432,8 @@
       "hamta": "The cart could not be fetched right now. What you put in it is still there."
     },
     "slut": "Out of stock. Choose another size or remove the shoe.",
-    "angerratt": "How to withdraw"
+    "angerratt": "How to withdraw",
+    "villkor": "Terms"
   },
   "sokning": {
     "rubrik": "Search",

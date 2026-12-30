@@ -13,12 +13,24 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 | `leveransdagar` | För leveransdag och filter | `[5,9]` |
 | `lagsta_pris_30` | När priset är sänkt | `999` |
 | `last` | | `smal`, `normal`, `bred` |
+| `farggrupp` | När samma modell finns i flera färger som egna produkter | `omvag`. Samma ord på alla färgerna, så går det att byta mellan dem på skons sida. |
 | `farg` | | `konjak`, `vit`, `svart`, `brun`, `vinrod`, `marin`, `gra`, `gron`, `beige` |
 | `klackhojd` | | `25`, i millimeter |
 | `underlag`, `vader` | | `gata`, `kullersten`, `gras`, `sno`, `inne` och `torrt`, `regn`, `slask`, `minusgrader`, `varme`. Skrivs `["gata","gras"]`. |
 | `material_snoren`, `skovard` | | `textil` och `["kram"]`, där texten är vårdvarans handle i Shopify |
 | `modell_dag`, `modell_rontgen` | För lampan | Två bildfiler med samma plats och beskärning. Saknas de visas bara fotot. |
+| `fri_bild` | För Studion, Skohyllan och Packa | Skon ensam från sidan, tån åt höger, frilagd med genomskinlig bakgrund (PNG eller WebP). Saknas den visas fotot i stället. |
 | `granser` | När minst 20 kunder har svarat på "Hur satt den?" | `[11,16]`, se [passform.md](passform.md) |
+
+**Flera färger i samma produkt** går också bra. Har produkten ett alternativ som heter Färg blir varje färg en egen sko på sajten. Skriv färgens namn i bildernas alt-text, så hamnar rätt foto på rätt färg.
+
+**Olika pris per storlek** visas på storleken. På kortet står det lägsta pris som går att köpa.
+
+**Foton på vit botten** från leverantören fungerar. Sajten känner igen dem och ställer skon på butikens egen bakgrund. Blanda gärna in ett foto i miljö, så att sidan inte blir enformig.
+
+**Omdömen** läses ur Shopifys egna fält `reviews.rating` och `reviews.rating_count`, som omdömesapparna fyller i. Släpp bara in omdömen från kunder som har köpt skon, och berätta på sajten hur ni kontrollerar det. Så säger lagen.
+
+**Engelska:** översätt namn, produkttyp, beskrivning och bildernas alt-text i Shopify. Översätt aldrig adressen (handle), då hittar sajten inte skon.
 
 En sort syns i menyn, i sökrutan och på startsidans skovägg så fort det finns en sko i den, och försvinner när den sista är borta. Gummistövlar är `stovel` med `material_ovandel` satt till `gummi`.
 

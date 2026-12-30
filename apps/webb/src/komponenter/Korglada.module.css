@@ -18,6 +18,8 @@
 .hjalp { padding: 16px 18px; background: var(--yta); line-height: 1.45; }
 .summa { margin-top: auto; padding-top: 18px; border-top: 2px solid var(--text); display: grid; gap: 10px; }
 .summa p:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; }
+.lankar { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.lankar a { padding-block: 6px; }
 .summa b { font-weight: 640; font-stretch: 108%; }
 .passar { font-size: 1rem; font-weight: 540; line-height: 1.4; }
 .passar[data-sitter] { color: var(--lank); }

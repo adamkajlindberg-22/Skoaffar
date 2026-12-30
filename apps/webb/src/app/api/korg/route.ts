@@ -5,6 +5,7 @@ import { z } from "zod";
 import { butik } from "@/lib/butik";
 import { andraExempel, exempelkorg, laggExempel, raderAv, type Exempelrad } from "@/lib/exempelkorg";
 import { kakval, KORGKAKA, lagg, minKorg, sprakAv, svaraKorg } from "@/lib/server/korg";
+import { lasJson } from "@/lib/server/kropp";
 import { egenBegaran, ipAv } from "@/lib/server/ursprung";
 
 const TEST = "kardua_exempelkorg";
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!egenBegaran(req)) return fel("ursprung", 403);
-  const { data } = Lagg.safeParse(await req.json().catch(() => null));
+  const { data } = Lagg.safeParse(await lasJson(req));
   if (!data) return fel("indata", 400);
   const sprak = sprakAv(req);
   const b = butik(sprak, ipAv(req));
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   if (!egenBegaran(req)) return fel("ursprung", 403);
-  const { data } = Andra.safeParse(await req.json().catch(() => null));
+  const { data } = Andra.safeParse(await lasJson(req));
   if (!data) return fel("indata", 400);
   const kakor = await cookies();
   const sprak = sprakAv(req);

@@ -32,6 +32,9 @@ npm run dev
 | [docs/nycklar.md](docs/nycklar.md) | Vilka nycklar som behövs och var de läggs in |
 | [docs/skor-i-shopify.md](docs/skor-i-shopify.md) | Hur en sko läggs in |
 | [docs/fore-lansering.md](docs/fore-lansering.md) | Vad som återstår före lansering |
+| [docs/klart.md](docs/klart.md) | Vad som är provat, sak för sak |
+| [docs/drift.md](docs/drift.md) | Hur sajten läggs upp, sköts och återställs |
+| [docs/appen.md](docs/appen.md) | Appen till App Store och Google Play |
 | [docs/passform.md](docs/passform.md) | Hur passformen räknas |
 | [docs/beslut.md](docs/beslut.md) | Val i bygget och varför |
 | [apps/app/README.md](apps/app/README.md) | Appen |

@@ -18,7 +18,7 @@ function somButiken(p: Produkt): Ra {
     variants: { nodes: p.input.variants.map((v) => ({ id: `variant/${v.optionValues[0]!.name}`, availableForSale: !v.inventoryItem.tracked, price: pris, compareAtPrice: null, selectedOptions: [{ name: v.optionValues[0]!.optionName, value: v.optionValues[0]!.name }] })) },
     metafields: [
       ...p.input.metafields.map((m) => ({ key: m.key, value: m.value, reference: null })),
-      ...p.lampbilder.map((b) => ({ key: b.key, value: "gid://shopify/MediaImage/1", reference: { image: { url: bild(b.fil) } } })),
+      ...p.lampbilder.map((b) => ({ key: b.key, value: "gid://shopify/MediaImage/1", reference: { image: { url: bild(b.fil), altText: null } } })),
     ],
   };
 }
@@ -80,7 +80,7 @@ describe("exempelskor till Shopify", () => {
 describe("exempel som ligger i Shopify", () => {
   const korg = (exempel: string | null) => ({
     id: "korg", checkoutUrl: "https://kassan.example/1", cost: { subtotalAmount: { amount: "1299.0", currencyCode: "SEK" } },
-    lines: { nodes: [{ id: "rad", quantity: 1, cost: { amountPerQuantity: { amount: "1299.0", currencyCode: "SEK" } }, merchandise: { id: "variant", title: "42", image: null, selectedOptions: [{ name: "Storlek", value: "42" }], product: { handle: "sko", title: "Sko", productType: "", vendor: "", options: [], metafield: null, exempel: exempel === null ? null : { value: exempel } } } }] },
+    lines: { nodes: [{ id: "rad", quantity: 1, cost: { amountPerQuantity: { amount: "1299.0", currencyCode: "SEK" } }, merchandise: { id: "variant", title: "42", availableForSale: true, image: null, selectedOptions: [{ name: "Storlek", value: "42" }], product: { handle: "sko", title: "Sko", productType: "", vendor: "", options: [], metafield: null, exempel: exempel === null ? null : { value: exempel } } } }] },
   }) as Parameters<typeof tillKorg>[0];
 
   it("behåller märkningen, så att de aldrig ser ut som riktiga skor", () => {

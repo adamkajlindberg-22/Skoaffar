@@ -148,6 +148,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
           ? <button type="button" className="knapp knapp-full" disabled={jobbar || rader.some((r) => r.slut)} onClick={() => void tillKassan(rader)}>{t("tillKassan")}</button>
           : <><button type="button" className="knapp knapp-full" disabled>{t("tillKassan")}</button><p className="liten">{t("exempel")}</p></>}
         <p className="liten tyst">{t("oppetKop")}</p>
+        <p className={`liten ${css.lankar}`}><Link href="/angra" onClick={vidLank}>{t("angerratt")}</Link><Link href="/kopvillkor" onClick={vidLank}>{t("villkor")}</Link></p>
       </div>
     </div>
   );

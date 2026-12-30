@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { databas } from "@/lib/server/data";
 import { brev, kundmejl, skicka } from "@/lib/server/mejl";
+import { lasJson } from "@/lib/server/kropp";
 import { egenBegaran, ipAv } from "@/lib/server/ursprung";
 
 const Angra = z.object({ ordernummer: z.string().trim().min(2).max(40).regex(/^[#\w\- ]+$/), epost: z.email().max(200), skor: z.string().trim().max(300).default(""), namn: z.string().trim().max(120).default(""), sprak: z.enum(["sv", "en"]).default("sv") });
@@ -27,7 +28,7 @@ const kvitto = {
 /** Ångrar ett köp. Ordernummer och e-post räcker, ingen inloggning och ingen orsak. */
 export async function POST(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
-  const f = Angra.safeParse(await req.json().catch(() => null));
+  const f = Angra.safeParse(await lasJson(req));
   if (!f.success) return nej("falt", 400);
   if (forManga(ipAv(req))) return nej("tak", 429);
   const { ordernummer, epost, namn, sprak } = f.data;
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
 /** Orsaken är frivillig och frågas först när köpet redan är ångrat. */
 export async function PATCH(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
-  const f = Orsak.safeParse(await req.json().catch(() => null));
+  const f = Orsak.safeParse(await lasJson(req));
   const db = databas();
   if (!f.success || !db) return nej("falt", 400);
   const { error } = await db.from("angra").update({ orsak: f.data.orsak }).eq("id", f.data.id).is("orsak", null);

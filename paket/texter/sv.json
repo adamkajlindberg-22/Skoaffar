@@ -432,7 +432,8 @@
       "hamta": "Varukorgen gick inte att hämta just nu. Det du har lagt i den finns kvar."
     },
     "slut": "Slut i lager. Välj en annan storlek eller ta bort skon.",
-    "angerratt": "Så ångrar du ett köp"
+    "angerratt": "Så ångrar du ett köp",
+    "villkor": "Köpvillkor"
   },
   "sokning": {
     "rubrik": "Sök",

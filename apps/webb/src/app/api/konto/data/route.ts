@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { databas } from "@/lib/server/data";
 import { session } from "@/lib/server/kundkonto";
+import { lasJson } from "@/lib/server/kropp";
 import { egenBegaran } from "@/lib/server/ursprung";
 
 const datum = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -41,7 +42,7 @@ export async function PUT(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
   const k = await kund(req);
   if (!k) return nej("inloggning", 401);
-  const kropp = Kund.safeParse(await req.json().catch(() => null));
+  const kropp = Kund.safeParse(await lasJson(req, 8_000_000));
   if (!kropp.success) return nej("falt", 400);
   const { error } = await k.db.rpc("spara_kund", { p_kund: k.id, p_data: kropp.data, p_sprak: req.nextUrl.searchParams.get("sprak") === "en" ? "en" : "sv" });
   return error ? nej("nat", 502) : NextResponse.json({ ok: true });

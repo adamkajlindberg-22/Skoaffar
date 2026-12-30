@@ -5,7 +5,8 @@ import { enkeltRad, fastSvar, omHalsa, type Rad } from "@/lib/rad";
 import { claude } from "@/lib/server/claude";
 import { rensaFoto } from "@/lib/server/foto";
 import { vem } from "@/lib/server/kundkonto";
-import { dra, kanRakna } from "@/lib/server/kvot";
+import { lasForm } from "@/lib/server/kropp";
+import { dra, kanRakna, type Drag } from "@/lib/server/kvot";
 import { radMedAi } from "@/lib/server/rad";
 import { egenBegaran } from "@/lib/server/ursprung";
 
@@ -16,7 +17,8 @@ const Falt = z.object({ text: z.string().trim().max(500), sprak: z.enum(["sv", "
 /** Formulär: text, foto, sprak och upp till fyra tidigare frågor. Utan AI-nyckel svarar sökningen i stället. */
 export async function POST(req: NextRequest) {
   if (!egenBegaran(req)) return svara({ fel: "ursprung" }, 403);
-  const form = await req.formData().catch(() => null);
+  const form = await lasForm(req, 13 * 1024 * 1024);
+  if (form === "stor") return svara({ fel: "bild" }, 413);
   const f = Falt.safeParse({ text: form?.get("text") ?? "", sprak: form?.get("sprak"), tidigare: form?.getAll("tidigare") ?? [] });
   const fil = form?.get("foto");
   const harFoto = fil instanceof Blob && fil.size > 0;
@@ -31,13 +33,16 @@ export async function POST(req: NextRequest) {
   if (!claude() || !kanRakna()) return harFoto ? svara({ fel: "stangd" }, 503) : svara(enkeltRad(skor, [...tidigare, text]));
   const foto = harFoto ? await rensaFoto(fil, 1200) : null;
   if (harFoto && !foto) return svara({ fel: "bild" }, 422);
+  let drag: Drag | null = null;
   try {
-    const drag = await dra("fraga", 1, await vem(req.nextUrl.origin), req);
+    drag = await dra("fraga", 1, await vem(req.nextUrl.origin), req);
     if (!drag.ok) return foto ? svara({ fel: "tak" }, 429) : svara(enkeltRad(skor, [...tidigare, text]));
     const rad = await radMedAi(skor, { text, tidigare, foto, sprak });
     if (rad) return svara(rad);
   } catch (e) {
     console.error("Fråga:", e instanceof Error ? e.message : "okänt fel");
   }
+  /* Kunden ska inte bli av med en fråga för att AI:n inte svarade. */
+  if (drag?.ok) await drag.ater().catch(() => {});
   return foto ? svara({ fel: "nat" }, 502) : svara(enkeltRad(skor, [...tidigare, text]));
 }

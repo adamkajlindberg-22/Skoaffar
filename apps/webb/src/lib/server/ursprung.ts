@@ -13,5 +13,12 @@ export function egenBegaran(req: NextRequest): boolean {
   }
 }
 
-/** Kundens adress som webbhotellet ser den. Används bara till spärrar och sparas aldrig i klartext. */
-export const ipAv = (req: NextRequest) => req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "okand";
+/**
+ * Kundens adress som värden ser den. Används bara till spärrar och sparas aldrig i klartext.
+ * Kunden kan skriva vad som helst i de här raderna, så vi läser bara den som vår egen värd skriver:
+ * Vercels när vi ligger där, annars den i KARDUA_IP_HUVUD, annars det sista i x-forwarded-for, som närmaste mellanserver lade till.
+ */
+export const ipAv = (req: Pick<NextRequest, "headers">) => {
+  const egen = process.env.KARDUA_IP_HUVUD || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
+  return (egen ? req.headers.get(egen)?.split(",")[0] : req.headers.get("x-forwarded-for")?.split(",").at(-1))?.trim() || "okand";
+};

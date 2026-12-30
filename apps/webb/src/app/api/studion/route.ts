@@ -3,11 +3,12 @@ import { enSko } from "@/lib/butik";
 import { hamtaBild, rensaFoto, somData } from "@/lib/server/foto";
 import { granska } from "@/lib/server/granska";
 import { sajt, vem } from "@/lib/server/kundkonto";
+import { lasForm } from "@/lib/server/kropp";
 import { dra, kanRakna, kvar } from "@/lib/server/kvot";
 import { fritt, harMiljoer, iMiljo, platser, prova, studionOppen, type Plats } from "@/lib/server/studio";
 import { egenBegaran } from "@/lib/server/ursprung";
 
-export const maxDuration = 120;
+export const maxDuration = 180;
 const inteSpara = { "Cache-Control": "no-store" };
 const nej = (fel: string, status: number) => NextResponse.json({ fel }, { status, headers: inteSpara });
 const oppen = () => studionOppen() && kanRakna();
@@ -27,8 +28,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
   if (!oppen()) return nej("stangd", 503);
-  if (Number(req.headers.get("content-length") ?? 0) > 13 * 1024 * 1024) return nej("stor", 413);
-  const form = await req.formData().catch(() => null);
+  const form = await lasForm(req, 13 * 1024 * 1024);
+  if (form === "stor") return nej("stor", 413);
   const fil = form?.get("foto");
   const lage = String(form?.get("lage") ?? "prova");
   const plats = String(form?.get("plats") ?? "") as Plats;
