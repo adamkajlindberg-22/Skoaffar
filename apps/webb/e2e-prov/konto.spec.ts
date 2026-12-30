@@ -21,11 +21,28 @@ test("det man har sparat flyttar med in i kontot, och finns på nästa enhet", a
   /* Det som ändras på den ena enheten finns på den andra när den öppnas igen. */
   await telefon.goto("/sv/fotpasset");
   await telefon.getByRole("button", { name: "Ta bort Maja" }).click();
-  await telefon.waitForTimeout(3000);
-  await page.reload();
-  await expect.poll(async () => (await las(page)).personer?.length).toBe(0);
+  await expect.poll(async () => { await page.reload(); await page.waitForTimeout(1500); return (await las(page)).personer?.length; }, { timeout: 25_000 }).toBe(0);
   await annan.close();
   expect(fel).toEqual([]);
+});
+
+/* På ett långsamt nät hinner man gå vidare innan sidan har sparat klart. */
+test("det man tar bort på en ny enhet är borta, även om man går vidare direkt", async ({ page, browser }) => {
+  const kund = nummer(5);
+  await med(page, { personer: [maja], aktiv: "p" });
+  await loggaIn(page, "sv", kund);
+  await expect(page.getByText(/^Senast sparat/)).toBeVisible();
+  const annan = await browser.newContext({ baseURL: "http://localhost:3105" }), telefon = await annan.newPage();
+  let langsamt = true;
+  await telefon.route("**/api/konto/data*", async (r) => { if (langsamt) await new Promise((k) => setTimeout(k, r.request().method() === "PUT" ? 6000 : 1500)); await r.continue().catch(() => {}); });
+  await loggaIn(telefon, "sv", kund);
+  await expect(telefon.getByText("Fotpasset för Maja")).toBeVisible();
+  await telefon.goto("/sv/fotpasset");
+  await telefon.getByRole("button", { name: "Ta bort Maja" }).click();
+  langsamt = false;
+  await expect.poll(async () => { await page.reload(); await page.waitForTimeout(1500); return (await las(page)).personer?.length; }, { timeout: 25_000 }).toBe(0);
+  expect((await las(telefon)).personer).toHaveLength(0);
+  await annan.close();
 });
 
 test("ordrarna syns med rätt val, och ångra tar med ordernumret", async ({ page }) => {

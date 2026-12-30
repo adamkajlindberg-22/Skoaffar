@@ -33,7 +33,7 @@ Varje sak provades på samma sätt:
 | Ångra | Hela köpet eller ett par. Kvitto med tid på sidan och i mejl, på kundens språk | `e2e-prov/efter.spec.ts` |
 | Reklamation | Går att hitta från varje sida och säger vad man ska göra | `e2e-prov/efter.spec.ts` |
 | Säg till när storleken finns | Ett mejl när den kommer, sedan tas adressen bort | `e2e-prov/efter.spec.ts` |
-| Kontot | Logga in, sparat på två enheter samtidigt, ordrar, hämta ut, radera, logga ut | `e2e-prov/konto.spec.ts` |
+| Kontot | Logga in, sparat på två enheter samtidigt, borttaget på den ena är borta på den andra, ordrar, hämta ut, radera, logga ut | `e2e-prov/konto.spec.ts` |
 
 ## Verktygen
 

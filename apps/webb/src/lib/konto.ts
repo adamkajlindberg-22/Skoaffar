@@ -18,8 +18,11 @@ async function synka(): Promise<boolean> {
   if (svar.status === 401) { kontoforrad.skriv((k) => ({ ...k, inloggad: false })); return false; }
   if (!svar.ok) return false;
   const { data } = (await svar.json()) as { data: Partial<Kund> | null };
-  const ihop = slaIhop(kundforrad.las(), { ...tomKund, ...(data ?? {}) }, kontoforrad.las().bas);
+  const iKontot = { ...tomKund, ...(data ?? {}) };
+  const ihop = slaIhop(kundforrad.las(), iKontot, kontoforrad.las().bas);
   if (JSON.stringify(ihop) !== JSON.stringify(kundforrad.las())) kundforrad.skriv(ihop);
+  /* Nu vet webbläsaren vad kontot har. Det sparas direkt: går kunden vidare innan allt är uppladdat och tar bort något, ska det inte komma tillbaka. */
+  kontoforrad.skriv((k) => ({ ...k, bas: basAv(iKontot) }));
   /* Efter "Radera allt" ska inget tomt konto läggas upp på nytt. */
   if (!data && !ihop.personer.length && !ihop.hylla.length && !ihop.svep.length) return true;
   const sprak = document.documentElement.lang === "en" ? "en" : "sv";
