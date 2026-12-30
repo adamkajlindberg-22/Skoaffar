@@ -14,7 +14,8 @@
     "typer": "npm run typer --workspaces --if-present",
     "e2e": "npm run e2e -w @kardua/webb",
     "prov": "npm run prov -w @kardua/webb --",
-    "provtest": "npm run provtest -w @kardua/webb --"
+    "provtest": "npm run provtest -w @kardua/webb --",
+    "koll": "npm run -s koll -w @kardua/webb"
   },
   "engines": {
     "node": ">=22"

@@ -6,4 +6,4 @@ export const foretag = {
   mejl: process.env.KARDUA_KUNDMEJL || null,
   telefon: process.env.KARDUA_TELEFON || null,
 };
-export const foretagKlart = Boolean(foretag.namn && foretag.orgnr && foretag.adress && foretag.mejl);
+export const foretagKlart = Boolean(foretag.namn && foretag.orgnr && foretag.adress && foretag.mejl && foretag.telefon);

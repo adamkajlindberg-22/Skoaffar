@@ -14,7 +14,7 @@ export async function Bolag() {
         <dt className="stark">{t("orgnr")}</dt><dd>{foretag.orgnr ?? saknas}</dd>
         <dt className="stark">{t("adress")}</dt><dd>{foretag.adress ?? saknas}</dd>
         <dt className="stark">{t("mejl")}</dt><dd>{foretag.mejl ? <a href={`mailto:${foretag.mejl}`}>{foretag.mejl}</a> : saknas}</dd>
-        {foretag.telefon && <><dt className="stark">{t("telefon")}</dt><dd><a href={`tel:${foretag.telefon.replace(/[^+\d]/g, "")}`}>{foretag.telefon}</a></dd></>}
+        <dt className="stark">{t("telefon")}</dt><dd>{foretag.telefon ? <a href={`tel:${foretag.telefon.replace(/[^+\d]/g, "")}`}>{foretag.telefon}</a> : saknas}</dd>
       </dl>
       {!foretagKlart && <p className="liten">{t("utkast")}</p>}
     </aside>

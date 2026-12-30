@@ -1,0 +1,51 @@
+import { existsSync } from "node:fs";
+import { hamtaRaa, lasProdukt, type Butik } from "@kardua/shopify";
+import { createClient } from "@supabase/supabase-js";
+import svTexter from "@kardua/texter/sv.json";
+import enTexter from "@kardua/texter/en.json";
+import { sv } from "@/innehall/sv";
+import { en } from "@/innehall/en";
+import { granskaMiljo, granskaSkor, granskaTexter, rapport, utanEngelska, type Punkt } from "./granska";
+
+const TABELLER = ["profil", "fot", "hylla", "svep", "kvot", "angra", "bevakning"];
+const orsak = (f: unknown) => (f instanceof Error ? f.message : String(f)).slice(0, 160);
+
+async function skorna(): Promise<Punkt[]> {
+  const { SHOPIFY_DOMAN: doman, SHOPIFY_STOREFRONT_PRIVAT: nyckel } = process.env;
+  if (!doman || !nyckel) return [];
+  const butik: Butik = { doman, nyckel, land: "SE", sprak: "sv" };
+  try {
+    const [pa, engelska] = await Promise.all([hamtaRaa(butik), hamtaRaa({ ...butik, sprak: "en" })]);
+    const sv = pa.map((p) => lasProdukt(p, "sv")), en = engelska.map((p) => lasProdukt(p, "en"));
+    const skor = sv.flatMap((x) => x.skor);
+    return [{ slag: "bra", vad: "Shopify svarar" }, ...granskaSkor(skor, [...sv.flatMap((x) => x.brister), ...utanEngelska(skor, en.flatMap((x) => x.skor))])];
+  } catch (f) { return [{ slag: "stopp", vad: "Shopify svarar inte som det ska.", gor: orsak(f) }]; }
+}
+
+async function databasen(): Promise<Punkt[]> {
+  const { SUPABASE_URL: adress, SUPABASE_HEMLIG_NYCKEL: nyckel } = process.env;
+  if (!adress || !nyckel) return [];
+  const db = createClient(adress, nyckel, { auth: { persistSession: false, autoRefreshToken: false } });
+  const svar = await Promise.all(TABELLER.map(async (t) => { const { error } = await db.from(t).select("*").limit(1); return error ? `${t} (${error.message.slice(0, 80)})` : null; }));
+  const fel = svar.filter((x) => x !== null);
+  return [fel.length ? { slag: "stopp", vad: `Databasen saknar eller nekar: ${fel.join(", ")}.`, gor: "Kör filen i supabase/migrations och kontrollera att nyckeln är den hemliga." } : { slag: "bra", vad: "Databasen har alla tabeller" }];
+}
+
+async function sajten(): Promise<Punkt[]> {
+  const adress = process.env.KARDUA_ADRESS;
+  if (!adress) return [];
+  try {
+    const r = await fetch(`${adress}/api/lage`, { signal: AbortSignal.timeout(10_000) });
+    return [r.ok ? { slag: "bra", vad: "Sajten svarar på sin adress" } : { slag: "bor", vad: `Sajten svarar ${r.status} på ${adress}.`, gor: "Är den här versionen upplagd?" }];
+  } catch { return [{ slag: "bor", vad: `Sajten går inte att nå på ${adress}.`, gor: "Det är rätt om den inte är upplagd än." }]; }
+}
+
+export async function koll(webb: string): Promise<{ text: string; stopp: number }> {
+  const finns = (f: string) => existsSync(`${webb}/public/juridik/${f}`);
+  const tavla: Punkt[] = finns("reklamation-sv.svg") && finns("reklamation-en.svg")
+    ? [{ slag: "bra", vad: "EU:s meddelande om reklamationsrätten" }]
+    : [{ slag: "stopp", vad: "EU:s meddelande om reklamationsrätten saknas.", gor: "Hämta kommissionens filer och lägg dem i apps/webb/public/juridik, se docs/fore-lansering.md." }];
+  const [skor, db, sajt] = await Promise.all([skorna(), databasen(), sajten()]);
+  const punkter = [...granskaMiljo(process.env), ...skor, ...db, ...sajt, ...tavla, ...granskaTexter({ "apps/webb/src/innehall/sv.ts": sv, "apps/webb/src/innehall/en.ts": en, "paket/texter/sv.json": svTexter, "paket/texter/en.json": enTexter })];
+  return { text: rapport(punkter), stopp: punkter.filter((p) => p.slag === "stopp").length };
+}
