@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
+import { kortnamn } from "@/lib/form";
 import { bcp } from "@/lib/form";
 import { friMatt, vittbredd } from "@/lib/frimatt";
 import { exempelhylla, somPar, tillResa } from "@/lib/hylla";
@@ -45,7 +46,7 @@ export function Packa() {
   const ord = (x: string) => t(`ord.${x}` as "ord.regn");
   const vaxla = <T,>(alla: T[], x: T) => (alla.includes(x) ? alla.filter((y) => y !== x) : [...alla, x]);
   const tomt = !vader.length && !underlag.length;
-  const namn = lista(val.par.map((p) => p.sko.namn));
+  const namn = lista(val.par.map((p) => kortnamn(p.sko.namn)));
   const fattas = tomt ? [] : [...val.saknas.vader, ...val.saknas.underlag];
   const nu = idag();
   const klarar = (p: (typeof mina)[number]) => [...vader.filter((v) => p.vader.includes(v) || (v === "varme" && p.vader.includes("torrt"))), ...underlag.filter((u) => (p.underlag as string[]).includes(u))].map(ord);

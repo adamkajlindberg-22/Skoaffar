@@ -30,15 +30,18 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
   const [t, skor] = await Promise.all([getTranslations("studion"), allaSkor(locale).then((s) => blanda(s))]);
+  /* Skor med 3D-modell ligger först. Finns det ingen lovar sidan inte att skon går att vrida. */
+  const tre = skor.filter((x) => x.modell);
+  const sort = tre.length ? "stall" : "prova";
   return (
     <Texter namn={["studion"]}>
       <Miljo bild="studio" hel smal>
-        <h1 className="hero-rubrik">{t("rubrik")}</h1>
-        <p className="ingress">{t("ingress")}</p>
-        <a href="#stall" className="knapp">{t("borja")}</a>
+        <h1 className="hero-rubrik">{t(`topp.${sort}.rubrik`)}</h1>
+        <p className="ingress">{t(`topp.${sort}.ingress`)}</p>
+        <a href="#stall" className="knapp">{t(`topp.${sort}.borja`)}</a>
       </Miljo>
       <div className={`innehall ${css.under}`} id="stall">
-        <Studio {...urval(skor)}><Foto src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio>
+        <Studio {...urval([...tre, ...skor.filter((x) => !x.modell)])}><Foto src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio>
       </div>
       <section className={`innehall ${css.under}`} aria-labelledby="platser">
         <div className={css.topp}>

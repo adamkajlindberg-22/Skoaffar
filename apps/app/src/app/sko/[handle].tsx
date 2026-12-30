@@ -113,7 +113,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
             </View>
           ) : (
             <View style={{ gap: 10 }}>
-              {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
+              {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t("korg.fel.korg")}</Text>}
               <Knapp av={jobbar} onPress={lagg}>{koptext}</Knapp>
             </View>
           )

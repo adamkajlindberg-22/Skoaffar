@@ -405,7 +405,6 @@
     "tom": "The cart is empty.",
     "seSkor": "See the shoes",
     "hamtar": "Fetching your cart",
-    "fel": "The cart could not be changed. Try again.",
     "hosDig": "With you by {dag}",
     "farre": "One fewer {namn}",
     "fler": "One more {namn}",
@@ -422,7 +421,16 @@
     "valt": "Shoes we would have picked ourselves",
     "storlek": "Size of {namn}",
     "borta": "{namn} was removed.",
-    "angra": "Undo"
+    "angra": "Undo",
+    "fel": {
+      "korg": "The cart could not be changed. Try again.",
+      "slut": "That size is sold out and could not be added to the cart.",
+      "farre": "There are not that many pairs in stock. The cart has as many as there are.",
+      "kassa": "The checkout is not answering right now. Your cart is still here. Try again in a moment.",
+      "slutrad": "A size in the cart has sold out. Remove it or choose another size, and you can go to checkout.",
+      "hamta": "The cart could not be fetched right now. What you put in it is still there."
+    },
+    "slut": "Out of stock. Choose another size or remove the shoe."
   },
   "sokning": {
     "rubrik": "Search",
@@ -1108,8 +1116,6 @@
   "studion": {
     "titel": "The Studio",
     "beskrivning": "Place the shoe in your own photo, in 3D and in the same light. In your hallway, on cobblestones or in the snow.",
-    "rubrik": "See it at your place.",
-    "ingress": "Take a photo of your hallway floor, or borrow one of our places. Drag the shoe in and turn it as you like.",
     "lage": "What do you want to see?",
     "lagen": {
       "prova": "Try on",
@@ -1153,7 +1159,7 @@
     "dela": "Share",
     "delaText": "{sko} from Kardua. The picture is made with AI.",
     "stangtRubrik": "The Studio is not open yet.",
-    "stangtText": "You can look around and choose a photo, but it stays in your browser. You can try the shoes when the shop opens.",
+    "stangtText": "Soon you can choose a photo and see the shoe on your own legs. Until then, the Shoe X-ray shows you how it fits.",
     "miljoStangd": "Other places open a little later. Try on and The whole look already work.",
     "integritet": "The photo is only sent when you press the button. Place and time are removed first, and we keep neither the photo nor the picture.",
     "merIntegritet": "How we handle photos",
@@ -1184,7 +1190,6 @@
       "dansgolv": "Cognac sneakers on a wooden dance floor under string lights"
     },
     "galleriMarkning": "The places are made with AI. The shoe is our example shoe Omväg.",
-    "borja": "Place the shoe",
     "stall": {
       "var": "Where should it stand?",
       "ditt": "Your photo",
@@ -1219,7 +1224,21 @@
       "fotofel": "That picture couldn’t be opened. Try another one.",
       "golvet": "See it on your floor"
     },
-    "galleriStangt": "When the shop opens you can stand here yourself, in the shoe you are looking at."
+    "galleriStangt": "When the shop opens you can stand here yourself, in the shoe you are looking at.",
+    "topp": {
+      "stall": {
+        "rubrik": "See it at your place.",
+        "ingress": "Take a photo of your hallway floor, or borrow one of our places. Drag the shoe in and turn it as you like.",
+        "borja": "Place the shoe"
+      },
+      "prova": {
+        "rubrik": "See them on you.",
+        "ingress": "Choose a photo that shows your legs and feet. The Studio puts the shoe on you with AI. It takes half a minute.",
+        "borja": "Choose a shoe and a photo"
+      }
+    },
+    "stangtSkor": "See the shoes",
+    "stangtRontgen": "To the Shoe X-ray"
   },
   "fraga": {
     "titel": "Ask",

@@ -1,0 +1,23 @@
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
+
+export const TJANSTER = "http://localhost:3106";
+/** Styr låtsastjänsterna. Shopify som inte svarar: { shopify: "nere" }. Se prov/tjanster.mjs. */
+export const styr = async (vad: object) => { const r = await fetch(`${TJANSTER}/styr`, { method: "POST", body: JSON.stringify(vad) }); expect(r.ok).toBe(true); };
+export const lage = async () => (await fetch(`${TJANSTER}/styr`)).json() as Promise<{ mejl: { to: string[]; subject: string; text: string; html: string }[]; anrop: Record<string, number>; fel: string[] }>;
+
+export interface Provsko { handle: string; kategori: string; namn: string; typ: string; pris: { belopp: number }; syskon: string[]; bilder: { kort: string; vitt?: object; fri: string | null; rontgen: string }; storlekar: { eu: number; variantId: string; iLager: boolean; matt: { inreLangd: number } | null; pris?: { belopp: number } }[] }
+export const skorna = async (request: APIRequestContext, sprak = "sv"): Promise<Provsko[]> => ((await (await request.get(`/api/skor/${sprak}`)).json()) as { skor: Provsko[] }).skor;
+export const adressen = (s: Provsko, sprak: "sv" | "en" = "sv") => `/${sprak}/${sprak === "sv" ? "skor" : "shoes"}/${s.kategori}/${s.handle}`;
+
+/** Loggar in som låtsaskunden. */
+export async function loggaIn(page: Page, sprak: "sv" | "en" = "sv") {
+  await page.goto(`/api/konto/in?till=/${sprak}/${sprak === "sv" ? "konto" : "account"}`);
+  await expect(page).toHaveURL(/\/(konto|account)/);
+}
+/** Allt som går fel i webbläsaren samlas här. Ett test avslutas med expect(fel).toEqual([]). */
+export function felen(page: Page): string[] {
+  const fel: string[] = [];
+  page.on("pageerror", (e) => fel.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !m.location().url.startsWith(TJANSTER)) fel.push(`${m.text()} ${m.location().url}`); });
+  return fel;
+}

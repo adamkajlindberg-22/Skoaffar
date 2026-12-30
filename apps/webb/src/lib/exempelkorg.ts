@@ -6,7 +6,7 @@ export type Exempelrad = [variantId: string, antal: number];
 export function exempelkorg(rader: Exempelrad[]): Korg {
   const klara: Korgrad[] = rader.flatMap(([variantId, antal]): Korgrad[] => {
     const sko = exempelskor.find((s) => s.storlekar.some((x) => x.variantId === variantId));
-    if (sko) return [{ id: variantId, variantId, handle: sko.handle, namn: sko.namn, detalj: sko.rubrik, eu: sko.storlekar.find((x) => x.variantId === variantId)!.eu, antal, pris: sko.pris, bild: sko.bilder.kort, leveransdagar: sko.leveransdagar, leverantor: sko.leverantor }];
+    if (sko) return [{ id: variantId, variantId, handle: sko.handle, namn: sko.namn, detalj: sko.rubrik, eu: sko.storlekar.find((x) => x.variantId === variantId)!.eu, antal, pris: sko.pris, kategori: sko.kategori, bild: sko.bilder.kort, leveransdagar: sko.leveransdagar, leverantor: sko.leverantor }];
     const vard = exempelvard.find((v) => v.variantId === variantId);
     if (vard) return [{ id: variantId, variantId, handle: vard.handle, namn: vard.namn.sv, detalj: vard.varfor, eu: null, antal, pris: vard.pris, bild: null, leveransdagar: [6, 10] as const, leverantor: "a" }];
     return [];

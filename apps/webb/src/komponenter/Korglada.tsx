@@ -2,17 +2,17 @@
 
 import type { Korgrad, Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { katalog, useSkor } from "@/lib/katalog";
-import { andraAntal, kopforrad, korgforrad, laggIKorgen, useKorg } from "@/lib/korg";
+import { andraAntal, korgforrad, laggIKorgen, tillKassan, useKorg } from "@/lib/korg";
 import type { Urval } from "@/lib/kort";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
 import css from "./Korglada.module.css";
 import { Ruta } from "./Ruta";
+import { Vitfoto } from "./Skobild";
 import { Skokort } from "./Skokort";
 import { Tradning } from "./Snore";
 
@@ -90,7 +90,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   if (!rader.length) {
     return (
       <div className={css.tom}>
-        {fel && <p className="fel" role="alert">{t("fel")}</p>}
+        {fel && <p className="fel" role="alert">{t(`fel.${fel}`)}</p>}
         {angra}
         <p className="ingress">{t("tom")}</p>
         <Link href="/skor" className="knapp" onClick={vidLank}>{t("seSkor")}</Link>
@@ -114,23 +114,24 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
           const valbara = vara?.storlekar.filter((s) => s.eu === r.eu || (s.iLager && !rader.some((x) => x.variantId === s.variantId))) ?? [];
           return (
           <li key={r.id}>
-            <div className={css.bild}>{r.bild && <Image src={r.bild} alt="" fill sizes="110px" />}</div>
+            <div className={css.bild}>{r.bild && <Vitfoto src={r.bild} vitt={r.vitt} alt="" sizes="110px" />}</div>
             <div className={css.om}>
-              <p className="stark">{vara ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: vara.kategori, sko: vara.handle }, ...(r.eu && { query: { storlek: r.eu } }) }} onClick={vidLank}>{rubrik(r)}</Link> : rubrik(r)}</p>
+              <p className="stark">{r.kategori ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: r.kategori, sko: r.handle }, ...(r.eu && { query: { storlek: r.eu } }) }} onClick={vidLank}>{rubrik(r)}</Link> : rubrik(r)}</p>
               <p className="liten tyst">{r.detalj[sprak]}</p>
               <Passar rad={r} skor={skor} />
-              {r.leveransdagar && <p className="liten">{t("hosDig", { dag: visaDag(leveransdag(r.leveransdagar[1]), sprak) })}</p>}
+              {r.slut && <p className="fel">{t("slut")}</p>}
+              {!r.slut && r.leveransdagar && <p className="liten">{t("hosDig", { dag: visaDag(leveransdag(r.leveransdagar[1]), sprak) })}</p>}
               <div className={css.antal}>
                 <button type="button" onClick={() => { if (r.antal === 1) sattBorta(r); void andraAntal(r.id, r.antal - 1); }} disabled={jobbar} aria-label={r.antal > 1 ? t("farre", { namn: r.namn }) : t("taBort", { namn: r.namn })}>−</button>
                 <span aria-live="polite">{r.antal}</span>
-                <button type="button" onClick={() => andraAntal(r.id, r.antal + 1)} disabled={jobbar} aria-label={t("fler", { namn: r.namn })}>+</button>
+                <button type="button" onClick={() => andraAntal(r.id, r.antal + 1)} disabled={jobbar || r.slut || r.antal >= 10} aria-label={t("fler", { namn: r.namn })}>+</button>
                 {valbara.length > 1 && r.eu !== null && (
                   <select aria-label={t("storlek", { namn: r.namn })} value={r.eu} disabled={jobbar} onChange={(e) => { const ny = valbara.find((s) => s.eu === Number(e.target.value)); if (ny) void andraAntal(r.id, r.antal, ny.variantId); }}>{valbara.map((s) => <option key={s.eu} value={s.eu}>{String(s.eu).replace(".", ",")}</option>)}</select>
                 )}
                 {r.antal > 1 && <button type="button" className={css.taBort} disabled={jobbar} aria-label={t("taBort", { namn: r.namn })} onClick={() => { sattBorta(r); void andraAntal(r.id, 0); }}>{g("taBort")}</button>}
               </div>
             </div>
-            <p className={css.pris}>{visaPris({ ...r.pris, belopp: r.pris.belopp * r.antal }, sprak)}</p>
+            <p className={css.pris}>{visaPris(r.summa ?? { ...r.pris, belopp: r.pris.belopp * r.antal }, sprak)}</p>
           </li>
           );
         })}
@@ -139,12 +140,12 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
         <p className={css.hjalp}>{t("tvaStorlekar")} <Link href="/fotpasset" onClick={vidLank}>{t("valjStorlek")}</Link></p>
       )}
       {leverantorer > 1 && <p className="liten tyst">{t("fleraPaket", { antal: leverantorer })}</p>}
-      {fel && <p className="fel" role="alert">{t("fel")}</p>}
+      {fel && <p className="fel" role="alert">{t(`fel.${fel}`)}</p>}
       <div className={css.summa}>
         <p><span>{t("summa")}</span><b>{visaPris(korg!.summa, sprak)}</b></p>
         <p className="liten tyst">{t("moms")}</p>
         {korg!.kassa
-          ? <a className="knapp knapp-full" href={korg!.kassa} onClick={() => kopforrad.skriv({ rader, klara: [] })}>{t("tillKassan")}</a>
+          ? <button type="button" className="knapp knapp-full" disabled={jobbar || rader.some((r) => r.slut)} onClick={() => void tillKassan(rader)}>{t("tillKassan")}</button>
           : <><button type="button" className="knapp knapp-full" disabled>{t("tillKassan")}</button><p className="liten">{t("exempel")}</p></>}
         <p className="liten tyst">{t("oppetKop")}</p>
       </div>

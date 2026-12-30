@@ -6,7 +6,7 @@ import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
-import { klass } from "@/lib/form";
+import { klass, kortnamn } from "@/lib/form";
 import { krympFoto } from "@/lib/hylla";
 import { piltangent } from "@/lib/rorelse";
 import { lasLjus } from "@/lib/ljus";
@@ -221,7 +221,7 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
           <button type="button" className="knapp" disabled={status !== "klar" || sparar} onClick={() => void ut("spara")}>{t(sparar ? "sparar" : "spara")}</button>
           {kanDela && <button type="button" className="textknapp" disabled={status !== "klar" || sparar} onClick={() => void ut("dela")}>{t("dela")}</button>}
           <button type="button" className="textknapp" onClick={() => sattLage((l) => ({ ...startFor(plats), par: l.par }))}>{t("stallRatt")}</button>
-          <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }} className="textknapp">{t("tillSkon", { sko: sko.namn })}</Link>
+          <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }} className="textknapp">{t("tillSkon", { sko: kortnamn(sko.namn) })}</Link>
           {sko.modell && <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, query: { golv: "" } }} className="textknapp">{t("golvet")}</Link>}
         </div>
         <p className="liten tyst">{t("markning")}</p>

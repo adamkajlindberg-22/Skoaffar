@@ -10,7 +10,7 @@ import { Dagbild } from "@/komponenter/Skobild";
 import { Dela } from "@/komponenter/Dela";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useVem } from "@/komponenter/Vems";
-import { rada, visaPris } from "@/lib/form";
+import { kortnamn, rada, visaPris } from "@/lib/form";
 import { useAdress } from "@/lib/adress";
 import type { Skorna } from "@/lib/katalog";
 import { useFotpass } from "@/lib/kund";
@@ -57,7 +57,7 @@ function Jamforelsen(skorna: Skorna) {
     const nyB = vilken === "b" ? h : h === hb ? ha : hb;
     skrivFraga(`a=${nyA}&b=${nyB}`);
   };
-  const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: n > 0 ? A.namn : B.namn, mm: Math.abs(n) }));
+  const mm = (n: number | null, langre: "langre" | "bredare" | "hogre") => (n === null ? t("vetInte") : n === 0 ? t("lika") : t(langre, { namn: kortnamn(n > 0 ? A.namn : B.namn), mm: Math.abs(n) }));
   const inre = (v: number | undefined, raknat: boolean) => (v === undefined ? t("saknas") : `${Math.round(v)}\u00a0mm${raknat ? ` (${t("raknat")})` : ""}`);
   const klack = (s: Sko) => (s.klackMm === null ? t("saknas") : `${s.klackMm}\u00a0mm`);
   const rader: [string, string, string, string?][] = [
@@ -73,11 +73,11 @@ function Jamforelsen(skorna: Skorna) {
   ];
 
   /* Saknas måttet säger vi det. Ritningen är då räknad från storleken, och det räcker inte till en dom. */
-  const luft = (s: Sko, matt: boolean, mm: number) => t(!matt ? "utanMatt" : mm < 0 ? "kort" : "luft", { namn: s.namn, mm: Math.abs(mm) });
+  const luft = (s: Sko, matt: boolean, mm: number) => t(!matt ? "utanMatt" : mm < 0 ? "kort" : "luft", { namn: kortnamn(s.namn), mm: Math.abs(mm) });
   const sitterA = !!sa.matt && da.passning === "sitter";
   const sitterB = !!sb.matt && db.passning === "sitter";
   const utan = !sa.matt || !sb.matt;
-  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada", { vem }) : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: (sitterA ? A : B).namn, vem }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn, vem }) : t("domRubrik.ingen", { vem });
+  const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada", { vem }) : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: kortnamn((sitterA ? A : B).namn), vem }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn, vem }) : t("domRubrik.ingen", { vem });
   const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
     <div className={egen.sko}>
       <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Dagbild key={s.handle} bilder={s.bilder} ruta={1} plats={MITT} alt={s.alt[sprak]} sizes="50vw" quality={86} preload /></Link>
@@ -88,7 +88,7 @@ function Jamforelsen(skorna: Skorna) {
           <select id={`stl-${vilken}`} className="inmatning" value={eu} onChange={(e) => sattStl((x) => ({ ...x, [vilken]: Number(e.target.value) }))}>{s.storlekar.map((x) => <option key={x.eu} value={x.eu}>{skriv(x.eu)}</option>)}</select>
         </div>
       </div>
-      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={`textknapp ${egen.till}`}>{t("tillSkon", { namn: s.namn })}</Link>
+      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={`textknapp ${egen.till}`}>{t("tillSkon", { namn: kortnamn(s.namn) })}</Link>
     </div>
   );
 

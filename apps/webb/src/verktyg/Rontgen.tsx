@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { kortnamn } from "@/lib/form";
 import { useAdress } from "@/lib/adress";
 import { Dagbild } from "@/komponenter/Skobild";
 import { Lampa } from "@/komponenter/Lampa";
@@ -109,7 +110,7 @@ function Rontgningen({ children, ...skorna }: Skorna & { children: ReactNode }) 
             <Storlekar sko={sko} eu={eu} valj={valj} etikett="rstorlek" />
           </div>
           <div className={css.rad}>
-            {pass ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }} className="knapp">{t("tillSkon", { namn: sko.namn })}</Link> : <Link href="/fotpasset" className="knapp">{t("mat")}</Link>}
+            {pass ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle } }} className="knapp">{t("tillSkon", { namn: kortnamn(sko.namn) })}</Link> : <Link href="/fotpasset" className="knapp">{t("mat")}</Link>}
             <Link href={{ pathname: "/jamfor", query: { a: sko.handle } }} className="textknapp">{t("jamfor")}</Link>
           </div>
         </div>

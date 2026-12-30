@@ -121,6 +121,11 @@ export interface Korgrad {
   leverantor: string;
   /** Storleken tog slut medan den låg i korgen. */
   slut?: boolean;
+  /** Hela raden, efter rabatter. Saknas den är det priset gånger antalet. */
+  summa?: Pris;
+  kategori?: Kategori;
+  /** Var skon står i en produktbild på vit botten. */
+  vitt?: Vitbild;
 }
 
 export interface Korg {
@@ -130,4 +135,6 @@ export interface Korg {
   /** Shopifys kassa. Saknas i exempelläget. */
   kassa: string | null;
   exempel: boolean;
+  /** Shopify kunde inte göra riktigt som kunden ville. slut: storleken är slut. farre: det finns färre par än så. */
+  varning?: "slut" | "farre";
 }

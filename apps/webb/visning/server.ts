@@ -30,6 +30,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
       const { radId, antal, variantId } = kropp() as unknown as { radId: string; antal: number; variantId?: string };
       return spara(andraExempel(las(), radId, antal, variantId));
     }
+    case "/api/kassa": return json({ fel: "stangd" }, 409);
     case "/api/fraga": {
       const form = init?.body as FormData;
       const text = String(form.get("text") ?? "").trim();

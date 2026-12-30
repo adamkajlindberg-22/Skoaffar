@@ -7,7 +7,7 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Foto } from "@/komponenter/Foto";
 import { Ruta } from "@/komponenter/Ruta";
-import { bcp, skrivTal, visaPris } from "@/lib/form";
+import { bcp, kortnamn, skrivTal, visaPris } from "@/lib/form";
 import { exempelar, fotoAv, somPar } from "@/lib/hylla";
 import { idag, type Hyllsko } from "@/lib/kund";
 import { sparaFil } from "@/lib/sparafil";
@@ -34,10 +34,10 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
     ar.dagar > 0
       ? { nyckel: "dagar", foto: null, stort: t("dagar", { antal: ar.dagar }), text: t("dagarText") }
       : { nyckel: "dagar", foto: null, stort: t("ganger", { antal: ar.ganger }), text: t("gangerText") },
-    { nyckel: "mest", foto: foto(mest.sko.rad), stort: t("ganger", { antal: mest.ganger }), text: t("mest", { namn: mest.sko.rad.namn }) },
-    ...(varde ? [{ nyckel: "varde", foto: foto(varde.sko.rad, varde.sko === mest.sko), stort: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), text: t("varde", { namn: varde.sko.rad.namn }) }] : []),
-    ...(veckodag ? [{ nyckel: "veckodag", foto: "/bilder/underlag-kullersten.webp", stort: versal(dagnamn(veckodag.dag)), text: t("veckodag", { namn: veckodag.sko.rad.namn }) }] : []),
-    ...(glomd ? [{ nyckel: "glomd", foto: foto(glomd.sko.rad), stort: t("dagar", { antal: glomd.dagar }), text: t("glomd", { namn: glomd.sko.rad.namn }), lank: true }] : []),
+    { nyckel: "mest", foto: foto(mest.sko.rad), stort: t("ganger", { antal: mest.ganger }), text: t("mest", { namn: kortnamn(mest.sko.rad.namn) }) },
+    ...(varde ? [{ nyckel: "varde", foto: foto(varde.sko.rad, varde.sko === mest.sko), stort: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), text: t("varde", { namn: kortnamn(varde.sko.rad.namn) }) }] : []),
+    ...(veckodag ? [{ nyckel: "veckodag", foto: "/bilder/underlag-kullersten.webp", stort: versal(dagnamn(veckodag.dag)), text: t("veckodag", { namn: kortnamn(veckodag.sko.rad.namn) }) }] : []),
+    ...(glomd ? [{ nyckel: "glomd", foto: foto(glomd.sko.rad), stort: t("dagar", { antal: glomd.dagar }), text: t("glomd", { namn: kortnamn(glomd.sko.rad.namn) }), lank: true }] : []),
   ];
   const b = blad[Math.min(nr, blad.length - 1)]!;
   const sista = nr >= blad.length - 1;
@@ -46,7 +46,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
   const spara = async () => {
     try {
       const { ritaFotkort } = await import("@/lib/fotkort");
-      const bild = await ritaFotkort({ foto: foto(mest.sko.rad), x: 0.5, y: 0.6, topp: t("rubrik"), stort: t("ganger", { antal: mest.ganger }), rader: varde?.sko === mest.sko ? [t("bildBada", { namn: mest.sko.rad.namn, pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak) })] : [t("mest", { namn: mest.sko.rad.namn }), ...(varde ? [t("bildPris", { pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), namn: varde.sko.rad.namn })] : [])] });
+      const bild = await ritaFotkort({ foto: foto(mest.sko.rad), x: 0.5, y: 0.6, topp: t("rubrik"), stort: t("ganger", { antal: mest.ganger }), rader: varde?.sko === mest.sko ? [t("bildBada", { namn: kortnamn(mest.sko.rad.namn), pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak) })] : [t("mest", { namn: kortnamn(mest.sko.rad.namn) }), ...(varde ? [t("bildPris", { pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), namn: kortnamn(varde.sko.rad.namn) })] : [])] });
       if (!bild) throw new Error();
       await sparaFil(bild, "kardua-skoar.jpg");
       sattFel(false);

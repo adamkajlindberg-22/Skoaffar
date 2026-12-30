@@ -50,5 +50,5 @@ describe("filter", () => {
 describe("priser och dagar", () => {
   it("skriver priser som i Sverige", () => expect(visaPris({ belopp: 1299, valuta: "SEK" }, "sv").replace(/\s/g, " ")).toBe("1 299 kr"));
   it("räknar bara arbetsdagar", () => expect(leveransdag(3, new Date("2027-01-08T10:00:00")).getDate()).toBe(13));
-  it("beställning på eftermiddagen går i väg nästa dag", () => expect(leveransdag(1, new Date("2027-01-04T15:00:00")).getDate()).toBe(6));
+  it("beställning på eftermiddagen går i väg nästa dag", () => expect(leveransdag(1, new Date("2027-01-11T15:00:00")).getDate()).toBe(13));
 });

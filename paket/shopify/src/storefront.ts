@@ -46,7 +46,7 @@ const KORGFALT = /* GraphQL */ `
   cost { subtotalAmount { amount currencyCode } }
   lines(first: 60) { nodes {
     id quantity
-    cost { amountPerQuantity { amount currencyCode } }
+    cost { amountPerQuantity { amount currencyCode } totalAmount { amount currencyCode } }
     merchandise { ... on ProductVariant {
       id title image { url } selectedOptions { name value }
       availableForSale
@@ -317,7 +317,7 @@ export async function hamtaVard(butik: Butik): Promise<Vardvara[]> {
 
 interface RaKorg {
   id: string; checkoutUrl: string; cost: { subtotalAmount: RaPris };
-  lines: { nodes: { id: string; quantity: number; cost: { amountPerQuantity: RaPris }; merchandise: {
+  lines: { nodes: { id: string; quantity: number; cost: { amountPerQuantity: RaPris; totalAmount?: RaPris }; merchandise: {
     id: string; title: string; availableForSale: boolean; image: { url: string } | null; selectedOptions: { name: string; value: string }[];
     product: { handle: string; title: string; productType: string; vendor: string; options: RaSko["options"]; metafield: { value: string } | null; exempel?: { value: string } | null };
   } }[] };
@@ -332,7 +332,7 @@ export function tillKorg(ra: RaKorg, provkop = false): Korg {
     return {
       id: l.id, variantId: l.merchandise.id, handle: farg ? fargadress(product.handle, farg) : product.handle, namn: product.title,
       detalj: { sv: [product.productType, farg].filter(Boolean).join(", "), en: [product.productType, farg].filter(Boolean).join(", ") }, eu: storlek ? lasStorlek(storlek) : null, antal: l.quantity, slut: !l.merchandise.availableForSale,
-      pris: pris(l.cost.amountPerQuantity), bild: l.merchandise.image?.url ?? null,
+      pris: pris(l.cost.amountPerQuantity), ...(l.cost.totalAmount && { summa: pris(l.cost.totalAmount) }), bild: l.merchandise.image?.url ?? null,
       leveransdagar: lasDagar(product.metafield?.value), leverantor: product.vendor,
     };
   });
@@ -340,17 +340,23 @@ export function tillKorg(ra: RaKorg, provkop = false): Korg {
   return { id: ra.id, rader, summa: pris(ra.cost.subtotalAmount), kassa: exempel && !provkop ? null : ra.checkoutUrl, exempel };
 }
 
-type Korgsvar = Record<string, { cart: RaKorg | null; userErrors: { message: string }[] }>;
+interface Korgfel { code?: string | null; message: string }
+type Korgsvar = Record<string, { cart: RaKorg | null; userErrors: Korgfel[]; warnings?: Korgfel[] }>;
+
+/** Storleken tog slut, eller så finns det färre par än kunden vill ha. Shopify säger det ibland som ett fel och ibland som en varning. */
+const lagerkod = (fel: readonly Korgfel[] = []): Korg["varning"] =>
+  fel.some((f) => f.code === "MERCHANDISE_OUT_OF_STOCK" || /sold out/i.test(f.message)) ? "slut" : fel.some((f) => f.code === "MERCHANDISE_NOT_ENOUGH_STOCK" || f.code === "MAXIMUM_EXCEEDED") ? "farre" : undefined;
 
 async function andraKorg(butik: Butik, namn: string, args: string, anrop: string, variables: Record<string, unknown>): Promise<Korg> {
   const data = await fraga<Korgsvar>(
     butik,
-    `mutation Korg(${args}, $land: CountryCode, $sprak: LanguageCode) ${KONTEXT} { ${namn}(${anrop}) { cart { ${KORGFALT} } userErrors { message } } }`,
+    `mutation Korg(${args}, $land: CountryCode, $sprak: LanguageCode) ${KONTEXT} { ${namn}(${anrop}) { cart { ${KORGFALT} } userErrors { code message } warnings { code message } } }`,
     variables,
   );
   const svar = data[namn];
-  if (!svar?.cart || svar.userErrors.length) throw new Shopifyfel(svar?.userErrors[0]?.message ?? "Varukorgen kunde inte ändras", svar?.userErrors);
-  return tillKorg(svar.cart, butik.provkop);
+  const varning = lagerkod([...(svar?.userErrors ?? []), ...(svar?.warnings ?? [])]);
+  if (!svar?.cart || (svar.userErrors.length && !varning)) throw new Shopifyfel(svar?.userErrors[0]?.message ?? "Varukorgen kunde inte ändras", varning ? { varning } : svar?.userErrors);
+  return { ...tillKorg(svar.cart, butik.provkop), ...(varning && { varning }) };
 }
 
 export async function hamtaKorg(butik: Butik, id: string): Promise<Korg | null> {
@@ -358,13 +364,18 @@ export async function hamtaKorg(butik: Butik, id: string): Promise<Korg | null> 
   return data.cart ? tillKorg(data.cart, butik.provkop) : null;
 }
 
-export const skapaKorg = (butik: Butik, variantId: string, antal = 1, kundtoken?: string) =>
-  andraKorg(butik, "cartCreate", "$input: CartInput!", "input: $input", {
-    input: { lines: [{ merchandiseId: variantId, quantity: antal }], buyerIdentity: { countryCode: butik.land ?? "SE", ...(kundtoken ? { customerAccessToken: kundtoken } : {}) } },
-  });
+export type Korgvara = Pick<Korgrad, "variantId" | "antal">;
+const linjer = (varor: readonly Korgvara[]) => varor.map((v) => ({ merchandiseId: v.variantId, quantity: v.antal }));
 
-export const laggTill = (butik: Butik, id: string, variantId: string, antal = 1) =>
-  andraKorg(butik, "cartLinesAdd", "$id: ID!, $lines: [CartLineInput!]!", "cartId: $id, lines: $lines", { id, lines: [{ merchandiseId: variantId, quantity: antal }] });
+export const skapaKorg = (butik: Butik, varor: readonly Korgvara[]) =>
+  andraKorg(butik, "cartCreate", "$input: CartInput!", "input: $input", { input: { lines: linjer(varor), buyerIdentity: { countryCode: butik.land ?? "SE" } } });
+
+export const laggTill = (butik: Butik, id: string, varor: readonly Korgvara[]) =>
+  andraKorg(butik, "cartLinesAdd", "$id: ID!, $lines: [CartLineInput!]!", "cartId: $id, lines: $lines", { id, lines: linjer(varor) });
+
+/** Kopplar korgen till den som är inloggad, så att kassan är ifylld och ordern hamnar på kontot. */
+export const kopplaKund = (butik: Butik, id: string, kundtoken: string) =>
+  andraKorg(butik, "cartBuyerIdentityUpdate", "$id: ID!, $kopare: CartBuyerIdentityInput!", "cartId: $id, buyerIdentity: $kopare", { id, kopare: { customerAccessToken: kundtoken, countryCode: butik.land ?? "SE" } });
 
 export const andraRad = (butik: Butik, id: string, radId: string, antal: number, variantId?: string) =>
   antal > 0

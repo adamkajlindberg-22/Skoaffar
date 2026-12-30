@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Miljo } from "@/komponenter/Miljo";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
-import { bcp } from "@/lib/form";
+import { bcp, kortnamn } from "@/lib/form";
 import { exempelhylla, somPar } from "@/lib/hylla";
 import { andraHyllsko, idag, kundforrad, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
@@ -53,7 +53,7 @@ export function Dagenssida() {
   return (
     <>
       <Miljo bild={lage} hel className={egen.vader}>
-        <h1 className={`hero-rubrik ${egen.rubrik}`} aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: egna ? par.namn : par.namn.toLowerCase() })}</>}</> : t("valjRubrik")}</h1>
+        <h1 className={`hero-rubrik ${egen.rubrik}`} aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: egna ? kortnamn(par.namn) : par.namn.toLowerCase() })}</>}</> : t("valjRubrik")}</h1>
         {!klart && (
           <div className={egen.valj} role="group" aria-label={t("valjRubrik")}>
             {lagen.map((l) => <button key={l} type="button" aria-pressed={l === eget} onClick={() => { sattEget(l); sattHoppa([]); }}>{vn(l)}</button>)}
@@ -70,14 +70,14 @@ export function Dagenssida() {
               </>
             ) : par ? (
               <>
-                <h2 className="mellan">{par.namn}. {t(`varfor.${lage}`)}</h2>
+                <h2 className="mellan">{kortnamn(par.namn)}. {t(`varfor.${lage}`)}</h2>
                 {par.bild && <Paret key={par.id} sko={par} />}
                 <p>{egna ? t("harDu") : t("exempelRad")}</p>
                 {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("vard")}</Link></p>}
                 {retur && <p>{t("gallerRetur", { dag: new Date(`${retur}T12:00:00`).toLocaleDateString(bcp(sprak), { day: "numeric", month: "long" }) })}</p>}
                 {egna ? (
                   <div className={css.rad}>
-                    <button type="button" className="knapp" disabled={tagna} onClick={() => andraHyllsko(par.id, (s) => ({ burna: [...s.burna, nu] }))}>{tagna ? t("tagna", { sko: par.namn, antal: par.burna.length + (par.forut ?? 0) }) : t("tagPa")}</button>
+                    <button type="button" className="knapp" disabled={tagna} onClick={() => andraHyllsko(par.id, (s) => ({ burna: [...s.burna, nu] }))}>{tagna ? t("tagna", { sko: kortnamn(par.namn), antal: par.burna.length + (par.forut ?? 0) }) : t("tagPa")}</button>
                     <button type="button" className="textknapp" onClick={() => sattHoppa((x) => [...x, par.id])}>{t("annat")}</button>
                   </div>
                 ) : <Link href="/skohyllan" className="knapp">{t("laggTill")}</Link>}

@@ -13,7 +13,7 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
-import { bcp, klass, skrivTal, visaPris } from "@/lib/form";
+import { bcp, klass, kortnamn, skrivTal, visaPris } from "@/lib/form";
 import { fokusFor } from "@/lib/fokus";
 import type { Skorna } from "@/lib/katalog";
 import { useFotpass } from "@/lib/kund";
@@ -186,11 +186,11 @@ function Valet({ skor, hela, fel }: Skorna) {
         <div className={css.foto}><Skobild key={forst.sko.handle} bilder={forst.sko.bilder} bild="par" ruta={1} alt={forst.sko.alt[sprak]} sizes="(min-width: 900px) 111vw, 100vw" quality={86} preload style={{ objectPosition: fokusFor(forst.sko) }} /></div>
         <div className={css.text}>
           {!stammer && <p className="ingress">{t("svar.narmast")}</p>}
-          <h1 className="hero-rubrik" ref={topp} tabIndex={-1}>{t("svar.rubrik", { namn: forst.sko.namn })}</h1>
+          <h1 className="hero-rubrik" ref={topp} tabIndex={-1}>{t("svar.rubrik", { namn: kortnamn(forst.sko.namn) })}</h1>
           <Skalen v={forst} tillfalle={tillfalle} plagg={klader ? plagg : null} par={par} eu={eu} egna={!!pass} />
           <div className={v.rad}>
-            <Link href={skoadress} className="knapp">{b ? t("svar.seI", { namn: forst.sko.namn, storlek: skrivTal(b.storlek.eu, sprak) }) : t("svar.se", { namn: forst.sko.namn })}</Link>
-            <Dela titel={t("titel")} text={t("svar.rubrik", { namn: forst.sko.namn })} href={{ pathname: "/hjalp-mig-valja", query: Object.fromEntries(new URLSearchParams(skriv({}))) }} />
+            <Link href={skoadress} className="knapp">{b ? t("svar.seI", { namn: kortnamn(forst.sko.namn), storlek: skrivTal(b.storlek.eu, sprak) }) : t("svar.se", { namn: kortnamn(forst.sko.namn) })}</Link>
+            <Dela titel={t("titel")} text={t("svar.rubrik", { namn: kortnamn(forst.sko.namn) })} href={{ pathname: "/hjalp-mig-valja", query: Object.fromEntries(new URLSearchParams(skriv({}))) }} />
             <button type="button" className="textknapp" onClick={() => skrivSteg("")}>{t("svar.omigen")}</button>
           </div>
           {andrarad}

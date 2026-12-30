@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { Rosett } from "@/komponenter/Snore";
-import { leveransdag, visaDag } from "@/lib/form";
+import { kortnamn, leveransdag, visaDag } from "@/lib/form";
 import { franButik } from "@/lib/hylla";
 import type { Skorna } from "@/lib/katalog";
 import { kopforrad, useKorg } from "@/lib/korg";
@@ -14,7 +14,7 @@ import { useArKlient, useForrad } from "@/lib/lager";
 import { medSkor } from "./medSkor";
 import css from "./Verktyg.module.css";
 
-/** Det som just har köpts. Shopify tömmer korgen när köpet är betalt. Först då vet vi att kassan blev klar. */
+/** Det som just har köpts. En betald korg finns inte längre hos Shopify. Först då vet vi att kassan blev klar. */
 function useKopta() {
   const { korg, hamtad } = useKorg();
   const { rader, klara } = useForrad(kopforrad);
@@ -37,13 +37,16 @@ function Tacket({ skor, hela, fel }: Skorna) {
   const sprak = useLocale();
   const { rader, betalt, kopta } = useKopta();
   useEffect(() => {
-    if (!betalt) return;
+    /* Skorna behövs för måtten och materialet, så vi väntar tills alla är här. */
+    if (!betalt || !(hela || fel)) return;
     for (const r of rader) {
-      const sko = r.eu ? skor.find((s) => s.handle === r.handle) : undefined;
-      if (sko) laggPaHyllan({ ...franButik(sko, r.eu), pris: r.pris.belopp, paVag: true });
+      if (!r.eu) continue;
+      const sko = skor.find((s) => s.handle === r.handle);
+      /* Har skon hunnit försvinna ur butiken ställs den på hyllan ändå, med det som stod i korgen. */
+      laggPaHyllan({ ...(sko ? franButik(sko, r.eu) : { handle: r.handle, namn: r.namn.slice(0, 80), bild: r.bild, vitt: r.vitt ?? null, eu: r.eu }), pris: r.pris.belopp, paVag: true });
     }
     kopforrad.skriv({ rader: [], klara: rader });
-  }, [betalt, rader, skor]);
+  }, [betalt, rader, skor, hela, fel]);
   const senast = Math.max(0, ...kopta.map((r) => r.leveransdagar?.[1] ?? 0));
   return (
     <div className={`innehall ${css.under}`}>
@@ -51,7 +54,7 @@ function Tacket({ skor, hela, fel }: Skorna) {
         <div className={css.hog}>
           {kopta.length ? (
             <>
-              <h2 className="mellan">{t("paVag", { skor: kopta.map((r) => r.namn).join(", ") })}</h2>
+              <h2 className="mellan">{t("paVag", { skor: kopta.map((r) => kortnamn(r.namn)).join(", ") })}</h2>
               {senast > 0 && <p className="ingress">{t("hosDig", { dag: visaDag(leveransdag(senast), sprak) })}</p>}
               <p>{t("ingress")} {t("hyllan")}</p>
             </>

@@ -1,15 +1,14 @@
-import { andraRad, hamtaKorg, laggTill, skapaKorg, type Korg } from "@kardua/shopify";
+import { andraRad, Shopifyfel, type Korg } from "@kardua/shopify";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { butik } from "@/lib/butik";
 import { andraExempel, exempelkorg, laggExempel, raderAv, type Exempelrad } from "@/lib/exempelkorg";
+import { kakval, KORGKAKA, lagg, minKorg, sprakAv, svaraKorg } from "@/lib/server/korg";
 import { egenBegaran, ipAv } from "@/lib/server/ursprung";
 
-const KAKA = "kardua_korg";
 const TEST = "kardua_exempelkorg";
-const val = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 14 } as const;
-const svara = (korg: Korg | null) => NextResponse.json({ korg }, { headers: { "Cache-Control": "no-store" } });
+const fel = (sort: string, status: number) => NextResponse.json({ fel: sort }, { status, headers: { "Cache-Control": "no-store" } });
 
 const Lagg = z.object({ variantId: z.string().min(3).max(200), antal: z.number().int().min(1).max(10).default(1) });
 const Andra = z.object({ radId: z.string().min(1).max(300), antal: z.number().int().min(0).max(10), variantId: z.string().max(200).optional() });
@@ -22,59 +21,57 @@ function lasExempel(text: string | undefined): Exempelrad[] {
     return [];
   }
 }
+async function sparaExempel(korg: Korg) {
+  (await cookies()).set(TEST, JSON.stringify(raderAv(korg)), kakval);
+  return svaraKorg(korg, "sv");
+}
+/** Storleken är slut: det säger vi, i stället för att bara säga att det gick fel. */
+const varfor = (e: unknown) => {
+  const varning = e instanceof Shopifyfel && (e.detaljer as { varning?: string } | undefined)?.varning;
+  return varning ? fel(varning, 409) : fel("korg", 502);
+};
 
 export async function GET(req: NextRequest) {
-  const kakor = await cookies();
-  const b = butik("sv", ipAv(req));
-  if (!b) return svara(exempelkorg(lasExempel(kakor.get(TEST)?.value)));
-  const id = kakor.get(KAKA)?.value;
-  if (!id) return svara(null);
+  const sprak = sprakAv(req);
+  const b = butik(sprak, ipAv(req));
+  if (!b) return svaraKorg(exempelkorg(lasExempel((await cookies()).get(TEST)?.value)), sprak);
   try {
-    return svara(await hamtaKorg(b, id));
+    return await svaraKorg(await minKorg(b), sprak);
   } catch {
-    return NextResponse.json({ fel: "korg" }, { status: 502 });
+    return fel("korg", 502);
   }
 }
 
 export async function POST(req: NextRequest) {
-  if (!egenBegaran(req)) return NextResponse.json({ fel: "ursprung" }, { status: 403 });
+  if (!egenBegaran(req)) return fel("ursprung", 403);
   const { data } = Lagg.safeParse(await req.json().catch(() => null));
-  if (!data) return NextResponse.json({ fel: "indata" }, { status: 400 });
-  const kakor = await cookies();
-  const b = butik("sv", ipAv(req));
+  if (!data) return fel("indata", 400);
+  const sprak = sprakAv(req);
+  const b = butik(sprak, ipAv(req));
   if (!b) {
-    const korg = laggExempel(lasExempel(kakor.get(TEST)?.value), data.variantId, data.antal);
-    if (!korg) return NextResponse.json({ fel: "saknas" }, { status: 404 });
-    kakor.set(TEST, JSON.stringify(raderAv(korg)), val);
-    return svara(korg);
+    const korg = laggExempel(lasExempel((await cookies()).get(TEST)?.value), data.variantId, data.antal);
+    return korg ? sparaExempel(korg) : fel("saknas", 404);
   }
   try {
-    const id = kakor.get(KAKA)?.value;
-    /* En korg som gått ut hos Shopify ersätts med en ny i stället för att ge fel. */
-    const korg = (id && (await laggTill(b, id, data.variantId, data.antal).catch(() => null))) || (await skapaKorg(b, data.variantId, data.antal));
-    kakor.set(KAKA, korg.id, val);
-    return svara(korg);
-  } catch {
-    return NextResponse.json({ fel: "korg" }, { status: 502 });
+    return await svaraKorg(await lagg(b, data), sprak);
+  } catch (e) {
+    return varfor(e);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!egenBegaran(req)) return NextResponse.json({ fel: "ursprung" }, { status: 403 });
+  if (!egenBegaran(req)) return fel("ursprung", 403);
   const { data } = Andra.safeParse(await req.json().catch(() => null));
-  if (!data) return NextResponse.json({ fel: "indata" }, { status: 400 });
+  if (!data) return fel("indata", 400);
   const kakor = await cookies();
-  const b = butik("sv", ipAv(req));
-  if (!b) {
-    const korg = andraExempel(lasExempel(kakor.get(TEST)?.value), data.radId, data.antal, data.variantId);
-    kakor.set(TEST, JSON.stringify(raderAv(korg)), val);
-    return svara(korg);
-  }
-  const id = kakor.get(KAKA)?.value;
-  if (!id) return svara(null);
+  const sprak = sprakAv(req);
+  const b = butik(sprak, ipAv(req));
+  if (!b) return sparaExempel(andraExempel(lasExempel(kakor.get(TEST)?.value), data.radId, data.antal, data.variantId));
+  const id = kakor.get(KORGKAKA)?.value;
+  if (!id) return svaraKorg(null, sprak);
   try {
-    return svara(await andraRad(b, id, data.radId, data.antal, data.variantId));
-  } catch {
-    return NextResponse.json({ fel: "korg" }, { status: 502 });
+    return await svaraKorg(await andraRad(b, id, data.radId, data.antal, data.variantId), sprak);
+  } catch (e) {
+    return varfor(e);
   }
 }

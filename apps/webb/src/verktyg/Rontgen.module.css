@@ -1,7 +1,7 @@
 /* Raden med skor går över hela bredden, så att skon och lampan syns utan att man skrollar. */
 .inledning { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .inledning header { display: grid; gap: 12px; }
-@media (min-width: 56.25em) { .inledning [role="radiogroup"] { flex-wrap: wrap; margin: 0; padding: 6px 0; gap: 10px; overflow: visible; } .inledning [role="radiogroup"] > button > :first-child { width: clamp(56px, 4vw, 84px); } }
+@media (min-width: 56.25em) { .inledning [role="radiogroup"] { flex-wrap: wrap; margin: 0; padding: 6px 0; gap: 10px; overflow: visible; } .inledning [role="radiogroup"] > button > :first-child { width: clamp(84px, 6vw, 120px); } }
 .inledning > * { min-width: 0; }
 .sida { display: grid; gap: 16px; justify-items: start; }
 /* Fotona är kvadrater med luft ovanför skon. Den kapas här, och lampan() räknar om sina mått efter det. */

@@ -47,7 +47,7 @@ export default function Varukorg() {
             <Knapp onPress={tillSkorna}>{t("korg.seSkor")}</Knapp>
           </>
         )}
-        {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t("korg.fel")}</Text>}
+        {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t("korg.fel.korg")}</Text>}
         {korg?.rader.map((r) => <Rad key={r.id} rad={r} rader={korg.rader} exempel={korg.exempel} jobbar={jobbar} taBort={() => { sattBorta(r); void andraAntal(r.id, 0); }} />)}
         {korg?.exempel && !korg.kassa && !tom && <Text sort="liten" farg="tyst">{t("korg.exempel")}</Text>}
       </View>

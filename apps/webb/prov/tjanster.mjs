@@ -38,15 +38,19 @@ const korg = (k) => {
   const summa = pengar(rader.reduce((s, r) => s + Number(r.cost.totalAmount.amount), 0));
   return { id: k.id, checkoutUrl: `${HEM}/kassa/${encodeURIComponent(k.id.split("/").at(-1).split("?")[0])}?locale=${k.sprak}`, totalQuantity: rader.reduce((s, r) => s + r.quantity, 0), note: null, cost: { subtotalAmount: summa, totalAmount: summa }, buyerIdentity: k.kopare, discountCodes: [], lines: rader };
 };
+/* {"kvar": {"<variant>": 2}} i /styr: så många par finns. */
+const kvar = (id) => lage.kvar?.[id] ?? 99;
+const forfa = (target) => ({ varning: "MERCHANDISE_NOT_ENOUGH_STOCK", message: "Not enough stock.", target });
 const laggRad = (k, l) => {
   const v = variant(l.merchandiseId);
   if (!v) return { field: ["lines"], message: "The merchandise with id does not exist.", code: "INVALID" };
-  if (!v.availableForSale) return { field: ["lines"], message: `The product '${v.product.title}' is already sold out.`, code: "MERCHANDISE_NOT_ENOUGH_STOCK" };
+  if (!v.availableForSale) return { varning: "MERCHANDISE_OUT_OF_STOCK", message: `The product '${v.product.title}' is already sold out.`, target: l.merchandiseId };
   const finns = k.rader.find((r) => r.variant === l.merchandiseId);
-  if (finns) finns.antal += l.quantity ?? 1; else k.rader.push({ id: `gid://shopify/CartLine/${randomUUID()}?cart=${k.id.split("/").at(-1)}`, variant: l.merchandiseId, antal: l.quantity ?? 1 });
-  return null;
+  const vill = (finns?.antal ?? 0) + (l.quantity ?? 1), antal = Math.min(vill, kvar(l.merchandiseId));
+  if (finns) finns.antal = antal; else k.rader.push({ id: `gid://shopify/CartLine/${randomUUID()}?cart=${k.id.split("/").at(-1)}`, variant: l.merchandiseId, antal });
+  return antal < vill ? forfa(l.merchandiseId) : null;
 };
-const svaraKorg = (k, fel) => ({ cart: k ? korg(k) : null, userErrors: fel ? [fel] : [], warnings: [] });
+const svaraKorg = (k, fel) => ({ cart: k ? korg(k) : null, userErrors: fel && !fel.varning ? [fel] : [], warnings: fel?.varning ? [{ code: fel.varning, message: fel.message, target: fel.target }] : [] });
 const saknas = { field: ["cartId"], message: "The specified cart does not exist.", code: "INVALID" };
 /* Vad varje fält med argument svarar. Allt annat läses rakt ur produkten. */
 const falt = {
@@ -67,8 +71,8 @@ const falt = {
     let fel = null;
     for (const l of a.lines) {
       const r = k.rader.find((x) => x.id === l.id); if (!r) { fel = { field: ["lines"], message: "The merchandise line with id does not exist.", code: "INVALID" }; continue; }
-      if (l.merchandiseId) { const v = variant(l.merchandiseId); if (!v?.availableForSale) { fel = { field: ["lines"], message: "sold out", code: "MERCHANDISE_NOT_ENOUGH_STOCK" }; continue; } const annan = k.rader.find((x) => x !== r && x.variant === l.merchandiseId); if (annan) { annan.antal += l.quantity ?? r.antal; k.rader = k.rader.filter((x) => x !== r); continue; } r.variant = l.merchandiseId; }
-      if (l.quantity !== undefined) r.antal = l.quantity;
+      if (l.merchandiseId) { const v = variant(l.merchandiseId); if (!v?.availableForSale) { fel = { varning: "MERCHANDISE_OUT_OF_STOCK", message: "sold out", target: l.merchandiseId }; continue; } const annan = k.rader.find((x) => x !== r && x.variant === l.merchandiseId); if (annan) { annan.antal += l.quantity ?? r.antal; k.rader = k.rader.filter((x) => x !== r); continue; } r.variant = l.merchandiseId; }
+      if (l.quantity !== undefined) { r.antal = Math.min(l.quantity, kvar(r.variant)); if (r.antal < l.quantity) fel = forfa(r.variant); }
       k.rader = k.rader.filter((x) => x.antal > 0);
     }
     return svaraKorg(k, fel);
@@ -202,7 +206,9 @@ http.createServer(async (req, res) => {
       for (const [v, x] of [[slutsald, false], [tillbaka, true]]) if (v) for (const p of alla) for (const y of p.variants) if (y.id === v || p.handle === v) { y.availableForSale = x; p.availableForSale = p.variants.some((z) => z.availableForSale); }
       return skicka(200, { ok: true });
     }
-    if (url.pathname.startsWith("/kassa/")) return skicka(200, `<!doctype html><title>Kassan</title><h1>Låtsaskassan</h1><p id=korg>${url.pathname.slice(7)}</p><p id=sprak>${url.searchParams.get("locale")}</p>`);
+    /* Betalar man finns korgen inte längre, precis som hos Shopify. */
+    if (url.pathname.startsWith("/kassa/") && url.searchParams.has("betala")) { for (const id of korgar.keys()) if (id.includes(url.pathname.slice(7))) korgar.delete(id); return skicka(302, null, { Location: url.searchParams.get("betala") }); }
+    if (url.pathname.startsWith("/kassa/")) return skicka(200, `<!doctype html><title>Kassan</title><h1>Låtsaskassan</h1><p id=korg>${url.pathname.slice(7)}</p><p id=sprak>${url.searchParams.get("locale")}</p><p id=kund>${[...korgar.values()].find((k) => k.id.includes(url.pathname.slice(7)))?.kopare.customer ? "inloggad" : "gäst"}</p>`);
     if (url.pathname.startsWith("/order/")) return skicka(200, `<!doctype html><title>Order</title><h1>Order ${url.pathname.slice(7)}</h1>`);
     if (url.pathname.startsWith("/supabase/")) {
       if (lage.databas === "nere") return skicka(503, { message: "nere" });

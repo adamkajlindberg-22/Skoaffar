@@ -9,7 +9,7 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { Dela } from "@/komponenter/Dela";
 import { Onskelista } from "@/komponenter/Onskelista";
-import { klass, visaPris } from "@/lib/form";
+import { klass, kortnamn, visaPris } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
 import type { Skorna } from "@/lib/katalog";
 import { skapaForrad, useForrad } from "@/lib/lager";
@@ -138,7 +138,7 @@ function Svepet({ skor, hela, fel }: Skorna) {
             {visa.length === 0 ? <button type="button" className="knapp" onClick={() => borja(tva)}>{t("omIgen")}</button>
               : pass || tva ? <Link href={{ pathname: "/skor", query: tva ? { urval: visa.map((s) => s.handle).join(","), sitter: 0 } : { gillade: 1, sitter: 0 } }} className="knapp">{t("tillButiken")}</Link>
                 : <Link href="/fotpasset" className="knapp">{t("matSen")}</Link>}
-            {visa.length > 1 && <Link href={{ pathname: "/jamfor", query: { a: visa[0]!.handle, b: visa[1]!.handle } }} className="textknapp">{t("jamfor", { a: visa[0]!.namn, b: visa[1]!.namn })}</Link>}
+            {visa.length > 1 && <Link href={{ pathname: "/jamfor", query: { a: visa[0]!.handle, b: visa[1]!.handle } }} className="textknapp">{t("jamfor", { a: kortnamn(visa[0]!.namn, 18), b: kortnamn(visa[1]!.namn, 18) })}</Link>}
             {tva && visa.length > 0 && <Dela titel={t("dela")} text={t("dela")} href={{ pathname: "/skor", query: { urval: visa.map((s) => s.handle).join(","), sitter: 0 } }} />}
             {visa.length === 0 ? <Link href="/skor" className="textknapp">{t("allaSkor")}</Link> : <button type="button" className="textknapp" onClick={() => borja(tva)}>{t("omIgen")}</button>}
           </div>
