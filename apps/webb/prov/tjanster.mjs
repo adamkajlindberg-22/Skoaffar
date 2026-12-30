@@ -232,7 +232,8 @@ http.createServer(async (req, res) => {
       if (vag === "/konto/token") {
         const p = new URLSearchParams(kropp.toString()); const fran = p.get("grant_type") === "authorization_code" ? koder.get(p.get("code")) : tillgangar.get(p.get("refresh_token"));
         if (!fran) return skicka(400, { error: "invalid_grant" });
-        koder.delete(p.get("code"));
+        /* En biljett förnyas bara en gång, som hos den strängaste tjänsten. */
+        koder.delete(p.get("code")); tillgangar.delete(p.get("refresh_token"));
         const access_token = `shcat_${randomUUID()}`, refresh_token = `shcrt_${randomUUID()}`; tillgangar.set(access_token, fran); tillgangar.set(refresh_token, fran);
         return skicka(200, { access_token, refresh_token, expires_in: lage.kort ? 1 : 3600, id_token: jwt({ nonce: fran.nonce, sub: fran.kund }) });
       }

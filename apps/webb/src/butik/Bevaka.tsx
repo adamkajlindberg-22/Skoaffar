@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Tradning } from "@/komponenter/Snore";
 import { skrivTal } from "@/lib/form";
 import { useOppet } from "@/lib/oppet";
+import { synligt } from "@/lib/synligt";
 import css from "./Bevaka.module.css";
 
 /** Storleken är slut. Kunden lämnar sin adress och får ett enda mejl när den finns igen. Syns bara när mejlen går att skicka. */
@@ -48,7 +49,7 @@ export function Bevaka({ sko, eu }: { sko: Pick<Sko, "handle">; /** null när ku
         {!skickar && <button type="submit" className="knapp knapp-ram">{t("skicka")}</button>}
       </div>
       {skickar && <Tradning text={t("skickar")} />}
-      {fel && <p className="fel" role="alert">{t(fel)}</p>}
+      {fel && <p ref={synligt} className="fel" role="alert">{t(fel)}</p>}
       <p id="bevaka-h" className="liten tyst">{t("liten")}</p>
     </form>
   );

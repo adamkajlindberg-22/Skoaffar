@@ -10,6 +10,7 @@ import { andraAntal, korgforrad, laggIKorgen, tillKassan, useKorg } from "@/lib/
 import type { Urval } from "@/lib/kort";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
+import { synligt } from "@/lib/synligt";
 import css from "./Korglada.module.css";
 import { Ruta } from "./Ruta";
 import { Vitfoto } from "./Skobild";
@@ -92,7 +93,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   if (!rader.length) {
     return (
       <div className={css.tom}>
-        {fel && <p className="fel" role="alert">{t(`fel.${fel}`)}</p>}
+        {fel && <p ref={synligt} className="fel" role="alert">{t(`fel.${fel}`)}</p>}
         {angra}
         <p className="ingress">{t("tom")}</p>
         <Link href="/skor" className="knapp" onClick={vidLank}>{t("seSkor")}</Link>
@@ -143,7 +144,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
         <p className={css.hjalp}>{t("tvaStorlekar")} <Link href="/fotpasset" onClick={vidLank}>{t("valjStorlek")}</Link></p>
       )}
       {leverantorer > 1 && <p className="liten tyst">{t("fleraPaket", { antal: leverantorer })}</p>}
-      {fel && <p className="fel" role="alert">{t(`fel.${fel}`)}</p>}
+      {fel && <p ref={synligt} className="fel" role="alert">{t(`fel.${fel}`)}</p>}
       <div className={css.summa}>
         <p><span>{t("summa")}</span><b>{visaPris(korg!.summa, sprak)}</b></p>
         <p className="liten tyst">{t("moms")}</p>

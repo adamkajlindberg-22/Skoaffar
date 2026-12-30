@@ -11,6 +11,7 @@ import { bcp, kortnamn, skrivTal, visaPris } from "@/lib/form";
 import { exempelar, fotoAv, somPar } from "@/lib/hylla";
 import { idag, type Hyllsko } from "@/lib/kund";
 import { sparaFil } from "@/lib/sparafil";
+import { synligt } from "@/lib/synligt";
 import css from "./Skoaret.module.css";
 import { Vagg } from "./Vagg";
 
@@ -76,7 +77,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
               <button type="button" className="knapp knapp-ram" disabled={nr === 0} onClick={() => steg(-1)}>{t("bakat")}</button>
               {sista ? <button type="button" className="knapp" onClick={() => void spara()}>{t("spara")}</button> : <button type="button" className="knapp" data-fokus="" onClick={() => steg(1)}>{t("framat")}</button>}
             </div>
-            {fel && <p className="fel" role="alert">{t("fel")}</p>}
+            {fel && <p ref={synligt} className="fel" role="alert">{t("fel")}</p>}
           </div>
         </div>
       </Ruta>

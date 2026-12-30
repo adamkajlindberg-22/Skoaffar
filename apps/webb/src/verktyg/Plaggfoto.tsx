@@ -4,6 +4,7 @@ import { lasPlagg, type Plagg } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Ruta } from "@/komponenter/Ruta";
+import { synligt } from "@/lib/synligt";
 import css from "./Matcha.module.css";
 import { Tyg } from "./Tyg";
 
@@ -78,7 +79,7 @@ function Innehall({ klar }: { klar: (plagg: Plagg, ton: string) => void }) {
           <button type="button" className="knapp knapp-full" onClick={() => klar(last.plagg, last.ton)}>{t("foto.anvand")}</button>
         </>
       )}
-      {fel && <p className="fel" role="alert">{f("fel.bild")}</p>}
+      {fel && <p ref={synligt} className="fel" role="alert">{f("fel.bild")}</p>}
       {valjare}
       {bild && <p className="liten tyst">{t("foto.ljus")}</p>}
     </div>

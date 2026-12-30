@@ -5,6 +5,7 @@ import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
+import { synligt } from "@/lib/synligt";
 import css from "./Angra.module.css";
 
 const orsaker = ["for_liten", "for_stor", "inte_som_bilden", "fel_vara", "angrade", "annat"] as const;
@@ -64,7 +65,7 @@ export function Angra() {
         <input className="inmatning" id="namn" name="namn" autoComplete="name" maxLength={120} />
       </div>
       {fel && (
-        <div role="alert" className={css.fel}>
+        <div ref={synligt} role="alert" className={css.fel}>
           <p className="fel">{t(fel.sort === "falt" ? "fel.falt" : fel.sort === "stangt" ? "fel.stangt" : fel.sort === "tak" ? "fel.tak" : "fel.nat")}</p>
           {fel.mejl && <p>{t("fel.skriv")} <a href={`mailto:${fel.mejl}`}>{fel.mejl}</a></p>}
         </div>

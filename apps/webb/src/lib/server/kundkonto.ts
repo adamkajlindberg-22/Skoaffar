@@ -15,6 +15,9 @@ const Session = z.object({ tillgang: z.string(), fornya: z.string(), id: z.strin
 type Session = z.infer<typeof Session>;
 const Resa = z.object({ state: z.string(), nonce: z.string(), verifier: z.string(), till: z.string() });
 
+/** Shopify sa nej: biljetten gäller inte längre. Allt annat som går fel betyder att Shopify inte går att nå, och då är kunden fortfarande inloggad. */
+export class Avvisad extends Error {}
+
 const Oidc = z.object({ issuer: z.string(), authorization_endpoint: z.url(), token_endpoint: z.url(), end_session_endpoint: z.url() });
 const Api = z.object({ graphql_api: z.url() });
 const upptack = async <T,>(vag: string, form: z.ZodType<T>): Promise<T> => {
@@ -50,6 +53,7 @@ async function token(ursprung: string, falt: Record<string, string>) {
     headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: sajt(ursprung), "User-Agent": "Kardua", ...(hemlig ? { Authorization: `Basic ${Buffer.from(`${klient}:${hemlig}`).toString("base64")}` } : {}) },
     body: new URLSearchParams({ client_id: klient, ...falt }),
   });
+  if (svar.status === 400 || svar.status === 401) throw new Avvisad(`Inloggningen svarade ${svar.status}`);
   if (!svar.ok) throw new Error(`Inloggningen svarade ${svar.status}`);
   return Token.parse(await svar.json());
 }
@@ -59,13 +63,16 @@ const lasBiljett = (jwt: string) => z.object({ nonce: z.string().optional(), sub
 
 const spara = async (s: Session) => { (await cookies()).set(KONTO, kryptera(s, "konto"), { ...kaka, maxAge: 60 * 60 * 24 * 30 }); };
 
+/** Sidan kunden kom från. Då hamnar den som avbryter på sitt eget språk. */
+export const resansMal = async (): Promise<string> => { const r = Resa.safeParse(dekryptera((await cookies()).get(RESA)?.value, "resa")); return r.success ? r.data.till : "/sv/konto"; };
+
 export async function slutforInloggning(ursprung: string, code: string, state: string): Promise<string> {
   const kakor = await cookies();
   const resa = Resa.safeParse(dekryptera(kakor.get(RESA)?.value, "resa"));
   kakor.set(RESA, "", { ...kaka, path: "/api/konto", maxAge: 0 });
-  if (!resa.success || resa.data.state !== state) throw new Error("Inloggningen hör inte ihop med den här webbläsaren");
+  if (!resa.success || resa.data.state !== state) throw new Avvisad("Inloggningen hör inte ihop med den här webbläsaren");
   const t = await token(ursprung, { grant_type: "authorization_code", redirect_uri: aterTill(ursprung), code, code_verifier: resa.data.verifier });
-  if (!t.id_token || lasBiljett(t.id_token).nonce !== resa.data.nonce) throw new Error("Fel biljett");
+  if (!t.id_token || lasBiljett(t.id_token).nonce !== resa.data.nonce) throw new Avvisad("Fel biljett");
   const kund = await fraga(t.access_token, "query { customer { id } }", z.object({ customer: z.object({ id: z.string() }) }));
   await spara({ tillgang: t.access_token, fornya: t.refresh_token, id: t.id_token, kundId: kund.customer.id.split("/").at(-1)!, slut: Date.now() + t.expires_in * 1000 });
   return resa.data.till;
@@ -74,28 +81,48 @@ export async function slutforInloggning(ursprung: string, code: string, state: s
 async function fraga<T>(tillgang: string, query: string, form: z.ZodType<T>, variables: Record<string, unknown> = {}): Promise<T> {
   const { graphql_api } = await upptack("customer-account-api", Api);
   const svar = await fetch(graphql_api, { method: "POST", headers: { "Content-Type": "application/json", Authorization: tillgang }, body: JSON.stringify({ query, variables }), cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  if (svar.status === 401) throw new Avvisad("Kundkontot svarade 401");
   if (!svar.ok) throw new Error(`Kundkontot svarade ${svar.status}`);
   const { data, errors } = (await svar.json()) as { data?: unknown; errors?: { message: string }[] };
   if (errors?.length || !data) throw new Error(errors?.[0]?.message ?? "Tomt svar");
   return form.parse(data);
 }
 
-/** Den som är inloggad, med en förnyad biljett när den gamla håller på att gå ut. Bara i anrop som får skriva kakor. */
-export async function session(ursprung: string): Promise<Session | null> {
-  if (!harKonto()) return null;
-  const kakor = await cookies();
-  const s = Session.safeParse(dekryptera(kakor.get(KONTO)?.value, "konto"));
-  if (!s.success) return null;
-  if (s.data.slut > Date.now() + 60_000) return s.data;
+/* Kontosidan frågar på två ställen samtidigt. Går biljetten bara att förnya en gång skulle den andra frågan få nej och logga ut kunden. Därför delar de på svaret en stund. */
+const fornyas = new Map<string, ReturnType<typeof token>>();
+function fornyad(ursprung: string, biljett: string) {
+  const finns = fornyas.get(biljett);
+  if (finns) return finns;
+  const ny = token(ursprung, { grant_type: "refresh_token", refresh_token: biljett });
+  fornyas.set(biljett, ny);
+  ny.then(() => setTimeout(() => fornyas.delete(biljett), 30_000).unref(), () => fornyas.delete(biljett));
+  return ny;
+}
+
+/** En ny biljett. Säger Shopify nej är kunden utloggad. */
+async function fornya(ursprung: string, s: Session): Promise<Session | null> {
   try {
-    const t = await token(ursprung, { grant_type: "refresh_token", refresh_token: s.data.fornya });
-    const ny = { ...s.data, tillgang: t.access_token, fornya: t.refresh_token, slut: Date.now() + t.expires_in * 1000 };
+    const t = await fornyad(ursprung, s.fornya);
+    const ny = { ...s, tillgang: t.access_token, fornya: t.refresh_token, slut: Date.now() + t.expires_in * 1000 };
     await spara(ny);
     return ny;
-  } catch {
-    kakor.set(KONTO, "", { ...kaka, maxAge: 0 });
+  } catch (e) {
+    if (!(e instanceof Avvisad)) throw e;
+    (await cookies()).set(KONTO, "", { ...kaka, maxAge: 0 });
     return null;
   }
+}
+
+const sparad = async (): Promise<Session | null> => {
+  if (!harKonto()) return null;
+  const s = Session.safeParse(dekryptera((await cookies()).get(KONTO)?.value, "konto"));
+  return s.success ? s.data : null;
+};
+
+/** Den som är inloggad, med en förnyad biljett när den gamla håller på att gå ut. Bara i anrop som får skriva kakor. Kastar när Shopify inte går att nå: då vet vi inte, och kunden ska inte loggas ut för det. */
+export async function session(ursprung: string): Promise<Session | null> {
+  const s = await sparad();
+  return !s || s.slut > Date.now() + 60_000 ? s : fornya(ursprung, s);
 }
 
 /** Loggar ut här och ger adressen som loggar ut hos Shopify. */
@@ -119,7 +146,18 @@ const Kundsvar = z.object({ customer: z.object({
 export interface Order { id: string; nummer: string; datum: string; status: string; lank: string; summa: { belopp: number; valuta: string }; rader: { namn: string; detalj: string | null; antal: number; bild: string | null }[] }
 export interface Kontouppgifter { namn: string | null; epost: string | null; ordrar: Order[]; kopIManaden: number }
 
-export async function kontouppgifter(s: Session): Promise<Kontouppgifter> {
+/** Namn och ordrar, eller null för den som är utloggad. Har biljetten slutat gälla i förtid provar vi en ny innan vi säger det. */
+export async function kontot(ursprung: string): Promise<Kontouppgifter | null> {
+  const s = await session(ursprung);
+  if (!s) return null;
+  try { return await kontouppgifter(s); } catch (e) {
+    if (!(e instanceof Avvisad)) throw e;
+    const ny = await fornya(ursprung, s);
+    return ny && kontouppgifter(ny);
+  }
+}
+
+async function kontouppgifter(s: Session): Promise<Kontouppgifter> {
   const { customer: k } = await fraga(s.tillgang, `query Konto { customer { firstName emailAddress { emailAddress } orders(first: 20, sortKey: PROCESSED_AT, reverse: true) { nodes { id name processedAt fulfillmentStatus statusPageUrl totalPrice { amount currencyCode } lineItems(first: 20) { nodes { title variantTitle quantity image { url } } } } } } }`, Kundsvar);
   const manad = new Date().toISOString().slice(0, 7);
   const ordrar = k.orders.nodes.map((o): Order => ({ id: o.id, nummer: o.name, datum: o.processedAt, status: o.fulfillmentStatus ?? "UNFULFILLED", lank: o.statusPageUrl, summa: { belopp: Number(o.totalPrice.amount), valuta: o.totalPrice.currencyCode }, rader: o.lineItems.nodes.map((r) => ({ namn: r.title, detalj: r.variantTitle, antal: r.quantity, bild: r.image?.url ?? null })) }));
@@ -128,7 +166,7 @@ export async function kontouppgifter(s: Session): Promise<Kontouppgifter> {
 
 /** Vem som frågar, för kvoterna. Går Shopify inte att nå räknas inga extra bilder. */
 export async function vem(ursprung: string): Promise<{ kundId: string | null; kopIManaden: number }> {
-  const s = await session(ursprung);
+  const s = await session(ursprung).catch(sparad);
   if (!s) return { kundId: null, kopIManaden: 0 };
   const kopIManaden = await kontouppgifter(s).then((k) => k.kopIManaden, () => 0);
   return { kundId: s.kundId, kopIManaden };

@@ -27,13 +27,16 @@ const nej = (fel: string, status: number) => NextResponse.json({ fel }, { status
 
 async function kund(req: NextRequest) {
   const db = databas();
-  const s = db && (await session(req.nextUrl.origin));
-  return db && s ? { db, id: s.kundId } : null;
+  if (!db) return { nej: nej("inloggning", 401) };
+  try {
+    const s = await session(req.nextUrl.origin);
+    return s ? { db, id: s.kundId } : { nej: nej("inloggning", 401) };
+  } catch { return { nej: nej("nat", 502) }; }
 }
 
 export async function GET(req: NextRequest) {
   const k = await kund(req);
-  if (!k) return nej("inloggning", 401);
+  if (k.nej) return k.nej;
   const { data, error } = await k.db.rpc("hamta_kund", { p_kund: k.id });
   return error ? nej("nat", 502) : NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -41,7 +44,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
   const k = await kund(req);
-  if (!k) return nej("inloggning", 401);
+  if (k.nej) return k.nej;
   const kropp = Kund.safeParse(await lasJson(req, 8_000_000));
   if (!kropp.success) return nej("falt", 400);
   const { error } = await k.db.rpc("spara_kund", { p_kund: k.id, p_data: kropp.data, p_sprak: req.nextUrl.searchParams.get("sprak") === "en" ? "en" : "sv" });
@@ -52,7 +55,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   if (!egenBegaran(req)) return nej("ursprung", 403);
   const k = await kund(req);
-  if (!k) return nej("inloggning", 401);
+  if (k.nej) return k.nej;
   const { error } = await k.db.from("profil").delete().eq("kund_id", k.id);
   return error ? nej("nat", 502) : NextResponse.json({ ok: true });
 }

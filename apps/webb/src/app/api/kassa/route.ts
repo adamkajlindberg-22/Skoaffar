@@ -17,12 +17,13 @@ export async function POST(req: NextRequest) {
     let korg = await minKorg(b);
     if (!korg?.rader.length) return await svaraKorg(korg, sprak, { fel: "tom" }, 409);
     if (korg.rader.some((r) => r.slut)) return await svaraKorg(korg, sprak, { fel: "slutrad" }, 409);
-    const s = await session(req.nextUrl.origin);
+    /* undefined: kontot går inte att nå. Då rör vi inte korgen, och köpet går vidare. */
+    const s = await session(req.nextUrl.origin).catch(() => undefined);
     if (s) {
       /* Går det inte att koppla kontot handlar kunden som gäst. Köpet är viktigare. */
       const kopplad = await kopplaKund(b, korg.id, s.tillgang).catch(() => null);
       if (kopplad) { korg = kopplad; kakor.set(KUNDKAKA, "1", kakval); }
-    } else if (kakor.get(KUNDKAKA)) {
+    } else if (s === null && kakor.get(KUNDKAKA)) {
       korg = await skapaKorg(b, korg.rader);
       kakor.set(KORGKAKA, korg.id, kakval);
       kakor.set(KUNDKAKA, "", { ...kakval, maxAge: 0 });

@@ -12,6 +12,7 @@ import { krympFoto } from "@/lib/hylla";
 import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
+import { synligt } from "@/lib/synligt";
 import { Foreefter } from "./Foreefter";
 import { medSkor } from "./medSkor";
 import { Skoval } from "./Skoval";
@@ -76,6 +77,7 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
     sattBilder([]);
     const blob = await (await fetch(foto)).blob();
     const handtag = lage === "look" ? trio : [vald];
+    let klara = 0;
     sattArbetar(handtag.length);
     await Promise.all(handtag.map(async (handle) => {
       const form = new FormData();
@@ -88,13 +90,14 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
         const svar = await fetch("/api/studion", { method: "POST", body: form, signal: AbortSignal.timeout(110_000) });
         const kropp = (await svar.json()) as { bild?: string; kvar?: number; fel?: string };
         if (kropp.bild) {
+          klara++;
           sattBilder((b) => [...b, { handle, url: kropp.bild! }].sort((a, z) => handtag.indexOf(a.handle) - handtag.indexOf(z.handle)));
           if (kropp.kvar !== undefined) sattInfo((i) => i && { ...i, kvar: Math.min(i.kvar, kropp.kvar!) });
         } else sattFel(kropp.fel && kandaFel.has(kropp.fel) ? (kropp.fel as Fel) : "nat");
       } catch { sattFel("nat"); }
       sattArbetar((n) => n - 1);
     }));
-    resultat.current?.scrollIntoView({ block: "nearest" });
+    if (klara) resultat.current?.scrollIntoView({ block: "nearest" });
   };
 
   const stangt = info?.oppen === false;
@@ -126,6 +129,7 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
       </div>
     );
   }
+  const felrad = fel && <p ref={synligt} className="fel" role="alert">{t(`fel.${fel}`)} {(fel === "prova") && <Link href="/konto">{t("skapaKonto")}</Link>}</p>;
   const miljoStangd = info?.oppen && !info.miljoer && (lage === "miljo" || lage === "fritt");
   return (
     <div className={css.studio}>
@@ -152,6 +156,8 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
             {!foto && <span className={css.rad}>{t("fotorad")}</span>}
           </label>
         )}
+        {/* Blev några av bilderna klara står felet vid dem. */}
+        {bilder.length > 0 && felrad}
         {arbetar > 0 && <div className={css.arbetar}><Tradning text={t("arbetar", { antal: arbetar })} /></div>}
       </div>
 
@@ -188,7 +194,7 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
           <button type="submit" className="knapp" disabled={arbetar > 0 || !info || miljoStangd}>{t(lage === "look" ? "gorTre" : "gor")}</button>
           {info?.oppen && <span className="tyst">{t("kvar", { antal: info.kvar })}{antal > 1 && ` ${t("drar", { antal })}`}</span>}
         </div>
-        {fel && <p className="fel" role="alert">{t(`fel.${fel}`)} {(fel === "prova") && <Link href="/konto">{t("skapaKonto")}</Link>}</p>}
+        {!bilder.length && felrad}
         {miljoStangd && <p className="tyst">{t("miljoStangd")}</p>}
         <p className="liten tyst">{t("integritet")} <Link href="/integritet">{t("merIntegritet")}</Link></p>
       </form>

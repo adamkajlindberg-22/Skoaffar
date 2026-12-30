@@ -17,6 +17,7 @@ import { useOppet } from "@/lib/oppet";
 import { forEgnaSkor } from "@/lib/verktygsok";
 import type { Rad } from "@/lib/rad";
 import { medSkor } from "./medSkor";
+import { synligt } from "@/lib/synligt";
 import css from "./Fraga.module.css";
 
 /** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
@@ -175,7 +176,7 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
         </label> : <span />}
         <button type="submit" className="knapp" disabled={arbetar || (!text.trim() && !foto)}>{knapp}</button>
       </div>
-      {fel && <p className="fel" role="alert">{t("fel.bild")}</p>}
+      {fel && <p ref={synligt} className="fel" role="alert">{t("fel.bild")}</p>}
     </form>
   );
 }
