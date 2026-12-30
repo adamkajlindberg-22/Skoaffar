@@ -78,7 +78,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const t = useTranslations("korg");
   const g = useTranslations("gemensamt");
   const sprak = useLocale() as "sv" | "en";
-  const { korg, jobbar, fel, hamtad } = useKorg();
+  const { korg, jobbar, vantar, fel, hamtad } = useKorg();
   const rader = korg?.rader ?? [];
   const pass = useFotpass();
   const gillade = useGillade();
@@ -87,6 +87,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const angra = borta && !rader.some((r) => r.variantId === borta.variantId) && (
     <p className={css.borta} role="status">{t("borta", { namn: rubrik(borta) })} <button type="button" className="textknapp" disabled={jobbar} onClick={() => { void laggIKorgen(borta.variantId, borta.antal); sattBorta(null); }}>{t("angra")}</button></p>
   );
+  if (!rader.length && vantar === "lagger") return <Tradning text={t("lagger")} />;
   if (!hamtad && !korg) return <Tradning text={t("hamtar")} />;
   if (!rader.length) {
     return (
@@ -109,6 +110,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   return (
     <div className={css.korg} data-sida={vidLank ? undefined : ""} aria-busy={jobbar}>
       {angra}
+      {vantar === "lagger" && <p className="liten" role="status">{t("lagger")}</p>}
       <ul className={css.rader}>
         {rader.map((r) => {
           const vara = skor?.find((s) => s.handle === r.handle);
@@ -146,7 +148,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
         <p><span>{t("summa")}</span><b>{visaPris(korg!.summa, sprak)}</b></p>
         <p className="liten tyst">{t("moms")}</p>
         {korg!.kassa
-          ? <button type="button" className="knapp knapp-full" disabled={jobbar || rader.some((r) => r.slut)} onClick={() => void tillKassan(rader)}>{t("tillKassan")}</button>
+          ? <button type="button" className="knapp knapp-full" disabled={jobbar || rader.some((r) => r.slut)} onClick={() => void tillKassan(rader)}>{t(vantar === "oppnar" ? "oppnar" : "tillKassan")}</button>
           : <><button type="button" className="knapp knapp-full" disabled>{t("tillKassan")}</button><p className="liten">{t("exempel")}</p></>}
         <p className="liten tyst">{t("oppetKop")}</p>
         <p className={`liten ${css.lankar}`}><Link href="/angra" onClick={vidLank}>{t("angerratt")}</Link><Link href="/kopvillkor" onClick={vidLank}>{t("villkor")}</Link></p>

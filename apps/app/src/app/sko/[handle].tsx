@@ -65,6 +65,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const hela = useHelsko(sko.handle);
   const rulle = useRef<ScrollViewInstance>(null);
   const storlekarna = useRef(0);
+  const [lagger, sattLagger] = useState(false);
   const [hel, sattHel] = useState(false);
   /* På fotot har knapparna egen botten. När fotot är förbi får hela raden det, annars ligger de mitt i texten. */
   const [forbi, sattForbi] = useState(false);
@@ -98,7 +99,9 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const lagg = async () => {
     /* Knappen är aldrig död. Saknas storleken visar den var man väljer. */
     if (!storlek) return rulle.current?.scrollTo({ y: Math.max(0, storlekarna.current - kant.top - 12), animated: !lugnt });
+    sattLagger(true);
     const ok = await laggIKorgen(storlek.variantId);
+    sattLagger(false);
     sattVal({ eu: storlek.eu, pass, korgen: ok ? "klar" : "fel" });
     if (ok) kannKlart();
   };
@@ -122,7 +125,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           ) : (
             <View style={{ gap: 10 }}>
               {korgen === "fel" && <Text sort="liten" farg="fel" accessibilityRole="alert">{t(`korg.fel.${fel ?? "korg"}`)}</Text>}
-              <Knapp av={jobbar} onPress={lagg}>{koptext}</Knapp>
+              <Knapp av={jobbar} onPress={lagg}>{lagger ? t("korg.lagger") : koptext}</Knapp>
             </View>
           )
       }

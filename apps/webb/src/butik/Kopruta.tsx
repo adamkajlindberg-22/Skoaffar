@@ -32,7 +32,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
   const klient = useArKlient();
   const pass = useFotpass();
   const { hylla } = useKund();
-  const { jobbar } = useKorg();
+  const { jobbar, vantar } = useKorg();
   const [vald, valj] = useState<number | null>(null);
   const [lank, sattLank] = useState<Lankad | null>(null);
   /* Andra fötter ger ett nytt förslag. Första gången är passet bara hämtat ur webbläsaren, och då ska storleken i länken stå kvar. */
@@ -129,7 +129,7 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
       {sko.modell && <><Golvknapp className={`textknapp ${css.golv}`} /><UrAdressen><Golvet sko={sko} eu={visad.eu} valj={valjStorlek} /></UrAdressen></>}
 
       <div className={css.handla}>
-        <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || heltSlut || jobbar} onClick={lagg}>{klar ? t("produkt.iKorgen") : koptext}</button>
+        <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || heltSlut || jobbar} onClick={lagg}>{vantar === "lagger" ? t("korg.lagger") : klar ? t("produkt.iKorgen") : koptext}</button>
         {heltSlut ? <p>{t("produkt.heltSlut")} <a href="#liknande">{t("produkt.seLiknande")}</a></p> : slut && (
           <p>
             {forslag?.passning === "sitter" && forslag.storlek.eu !== eu && <><button type="button" className="textknapp" onClick={() => valjStorlek(forslag.storlek.eu)}>{t("produkt.sitterOcksa", { storlek: skriv(forslag.storlek.eu) })}</button> </>}

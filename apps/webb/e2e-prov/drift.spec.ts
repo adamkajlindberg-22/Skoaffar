@@ -57,3 +57,18 @@ test("svarar inte Shopify ligger korgen kvar, och sidorna går att läsa", async
   await page.locator("main").getByRole("button", { name: "Till kassan" }).click();
   await expect(page.getByRole("heading", { name: "Låtsaskassan" })).toBeVisible();
 });
+
+test("svarar Shopify långsamt står det vad som händer, och korgen ser aldrig tom ut", async ({ page, request }) => {
+  const sko = (await skorna(request)).find((s) => s.storlekar.some((x) => x.iLager))!;
+  await page.goto(`${adressen(sko)}?storlek=${sko.storlekar.find((x) => x.iLager)!.eu}`);
+  await styr({ shopify: "seg" });
+  await page.locator("main").getByRole("button", { name: /i varukorgen/ }).first().click();
+  const korg = page.getByRole("dialog");
+  await expect(korg.getByText("Lägger i varukorgen")).toBeVisible();
+  await expect(korg.getByText("Korgen är tom.")).toHaveCount(0);
+  await expect(korg.getByText(sko.namn).first()).toBeVisible({ timeout: 15_000 });
+  await korg.getByRole("button", { name: "Till kassan" }).click();
+  await expect(korg.getByRole("button", { name: "Öppnar kassan" })).toBeDisabled();
+  await styr({ shopify: null });
+  await expect(page.getByRole("heading", { name: "Låtsaskassan" })).toBeVisible({ timeout: 15_000 });
+});

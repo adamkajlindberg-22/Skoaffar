@@ -9,6 +9,8 @@ interface Korglage {
   korg: Korg | null;
   oppen: boolean;
   jobbar: boolean;
+  /** Det kunden väntar på. Svarar butiken långsamt står det vad som händer, i stället för att korgen ser tom ut. */
+  vantar: "lagger" | "oppnar" | null;
   fel: Korgfel | null;
   hamtad: boolean;
 }
@@ -17,7 +19,7 @@ interface Korglage {
 const helRad = (r: Korgrad) => typeof r?.id === "string" && typeof r.pris?.belopp === "number" && typeof r.antal === "number" && !!r.detalj;
 /** En sparad korg som inte går att läsa hämtas om från servern. */
 const helKorg = (k: Korg) => Array.isArray(k.rader) && k.rader.every(helRad) && typeof k.summa?.belopp === "number";
-export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, fel: null, hamtad: false }, false, ["oppen", "jobbar", "fel"], (k) => (k.korg && !helKorg(k.korg) ? { ...k, korg: null } : k));
+export const korgforrad = skapaForrad<Korglage>("korg.v1", { korg: null, oppen: false, jobbar: false, vantar: null, fel: null, hamtad: false }, false, ["oppen", "jobbar", "vantar", "fel"], (k) => (k.korg && !helKorg(k.korg) ? { ...k, korg: null } : k));
 
 /** Det som följde med till kassan. Används på tacksidan när köpet är klart. */
 export const kopforrad = skapaForrad<{ rader: Korgrad[]; klara: Korgrad[] }>("kop.v1", { rader: [], klara: [] }, false, [], (k) => ({ rader: k.rader.filter(helRad), klara: k.klara.filter(helRad) }));
@@ -28,9 +30,9 @@ let senaste = 0;
 async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<boolean> {
   /* Hinner kunden ändra något innan ett äldre svar har kommit gäller bara det nya. */
   const min = ++senaste;
-  const skriv = (nytt: Partial<Korglage>) => { if (min === senaste) korgforrad.skriv((k) => ({ ...k, ...nytt, jobbar: false, hamtad: true })); };
+  const skriv = (nytt: Partial<Korglage>) => { if (min === senaste) korgforrad.skriv((k) => ({ ...k, ...nytt, jobbar: false, vantar: null, hamtad: true })); };
   /* Att korgen hämtas märks inte. Köpknappen ska gå att trycka på direkt. */
-  korgforrad.skriv((k) => ({ ...k, jobbar: metod !== "GET", fel: null }));
+  korgforrad.skriv((k) => ({ ...k, jobbar: metod !== "GET", vantar: metod === "POST" ? "lagger" : null, fel: null }));
   try {
     const svar = await fetch(adress("/api/korg"), { method: metod, headers: kropp ? { "Content-Type": "application/json" } : undefined, body: kropp ? JSON.stringify(kropp) : undefined });
     const { korg = null, fel } = (await svar.json().catch(() => ({}))) as { korg?: Korg | null; fel?: string };
@@ -53,14 +55,14 @@ export const andraAntal = (radId: string, antal: number, variantId?: string) => 
 
 /** Till Shopifys kassa, på kundens språk. Är kunden inloggad är uppgifterna redan ifyllda där. */
 export async function tillKassan(rader: Korgrad[]): Promise<void> {
-  korgforrad.skriv((k) => ({ ...k, jobbar: true, fel: null }));
+  korgforrad.skriv((k) => ({ ...k, jobbar: true, vantar: "oppnar", fel: null }));
   try {
     const svar = await fetch(adress("/api/kassa"), { method: "POST" });
     const { kassa, korg, fel } = (await svar.json()) as { kassa?: string; korg?: Korg | null; fel?: string };
     if (kassa) { kopforrad.skriv({ rader, klara: [] }); location.assign(kassa); return; }
-    korgforrad.skriv((k) => ({ ...k, ...(korg !== undefined && { korg }), jobbar: false, fel: fel === "slutrad" ? fel : fel === "tom" ? null : "kassa" }));
+    korgforrad.skriv((k) => ({ ...k, ...(korg !== undefined && { korg }), jobbar: false, vantar: null, fel: fel === "slutrad" ? fel : fel === "tom" ? null : "kassa" }));
   } catch {
-    korgforrad.skriv((k) => ({ ...k, jobbar: false, fel: "kassa" }));
+    korgforrad.skriv((k) => ({ ...k, jobbar: false, vantar: null, fel: "kassa" }));
   }
 }
 

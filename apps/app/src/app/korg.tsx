@@ -138,8 +138,11 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
   /* Exempelkorgen får aldrig en kassa. I en riktig butik frågar vi servern först när kunden trycker. */
   const oppen = !korg.exempel || !!korg.kassa;
   const villkor = sidlank("villkor"), angra = sidlank("angra");
+  const [oppnar, sattOppnar] = useState(false);
   const ga = async () => {
+    sattOppnar(true);
     const kassa = await hamtaKassan();
+    sattOppnar(false);
     if (kassa) await oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); }, arBetald);
   };
   return (
@@ -149,7 +152,7 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
         <Text sort="stark">{visaPris(korg.summa)}</Text>
       </View>
       {!korg.exempel && <Text sort="liten" farg="tyst">{t("korg.moms")} {t("korg.oppetKop")}</Text>}
-      <Knapp av={!oppen || jobbar} onPress={() => void ga()}>{t(oppen ? "korg.tillKassan" : "app.korg.exempelknapp")}</Knapp>
+      <Knapp av={!oppen || jobbar} onPress={() => void ga()}>{t(oppnar ? "korg.oppnar" : oppen ? "korg.tillKassan" : "app.korg.exempelknapp")}</Knapp>
       {oppen && villkor && angra && (
         <View style={stil.lagen}>
           <Knapp sort="text" lank onPress={() => void Linking.openURL(villkor)}>{t("sidfot.villkor")}</Knapp>
