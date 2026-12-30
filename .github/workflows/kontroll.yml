@@ -52,6 +52,20 @@ jobs:
       - run: npx expo export --platform ios --platform android
         working-directory: apps/app
 
+  # Den här versionen har egna ersättare för servern. Saknas en märks det först när den byggs.
+  lankversionen:
+    name: Versionen på GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run visning -w @kardua/webb
+        env:
+          KARDUA_PAGES: "1"
+
   sajten:
     name: Sajten i webbläsare
     runs-on: ubuntu-latest

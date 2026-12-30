@@ -41,6 +41,7 @@ export default defineConfig(async () => {
         { find: /^@\/i18n\/navigation$/, replacement: har("vag.tsx") },
         { find: /^@\/lib\/skrivfraga$/, replacement: har("vag.tsx") },
         { find: /^@\/lib\/server\/lagtavla$/, replacement: har("lagtavla.ts") },
+        { find: /^@\/lib\/server\/bildslag$/, replacement: har("bildslag.ts") },
         { find: /^@\/lib\/sparafil$/, replacement: har("sparafil.ts") },
         ...(pages ? [] : [{ find: /^@\/lib\/filmformat$/, replacement: har("filmformat.ts") }]),
         { find: /^@\/komponenter\/Texter$/, replacement: har("Texter.tsx") },

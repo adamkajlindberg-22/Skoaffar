@@ -56,13 +56,13 @@ Varje sak provades på samma sätt:
 |---|---|
 | Shopify svarar inte | Korgen ligger kvar, sidorna går att läsa, kassan säger att den inte svarar |
 | Shopify svarar långsamt | ”Lägger i varukorgen” och ”Öppnar kassan”. Korgen ser aldrig tom ut |
-| Kontot svarar inte | ”Kontot går inte att nå just nu”, och det som är sparat i webbläsaren finns kvar |
+| Kontot svarar inte | ”Kontot går inte att nå just nu”. Kunden är fortfarande inloggad när det svarar igen, och det går alltid att logga ut och handla |
 | Databasen svarar inte | Ett besked inom åtta sekunder, aldrig en evig väntan |
-| AI:n svarar inte | Fråga svarar med vår egen sökning |
+| AI:n svarar inte | Fråga svarar med vår egen sökning. Studion säger att det inte gick och att ingen bild har dragits |
 | Vädret går inte att hämta | Kunden väljer vädret själv |
 | Leverantören tar bort ett foto | Skon står i sin kartong |
 | Webbläsaren kan inte spara | Sidan säger till |
-| Långsam telefon | Tryck, foton och text från innan sidan har vaknat följer med |
+| Långsam telefon | Tryck, foton, text och skickade formulär från innan sidan har vaknat följer med |
 
 ## Servern
 

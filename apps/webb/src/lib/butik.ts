@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { exempelskor, exempelvard, hamtaSkor, hamtaVard, latt, type Butik, type Helsko, type Sko, type Vardvara } from "@kardua/shopify";
-import { arVit, bildslag } from "./server/bildslag";
+import { arVit, bildslag } from "@/lib/server/bildslag";
 
 /** Sajten är öppen för riktiga kunder. Då visas aldrig en exempelsko någonstans. */
 export const oppen = () => process.env.KARDUA_OPPEN === "1";

@@ -114,3 +114,6 @@
 | Slutsålda skor hittas på namnet men föreslås aldrig | Den som söker på namnet vill veta att skon finns och är slut. Alla andra vill se skor som går att köpa. |
 | Ett ovanligt långt skonamn får mindre rubrik | Leverantörens namn ändras inte, och ordet går inte av. |
 | Testerna på GitHub får längre tid och ett nytt försök | Datorerna där är långsamma. Faller ett test två gånger är det rött. |
+| Bara ett nej från Shopify loggar ut kunden | Svarar Shopify inte vet vi inget. Då säger vi att kontot inte går att nå, och kunden är inloggad när det är över. |
+| Köpet går före kontot | Går kontot inte att nå vid kassan handlar kunden vidare som gäst. |
+| Felbesked rullas fram på telefonen | Ett besked under skärmkanten ser ut som att knappen inte fungerar. |
