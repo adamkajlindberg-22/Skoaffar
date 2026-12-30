@@ -4,7 +4,7 @@ import { Miljo } from "@/komponenter/Miljo";
 import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
-import { kort } from "@/lib/kort";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Borja } from "@/verktyg/Borja";
 import { Fotpass } from "@/verktyg/Fotpass";
@@ -29,7 +29,7 @@ export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpass
         <Borja />
       </Miljo>
       <div id="mat" className={`innehall ${css.under}`}>
-        <Fotpass skor={skor.map(kort)} />
+        <Fotpass {...urval(skor)} />
       </div>
       <Sedan fran="fotpasset" />
     </Texter>

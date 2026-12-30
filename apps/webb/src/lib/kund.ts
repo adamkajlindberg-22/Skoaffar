@@ -1,7 +1,7 @@
 "use client";
 
-import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar } from "@kardua/passform";
-import type { Friform } from "@kardua/shopify";
+import { stadaHyllsko, stadaLista, stadaPerson, stadaSvep, type Fotpar, type Passvar, type Skotyp } from "@kardua/passform";
+import type { Fargnyckel, Friform, Vitbild } from "@kardua/shopify";
 import { useMemo } from "react";
 import { skapaForrad, useForrad } from "./lager";
 
@@ -21,6 +21,11 @@ export interface Hyllsko {
   bild: string | null;
   /** Vilken form bilden har: en friställd sko, eller ett eget foto när form saknas. */
   form: Hyllform | null;
+  /** Finns när bilden är en produktbild på vit botten: var skon står i den. */
+  vitt?: Vitbild | null;
+  /** Sorten, för snörena och luften framför tån. Den finns kvar när skon har slutat säljas. */
+  typ?: Skotyp | null;
+  farg?: Fargnyckel | null;
   eu: number | null;
   /** Skons längd inuti i mm, när den är uppmätt. Saknas för skor som inte är köpta här. */
   inre?: number | null;
@@ -99,7 +104,7 @@ export const laggPaHyllan = (sko: Partial<Hyllsko> & Pick<Hyllsko, "namn">): str
   const id = nyttId();
   kundforrad.skriv((k) => ({
     ...k,
-    hylla: [...k.hylla, { handle: null, bild: null, form: null, eu: null, pris: null, material: "lader", vader: [], underlag: [], burna: [], forut: 0, vardad: null, paVag: false, tillagd: idag(), svar: null, ...sko, id }],
+    hylla: [...k.hylla, { handle: null, bild: null, form: null, typ: null, farg: null, eu: null, pris: null, material: "lader", vader: [], underlag: [], burna: [], forut: 0, vardad: null, paVag: false, tillagd: idag(), svar: null, ...sko, id }],
   }));
   return id;
 };

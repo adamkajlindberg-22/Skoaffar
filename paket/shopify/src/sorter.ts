@@ -10,6 +10,9 @@ export const sorter = Object.keys(sortbild) as Kategori[];
 /** Sorterna som finns i butiken just nu, i samma ordning överallt. */
 export const sorterI = (skor: readonly Pick<Sko, "kategori">[]): Kategori[] => sorter.filter((k) => skor.some((s) => s.kategori === k));
 
+/** Går skon att köpa i någon storlek? */
+export const iLager = (s: Pick<Sko, "storlekar">): boolean => s.storlekar.some((x) => x.iLager);
+
 /** Saker man gör i skor. Orden och sökningen står i texterna, under meny.tillfalle. */
 export const tillfallen = ["regn", "kontor", "fest", "lopning", "skog", "sommar", "hemma"] as const;
 

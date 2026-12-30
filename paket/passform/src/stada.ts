@@ -1,4 +1,4 @@
-import { matfel, type Fot, type Fotpar, type Passvar } from "./grund";
+import { matfel, utrymme, type Fot, type Fotpar, type Passvar } from "./grund";
 
 /**
  * Det som ligger sparat hos kunden kan vara skrivet av en äldre version, eller vara trasigt. Här lagas det när det läses, fält för fält,
@@ -26,6 +26,9 @@ export function stadaPar(v: unknown): Fotpar | null {
   return vanster && hoger ? { ...par, vanster, hoger, metod } : null;
 }
 
+/** Var skon står i en produktbild. Fattas ett tal går bilden inte att ställa, och då visas den som ett vanligt foto. */
+const vitbild = (v: unknown) => { const o = objekt(v); return o && ["x", "y", "b", "h", "form", "ljus"].every((k) => tal(o[k], 0, 20) !== null) && (o.b as number) > 0 && (o.h as number) > 0 && (o.form as number) > 0 ? o : null; };
+
 /** Ett fotpass utan läsbara mått går inte att rädda. Då får kunden mäta om, i stället för att få fel storlek. */
 export function stadaPerson<T extends object>(v: unknown, start: T): (T & { id: string; par: Fotpar; uppdaterad: string }) | null {
   const o = objekt(v), par = stadaPar(o?.par), id = text(o?.id);
@@ -47,7 +50,9 @@ export function stadaHyllsko<T extends object>(v: unknown, start: T): T | null {
   if ("forut" in s) hel.forut = Math.round(tal(s.forut, 0, 5000) ?? 0);
   if ("kom" in s) hel.kom = datum(s.kom);
   if ("svar" in s) hel.svar = svaren.includes(s.svar as Passvar) ? s.svar : null;
-  for (const bild of ["bild", "foto", "form"]) if (bild in s) hel[bild] = text(s[bild]);
+  if ("typ" in s) hel.typ = typeof s.typ === "string" && s.typ in utrymme ? s.typ : null;
+  if ("vitt" in s) hel.vitt = vitbild(s.vitt);
+  for (const bild of ["bild", "foto", "form", "farg"]) if (bild in s) hel[bild] = text(s[bild]);
   return hel as T;
 }
 

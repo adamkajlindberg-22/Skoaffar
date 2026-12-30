@@ -8,12 +8,14 @@ const datum = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const id = z.string().min(1).max(64);
 const fot = z.object({ langd: z.number().min(100).max(360), bredd: z.number().min(40).max(160).optional(), fel: z.number().min(0).max(20) });
 const svar = z.enum(["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"]);
+const andel = z.number().min(0).max(20);
 const Kund = z.object({
   aktiv: id.nullable(),
   stad: z.string().max(40).nullable(),
   personer: z.array(z.object({ id, namn: z.string().max(40), par: z.object({ vanster: fot, hoger: fot, metod: z.string().max(20) }), uppdaterad: z.string().max(40) })).max(12),
   hylla: z.array(z.object({
     id, handle: z.string().max(120).nullable(), namn: z.string().min(1).max(80), bild: z.string().max(600_000).regex(/^(\/bilder\/|https:\/\/cdn\.shopify\.com\/|data:image\/jpeg;base64,)/).nullable(), form: z.enum(["lag", "hog", "ballerina", "hel", "skaft"]).nullable(),
+    vitt: z.object({ x: andel, y: andel, b: andel, h: andel, form: andel, ljus: andel }).nullable().optional(), typ: z.string().max(20).nullable().optional(), farg: z.string().max(20).nullable().optional(),
     eu: z.number().min(15).max(55).nullable(), inre: z.number().min(80).max(420).nullable().optional(), pris: z.number().min(0).max(99_999).nullable(), material: z.string().max(30), vader: z.array(z.string().max(20)).max(8), underlag: z.array(z.string().max(20)).max(8),
     burna: z.array(datum).max(3000), forut: z.number().int().min(0).max(5000), vardad: datum.nullable(), paVag: z.boolean(), kom: datum.nullable().optional(), tillagd: datum, svar: svar.nullable(),
   })).max(200),

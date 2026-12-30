@@ -2,7 +2,7 @@
 
 import { bristFor, sokLista, sokNara, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
 import { useForrad } from "@/lib/lager";
@@ -17,18 +17,23 @@ import { Sorter } from "./Sorter";
 import css from "./Sokruta.module.css";
 import { Tradning } from "./Snore";
 
+/** Fler än så visas i butiken, där det går att filtrera. */
+const FLEST = 8;
+
 export function Sokruta() {
   const t = useTranslations("sokning");
+  const v = useTranslations("skoval");
   const [oppen, satt] = useState(false);
   const [text, sattText] = useState("");
   const [skor, sattSkor] = useState<Sko[] | null>(null);
   const [fel, sattFel] = useState(false);
   const router = useRouter();
   const vag = usePathname();
+  const hamta = useCallback(() => { sattFel(false); katalog().then(sattSkor, () => sattFel(true)); }, []);
   const sen = useDeferredValue(text);
 
   useEffect(() => {
-    const oppna = () => { satt(true); sattFel(false); katalog().then(sattSkor, () => sattFel(true)); };
+    const oppna = () => { satt(true); hamta(); };
     const tangent = (e: KeyboardEvent) => {
       const falt = (e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]");
       if ((e.key === "/" && !falt) || (e.key === "k" && (e.metaKey || e.ctrlKey))) { e.preventDefault(); oppna(); }
@@ -36,7 +41,7 @@ export function Sokruta() {
     const slutaHora = horRop("kardua:sok", oppna);
     addEventListener("keydown", tangent);
     return () => { slutaHora(); removeEventListener("keydown", tangent); };
-  }, []);
+  }, [hamta]);
   const [forraVag, sattForra] = useState(vag);
   if (forraVag !== vag) { sattForra(vag); satt(false); }
 
@@ -75,14 +80,17 @@ export function Sokruta() {
           <ul>{hittade.map(([n, vagen]) => <li key={n}><Link href={vagen} onClick={() => satt(false)}>{t(`verktygsnamn.${n}`)}</Link></li>)}</ul>
         </nav>
       )}
-      {fel && <p className="fel" role="alert">{t("fel")}</p>}
+      {fel && <p className="fel" role="alert">{t("fel")} <button type="button" className="textknapp" onClick={hamta}>{v("igen")}</button></p>}
       {text.trim().length > 1 && !skor && !fel && <Tradning text={t("letar")} />}
       {traffar && (traffar.length > 0 || nara || !hittade.length) && (
         <div className={css.traffar}>
           {(traffar.length > 0 || !nara) && <p role="status" className="tyst">{t("antal", { antal: traffar.length })}</p>}
           {brist && <p>{bristtext(brist)}</p>}
           {traffar.length > 0
-            ? <div className={css.rutnat}>{traffar.slice(0, 8).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
+            ? <>
+                <div className={css.rutnat}>{traffar.slice(0, FLEST).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
+                {traffar.length > FLEST && <Link href={{ pathname: "/skor", query: { q: text.trim() } }} className="knapp knapp-ram" onClick={() => satt(false)}>{t("visaAlla", { antal: traffar.length })}</Link>}
+              </>
             : <p className="ingress" role={nara ? "status" : undefined}>{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }}>{t("fragaOss")}</Link></p>}
           {nara && <><p className="stark">{t("nara")}</p><div className={css.rutnat}><Skokort sko={nara} /></div></>}
         </div>

@@ -1,20 +1,22 @@
 "use client";
 
-import type { Fargnyckel, Sko } from "@kardua/shopify";
+import type { Fargnyckel } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
 import { franButik, krympFoto, sorter, tolkaStorlek, type Sort } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
 import { laggPaHyllan } from "@/lib/kund";
+import { Skolista } from "./Skolista";
 import { Vaderval } from "./Vaderval";
 import css from "./LaggTill.module.css";
 import v from "./Verktyg.module.css";
 
-interface Props { skor: Sko[]; oppen: boolean; stang: () => void; klar: (id: string) => void }
+interface Props extends Skorna { oppen: boolean; stang: () => void; klar: (id: string) => void }
 
 /** Ställ en sko på hyllan: en ur butiken eller en man redan äger. */
-export function LaggTill({ skor, oppen, stang, klar }: Props) {
+export function LaggTill({ oppen, stang, klar, ...skorna }: Props) {
   const t = useTranslations("hyllan");
   const [egen, sattEgen] = useState(true);
   return (
@@ -24,15 +26,7 @@ export function LaggTill({ skor, oppen, stang, klar }: Props) {
         <button type="button" aria-pressed={!egen} onClick={() => sattEgen(false)}>{t("fran")}</button>
       </div>
       {egen ? <Egen klar={klar} /> : (
-        <ul className={css.skor}>
-          {skor.map((s) => (
-            <li key={s.handle}>
-              <button type="button" onClick={() => klar(laggPaHyllan(franButik(s)))}>
-                <span><Image src={s.bilder.kort} alt="" fill sizes="200px" quality={86} /></span>{s.namn}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className={css.skor}><Skolista {...skorna} valj={(s) => klar(laggPaHyllan(franButik(s)))} /></div>
       )}
     </Ruta>
   );
@@ -61,7 +55,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
       /* Allt som saknas sägs på en gång. */
       const saknas = { namn: !namn.trim(), vader: !vader.length };
       if (saknas.namn || saknas.vader) { sattFel({ ...saknas, foto: false }); if (saknas.namn) document.getElementById("hnamn")?.focus(); return; }
-      klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader }));
+      klar(laggPaHyllan({ namn: namn.trim(), eu: tolkaStorlek(storlek), bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, typ: sort, farg: foto ? null : vald, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: tal(pris), forut: Math.min(tal(ganger) ?? 0, 5000), vader }));
     }}>
       <p className="liten tyst">{t("behovs")}</p>
       <div className="falt">

@@ -1,9 +1,8 @@
 "use client";
 
-import type { Brist, Fargnyckel, Sko } from "@kardua/shopify";
+import { iLager, type Brist, type Fargnyckel, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { bcp, skrivTal } from "@/lib/form";
-import { iLager } from "@/lib/rad";
 
 const egna: Record<Fargnyckel, true> = { konjak: true, vit: true, svart: true, marin: true, brun: true, vinrod: true, gra: true, gron: true, beige: true };
 

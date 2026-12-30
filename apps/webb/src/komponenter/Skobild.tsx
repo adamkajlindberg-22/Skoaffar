@@ -29,3 +29,7 @@ export function Vitfoto({ vitt, ruta = 10 / 11, plats, sizes, style, className, 
   const v = stallVit(vitt, ruta, plats);
   return <span className={css.ruta}><Foto {...resten} fill sizes={skalaSizes(sizes, v.skala)} className={klass(css.vit, className)} style={v.style} /></span>;
 }
+
+/** Skon i dagsljus från sidan. Riktiga skor har oftast bara leverantörens foto, och då ställs det rätt i rutan. */
+export const Dagbild = ({ bilder, ...resten }: Omit<Props, "bilder" | "bild"> & { bilder: Props["bilder"] & Pick<Sko["bilder"], "dag"> }) =>
+  bilder.dag === bilder.kort ? <Skobild bilder={bilder} {...resten} /> : <Vitfoto src={bilder.dag} vitt={undefined} {...resten} />;

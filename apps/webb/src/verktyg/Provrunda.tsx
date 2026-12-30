@@ -11,9 +11,11 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
 import { skrivTal } from "@/lib/form";
 import { innermatt, sortenAv } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
 import { andraHyllsko, framme, type Hyllsko, idag, useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { doma, exempelfot, snorad } from "@/lib/passa";
+import { medSkor } from "./medSkor";
 import { Oppetkop } from "./Oppetkop";
 import css from "./Provrunda.module.css";
 import v from "./Verktyg.module.css";
@@ -23,7 +25,9 @@ type Fraga = (typeof ordning)[number];
 const ANNAT = "annat";
 
 /** Provrundan. Skorna har kommit: fyra frågor på golvet hemma, och sedan ett tydligt råd. */
-export function Provrunda({ skor }: { skor: Sko[] }) {
+export const Provrunda = medSkor(Rundan);
+
+function Rundan({ skor }: Skorna) {
   const t = useTranslations("provrundan");
   const h = useTranslations("hyllan");
   const g = useTranslations("gemensamt");
@@ -69,7 +73,7 @@ export function Provrunda({ skor }: { skor: Sko[] }) {
     <div ref={runda} className={css.runda}>
       <div className={css.vy} data-ljus="rontgen">
         <div className={css.sko}>
-          <Uppifran fot={Math.min(fot, inre)} sko={inre} form={ovanform(vara?.typ ?? "", vara?.material.ovandel)} storlek={sko?.eu ?? 42} matt={false} sizes="(min-width: 900px) 56vw, 100vw" />
+          <Uppifran fot={Math.min(fot, inre)} sko={inre} form={ovanform(sko || snoren ? typ : "", vara?.material.ovandel ?? sko?.material)} storlek={sko?.eu ?? 42} matt={false} sizes="(min-width: 900px) 56vw, 100vw" />
           {zon && <span className={css.skymd} data-zon={zon} />}
           {zon && <span key={zon} className={css.zon} data-zon={zon}><Ogla synlig /></span>}
         </div>

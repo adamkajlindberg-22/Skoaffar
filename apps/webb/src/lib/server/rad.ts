@@ -1,8 +1,8 @@
 import "server-only";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type { Helsko } from "@kardua/shopify";
+import { iLager, type Helsko } from "@kardua/shopify";
 import { z } from "zod";
-import { iLager, type Rad } from "../rad";
+import type { Rad } from "../rad";
 import { claude, SONNET } from "./claude";
 
 const katalog = (skor: readonly Helsko[]) =>

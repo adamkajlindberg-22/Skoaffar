@@ -1,6 +1,6 @@
 import { exempelskor, type Sko } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
-import { smak, SVEP_ANTAL } from "../src/lib/smak";
+import { smak, SVEP_ANTAL, valjKort } from "../src/lib/smak";
 import { blanda } from "../src/lib/sorter";
 
 const val = (...handtag: string[]): Sko[] => exempelskor.filter((s) => handtag.includes(s.handle));
@@ -26,5 +26,24 @@ describe("ordningen på korten", () => {
   it("börjar inte med två av samma sort", () => {
     const [a, b] = blanda(exempelskor);
     expect(a!.kategori).not.toBe(b!.kategori);
+  });
+});
+
+describe("korten i en omgång", () => {
+  const slut = (s: Sko): Sko => ({ ...s, storlekar: s.storlekar.map((x) => ({ ...x, iLager: false })) });
+  const namn = (skor: Sko[]) => skor.map((s) => s.handle);
+  it("har bara skor som går att köpa", () => {
+    expect(namn(valjKort(exempelskor.map((s, i) => (i < 5 ? slut(s) : s)))).some((h) => namn(exempelskor.slice(0, 5)).includes(h))).toBe(false);
+    expect(valjKort([])).toEqual([]);
+  });
+  it("visar en färg av varje modell", () => {
+    const kort = valjKort(exempelskor);
+    for (const s of kort) expect(s.syskon.some((h) => namn(kort).includes(h))).toBe(false);
+  });
+  it("tar nya skor före dem man redan har svept på, och skor som sitter före andra", () => {
+    const alla = namn(valjKort(exempelskor, {}, 99));
+    const svepta = alla.slice(0, alla.length - 4);
+    expect(new Set(namn(valjKort(exempelskor, { svepta }, 4)))).toEqual(new Set(alla.slice(-4)));
+    expect(valjKort(exempelskor, { sitter: (s) => s.kategori === "pumps" || s.kategori === "loafers" }, 2).map((s) => s.kategori).sort()).toEqual(["loafers", "pumps"]);
   });
 });

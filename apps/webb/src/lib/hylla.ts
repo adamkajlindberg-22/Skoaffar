@@ -17,9 +17,13 @@ export const sorter = {
 } as const satisfies Partial<Record<Skotyp, { form: Hyllform; /** Där sorten brukar gå. */ gar: Underlag[]; foto: Partial<Record<Fargnyckel, string>> }>>;
 export type Sort = keyof typeof sorter;
 
-/** Sorten på en sko som inte är köpt här, läst ur fotot den fick när den ställdes på hyllan. null för egna foton. */
-export const sortenAv = (s: Pick<Hyllsko, "bild">): Sort | null =>
-  (Object.keys(sorter) as Sort[]).find((k) => Object.values(sorter[k].foto).some((n) => s.bild === `/bilder/${n}-fri.webp`)) ?? null;
+/** Sorten på skon. Äldre skor på hyllan har den inte sparad, och då läses den ur fotot de lånade. null när vi inte vet. */
+export const sortenAv = (s: Pick<Hyllsko, "bild" | "typ">): Skotyp | null =>
+  s.typ ?? (Object.keys(sorter) as Sort[]).find((k) => Object.values(sorter[k].foto).some((n) => s.bild === `/bilder/${n}-fri.webp`)) ?? null;
+
+/** Färgen, på samma sätt. null för egna foton. */
+export const fargenAv = (s: Pick<Hyllsko, "bild" | "farg">): Fargnyckel | null =>
+  s.farg ?? Object.values(sorter).flatMap((x) => Object.entries(x.foto) as [Fargnyckel, string][]).find(([, n]) => s.bild === `/bilder/${n}-fri.webp`)?.[0] ?? null;
 
 /** Skons uppmätta längd inuti i en viss storlek. */
 export const innermatt = (sko: Pick<Sko, "storlekar">, eu: number | null) => sko.storlekar.find((s) => s.eu === eu)?.matt?.inreLangd ?? null;
@@ -31,18 +35,23 @@ export function tolkaStorlek(text: string): number | null {
 }
 
 /** En sko ur butiken, så som den ställs på hyllan. */
-export const franButik = (sko: Sko, eu: number | null = null): Pick<Hyllsko, "handle" | "namn" | "bild" | "form" | "pris" | "material" | "vader" | "underlag" | "eu" | "inre"> => ({
-  eu, inre: innermatt(sko, eu), handle: sko.handle, namn: sko.namn, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? sko.bilder.form : null, pris: sko.pris.belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
+export const franButik = (sko: Sko, eu: number | null = null): Pick<Hyllsko, "handle" | "namn" | "bild" | "form" | "vitt" | "typ" | "farg" | "pris" | "material" | "vader" | "underlag" | "eu" | "inre"> => ({
+  eu, inre: innermatt(sko, eu), handle: sko.handle, namn: sko.namn.slice(0, 80), typ: sko.typ, farg: sko.farg, bild: sko.bilder.fri ?? sko.bilder.kort, form: sko.bilder.fri ? sko.bilder.form : null, vitt: sko.bilder.fri ? null : (sko.bilder.vitt ?? null),
+  pris: (sko.storlekar.find((s) => s.eu === eu)?.pris ?? sko.pris).belopp, material: sko.material.ovandel ?? "annat", vader: [...sko.vader], underlag: [...sko.underlag],
 });
 
-/** Vad hyllan visar innan man har ställt dit något eget. Talen är exempel. */
-const exempeltal: [handle: string, ganger: number, paVag?: true][] = [["omvag", 48], ["sent", 112], ["backe", 31], ["kvarter", 9], ["vals", 4], ["trapp", 0, true]];
-export function exempelhylla(skor: readonly Sko[]): Hyllsko[] {
-  return exempeltal.flatMap(([handle, forut, paVag]) => {
-    const sko = skor.find((s) => s.handle === handle);
-    return sko ? [{ ...franButik(sko, 42), id: `exempel-${handle}`, burna: [], forut, vardad: null, paVag: !!paVag, tillagd: "2026-11-01", svar: null }] : [];
-  });
-}
+/** Vad hyllan visar innan man har ställt dit något eget: våra egna foton, inte skor ur butiken. Talen är exempel. */
+const exemplen = [
+  { id: "omvag", form: "lag", typ: "sneaker", pris: 1299, forut: 48, vader: ["torrt", "varme"], underlag: ["gata", "kullersten", "inne"] },
+  { id: "sent", form: "lag", typ: "sneaker", pris: 1199, forut: 112, vader: ["torrt", "regn"], underlag: ["gata", "kullersten", "inne"] },
+  { id: "backe", form: "hog", typ: "kanga", pris: 1799, forut: 31, vader: ["regn", "slask", "minusgrader"], underlag: ["gata", "kullersten", "sno", "gras"] },
+  { id: "kvarter", form: "lag", typ: "sneaker", pris: 1199, forut: 9, vader: ["torrt", "varme"], underlag: ["gata", "gras", "inne"] },
+  { id: "vals", form: "ballerina", typ: "ballerina", pris: 899, forut: 4, vader: ["torrt", "varme"], underlag: ["inne", "gata"] },
+  { id: "trapp", form: "hog", typ: "kanga", pris: 1799, forut: 0, vader: ["regn", "slask", "minusgrader"], underlag: ["gata", "sno", "gras"] },
+] as const;
+export type Exempelid = (typeof exemplen)[number]["id"];
+export const exempelhylla = (namn: (id: Exempelid) => string): Hyllsko[] =>
+  exemplen.map((s) => ({ ...s, vader: [...s.vader], underlag: [...s.underlag], id: `exempel-${s.id}`, handle: null, namn: namn(s.id), bild: `/bilder/${s.id}-fri.webp`, eu: 42, material: "lader", burna: [], vardad: null, paVag: s.id === "trapp", tillagd: "2026-11-01", svar: null }));
 
 /** Exemplets år, så att Ditt skoår går att titta i innan man har egna skor på hyllan. */
 export function exempelar(hylla: readonly Hyllsko[], nu: string): Hyllsko[] {
@@ -50,11 +59,11 @@ export function exempelar(hylla: readonly Hyllsko[], nu: string): Hyllsko[] {
   const dagarna = Array.from({ length: 196 }, (_, i) => dag(i));
   const skriv = (d: Date) => d.toISOString().slice(0, 10);
   const nar: Record<string, (d: Date, i: number) => boolean> = {
-    omvag: (d) => d.getUTCDay() === 5, sent: (d, i) => (d.getUTCDay() === 1 && i % 2 === 0) || (d.getUTCDay() === 3 && i % 3 > 0), backe: (d, i) => d.getUTCDay() === 6 && i % 3 === 0,
+    "exempel-omvag": (d) => d.getUTCDay() === 5, "exempel-sent": (d, i) => (d.getUTCDay() === 1 && i % 2 === 0) || (d.getUTCDay() === 3 && i % 3 > 0), "exempel-backe": (d, i) => d.getUTCDay() === 6 && i % 3 === 0,
   };
   return hylla.map((s) => {
-    const burna = dagarna.filter((d, i) => nar[s.handle ?? ""]?.(d, i)).map(skriv).sort();
-    return { ...s, burna, forut: Math.max(0, s.forut - burna.length), tillagd: skriv(dag(s.handle === "vals" ? 124 : 210)) };
+    const burna = dagarna.filter((d, i) => nar[s.id]?.(d, i)).map(skriv).sort();
+    return { ...s, burna, forut: Math.max(0, s.forut - burna.length), tillagd: skriv(dag(s.id === "exempel-vals" ? 124 : 210)) };
   });
 }
 
@@ -72,7 +81,8 @@ export const garPa: Record<Hyllform, Underlag[]> = { lag: ["gata", "kullersten",
 /** Snön räknas bara med om kunden har sagt att skon klarar kylan. */
 export const gar = (form: Hyllform | null, vader: readonly string[]): Underlag[] => (form ? garPa[form] : ["gata" as const]).filter((u) => u !== "sno" || vader.includes("minusgrader"));
 /** Skon så som packningen räknar på den. */
-export const tillResa = (s: Hyllsko) => ({ ...somPar(s), underlag: s.underlag.length ? s.underlag : gar(s.form, s.vader), sko: s });
+export const tillResa = (s: Hyllsko) => ({ ...somPar(s), underlag: s.underlag.length ? s.underlag : sortensGar(s) ?? gar(s.form, s.vader), sko: s });
+const sortensGar = (s: Hyllsko): Underlag[] | null => (s.typ && s.typ in sorter ? sorter[s.typ as Sort].gar.filter((u) => u !== "sno" || s.vader.includes("minusgrader")) : null);
 
 export const somPar = (s: Hyllsko): Hyllpar => ({ ...s, forut: s.forut ?? 0 });
 export type { Materialnyckel };

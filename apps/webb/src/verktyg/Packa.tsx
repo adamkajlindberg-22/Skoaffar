@@ -1,17 +1,18 @@
 "use client";
 
 import { behover, packa, type Vaderlage } from "@kardua/passform";
-import type { Sko, Underlag } from "@kardua/shopify";
+import type { Underlag } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import { bcp } from "@/lib/form";
-import { friFor, friMatt, KARTONG } from "@/lib/frimatt";
+import { friMatt, vittbredd } from "@/lib/frimatt";
 import { exempelhylla, somPar, tillResa } from "@/lib/hylla";
 import { idag, useKund, type Hyllsko } from "@/lib/kund";
 import { skapaForrad, useArKlient, useForrad } from "@/lib/lager";
 import { piltangent } from "@/lib/rorelse";
+import { Hyllbild, useHyllbild } from "./Hyllbild";
 import delat from "./Verktyg.module.css";
 import css from "./Packa.module.css";
 
@@ -20,14 +21,15 @@ const vaderval: Vaderlage[] = ["torrt", "regn", "slask", "minusgrader", "varme"]
 const underlagsval: Underlag[] = ["gata", "kullersten", "gras", "sno", "inne"];
 /** Platserna på bänken, från väskan och utåt, i procent av fotot. Och hur breda skorna är där. */
 const platser = [58, 42.5, 27];
-const breddFor = { lag: 16.6, hog: 13.2, ballerina: 14.6, hel: 16.4, skaft: 15, kartong: 12.5 };
+const breddFor = { lag: 16.6, hog: 13.2, ballerina: 14.6, hel: 16.4, skaft: 15, kartong: 12.5, tavla: 7 };
 
 /** Resan ligger kvar under besöket. */
 const resan = skapaForrad<{ dagar: number; vader: Vaderlage[]; underlag: Underlag[] }>("resa.v1", { dagar: 2, vader: ["torrt", "minusgrader"], underlag: ["gata"] }, true);
 
 /** Packa. Resan bestämmer, och skorna ställs fram på bänken bredvid väskan. */
-export function Packa({ skor }: { skor: Sko[] }) {
+export function Packa() {
   const t = useTranslations("packa");
+  const e = useTranslations("skoval.exempel");
   const sprak = useLocale();
   const klient = useArKlient();
   const { hylla } = useKund();
@@ -35,7 +37,7 @@ export function Packa({ skor }: { skor: Sko[] }) {
   const sattDagar = (d: number) => resan.skriv((r) => ({ ...r, dagar: d }));
   const sattVader = (f: (a: Vaderlage[]) => Vaderlage[]) => resan.skriv((r) => ({ ...r, vader: f(r.vader) }));
   const sattUnderlag = (f: (a: Underlag[]) => Underlag[]) => resan.skriv((r) => ({ ...r, underlag: f(r.underlag) }));
-  const exempel = useMemo(() => exempelhylla(skor), [skor]);
+  const exempel = useMemo(() => exempelhylla(e), [e]);
   const egna = klient && hylla.length > 0;
   const mina = useMemo(() => (egna ? hylla : exempel).map(tillResa), [egna, hylla, exempel]);
   const val = useMemo(() => packa(mina, { dagar, vader, underlag }), [mina, dagar, vader, underlag]);
@@ -114,15 +116,12 @@ const Underlagsnamn = ({ namn }: { namn: Underlag }) => useTranslations("underla
 
 /** Ett par som ställs på bänken. */
 function Paret({ sko, plats }: { sko: Hyllsko; plats: number }) {
-  const sort = friFor(sko);
-  const m = sort && friMatt(sort);
-  const fil = sko.bild ?? KARTONG;
+  const bild = useHyllbild(sko);
+  const bredd = bild.sort === "vitt" ? vittbredd(sko.vitt!, 15.4, 10.4) : breddFor[bild.sort];
+  const fot = bild.sort === "vitt" || bild.sort === "tavla" ? 0 : friMatt(bild.sort).fot;
   return (
-    <span className={css.sko} data-foto={m ? undefined : true} style={{ left: `${platser[plats]}%`, "--b": `${sort ? breddFor[sort] : 7}cqw`, "--fot": `${m?.fot ?? 0}%` } as CSSProperties}>
-      {fil.startsWith("data:")
-        /* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */
-        ? <img src={fil} alt="" />
-        : <Image src={fil} alt="" width={m?.bredd ?? 800} height={m?.hojd ?? 1000} sizes="(min-width: 64em) 15vw, 25vw" quality={86} />}
+    <span className={css.sko} data-form={bild.sort} style={{ left: `${platser[plats]}%`, "--b": `${bredd}cqw`, "--fot": `${fot}%` } as CSSProperties}>
+      <Hyllbild {...bild} sizes="(min-width: 64em) 15vw, 25vw" />
     </span>
   );
 }

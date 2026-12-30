@@ -2,10 +2,14 @@
 .vagg { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; }
 .vagg > img { object-fit: cover; }
 .sko { position: absolute; width: var(--b); transform: translate(-50%, -100%); display: block; color: #0B1330; touch-action: manipulation; }
-.fri { width: 100%; height: auto; transform: translateY(var(--fot)); transition: transform var(--rorelse-delad) var(--kurva); filter: brightness(.95); }
-.sko:hover .fri, .sko[aria-pressed="true"] .fri { transform: translateY(calc(var(--fot) - 1%)); }
-/* Ett eget foto står lutat mot väggen som en tavla. */
-.foto { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: .55cqw solid #FBFAF7; box-shadow: .5cqw .4cqw 1cqw rgba(20, 24, 46, .38), 0 .1cqw .3cqw rgba(20, 24, 46, .4); transform: perspective(60cqw) rotateX(4deg); transform-origin: 50% 100%; }
+.sko > :first-child { transform: translateY(var(--fot)); transition: transform var(--rorelse-delad) var(--kurva); filter: brightness(.95); }
+.sko:hover > :first-child, .sko[aria-pressed="true"] > :first-child { transform: translateY(calc(var(--fot) - 1%)); }
+/* En produktbild på vit botten: det vita blir väggen bakom, och skon får en skugga där den möter planet. */
+.sko[data-form="vitt"] { mix-blend-mode: multiply; }
+/* Minsta mörkning av fotot syns som en grå ruta runt skon. */
+.sko[data-form="vitt"] > :first-child { filter: none; }
+.sko[data-form="vitt"]::after { content: ""; position: absolute; inset: auto 2% -.3cqw; height: .8cqw; border-radius: 50%; background: rgba(20, 24, 46, .5); filter: blur(.35cqw); }
+.sko[data-form="tavla"] > :first-child { border: .55cqw solid #FBFAF7; box-shadow: .5cqw .4cqw 1cqw rgba(20, 24, 46, .38), 0 .1cqw .3cqw rgba(20, 24, 46, .4); filter: none; transform: perspective(60cqw) rotateX(4deg); transform-origin: 50% 100%; }
 .namn { position: absolute; left: 50%; top: calc(100% + var(--namn)); transform: translateX(-50%); padding: .1em .8em; white-space: nowrap; font-size: max(0.875rem, 1.02cqw); font-stretch: 105%; font-weight: 540; line-height: 1.5; }
 /* Namnen kan vara långa. Se Snore.module.css. */
 /* Hyllplatserna ligger 19 procent av väggen isär. Ett längre namn kortas, annars går det in i grannens. Hela namnet står när skon är vald. */

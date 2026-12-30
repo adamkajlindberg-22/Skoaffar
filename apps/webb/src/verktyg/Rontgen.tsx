@@ -2,26 +2,35 @@
 
 import { ovanform } from "@kardua/design";
 import { bedomBredd, bredasteFoten, langstaFoten } from "@kardua/passform";
-import { lampan, type Sko } from "@kardua/shopify";
+import { lampan } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { useAdress } from "@/lib/adress";
+import { Dagbild } from "@/komponenter/Skobild";
 import { Lampa } from "@/komponenter/Lampa";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Storlekar } from "@/komponenter/Storlekar";
 import { Uppifran } from "@/komponenter/Uppifran";
+import type { Skorna } from "@/lib/katalog";
 import { useFotpass, useKund, valjPerson } from "@/lib/kund";
 import { doma, exempelfot, narmast, skonHarSnoren } from "@/lib/passa";
 import { piltangent } from "@/lib/rorelse";
+import { MITT } from "@/lib/vitbild";
 import { skrivFraga } from "@/lib/skrivfraga";
 import { Genomlyst } from "./Genomlyst";
+import { medSkor } from "./medSkor";
 import { Skoval } from "./Skoval";
 import css from "./Verktyg.module.css";
 import egen from "./Rontgen.module.css";
 
 /** Skoröntgen. Foten i skon från sidan och uppifrån, med domen i millimeter. */
-export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string; children: ReactNode }) {
+export const Rontgen = medSkor(Rontgningen, { ur: ["sko"], minst: 1 });
+
+function Rontgningen({ children, ...skorna }: Skorna & { children: ReactNode }) {
+  const { skor } = skorna;
+  const start = useAdress().get("sko");
   const t = useTranslations("rontgen");
   const p = useTranslations("passning");
   const sprak = useLocale() as "sv" | "en";
@@ -54,7 +63,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
     <>
       <div className={egen.inledning}>
         <header>{children}</header>
-        <Skoval skor={skor} vald={handle} valj={byt} etikett={t("valjSko")} />
+        <Skoval {...skorna} vald={handle} valj={byt} etikett={t("valjSko")} />
       </div>
       {personer.length > 1 && (
         <div className={css.val} role="radiogroup" aria-label={t("vems")} onKeyDown={piltangent}>
@@ -76,7 +85,7 @@ export function Rontgen({ skor, start, children }: { skor: Sko[]; start?: string
             </>
           ) : (
             <>
-              <div className={egen.lampa} data-vagg={sko.typ !== "sneaker" || undefined}>{bild(sko.bilder.dag, sko.alt[sprak])}</div>
+              <div className={egen.lampa} data-vagg={sko.typ !== "sneaker" || undefined}><Dagbild key={handle} bilder={sko.bilder} ruta={100 / 84} plats={MITT} alt={sko.alt[sprak]} sizes="(min-width: 900px) 50vw, 100vw" quality={86} preload /></div>
               <p className="liten tyst">{t("ingenSidobild")}</p>
             </>
           )}

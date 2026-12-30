@@ -10,7 +10,7 @@ export const harMatt = (sko: Sko) => sko.storlekar.some((s) => s.matt !== null);
 /** Skons egen uppgift går före sorten. En loafer kan ha snören, och en sneaker kan sakna dem i leverantörens data. */
 export const skonHarSnoren = (sko: Pick<Sko, "material" | "typ">) => sko.material.snoren !== null || harSnoren(sko.typ);
 /** Har skon på hyllan snören? null när vi inte vet. */
-export const snorad = (s: Pick<Hyllsko, "bild">, vara: Pick<Sko, "material" | "typ"> | undefined): boolean | null => {
+export const snorad = (s: Pick<Hyllsko, "bild" | "typ">, vara: Pick<Sko, "material" | "typ"> | undefined): boolean | null => {
   const sort = vara ? null : sortenAv(s);
   return vara ? skonHarSnoren(vara) : sort && harSnoren(sort);
 };

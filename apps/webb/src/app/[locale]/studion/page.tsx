@@ -5,8 +5,8 @@ import { Foto } from "@/komponenter/Foto";
 import { Miljo } from "@/komponenter/Miljo";
 import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
-import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Platstext, Studio } from "@/verktyg/Studio";
 import s from "@/verktyg/Studio.module.css";
@@ -38,7 +38,7 @@ export default async function Studion({ params }: PageProps<"/[locale]/studion">
         <a href="#stall" className="knapp">{t("borja")}</a>
       </Miljo>
       <div className={`innehall ${css.under}`} id="stall">
-        <UrAdressen><Studio skor={skor.map(({ handle, namn, bilder, kategori, modell }) => ({ handle, namn, bilder, kategori, modell }))}><Foto src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio></UrAdressen>
+        <Studio {...urval(skor)}><Foto src="/bilder/studio.webp" alt="" fill sizes="(min-width: 900px) 160vw, 300vw" quality={86} /></Studio>
       </div>
       <section className={`innehall ${css.under}`} aria-labelledby="platser">
         <div className={css.topp}>

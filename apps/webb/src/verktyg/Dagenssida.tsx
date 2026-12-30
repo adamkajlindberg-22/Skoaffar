@@ -1,29 +1,28 @@
 "use client";
 
 import { behover, oppetKop, valjPar, type Vaderlage } from "@kardua/passform";
-import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Miljo } from "@/komponenter/Miljo";
 import { Vaderstaplar } from "@/komponenter/Vaderstaplar";
 import { bcp } from "@/lib/form";
-import { friMatt } from "@/lib/frimatt";
 import { exempelhylla, somPar } from "@/lib/hylla";
 import { andraHyllsko, idag, kundforrad, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { useOppet } from "@/lib/oppet";
 import { arStad, stader } from "@/lib/stader";
 import { useVader } from "@/lib/vader";
+import { Hyllbild, useHyllbild } from "./Hyllbild";
 import css from "./Verktyg.module.css";
 import egen from "./Dagenssida.module.css";
 
 const lagen: Vaderlage[] = ["torrt", "regn", "slask", "minusgrader", "varme"];
 
 /** Dagens skor. Vädret där du är, eller det du väljer själv, och ett par ur din egen hylla. Säljer inget om du redan har rätt sko. */
-export function Dagenssida({ skor }: { skor: Sko[] }) {
+export function Dagenssida() {
   const t = useTranslations("dagens");
+  const e = useTranslations("skoval.exempel");
   const h = useTranslations("hyllan");
   const vn = useTranslations("vader");
   const sprak = useLocale();
@@ -34,7 +33,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
   const vader = useVader(vald);
   const [eget, sattEget] = useState<Vaderlage | null>(null);
   const [hoppa, sattHoppa] = useState<string[]>([]);
-  const exempel = useMemo(() => exempelhylla(skor), [skor]);
+  const exempel = useMemo(() => exempelhylla(e), [e]);
   const egna = klient && hylla.length > 0;
   const mina: Hyllsko[] = egna ? hylla : exempel;
 
@@ -54,7 +53,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
   return (
     <>
       <Miljo bild={lage} hel className={egen.vader}>
-        <h1 className={`hero-rubrik ${egen.rubrik}`} aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: par.namn })}</>}</> : t("valjRubrik")}</h1>
+        <h1 className={`hero-rubrik ${egen.rubrik}`} aria-live="polite">{vet ? <>{dagen}{par && <><br />{t("ta", { sko: egna ? par.namn : par.namn.toLowerCase() })}</>}</> : t("valjRubrik")}</h1>
         {!klart && (
           <div className={egen.valj} role="group" aria-label={t("valjRubrik")}>
             {lagen.map((l) => <button key={l} type="button" aria-pressed={l === eget} onClick={() => { sattEget(l); sattHoppa([]); }}>{vn(l)}</button>)}
@@ -72,7 +71,7 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
             ) : par ? (
               <>
                 <h2 className="mellan">{par.namn}. {t(`varfor.${lage}`)}</h2>
-                {par.bild && par.form && <Image src={par.bild} alt="" width={friMatt(par.form).bredd} height={friMatt(par.form).hojd} sizes="(min-width: 900px) 45vw, 90vw" quality={86} className={egen.sko} />}
+                {par.bild && <Paret key={par.id} sko={par} />}
                 <p>{egna ? t("harDu") : t("exempelRad")}</p>
                 {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("vard")}</Link></p>}
                 {retur && <p>{t("gallerRetur", { dag: new Date(`${retur}T12:00:00`).toLocaleDateString(bcp(sprak), { day: "numeric", month: "long" }) })}</p>}
@@ -113,4 +112,9 @@ export function Dagenssida({ skor }: { skor: Sko[] }) {
       </div>
     </>
   );
+}
+
+function Paret({ sko }: { sko: Hyllsko }) {
+  const bild = useHyllbild(sko);
+  return <div className={egen.sko} data-form={bild.sort}><Hyllbild {...bild} sizes="(min-width: 900px) 45vw, 90vw" /></div>;
 }

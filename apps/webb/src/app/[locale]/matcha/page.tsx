@@ -4,7 +4,7 @@ import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
-import { kort } from "@/lib/kort";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Matcha } from "@/verktyg/Matcha";
 
@@ -18,6 +18,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/matcha">
 export default async function Matchasidan({ params }: PageProps<"/[locale]/matcha">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const skor = (await allaSkor(locale)).map((s) => ({ ...kort(s), farg: s.farg }));
-  return <Texter namn={["matcha", "farg", "fraga"]}><UrAdressen><Matcha skor={skor} /></UrAdressen><Sedan fran="matcha" /></Texter>;
+  return <Texter namn={["matcha", "farg", "fraga"]}><UrAdressen><Matcha {...urval(await allaSkor(locale))} /></UrAdressen><Sedan fran="matcha" /></Texter>;
 }

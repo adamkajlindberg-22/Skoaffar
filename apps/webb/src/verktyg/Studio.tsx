@@ -1,6 +1,5 @@
 "use client";
 
-import type { Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useAdress } from "@/lib/adress";
@@ -9,9 +8,11 @@ import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
 import { klass } from "@/lib/form";
 import { krympFoto } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
 import { Foreefter } from "./Foreefter";
+import { medSkor } from "./medSkor";
 import { Skoval } from "./Skoval";
 import { Stall } from "./Stall";
 import css from "./Studio.module.css";
@@ -29,7 +30,10 @@ const lagen: Lage[] = ["stall", "prova", "look", "miljo", "fritt"];
 const kandaFel = new Set<string>(["prova", "manad", "dag", "tak", "barn", "naken", "ingen_person", "oklart", "onskan", "bild", "stangd"]);
 
 /** Studion. Skon i 3D i kundens eget foto, och när AI:n är igång även på kundens ben. children är fotot av papperet man ställer sig framför. Till AI:n skickas fotot först när man trycker på knappen. */
-export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" | "bilder" | "kategori" | "modell">[]; children: ReactNode }) {
+export const Studio = medSkor(Studion, { ur: ["sko"], minst: 1 });
+
+function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
+  const { skor } = skorna;
   const t = useTranslations("studion");
   const fraga = useAdress();
   const start = fraga.get("sko");
@@ -105,7 +109,7 @@ export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" |
     return (
       <>
         {lagesval}
-        <Stall skor={iTre} vald={har} valjare={<div className="falt"><span className="etikett">{t("sko")}</span><Skoval skor={iTre} vald={har} valj={valj} etikett={t("sko")} /></div>} />
+        <Stall skor={iTre} vald={har} valjare={<div className="falt"><span className="etikett">{t("sko")}</span><Skoval {...skorna} skor={iTre} vald={har} valj={valj} etikett={t("sko")} /></div>} />
         {stangt && <p className="tyst">{t("stall.aiSenare")}</p>}
       </>
     );
@@ -143,7 +147,7 @@ export function Studio({ skor, children }: { skor: Pick<Sko, "handle" | "namn" |
         {lagesval}
         <div className="falt">
           <span className="etikett">{t("sko")}</span>
-          <Skoval skor={skor as Sko[]} vald={vald} valj={valj} etikett={t("sko")} />
+          <Skoval {...skorna} vald={vald} valj={valj} etikett={t("sko")} />
           {lage === "look" && <p className="tyst">{t("trio", { a: namn(trio[0]!), b: namn(trio[1]!), c: namn(trio[2]!) })}</p>}
         </div>
         {lage === "miljo" && (

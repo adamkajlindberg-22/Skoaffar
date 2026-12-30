@@ -5,6 +5,7 @@ import { Slinga } from "@/komponenter/Slinga";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Fraga } from "@/verktyg/Fraga";
 
@@ -22,7 +23,7 @@ export default async function Fragesidan({ params }: PageProps<"/[locale]/fraga"
   return (
     <Texter namn={["fraga", "underlag", "vader", "farg", "matcha"]}>
       <UrAdressen>
-        <Fraga skor={skor}>
+        <Fraga {...urval(skor)}>
           <Slinga namn="disk" engang bild={<Foto src="/bilder/disk.webp" alt="" fill priority sizes="max(100vw, 178vh)" quality={86} />} />
         </Fraga>
       </UrAdressen>

@@ -8,11 +8,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Foto } from "@/komponenter/Foto";
+import { Skobild } from "@/komponenter/Skobild";
 import { Skokort } from "@/komponenter/Skokort";
+import { Tradning } from "@/komponenter/Snore";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
 import { bcp, klass, skrivTal, visaPris } from "@/lib/form";
 import { fokusFor } from "@/lib/fokus";
+import type { Skorna } from "@/lib/katalog";
 import { useFotpass } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { basta, doma, harMatt } from "@/lib/passa";
@@ -21,6 +24,7 @@ import { skrivSteg } from "@/lib/skrivfraga";
 import { tillfallefoto } from "@/lib/tillfallen";
 import { valjstegen } from "@/lib/valjstegen";
 import { battre, Byxfoto, fargen } from "./Byxfoto";
+import { medSkor } from "./medSkor";
 import { Tyg } from "./Tyg";
 import css from "./Valj.module.css";
 import v from "./Verktyg.module.css";
@@ -40,10 +44,13 @@ const sitsen = (sko: Sko, par: Fotpar | null): Sits => {
 };
 
 /** Hjälp mig välja. Fyra frågor i varsin miljö, och sedan ett par med skälen. Svaren står i adressen, så att bakåtknappen går till förra frågan. */
-export function Valj({ skor }: { skor: Sko[] }) {
+export const Valj = medSkor(Valet);
+
+function Valet({ skor, hela, fel }: Skorna) {
   const t = useTranslations("valj");
   const alla = useTranslations();
   const sprak = useLocale() as "sv" | "en";
+  const redo = hela || fel;
   const klient = useArKlient();
   const sparat = useFotpass();
   const pass = klient ? sparat : null;
@@ -137,13 +144,16 @@ export function Valj({ skor }: { skor: Sko[] }) {
           {[...pristak, null].map((tak) => (
             <button key={tak ?? 0} type="button" onClick={() => svara("max", tak === null ? NEJ : String(tak))}>
               <span className="stark">{tak === null ? t("max.fritt") : t("max.hogst", { pris: visaPris({ belopp: tak, valuta: "SEK" }, sprak) })}</span>
-              <span className="tyst">{t("max.antal", { antal: antal(tak) })}</span>
+              {redo && <span className="tyst">{t("max.antal", { antal: antal(tak) })}</span>}
             </button>
           ))}
         </div>
       </Fraga>
     );
   }
+
+  /* Rådet ges först när alla skor är framme. Annars kunde det bytas mitt framför kunden. */
+  if (!redo) return <Fraga bild={<Still src="/bilder/disk.webp" fokus="68% 88%" />}><Tradning text={alla("skoval.hamtar")} /></Fraga>;
 
   const { val, stammer, antal, sorter } = valjTre(skor, { for: tillfalle, till: klader ? plagg : null, max }, sits, sort);
   const valjSort = (x: Kategori | null) => { const q = new URLSearchParams(skriv({})); if (x) q.set("sort", x); else q.delete("sort"); skrivSteg(q.toString()); };
@@ -173,7 +183,7 @@ export function Valj({ skor }: { skor: Sko[] }) {
   return (
     <>
       <section className={css.svar}>
-        <div className={css.foto}><Foto key={forst.sko.handle} src={forst.sko.bilder.par} alt={forst.sko.alt[sprak]} fill sizes="(min-width: 900px) 111vw, 100vw" quality={86} preload style={{ objectPosition: fokusFor(forst.sko) }} /></div>
+        <div className={css.foto}><Skobild key={forst.sko.handle} bilder={forst.sko.bilder} bild="par" ruta={1} alt={forst.sko.alt[sprak]} sizes="(min-width: 900px) 111vw, 100vw" quality={86} preload style={{ objectPosition: fokusFor(forst.sko) }} /></div>
         <div className={css.text}>
           {!stammer && <p className="ingress">{t("svar.narmast")}</p>}
           <h1 className="hero-rubrik" ref={topp} tabIndex={-1}>{t("svar.rubrik", { namn: forst.sko.namn })}</h1>

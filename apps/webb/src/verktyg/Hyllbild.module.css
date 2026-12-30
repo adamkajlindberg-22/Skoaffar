@@ -1,0 +1,6 @@
+.fri { display: block; width: 100%; height: auto; }
+/* Ett eget foto står lutat mot väggen som en tavla. Platsen ger det ram och skugga. */
+.tavla { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+/* Den vita botten försvinner mot en ljus yta. Platsen måste ha mix-blend-mode om den ligger i ett eget lager. */
+.vitt { position: relative; display: block; width: 100%; overflow: hidden; mix-blend-mode: multiply; }
+.vitt img { object-fit: contain; transform: var(--stall); }

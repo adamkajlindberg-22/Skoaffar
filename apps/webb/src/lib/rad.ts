@@ -1,4 +1,4 @@
-import { deBasta, finnArende, samtala, type Arende, type Brist, type Skal, type Sko } from "@kardua/shopify";
+import { deBasta, finnArende, iLager, samtala, type Arende, type Brist, type Skal, type Sko } from "@kardua/shopify";
 
 export interface Rad {
   ai: boolean;
@@ -16,8 +16,6 @@ export interface Rad {
 /* Smärta och sår ska aldrig nå en modell som säljer skor. Orden fångas här, innan något skickas. */
 const vardord = /(^|[^\p{L}])(ont|värk\p{L}*|smärt\p{L}*|sår\p{L}*|diabet\p{L}*|hälsporre|hallux|inflammation\p{L}*|domn\p{L}*|bruten|brutit|svull\p{L}*|pain\p{L}*|hurts?|hurting|ache|aching|sores?|ulcers?|wounds?|bunions?|numb\p{L}*|plantar|swollen)(?![\p{L}])/iu;
 export const omHalsa = (text: string) => vardord.test(text);
-
-export const iLager = (s: Sko) => s.storlekar.some((x) => x.iLager);
 
 /** Praktiska frågor har fasta svar. De går före sökningen och AI:n, så att svaret alltid säger samma sak som infosidorna. */
 export function fastSvar(text: string): Rad | null {

@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
-import { JamforUrAdressen } from "@/verktyg/JamforUrAdressen";
+import { Jamfor } from "@/verktyg/Jamfor";
 import css from "@/verktyg/Verktyg.module.css";
 
 export const revalidate = 600;
@@ -23,7 +24,7 @@ export default async function Jamforsidan({ params }: PageProps<"/[locale]/jamfo
     <Texter namn={["jamfor", "material", "vader", "farg"]}>
       <div className={`innehall ${css.sida}`}>
         <h1 className="rubrik">{t("rubrik")}</h1>
-        <JamforUrAdressen skor={skor} />
+        <Jamfor {...urval(skor)} />
       </div>
       <Sedan fran="jamfor" />
     </Texter>

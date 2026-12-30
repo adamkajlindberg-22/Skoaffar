@@ -1,4 +1,4 @@
-import type { Kategori, Sko } from "@kardua/shopify";
+import { blanda, iLager, type Kategori, type Sko } from "@kardua/shopify";
 
 /** Så många skor man sveper innan vi vågar säga något om smaken. */
 export const SVEP_ANTAL = 15;
@@ -32,4 +32,20 @@ export function smak(gillade: readonly Sko[], bort: readonly Sko[]): Smak {
   for (const s of gillade) antal.set(s.kategori, (antal.get(s.kategori) ?? 0) + 1);
   const [mest] = [...antal].sort((a, b) => b[1] - a[1]);
   return { ord, helst: mest && mest[1] / gillade.length >= 0.6 ? mest[0] : null };
+}
+
+/**
+ * Korten i en omgång, så olika som möjligt. Bara skor som går att köpa, och en färg av varje modell.
+ * Skor man inte har svept på än går först, och bland dem de som sitter på kundens fötter.
+ */
+export function valjKort(skor: readonly Sko[], { svepta = [], sitter = () => true }: { svepta?: readonly string[]; sitter?: (s: Sko) => boolean } = {}, antal = SVEP_ANTAL): Sko[] {
+  const modeller = new Set<string>();
+  const alla = blanda(skor.filter(iLager)).filter((s) => {
+    if (modeller.has(s.handle)) return false;
+    for (const h of [s.handle, ...s.syskon]) modeller.add(h);
+    return true;
+  });
+  const ny = (s: Sko) => ![s.handle, ...s.syskon].some((h) => svepta.includes(h));
+  const plats = (s: Sko) => (ny(s) ? 0 : 2) + (sitter(s) ? 0 : 1);
+  return blanda([0, 1, 2, 3].flatMap((p) => alla.filter((s) => plats(s) === p)).slice(0, antal));
 }

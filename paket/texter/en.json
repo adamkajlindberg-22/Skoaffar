@@ -513,7 +513,8 @@
     },
     "sorter": "Kinds of shoes",
     "nara": "The closest is:",
-    "sedda": "You just looked at"
+    "sedda": "You just looked at",
+    "visaAlla": "Show all {antal} shoes"
   },
   "butik": {
     "rubrik": "Shoes",
@@ -572,7 +573,8 @@
     "valda": "Chosen filters",
     "taBort": "Remove {namn}",
     "visar": "Showing {antal} of {alla} shoes.",
-    "visaFler": "{antal, plural, one {Show # more} other {Show # more}}"
+    "visaFler": "{antal, plural, one {Show # more} other {Show # more}}",
+    "tom": "The shoes are on their way in. Measure your feet meanwhile, and you will know at once what fits."
   },
   "lastord": {
     "smal": "Narrow",
@@ -2152,5 +2154,30 @@
     "fran": "from {pris}",
     "forut": "Previous price",
     "nu": "Price now"
+  },
+  "skoval": {
+    "sok": "Search by name, colour or type",
+    "sort": "Type",
+    "allaSorter": "All types",
+    "antal": "{antal, plural, =0 {No shoes} one {# shoe} other {# shoes}}",
+    "inga": "No shoe matches that. Try another word.",
+    "hamtar": "Fetching the shoes",
+    "fel": "Not all shoes could be fetched.",
+    "igen": "Try again",
+    "fler": "Show {antal} more",
+    "byt": "Change",
+    "valj": "Choose",
+    "alla": "Choose from all shoes",
+    "blandAlla": "Choose from all {antal} shoes",
+    "forFa": "The shop needs more shoes before you can use this.",
+    "tillButiken": "See the shoes",
+    "exempel": {
+      "omvag": "Brown sneakers",
+      "sent": "Black sneakers",
+      "backe": "Hiking boots",
+      "kvarter": "White sneakers",
+      "vals": "Black ballet flats",
+      "trapp": "Winter boots"
+    }
   }
 }

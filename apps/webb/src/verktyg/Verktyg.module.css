@@ -4,6 +4,8 @@
 .topp { display: grid; gap: 16px; max-width: 46rem; }
 .tva { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: clamp(32px, 5vw, 96px); align-items: center; }
 .tva[data-topp] { align-items: start; }
+/* Så länge skorna hämtas står platsen kvar, så att sidan inte hoppar. */
+.vantar { min-height: 60vh; }
 .hog { display: grid; gap: 22px; justify-items: start; }
 .hog > * { width: 100%; }
 .hog > :is(a, :global(.textknapp), :global(.knapp)) { width: auto; }

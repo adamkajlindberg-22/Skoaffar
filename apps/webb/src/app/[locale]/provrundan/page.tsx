@@ -5,6 +5,7 @@ import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { UrAdressen } from "@/lib/adress";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Provrunda } from "@/verktyg/Provrunda";
 import css from "@/verktyg/Verktyg.module.css";
@@ -26,7 +27,7 @@ export default async function Provrundan({ params }: PageProps<"/[locale]/provru
         <h1 className="hero-rubrik">{t("rubrik")}</h1>
         <p className="ingress">{t("ingress")}</p>
       </Miljo>
-      <div className={`innehall ${css.under}`}><UrAdressen><Provrunda skor={skor} /></UrAdressen></div>
+      <div className={`innehall ${css.under}`}><UrAdressen><Provrunda {...urval(skor)} /></UrAdressen></div>
       <Sedan fran="provrundan" />
     </Texter>
   );

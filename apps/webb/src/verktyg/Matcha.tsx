@@ -1,36 +1,42 @@
 "use client";
 
 import { antalGanger } from "@kardua/passform";
-import { blanda, fargUrBild, forKlader, grad, hoppskal, matcha, matchskal, plaggen, plaggton, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
+import { blanda, forKlader, grad, hoppskal, matcha, matchskal, plaggen, plaggton, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dela } from "@/komponenter/Dela";
 import { Skokort } from "@/komponenter/Skokort";
+import { Tradning } from "@/komponenter/Snore";
 import { useAdress } from "@/lib/adress";
 import { klass } from "@/lib/form";
-import { somPar } from "@/lib/hylla";
-import { useKund } from "@/lib/kund";
+import { breddI } from "@/lib/frimatt";
+import { fargenAv, somPar } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
+import { useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
-import type { Kortsko } from "@/lib/kort";
 import { piltangent } from "@/lib/rorelse";
 import { skrivFraga } from "@/lib/skrivfraga";
 import delat from "./Verktyg.module.css";
 import { battre, Byxfoto, fargen, iFotot, type Fotosko } from "./Byxfoto";
 import css from "./Matcha.module.css";
+import { Hyllbild, useHyllbild } from "./Hyllbild";
+import { medSkor } from "./medSkor";
 import { Plaggfoto } from "./Plaggfoto";
 import { Tyg } from "./Tyg";
 
-type Matchsko = Kortsko & Pick<Sko, "farg">;
 const kladval: Klader[] = ["alla", "vardag", "fint"];
 const FLEST = 8;
 /** Så många skor i bredd att sista raden blir full, eller nästan. */
 const iBredd = (n: number) => (n < 3 ? n : n === 4 || n > 6 ? 4 : 3);
 
 /** Matcha. Kunden väljer färgen på plagget, byxorna i fotot byter färg och skorna som går till visas under. */
-export function Matcha({ skor }: { skor: Matchsko[] }) {
+export const Matcha = medSkor(Matchningen);
+
+function Matchningen({ skor, hela, fel }: Skorna) {
   const t = useTranslations("matcha");
+  const s = useTranslations("skoval");
   const alla = useTranslations();
   const fran = useAdress().get("farg") as Plagg | null;
   const [plagg, sattPlagg] = useState<Plagg>(fran && plaggen.includes(fran) ? fran : "marin");
@@ -78,13 +84,13 @@ export function Matcha({ skor }: { skor: Matchsko[] }) {
           </div>
         </div>
       </section>
-      <Svaret skor={skor} plagg={plagg} klader={klader} sattKlader={sattKlader} />
+      {hela || fel ? <Svaret skor={skor} plagg={plagg} klader={klader} sattKlader={sattKlader} /> : <div className={klass("innehall", css.svar, delat.vantar)}><Tradning text={s("hamtar")} /></div>}
       <Plaggfoto oppen={foto} stang={() => sattFoto(false)} klar={(p, farg) => { sattEgen({ ton: farg, plagg: p }); sattPlagg(p); sattPaEgen(true); sattFoto(false); skrivFraga(`farg=${p}`); }} />
     </>
   );
 }
 
-function Svaret({ skor, plagg, klader, sattKlader }: { skor: Matchsko[]; plagg: Plagg; klader: Klader; sattKlader: (k: Klader) => void }) {
+function Svaret({ skor, plagg, klader, sattKlader }: { skor: Sko[]; plagg: Plagg; klader: Klader; sattKlader: (k: Klader) => void }) {
   const t = useTranslations("matcha");
   const klient = useArKlient();
   const { hylla } = useKund();
@@ -93,7 +99,7 @@ function Svaret({ skor, plagg, klader, sattKlader }: { skor: Matchsko[]; plagg: 
   const { hoppa } = matcha(plagg, skor);
   const grupper = (["varm", "vit", "ton", "mork", "lugn"] as Matchskal[]).map((s) => [s, blanda(bast.filter((x) => matchskal(plagg, x.farg!) === s))] as const).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
   const mina = !klient ? [] : hylla.flatMap((s) => {
-    const farg = skor.find((x) => x.handle === s.handle)?.farg ?? fargUrBild(s.bild, skor);
+    const farg = skor.find((x) => x.handle === s.handle)?.farg ?? fargenAv(s);
     return !s.paVag && farg && s.bild && grad(plagg, farg) >= 2 ? [{ s, grad: grad(plagg, farg) }] : [];
   }).sort((a, b) => b.grad - a.grad).slice(0, 4);
   return (
@@ -111,7 +117,7 @@ function Svaret({ skor, plagg, klader, sattKlader }: { skor: Matchsko[]; plagg: 
             {mina.map(({ s, grad: g }) => (
               <li key={s.id}>
                 <Link href="/skohyllan">
-                  <Image src={s.bild!} alt="" width={900} height={420} sizes="240px" quality={86} unoptimized={s.bild!.startsWith("data:")} />
+                  <Minsko sko={s} />
                   <span className="stark">{s.namn}</span>
                   <span className="liten tyst">{t(`dom.g${g}`)} {t("burna", { antal: antalGanger(somPar(s)) })}</span>
                 </Link>
@@ -143,7 +149,7 @@ function Svaret({ skor, plagg, klader, sattKlader }: { skor: Matchsko[]; plagg: 
 const stor = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Skälet till vänster och skorna till höger. Fler än sex visas när man ber om det. */
-function Grupp({ rubrik, text, lista }: { rubrik: string; text?: string; lista: Matchsko[] }) {
+function Grupp({ rubrik, text, lista }: { rubrik: string; text?: string; lista: Sko[] }) {
   const t = useTranslations("matcha");
   const [hela, visaHela] = useState(false);
   const visas = hela ? lista : lista.slice(0, FLEST);
@@ -157,4 +163,9 @@ function Grupp({ rubrik, text, lista }: { rubrik: string; text?: string; lista: 
       </div>
     </section>
   );
+}
+
+function Minsko({ sko }: { sko: Hyllsko }) {
+  const bild = useHyllbild(sko);
+  return <span className={css.minsko} style={{ maxWidth: breddI(bild.sort, bild.vitt, 240, 110) }}><Hyllbild {...bild} sizes="240px" /></span>;
 }

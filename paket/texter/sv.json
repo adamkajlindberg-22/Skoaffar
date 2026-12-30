@@ -513,7 +513,8 @@
     },
     "sorter": "Sorter",
     "nara": "Närmast är:",
-    "sedda": "Du tittade nyss på"
+    "sedda": "Du tittade nyss på",
+    "visaAlla": "Visa alla {antal} skor"
   },
   "butik": {
     "rubrik": "Skor",
@@ -572,7 +573,8 @@
     "valda": "Valda filter",
     "taBort": "Ta bort {namn}",
     "visar": "Du ser {antal} av {alla} skor.",
-    "visaFler": "{antal, plural, one {Visa # till} other {Visa # till}}"
+    "visaFler": "{antal, plural, one {Visa # till} other {Visa # till}}",
+    "tom": "Skorna är på väg in. Mät fötterna så länge, så vet du direkt vad som sitter."
   },
   "lastord": {
     "smal": "Smal",
@@ -2152,5 +2154,30 @@
     "fran": "från {pris}",
     "forut": "Tidigare pris",
     "nu": "Pris nu"
+  },
+  "skoval": {
+    "sok": "Sök på namn, färg eller sort",
+    "sort": "Sort",
+    "allaSorter": "Alla sorter",
+    "antal": "{antal, plural, =0 {Inga skor} one {# sko} other {# skor}}",
+    "inga": "Ingen sko stämmer på det. Prova ett annat ord.",
+    "hamtar": "Hämtar skorna",
+    "fel": "Alla skor gick inte att hämta.",
+    "igen": "Försök igen",
+    "fler": "Visa {antal} till",
+    "byt": "Byt",
+    "valj": "Välj",
+    "alla": "Välj bland alla skor",
+    "blandAlla": "Välj bland alla {antal} skor",
+    "forFa": "Det behövs fler skor i butiken innan det här går att använda.",
+    "tillButiken": "Se skorna",
+    "exempel": {
+      "omvag": "Bruna sneakers",
+      "sent": "Svarta sneakers",
+      "backe": "Vandringskängor",
+      "kvarter": "Vita sneakers",
+      "vals": "Svarta ballerinor",
+      "trapp": "Vinterkängor"
+    }
   }
 }

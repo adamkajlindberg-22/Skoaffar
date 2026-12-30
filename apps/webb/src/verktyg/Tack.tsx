@@ -1,15 +1,17 @@
 "use client";
 
-import type { Korgrad, Sko } from "@kardua/shopify";
+import type { Korgrad } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { Rosett } from "@/komponenter/Snore";
 import { leveransdag, visaDag } from "@/lib/form";
 import { franButik } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
 import { kopforrad, useKorg } from "@/lib/korg";
 import { laggPaHyllan } from "@/lib/kund";
 import { useArKlient, useForrad } from "@/lib/lager";
+import { medSkor } from "./medSkor";
 import css from "./Verktyg.module.css";
 
 /** Det som just har köpts. Shopify tömmer korgen när köpet är betalt. Först då vet vi att kassan blev klar. */
@@ -28,7 +30,9 @@ export function Tackrubrik() {
 }
 
 /** Efter kassan. Skorna ställs på hyllan med texten "På väg". */
-export function Tack({ skor }: { skor: Sko[] }) {
+export const Tack = medSkor(Tacket);
+
+function Tacket({ skor, hela, fel }: Skorna) {
   const t = useTranslations("tack");
   const sprak = useLocale();
   const { rader, betalt, kopta } = useKopta();

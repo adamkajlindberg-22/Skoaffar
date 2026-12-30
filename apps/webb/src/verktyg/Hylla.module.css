@@ -7,8 +7,9 @@
 .dagar button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
 .dagar button[aria-pressed="true"] span { color: inherit; }
 .haft { display: grid; width: 100%; height: 30px; align-items: end; }
-.haft img { grid-area: 1 / 1; width: 100%; height: 30px; object-fit: contain; object-position: 50% 100%; }
+.haft > span { position: relative; grid-area: 1 / 1; width: 100%; height: 30px; --vitbotten: transparent; mix-blend-mode: multiply; }
+.haft img { object-fit: contain; object-position: 50% 100%; }
 .haft [data-annan] { opacity: .45; }
-.haft img:nth-child(2) { transform: translate(18%, -34%) scale(.72); }
+.haft > span:nth-child(2) { transform: translate(18%, -34%) scale(.72); }
 @media (max-width: 24em) { .dagar { gap: 4px; } }
 .snora { margin-top: 14px; }

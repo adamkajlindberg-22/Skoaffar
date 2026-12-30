@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Korgforslag, Korginnehall } from "@/komponenter/Korglada";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
-import { kort } from "@/lib/kort";
+import { iOrdning } from "@/lib/filter";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import css from "@/verktyg/Verktyg.module.css";
 
@@ -23,7 +24,7 @@ export default async function Varukorg({ params }: PageProps<"/[locale]/varukorg
       <div className={`innehall ${css.sida}`}>
         <h1 className="rubrik">{t("titel")}</h1>
         <Korginnehall />
-        <Korgforslag skor={skor.map(kort)} />
+        <Korgforslag {...urval(iOrdning(skor), 4)} />
       </div>
     </Texter>
   );

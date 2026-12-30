@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Miljo } from "@/komponenter/Miljo";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Tack, Tackrubrik } from "@/verktyg/Tack";
 
@@ -20,7 +21,7 @@ export default async function Tacksidan({ params }: PageProps<"/[locale]/tack">)
       <Miljo bild="tack">
         <Tackrubrik />
       </Miljo>
-      <Tack skor={skor} />
+      <Tack {...urval(skor)} />
     </Texter>
   );
 }

@@ -7,8 +7,10 @@
 .valen { display: grid; gap: 22px; padding-inline: var(--sida); }
 /* Skon står med sulan på bänken. Fotot är 16:9, så höjden följer bredden. */
 .sko { position: absolute; top: 67.6%; width: var(--b); transform: translate(-50%, -100%); }
-.sko img { display: block; width: 100%; height: auto; transform: translateY(var(--fot)); }
-.sko[data-foto] img { aspect-ratio: 4 / 5; object-fit: cover; border: .4cqw solid #FBFAF7; box-shadow: .4cqw .3cqw .8cqw rgba(20, 24, 46, .38); }
+.sko > :first-child { transform: translateY(var(--fot)); }
+.sko[data-form="tavla"] > :first-child { border: .4cqw solid #FBFAF7; box-shadow: .4cqw .3cqw .8cqw rgba(20, 24, 46, .38); }
+.sko[data-form="vitt"] { mix-blend-mode: multiply; }
+.sko[data-form="vitt"]::after { content: ""; position: absolute; inset: auto 2% -.25cqw; height: .7cqw; border-radius: 50%; background: rgba(20, 24, 46, .5); filter: blur(.3cqw); }
 @media (prefers-reduced-motion: no-preference) {
   .sko { animation: stall var(--rorelse-delad) var(--kurva); }
   @keyframes stall { from { transform: translate(-50%, -112%); opacity: 0; } 40% { opacity: 1; } }

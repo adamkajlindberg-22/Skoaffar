@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Hylla } from "@/verktyg/Hylla";
 
@@ -16,5 +17,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skohylla
 export default async function Skohyllan({ params }: PageProps<"/[locale]/skohyllan">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  return <Texter namn={["hyllan", "skotyp", "farg", "material", "vader"]}><Hylla skor={await allaSkor(locale)} /><Sedan fran="hyllan" /></Texter>;
+  return <Texter namn={["hyllan", "skotyp", "farg", "material", "vader"]}><Hylla {...urval(await allaSkor(locale))} /><Sedan fran="hyllan" /></Texter>;
 }

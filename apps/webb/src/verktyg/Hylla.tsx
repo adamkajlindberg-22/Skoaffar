@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Vitfoto } from "@/komponenter/Skobild";
 import { Snorhjalp } from "@/komponenter/Snorhjalp";
 import { Sparfel } from "@/komponenter/Sparfel";
 import { bcp, skrivTal, visaPris } from "@/lib/form";
@@ -13,10 +14,14 @@ import { exempelhylla, innermatt, somPar } from "@/lib/hylla";
 import { snorad } from "@/lib/passa";
 import { andraHyllsko, framme, GRANS_UTAN_KONTO, idag, taBortHyllsko, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
+import type { Skorna } from "@/lib/katalog";
 import { useFullt, useOppet } from "@/lib/oppet";
+import { MITT } from "@/lib/vitbild";
 import { AndraSko } from "./AndraSko";
 import { Gain } from "./Gain";
+import { useHyllbild } from "./Hyllbild";
 import { LaggTill } from "./LaggTill";
+import { medSkor } from "./medSkor";
 import { Skoaret } from "./Skoaret";
 import { Oppetkop } from "./Oppetkop";
 import { Vagg } from "./Vagg";
@@ -26,13 +31,16 @@ import egen from "./Hylla.module.css";
 const svaren: Passvar[] = ["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"];
 
 /** Skohyllan. Kundens skor på en riktig hylla, med hur ofta de går och vad de behöver. */
-export function Hylla({ skor }: { skor: Sko[] }) {
+export const Hylla = medSkor(Hyllan);
+
+function Hyllan({ skor, ...resten }: Skorna) {
   const t = useTranslations("hyllan");
+  const e = useTranslations("skoval.exempel");
   const klient = useArKlient();
   const { hylla } = useKund();
   const [vald, valj] = useState<string | null>(null);
   const [oppen, oppna] = useState(false);
-  const exempel = useMemo(() => exempelhylla(skor), [skor]);
+  const exempel = useMemo(() => exempelhylla(e), [e]);
   const arExempel = !klient || hylla.length === 0;
   const visa = arExempel ? exempel : hylla;
   const sko = visa.find((s) => s.id === vald) ?? visa[0] ?? null;
@@ -63,7 +71,7 @@ export function Hylla({ skor }: { skor: Sko[] }) {
         <Sparfel />
       </div>
       <Skoaret hylla={visa} skor={skor} exempel={arExempel} />
-      <LaggTill skor={skor} oppen={oppen} stang={() => oppna(false)} klar={(id) => { valj(id); oppna(false); }} />
+      <LaggTill {...resten} skor={skor} oppen={oppen} stang={() => oppna(false)} klar={(id) => { valj(id); oppna(false); }} />
     </>
   );
 }
@@ -162,13 +170,18 @@ function Dagarna({ sko, hylla, nu }: { sko: Hyllsko; hylla: Hyllsko[]; nu: strin
           return (
             <button key={dag} type="button" aria-pressed={buren} aria-label={`${t(buren ? "dagBuren" : "dagInte", { dag: namn })}${andra.length ? `. ${t("dagAndra", { namn: andra.map((s) => s.namn).join(", ") })}` : ""}`} onClick={() => andraHyllsko(sko.id, (s) => ({ burna: buren ? s.burna.filter((x) => x !== dag) : [...s.burna, dag].sort() }))}>
               <span>{d.toLocaleDateString(sprak, { weekday: "short" }).replace(".", "")}</span>{d.getDate()}
-              <span className={egen.haft}>{visas.map((s) => s.bild && <Image key={s.id} src={s.bild} alt="" width={900} height={420} sizes="64px" quality={86} data-annan={s.id !== sko.id || undefined} unoptimized={s.bild.startsWith("data:")} />)}</span>
+              <span className={egen.haft}>{visas.map((s) => <Miniatyr key={s.id} sko={s} annan={s.id !== sko.id} />)}</span>
             </button>
           );
         })}
       </div>
     </div>
   );
+}
+
+function Miniatyr({ sko, annan }: { sko: Hyllsko; annan: boolean }) {
+  const { fil, vitt, fel } = useHyllbild(sko);
+  return <span data-annan={annan || undefined}>{vitt ? <Vitfoto src={fil} vitt={vitt} ruta={1.8} plats={MITT} alt="" sizes="64px" quality={86} onError={fel} /> : <Image src={fil} alt="" fill sizes="64px" quality={86} unoptimized={fil.startsWith("data:")} onError={fel} />}</span>;
 }
 
 const Rad = ({ children }: { children: React.ReactNode }) => <div className={css.hyllrad}><dd>{children}</dd></div>;

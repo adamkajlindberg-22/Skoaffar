@@ -20,6 +20,12 @@ describe("sparade uppgifter lagas när de läses", () => {
     const s = stadaHyllsko({ ...sko, eu: "42", pris: NaN, vader: "regn", burna: ["2026-12-01", "i går", 7, "2026-13-45"], vardad: 5, svar: "bra", forut: -4, kom: "x", form: 3 }, start)!;
     expect(s).toMatchObject({ eu: null, pris: null, vader: [], burna: ["2026-12-01"], vardad: null, svar: null, forut: 0, kom: null, form: null });
   });
+  it("bilden, sorten och färgen på en köpt sko följer med, men bara om de går att läsa", () => {
+    const vitt = { x: 0.1, y: 0.2, b: 0.8, h: 0.5, form: 1.5, ljus: 1 };
+    expect(stadaHyllsko({ ...sko, vitt, typ: "kanga", farg: "brun" }, start)).toMatchObject({ vitt, typ: "kanga", farg: "brun" });
+    expect(stadaHyllsko({ ...sko, vitt: { ...vitt, b: 0 }, typ: "träsko", farg: 4 }, start)).toMatchObject({ vitt: null, typ: null, farg: null });
+    expect(stadaHyllsko({ ...sko, vitt: { x: 1 } }, start)).toMatchObject({ vitt: null });
+  });
   it("mått som inte går att läsa ger inget fotpass, hellre än fel storlek", () => {
     for (const p of [null, 5, {}, { vanster: { langd: "264" }, hoger: { langd: 267 } }, { vanster: { langd: 9 }, hoger: { langd: 267 } }]) expect(stadaPar(p)).toBeNull();
     expect(stadaPerson({ id: "p", par: null }, {})).toBeNull();

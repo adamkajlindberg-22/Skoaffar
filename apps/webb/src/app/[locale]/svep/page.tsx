@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
 import { Svep } from "@/verktyg/Svep";
 
@@ -15,5 +16,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/svep">):
 export default async function Svepsidan({ params }: PageProps<"/[locale]/svep">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  return <Texter namn={["svep", "onskelista"]}><Svep skor={await allaSkor(locale)} /></Texter>;
+  return <Texter namn={["svep", "onskelista"]}><Svep {...urval(await allaSkor(locale))} /></Texter>;
 }

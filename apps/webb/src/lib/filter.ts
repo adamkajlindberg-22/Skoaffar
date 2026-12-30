@@ -1,5 +1,5 @@
 import type { Fotpar } from "@kardua/passform";
-import { blanda, sokLista, type Sko } from "@kardua/shopify";
+import { blanda, iLager, sokLista, type Sko } from "@kardua/shopify";
 import { harMatt, sitter } from "./passa";
 
 export const listfalt = ["kategori", "underlag", "vader", "material", "farg", "last"] as const;
@@ -84,7 +84,6 @@ export function filtrera(alla: readonly Sko[], f: Filter, par: Fotpar | null, gi
   return { skor: visa, dolda: kvar.length - visa.length - utanMatt, utanMatt };
 }
 
-const iLager = (s: Sko) => s.storlekar.some((x) => x.iLager);
 /** Butikens egen ordning: sorterna blandade, så att de första visar bredden, och slutsålda skor sist. */
 export const iOrdning = (skor: readonly Sko[]): Sko[] => [...blanda(skor.filter(iLager)), ...skor.filter((s) => !iLager(s))];
 

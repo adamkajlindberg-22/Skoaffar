@@ -1,8 +1,4 @@
-.skor { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; margin-top: 20px; }
-.skor button { width: 100%; display: grid; gap: 8px; text-align: left; font-stretch: 105%; font-weight: 560; }
-.skor span { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--yta); }
-.skor img { object-fit: cover; transition: transform var(--rorelse-delad) var(--kurva); }
-.skor button:hover img { transform: scale(1.03); }
+.skor { margin-top: 20px; }
 .form { display: grid; gap: 22px; margin-top: 22px; }
 .farger { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .farger button { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 12px 8px; border: 2px solid var(--kant); border-radius: var(--radie); font-size: 1rem; }

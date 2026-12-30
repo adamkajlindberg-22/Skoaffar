@@ -35,7 +35,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
   const vems = useVems();
   const sparade = useGillade();
   const klient = useArKlient();
-  const { skor: hamtade, hela } = useSkor(urval);
+  const { skor: hamtade, hela, fel, igen } = useSkor(urval);
   const skor = useMemo(() => (kategori ? hamtade : iOrdning(hamtade)), [hamtade, kategori]);
   const gillade = klient ? sparade.filter((h) => !hela || skor.some((s) => s.handle === h)) : [];
   const [panel, sattPanel] = useState(false);
@@ -75,8 +75,9 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
   const nara = useMemo(() => (visa.length || !filter.q || !hela ? null : sokNara(mina, filter.q)), [visa, mina, filter.q, hela]);
 
   /* Något är valt, men alla skor har inte kommit än. Då säger vi det, i stället för att räkna fel. */
-  const vantar = !hela && (antal > 0 || !!filter.q || filter.gillade || filter.urval.length > 0 || filter.sort !== "valda" || sitterPa);
-  const traffar = hela || vantar ? visa.length : totalt;
+  const vantar = !hela && !fel && (antal > 0 || !!filter.q || filter.gillade || filter.urval.length > 0 || filter.sort !== "valda" || sitterPa);
+  const traffar = hela || fel || vantar ? visa.length : totalt;
+  const tomt = hela && skor.length === 0;
   /* Hur många skor som visas står i adressen, så att man kommer tillbaka till samma plats. */
   const gransen = Math.max(FORSTA, Number(params.get("visa")) || 0);
   const synliga = visa.slice(0, gransen);
@@ -86,7 +87,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
   /* Den som använder tangentbord fortsätter på den första av de nya skorna. */
   useEffect(() => { if (nyFran === null) return; const lank = rutnat.current?.querySelectorAll<HTMLElement>("article > a")[nyFran]; if (lank) { lank.focus({ preventScroll: true }); sattNyFran(null); } }, [nyFran, synliga.length]);
 
-  const fa = visa.length < 3 && !vantar;
+  const fa = visa.length < 3 && !vantar && !fel;
   /* Vart nionde kort är stort, så länge det finns skor nog att ställa bredvid det. */
   const arStor = (i: number) => i % 9 === 0 && synliga.length - i > 4;
   const storaKort = synliga.filter((_, i) => arStor(i)).length;
@@ -120,7 +121,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
         {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
         {filter.urval.length > 0 && <button type="button" className="knapp knapp-ram" aria-pressed="true" onClick={() => andra({ urval: [] })}>{t("butik.urval", { antal: hela ? skor.filter((s) => filter.urval.includes(s.handle)).length : filter.urval.length })}</button>}
-        <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
+        {!tomt && <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>}
         <Vems />
       </div>
 
@@ -130,7 +131,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
         </ul>
       )}
 
-      <div className={css.rad}>
+      {!tomt && <div className={css.rad}>
         <p className={css.antal} role="status">{vantar ? t("butik.hamtar") : t("butik.antal", { antal: traffar })}</p>
         <label className={css.sort}>
           <span className="dold">{t("butik.sortera")}</span>
@@ -138,7 +139,8 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
             {sorteringar.map((s) => <option key={s} value={s}>{t(`butik.sort.${s}`)}</option>)}
           </select>
         </label>
-      </div>
+      </div>}
+      {fel && <p className={css.antal} role="alert">{t("skoval.fel")} <button type="button" className={css.inlank} onClick={igen}>{t("skoval.igen")}</button></p>}
 
       {filter.gillade && gillade.length > 0 && <Onskelista skor={gillade} />}
       {brist && <p className={`${css.antal} ${css.dolda}`}>{bristtext(brist)}</p>}
@@ -162,6 +164,11 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
               <button type="button" className="knapp knapp-ram" onClick={fler}>{t("butik.visaFler", { antal: Math.min(FORSTA, traffar - synliga.length) })}</button>
             </div>
           )}
+        </div>
+      ) : tomt ? (
+        <div className={css.tom}>
+          <p className="ingress">{t("butik.tom")}</p>
+          <div className={css.vanster}><Link href="/fotpasset" className="knapp">{t("start.skor.mat")}</Link><Link href="/verktyg" className="knapp knapp-ram">{t("sokning.verktyg")}</Link></div>
         </div>
       ) : vantar ? <div className={css.tom}><Tradning text={t("butik.hamtar")} /></div> : (
         <div className={css.tom}>

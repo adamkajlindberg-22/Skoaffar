@@ -2,23 +2,33 @@
 
 import { ovanform } from "@kardua/design";
 import { jamforSkor, langstaFoten } from "@kardua/passform";
-import { sorterI, type Sko } from "@kardua/shopify";
+import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { Dagbild } from "@/komponenter/Skobild";
 import { Dela } from "@/komponenter/Dela";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useVem } from "@/komponenter/Vems";
 import { rada, visaPris } from "@/lib/form";
+import { useAdress } from "@/lib/adress";
+import type { Skorna } from "@/lib/katalog";
 import { useFotpass } from "@/lib/kund";
 import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
 import { skrivFraga } from "@/lib/skrivfraga";
+import { MITT } from "@/lib/vitbild";
+import { medSkor } from "./medSkor";
+import { Skofalt } from "./Valjsko";
 import css from "./Verktyg.module.css";
 import egen from "./Jamfor.module.css";
 
 /** Två skor i samma skala, ovanpå varandra, med foten i. */
-export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string; b?: string }) {
+export const Jamfor = medSkor(Jamforelsen, { ur: ["a", "b"], minst: 2 });
+
+function Jamforelsen(skorna: Skorna) {
+  const { skor } = skorna;
+  const adress = useAdress();
+  const startA = adress.get("a"), startB = adress.get("b");
   const t = useTranslations("jamfor");
   const p = useTranslations("passning");
   const alla = useTranslations();
@@ -26,7 +36,7 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const pass = useFotpass();
   const vem = useVem();
   const par = pass?.par ?? exempelfot;
-  const finns = (h?: string) => skor.find((s) => s.handle === h)?.handle;
+  const finns = (h: string | null) => skor.find((s) => s.handle === h)?.handle;
   const [ha, sattA] = useState(finns(startA) ?? skor[0]!.handle);
   const [hb, sattB] = useState(finns(startB) ?? skor.find((s) => s.handle !== (finns(startA) ?? skor[0]!.handle))!.handle);
   const [stl, sattStl] = useState<{ a?: number; b?: number }>({});
@@ -70,12 +80,9 @@ export function Jamfor({ skor, a: startA, b: startB }: { skor: Sko[]; a?: string
   const rubrik = !pass ? t("domRubrik.exempel") : sitterA && sitterB ? t("domRubrik.bada", { vem }) : sitterA || sitterB ? t(utan ? "domRubrik.en" : "domRubrik.a", { a: (sitterA ? A : B).namn, vem }) : !sa.matt && !sb.matt ? t("domRubrik.vetInte") : utan ? t("domRubrik.inte", { a: (sa.matt ? A : B).namn, vem }) : t("domRubrik.ingen", { vem });
   const Kolumn = (vilken: "a" | "b", s: Sko, eu: number) => (
     <div className={egen.sko}>
-      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Image src={s.bilder.dag} alt={s.alt[sprak]} fill sizes="50vw" quality={86} preload /></Link>
+      <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } }} className={egen.bild}><Dagbild key={s.handle} bilder={s.bilder} ruta={1} plats={MITT} alt={s.alt[sprak]} sizes="50vw" quality={86} preload /></Link>
       <div className={egen.val}>
-        <div className="falt">
-          <label htmlFor={`sko-${vilken}`}>{t(vilken === "a" ? "forsta" : "andra")}</label>
-          <select id={`sko-${vilken}`} className="inmatning" value={s.handle} onChange={(e) => byt(vilken, e.target.value)}>{sorterI(skor).map((k) => <optgroup key={k} label={alla(`kategori.${k}`)}>{skor.filter((x) => x.kategori === k).map((x) => <option key={x.handle} value={x.handle}>{x.namn}, {alla(`farg.${x.farg ?? "saknas"}`).toLowerCase()}</option>)}</optgroup>)}</select>
-        </div>
+        <Skofalt {...skorna} id={`sko-${vilken}`} etikett={t(vilken === "a" ? "forsta" : "andra")} vald={s.handle} valj={(h) => h && byt(vilken, h)} />
         <div className="falt">
           <label htmlFor={`stl-${vilken}`}>{p("storlek")}</label>
           <select id={`stl-${vilken}`} className="inmatning" value={eu} onChange={(e) => sattStl((x) => ({ ...x, [vilken]: Number(e.target.value) }))}>{s.storlekar.map((x) => <option key={x.eu} value={x.eu}>{skriv(x.eu)}</option>)}</select>

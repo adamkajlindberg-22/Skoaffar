@@ -1,7 +1,7 @@
 "use client";
 
 import { storlekFor } from "@kardua/passform";
-import { deBasta, finnPlagg, fotIText, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
+import { deBasta, finnPlagg, fotIText, iLager, samtala, tolkaSamtal, type Arende, type Skal, type Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdress } from "@/lib/adress";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,9 +12,11 @@ import { Tradning } from "@/komponenter/Snore";
 import { skrivTal, visaPris } from "@/lib/form";
 import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
+import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { forEgnaSkor } from "@/lib/verktygsok";
-import { iLager, type Rad } from "@/lib/rad";
+import type { Rad } from "@/lib/rad";
+import { medSkor } from "./medSkor";
 import css from "./Fraga.module.css";
 
 /** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
@@ -28,7 +30,9 @@ const minnsAv = (turer: Tur[]) => turer.filter((x) => x.rad?.typ === "skor" && x
 interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
 
 /** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
-export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) {
+export const Fraga = medSkor(Samtalet);
+
+function Samtalet({ skor, hela, fel: hamtfel, children }: Skorna & { children: ReactNode }) {
   const t = useTranslations("fraga");
   const start = useAdress().get("q");
   const [turer, sattTurer] = useState<Tur[]>([]);
@@ -95,10 +99,10 @@ export function Fraga({ skor, children }: { skor: Sko[]; children: ReactNode }) 
               {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
               <h2 className="mellan">{x.text || t("baraFoto")}</h2>
             </div>
-            {x.rad ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} text={x.text} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+            {x.rad && (hela || hamtfel || x.rad.skor.every((r) => skor.some((s) => s.handle === r.handle))) ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} text={x.text} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
           </article>
         ))}
-        {turer.length > 0 && !arbetar && (
+        {turer.length > 0 && !arbetar && (hela || hamtfel) && (
           <div className={css.mer}>
             <Snabbval turer={turer} skor={skor} fraga={(x) => void fraga(x, null)} />
             <Skriv etikett={t("merEtikett")} platshallare={t("merExempel")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />

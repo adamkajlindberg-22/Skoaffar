@@ -6,9 +6,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
-import { katalog } from "@/lib/katalog";
+import { katalog, useSkor } from "@/lib/katalog";
 import { andraAntal, kopforrad, korgforrad, laggIKorgen, useKorg } from "@/lib/korg";
-import type { Kortsko } from "@/lib/kort";
+import type { Urval } from "@/lib/kort";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
 import css from "./Korglada.module.css";
@@ -52,10 +52,12 @@ function Passar({ rad, skor }: { rad: Korgrad; skor: Sko[] | null }) {
 }
 
 /** Under en tom korg: det kunden har gillat, annars våra egna val. */
-export function Korgforslag({ skor }: { skor: Kortsko[] }) {
+export function Korgforslag({ skor: valda, fler }: Urval) {
   const t = useTranslations("korg");
   const { korg, hamtad } = useKorg();
   const gillade = useGillade();
+  /* Resten av skorna behövs bara för den som har gillat något. */
+  const { skor } = useSkor({ skor: valda, fler: fler && gillade.length > 0 });
   if (!hamtad || korg?.rader.length) return null;
   const mina = skor.filter((s) => gillade.includes(s.handle));
   return (

@@ -1,12 +1,12 @@
 import { utrymme, type Skotyp } from "@kardua/passform";
 import type { Metadata } from "next";
-import { blanda } from "@kardua/shopify";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Sedan } from "@/komponenter/Sedan";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
+import { forRontgen, urval } from "@/lib/kort";
 import { sidmeta } from "@/lib/meta";
-import { RontgenUrAdressen } from "@/verktyg/RontgenUrAdressen";
+import { Rontgen } from "@/verktyg/Rontgen";
 import css from "@/verktyg/Verktyg.module.css";
 
 export const revalidate = 600;
@@ -19,15 +19,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skorontg
 export default async function Skorontgen({ params }: PageProps<"/[locale]/skorontgen">) {
   const locale = (await params).locale as "sv" | "en";
   setRequestLocale(locale);
-  const [t, typ, skor] = await Promise.all([getTranslations("rontgen"), getTranslations("skotyp"), allaSkor(locale).then((s) => blanda(s))]);
+  const [t, typ, skor] = await Promise.all([getTranslations("rontgen"), getTranslations("skotyp"), allaSkor(locale).then(forRontgen)]);
   return (
     <Texter namn={["rontgen"]}>
       <div data-ljus="rontgen" data-nattsida="">
         <div className={`innehall ${css.sida}`}>
-          <RontgenUrAdressen skor={skor}>
+          <Rontgen {...urval(skor)}>
             <h1 className="rubrik">{t("rubrik")}</h1>
             <p className="ingress">{t("ingress")}</p>
-          </RontgenUrAdressen>
+          </Rontgen>
           <section className={css.tva} data-topp="">
             <div className={css.hog}>
               <h2 className="mellan">{t("sa")}</h2>

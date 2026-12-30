@@ -1,6 +1,6 @@
 import { grad, type Plagg } from "./matcha";
 import { sok, tolkaFraga } from "./sok";
-import { tillfallen } from "./sorter";
+import { iLager, tillfallen } from "./sorter";
 import type { Kategori, Sko } from "./typer";
 
 /** Hjälp mig välja: fyra frågor och högst tre par. Bygger på samma sökning som Fråga och butiken, så att de aldrig säger emot varandra. */
@@ -34,7 +34,7 @@ const avsteg = (v: Valt) => (v.sits === "nara" ? 1 : 0) + (v.krock ? 2 : 0) + (v
 
 /** Alla skor för tillfället, bäst först, med det som inte stämmer utskrivet. */
 export function valjAlla(skor: readonly Sko[], { for: f, till, max }: Valjsvar, sits: (s: Sko) => Sits): Valt[] {
-  return sok(skor, tolkaFraga(sokord[f]))
+  return sok(skor.filter(iLager), tolkaFraga(sokord[f]))
     .filter(({ sko }) => !inteTill[f]?.includes(sko.kategori))
     .map(({ sko, betyg }) => {
       const g = till && sko.farg ? grad(till, sko.farg) : null;

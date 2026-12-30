@@ -1,36 +1,43 @@
 "use client";
 
-import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
+import { Skobild } from "@/komponenter/Skobild";
 import { Skokort } from "@/komponenter/Skokort";
+import { Tradning } from "@/komponenter/Snore";
 import { Dela } from "@/komponenter/Dela";
 import { Onskelista } from "@/komponenter/Onskelista";
 import { klass, visaPris } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
+import type { Skorna } from "@/lib/katalog";
 import { skapaForrad, useForrad } from "@/lib/lager";
-import { smak, SVEP_ANTAL } from "@/lib/smak";
-import { blanda } from "@/lib/sorter";
+import { sitter } from "@/lib/passa";
+import { smak, valjKort } from "@/lib/smak";
+import { medSkor } from "./medSkor";
 import css from "./Svep.module.css";
 import v from "./Verktyg.module.css";
 
 type Fas = "start" | "svep" | "byt" | "klart";
 type Svar = Record<string, boolean>;
-interface Omgang { fas: Fas; tva: boolean; vem: 0 | 1; svar: [Svar, Svar] }
+interface Omgang { fas: Fas; tva: boolean; vem: 0 | 1; svar: [Svar, Svar]; /** Korten, så att de är desamma om sidan laddas om eller skorna i butiken ändras. */ kort: string[] }
 
 /** Omgången ligger kvar under besöket. Man kan titta på en sko och komma tillbaka, eller ladda om, utan att börja om. */
-const omgang = skapaForrad<Omgang>("svep.v1", { fas: "start", tva: false, vem: 0, svar: [{}, {}] }, true);
+const omgang = skapaForrad<Omgang>("svep.v2", { fas: "start", tva: false, vem: 0, svar: [{}, {}], kort: [] }, true);
 const andra = (f: (o: Omgang) => Partial<Omgang>) => omgang.skriv((o) => ({ ...o, ...f(o) }));
 
 /** Svep. Fotona ligger på gatan. Höger för gilla, vänster för nästa. Två kan svepa ihop. */
-export function Svep({ skor }: { skor: Sko[] }) {
+export const Svep = medSkor(Svepet, { minst: 4 });
+
+function Svepet({ skor, hela, fel }: Skorna) {
   const t = useTranslations("svep");
+  const h = useTranslations("skoval");
   const sprak = useLocale() as "sv" | "en";
-  const kort = useMemo(() => blanda(skor, SVEP_ANTAL), [skor]);
   const pass = useFotpass();
   const { tva, vem, svar, ...sparad } = useForrad(omgang);
+  /* Innan man börjar visar framsidan bara hur många skor det blir. */
+  const kort = useMemo(() => (sparad.fas === "start" ? valjKort(skor) : sparad.kort.flatMap((h) => skor.find((s) => s.handle === h) ?? [])), [skor, sparad.fas, sparad.kort]);
   const [ut, sattUt] = useState<"ja" | "nej" | null>(null);
   const kortet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; dx: number } | null>(null);
@@ -40,7 +47,11 @@ export function Svep({ skor }: { skor: Sko[] }) {
   /* Har sortimentet ändrats sedan sist kan alla kort redan vara svarade. */
   const fas: Fas = sparad.fas === "svep" && !sko ? "klart" : sparad.fas;
 
-  const borja = (par: boolean) => { sattUt(null); omgang.skriv({ fas: "svep", tva: par, vem: 0, svar: [{}, {}] }); };
+  const borja = (par: boolean) => {
+    sattUt(null);
+    const svepta = kundforrad.las().svep.map((s) => s.handle);
+    omgang.skriv({ fas: "svep", tva: par, vem: 0, svar: [{}, {}], kort: valjKort(skor, { svepta, ...(pass && !par && { sitter: (s) => sitter(s, pass.par) }) }).map((s) => s.handle) });
+  };
   const svara = (ja: boolean) => {
     if (!sko || ut) return;
     sattUt(ja ? "ja" : "nej");
@@ -113,6 +124,8 @@ export function Svep({ skor }: { skor: Sko[] }) {
   const utanSnore = domen.ord.includes("snorlosa");
   const mening = domen.ord.length ? t(utanSnore ? "duSnorlosa" : "du", { ord: ord.length ? `${lista.format(ord)} ` : "" }) : "";
 
+  if (sparad.fas !== "start" && !hela && !fel) return <section className={css.gata} data-miljo="mork"><div className={css.bord}><Tradning text={h("hamtar")} /></div></section>;
+
   if (fas === "klart") {
     const visa = tva ? bada : gillade(svar[0]);
     return (
@@ -165,9 +178,9 @@ export function Svep({ skor }: { skor: Sko[] }) {
         <div className={css.bord}>
           <h1 className="dold">{t("titel")}</h1>
           <div className={css.hog}>
-            {nasta && <div key={nasta.handle} className={klass(css.kort, css.under)} aria-hidden="true"><Image src={nasta.bilder.kort} alt="" fill sizes="460px" quality={86} /></div>}
+            {nasta && <div key={nasta.handle} className={klass(css.kort, css.under)} aria-hidden="true"><Skobild bilder={nasta.bilder} ruta={1} alt="" sizes="460px" quality={86} /></div>}
             <div key={sko.handle} ref={kortet} className={css.kort} data-ut={ut ?? undefined} onPointerDown={ned} onPointerMove={ror} onPointerUp={upp} onPointerCancel={() => { drag.current = null; flytta(0, 0); }}>
-              <Image src={sko.bilder.kort} alt={sko.alt[sprak]} fill sizes="460px" quality={86} draggable={false} preload />
+              <Skobild bilder={sko.bilder} ruta={1} alt={sko.alt[sprak]} sizes="460px" quality={86} draggable={false} preload />
               <span className={css.ja} aria-hidden="true">{t("gilla")}</span>
               <span className={css.nej} aria-hidden="true">{t("nasta")}</span>
             </div>

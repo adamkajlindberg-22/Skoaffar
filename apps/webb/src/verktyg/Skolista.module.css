@@ -1,0 +1,14 @@
+.lista { display: grid; gap: 20px; justify-items: start; }
+.lista > * { width: 100%; }
+.lista > :global(.knapp) { width: auto; }
+/* Sökfältet ligger kvar överst medan man bläddrar. */
+.sok { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem); gap: 10px; margin-top: -8px; padding-block: 8px; background: var(--botten); }
+.sok > :only-of-type:last-child { grid-column: 1 / -1; }
+.skor { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+.skor button { width: 100%; display: grid; gap: 8px; text-align: left; font-stretch: 105%; font-weight: 560; line-height: 1.3; }
+.bild { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--yta); outline: 3px solid transparent; outline-offset: -3px; }
+.bild img { object-fit: cover; }
+.namn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+@media (hover: hover) { .skor button:hover .namn { text-decoration: underline; text-underline-offset: 4px; } }
+.skor button[aria-pressed="true"] .bild { outline-color: var(--snore); }
+@media (max-width: 26em) { .sok { grid-template-columns: minmax(0, 1fr); } }
