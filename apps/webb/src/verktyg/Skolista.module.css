@@ -10,6 +10,7 @@
 .bild { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--yta); outline: 3px solid transparent; outline-offset: -3px; }
 .bild img { object-fit: cover; }
 .namn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.detalj { margin-top: -4px; font-weight: 400; font-stretch: 100%; overflow-wrap: anywhere; }
 @media (hover: hover) { .skor button:hover .namn { text-decoration: underline; text-underline-offset: 4px; } }
 .skor button[aria-pressed="true"] .bild { outline-color: var(--snore); }
 @media (max-width: 26em) { .sok { grid-template-columns: minmax(0, 1fr); } }

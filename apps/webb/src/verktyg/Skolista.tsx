@@ -1,7 +1,7 @@
 "use client";
 
-import { sokLista, sorterI, type Kategori, type Sko } from "@kardua/shopify";
-import { useTranslations } from "next-intl";
+import { sokLista, sorterI, type Kategori, type Sko, type Sprak } from "@kardua/shopify";
+import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Skobild } from "@/komponenter/Skobild";
 import { Tradning } from "@/komponenter/Snore";
@@ -22,6 +22,7 @@ interface Props extends Skorna { vald?: string | null; valj: (sko: Sko) => void 
 export function Skolista({ skor, hela, fel, igen, vald, valj }: Props) {
   const t = useTranslations("skoval");
   const k = useTranslations("kategori");
+  const sprak = useLocale() as Sprak;
   const gillade = useGillade();
   const sedda = useForrad(senast).skor;
   const [text, sattText] = useState("");
@@ -62,6 +63,8 @@ export function Skolista({ skor, hela, fel, igen, vald, valj }: Props) {
             <button type="button" aria-pressed={vald === undefined ? undefined : s.handle === vald} onClick={() => valj(s)}>
               <span className={css.bild}><Skobild bilder={s.bilder} ruta={1} alt="" sizes="(min-width: 47.5em) 220px, 46vw" quality={86} /></span>
               <span className={css.namn}>{s.namn}</span>
+              {/* Två skor kan heta likadant. Då är det här som skiljer dem åt. */}
+              <span className={`liten tyst ${css.detalj}`}>{s.rubrik[sprak]}</span>
             </button>
           </li>
         ))}

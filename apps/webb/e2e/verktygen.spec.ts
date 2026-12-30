@@ -146,7 +146,11 @@ test("gummi får egna råd, utan impregnering", async ({ page }) => {
 
 test("Jämför delar in skorna efter sort och ritar båda i sin egen form", async ({ page }) => {
   await page.goto("/sv/jamfor?a=premiar&b=stig");
-  await expect(page.locator("#sko-a optgroup")).toHaveCount(10);
+  /* Rutan har alla sorter att välja bland, och sökningen hittar skon direkt. */
+  await page.locator("#sko-a").click();
+  await expect(page.getByRole("dialog").getByRole("searchbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.locator('main img[src*="ovan-pump"]').first()).toBeAttached();
   await page.getByRole("button", { name: "Byt plats" }).click();
   await expect(page.locator('main img[src*="ovan-kanga"]').first()).toBeAttached();

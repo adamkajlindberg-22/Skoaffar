@@ -65,14 +65,18 @@ test("en sko på hyllan räknar dagarna man haft den", async ({ page }) => {
   await expect.poll(async () => (await kund(page)).hylla[0].burna.length).toBe(1);
 });
 
+/** Så många kort omgången har. Med få modeller blir den kortare än femton. */
+const omgang = async (page: Page) => Number((await page.getByText(/^1 av \d+/).first().innerText()).match(/av (\d+)/)![1]);
+
 test("svepet slutar med en smak och skor", async ({ page }) => {
   await page.goto("/sv/svep");
   await page.getByRole("button", { name: "Svep själv" }).click();
-  for (let i = 0; i < 15; i++) {
+  const antal = await omgang(page);
+  for (let i = 0; i < antal; i++) {
     await page.getByRole("button", { name: i % 2 ? "Nästa" : "Gilla", exact: true }).click();
     await page.waitForTimeout(420);
   }
-  await expect.poll(async () => (await kund(page))?.svep.length).toBe(15);
+  await expect.poll(async () => (await kund(page))?.svep.length).toBe(antal);
   await expect(page.getByRole("button", { name: "Svep igen" })).toBeVisible();
 });
 

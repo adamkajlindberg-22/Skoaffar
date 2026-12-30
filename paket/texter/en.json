@@ -221,14 +221,14 @@
       "tra": "Wooden floor",
       "lyssna": "Hear the steps",
       "knapp": "Try them on your own picture",
-      "alt": "Omväg on {underlag}",
+      "alt": "The shoe on {underlag}",
       "tyst": "Turn the sound off"
     },
     "rosett": {
       "rubrik": "Tie. Go."
     },
     "verktyg": {
-      "rubrik": "Sixteen tools for your feet.",
+      "rubrik": "{antal, select, 15 {Fifteen} other {Sixteen}} tools for your feet.",
       "alla": "See all the tools",
       "text": "Free, and no account needed. Measure at home, see your foot inside the shoe and find out if it can be repaired."
     },
@@ -251,7 +251,7 @@
       },
       "valet": {
         "rubrik": "When you choose",
-        "text": "Describe what the shoes must handle and get three suggestions at most. Or see them on your own floor through the camera.",
+        "text": "Describe what the shoes must handle and get three suggestions at most. Or lay two pairs on top of each other and see what differs.",
         "lank": "Ask us"
       },
       "hemma": {
@@ -1115,7 +1115,7 @@
   },
   "studion": {
     "titel": "The Studio",
-    "beskrivning": "Place the shoe in your own photo, in 3D and in the same light. In your hallway, on cobblestones or in the snow.",
+    "beskrivning": "See the shoes in your own photo before you buy. At home in the hallway, on cobblestones or in the snow.",
     "lage": "What do you want to see?",
     "lagen": {
       "prova": "Try on",
@@ -1189,7 +1189,7 @@
       "kullersten": "Cognac sneakers on cobblestones in low sun",
       "dansgolv": "Cognac sneakers on a wooden dance floor under string lights"
     },
-    "galleriMarkning": "The places are made with AI. The shoe is our example shoe Omväg.",
+    "galleriMarkning": "The places are made with AI, and the shoe is not for sale.",
     "stall": {
       "var": "Where should it stand?",
       "ditt": "Your photo",
@@ -1224,7 +1224,7 @@
       "fotofel": "That picture couldn’t be opened. Try another one.",
       "golvet": "See it on your floor"
     },
-    "galleriStangt": "When the shop opens you can stand here yourself, in the shoe you are looking at.",
+    "galleriStangt": "When the Studio opens you can stand here yourself, in the shoe you are looking at.",
     "topp": {
       "stall": {
         "rubrik": "See it at your place.",
@@ -1489,9 +1489,9 @@
   },
   "verktyg": {
     "titel": "Tools",
-    "beskrivning": "Sixteen tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
+    "beskrivning": "{antal, select, 15 {Fifteen} other {Sixteen}} tools that help you choose the right shoes and keep them for a long time. They are free and need no account.",
     "rubrik": "Try things out.",
-    "ingress": "Sixteen tools for finding the right pair and keeping it for a long time. All of them are free.",
+    "ingress": "{antal, select, 15 {Fifteen} other {Sixteen}} tools for finding the right pair and keeping it for a long time. All of them are free.",
     "fotpasset": {
       "namn": "Foot passport",
       "text": "Measure your feet once. Then see your size in every shoe.",
@@ -1499,7 +1499,7 @@
     },
     "rontgen": {
       "namn": "Shoe X-ray",
-      "text": "See your foot inside the shoe, in 3D and in millimetres."
+      "text": "See your foot inside the shoe, in millimetres."
     },
     "svep": {
       "namn": "Swipe",
@@ -1508,7 +1508,7 @@
     },
     "studion": {
       "namn": "Studio",
-      "text": "Place the shoe in your own photo, in the hallway or on the street."
+      "text": "See the shoe in your own photo, in the hallway or on the street."
     },
     "jamfor": {
       "namn": "Compare",

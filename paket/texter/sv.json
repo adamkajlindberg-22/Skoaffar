@@ -221,14 +221,14 @@
       "tra": "Trägolv",
       "lyssna": "Hör stegen",
       "knapp": "Prova på din egen bild",
-      "alt": "Omväg på {underlag}",
+      "alt": "Skon på {underlag}",
       "tyst": "Stäng av ljudet"
     },
     "rosett": {
       "rubrik": "Knyt. Gå."
     },
     "verktyg": {
-      "rubrik": "Sexton verktyg för dina fötter.",
+      "rubrik": "{antal, select, 15 {Femton} other {Sexton}} verktyg för dina fötter.",
       "alla": "Se alla verktyg",
       "text": "Gratis och utan konto. Mät hemma, se foten inuti skon och få veta om den går att laga."
     },
@@ -251,7 +251,7 @@
       },
       "valet": {
         "rubrik": "När du väljer",
-        "text": "Beskriv vad skorna ska klara och få högst tre förslag. Eller se dem på ditt eget golv genom kameran.",
+        "text": "Beskriv vad skorna ska klara och få högst tre förslag. Eller lägg två par ovanpå varandra och se vad som skiljer.",
         "lank": "Fråga oss"
       },
       "hemma": {
@@ -1115,7 +1115,7 @@
   },
   "studion": {
     "titel": "Studion",
-    "beskrivning": "Ställ skon i ditt eget foto, i 3D och i samma ljus. Hemma i hallen, på kullersten eller i snön.",
+    "beskrivning": "Se skorna i ditt eget foto innan du köper. Hemma i hallen, på kullersten eller i snön.",
     "lage": "Vad vill du se?",
     "lagen": {
       "prova": "Prova",
@@ -1189,7 +1189,7 @@
       "kullersten": "Konjakfärgade sneakers på kullersten i lågt solljus",
       "dansgolv": "Konjakfärgade sneakers på ett dansgolv av trä under ljusslingor"
     },
-    "galleriMarkning": "Platserna är gjorda med AI. Skon är vår exempelsko Omväg.",
+    "galleriMarkning": "Platserna är gjorda med AI, och skon säljs inte.",
     "stall": {
       "var": "Var ska den stå?",
       "ditt": "Ditt foto",
@@ -1224,7 +1224,7 @@
       "fotofel": "Bilden gick inte att öppna. Prova en annan.",
       "golvet": "Se den på ditt golv"
     },
-    "galleriStangt": "När butiken öppnar kan du stå här själv, i skon du tittar på.",
+    "galleriStangt": "När Studion öppnar kan du stå här själv, i skon du tittar på.",
     "topp": {
       "stall": {
         "rubrik": "Se den hemma hos dig.",
@@ -1489,9 +1489,9 @@
   },
   "verktyg": {
     "titel": "Verktyg",
-    "beskrivning": "Sexton verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
+    "beskrivning": "{antal, select, 15 {Femton} other {Sexton}} verktyg som hjälper dig att välja rätt skor, och att ha dem länge. De kostar inget och kräver inget konto.",
     "rubrik": "Prova dig fram.",
-    "ingress": "Sexton verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
+    "ingress": "{antal, select, 15 {Femton} other {Sexton}} verktyg för att hitta rätt par och ha det länge. Inget kostar något.",
     "fotpasset": {
       "namn": "Fotpasset",
       "text": "Mät fötterna en gång. Sedan ser du din storlek i varje sko.",
@@ -1499,7 +1499,7 @@
     },
     "rontgen": {
       "namn": "Skoröntgen",
-      "text": "Se din fot inuti skon, i 3D och i millimeter."
+      "text": "Se din fot inuti skon, i millimeter."
     },
     "svep": {
       "namn": "Svep",
@@ -1508,7 +1508,7 @@
     },
     "studion": {
       "namn": "Studion",
-      "text": "Ställ skon i ditt eget foto, hemma i hallen eller på gatan."
+      "text": "Se skon i ditt eget foto, hemma i hallen eller på gatan."
     },
     "jamfor": {
       "namn": "Jämför",

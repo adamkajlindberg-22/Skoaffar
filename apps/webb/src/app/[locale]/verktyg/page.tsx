@@ -3,13 +3,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { sidmeta } from "@/lib/meta";
+import { antalVerktyg } from "@/lib/verktygen";
 import { Verktygslada } from "@/verktyg/Verktygslada";
 
 export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/verktyg">): Promise<Metadata> {
-  const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "verktyg" });
-  return sidmeta(t("titel"), t("beskrivning"), "/verktyg", "/bilder/fotpass.webp");
+  const locale = (await params).locale as "sv";
+  const [t, skor] = await Promise.all([getTranslations({ locale, namespace: "verktyg" }), allaSkor(locale).catch(() => [])]);
+  return sidmeta(t("titel"), t("beskrivning", { antal: antalVerktyg(skor.some((s) => s.modell)) }), "/verktyg", "/bilder/fotpass.webp");
 }
 
 export default async function Verktyg({ params }: PageProps<"/[locale]/verktyg">) {

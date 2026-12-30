@@ -5,7 +5,7 @@ export const TJANSTER = "http://localhost:3106";
 export const styr = async (vad: object) => { const r = await fetch(`${TJANSTER}/styr`, { method: "POST", body: JSON.stringify(vad) }); expect(r.ok).toBe(true); };
 export const lage = async () => (await fetch(`${TJANSTER}/styr`)).json() as Promise<{ mejl: { to: string[]; subject: string; text: string; html: string }[]; anrop: Record<string, number>; fel: string[] }>;
 
-export interface Provsko { handle: string; kategori: string; namn: string; typ: string; pris: { belopp: number }; syskon: string[]; bilder: { kort: string; vitt?: object; fri: string | null; rontgen: string }; storlekar: { eu: number; variantId: string; iLager: boolean; matt: { inreLangd: number } | null; pris?: { belopp: number } }[] }
+export interface Provsko { handle: string; kategori: string; namn: string; rubrik: { sv: string; en: string }; typ: string; pris: { belopp: number }; syskon: string[]; bilder: { kort: string; vitt?: object; fri: string | null; rontgen: string }; storlekar: { eu: number; variantId: string; iLager: boolean; matt: { inreLangd: number } | null; pris?: { belopp: number } }[] }
 export const skorna = async (request: APIRequestContext, sprak = "sv"): Promise<Provsko[]> => ((await (await request.get(`/api/skor/${sprak}`)).json()) as { skor: Provsko[] }).skor;
 export const adressen = (s: Provsko, sprak: "sv" | "en" = "sv") => `/${sprak}/${sprak === "sv" ? "skor" : "shoes"}/${s.kategori}/${s.handle}`;
 

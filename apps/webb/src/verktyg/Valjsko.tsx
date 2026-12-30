@@ -44,7 +44,7 @@ export function Skofalt({ id, etikett, vald, valj, tomt, className, ...skorna }:
       <button type="button" id={id} className={klass("inmatning", css.falt)} aria-haspopup="dialog" aria-labelledby={`${id}-etikett ${id}`} onClick={() => oppna(true)}>
         {sko && <Miniatyr sko={sko} />}
         <span className={css.namn}>{sko?.namn ?? tomt}</span>
-        <span className={css.byt} aria-hidden="true">{t(sko ? "byt" : "valj")}</span>
+        <span className={css.byt}>{t(sko ? "byt" : "valj")}</span>
       </button>
       <Valjsko {...skorna} oppen={oppen} stang={stang} rubrik={etikett} vald={vald} valj={valj}>
         {tomt && sko && <button type="button" className={klass("knapp knapp-ram", css.tomt)} onClick={() => { valj(null); stang(); }}>{tomt}</button>}

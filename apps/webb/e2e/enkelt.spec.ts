@@ -68,7 +68,7 @@ test("startsidan säger ingen storlek på korten förrän man har mätt", async 
 test("skorna på hyllan står i bild från början", async ({ page }) => {
   await page.goto("/sv/skohyllan");
   const vidd = page.viewportSize()!.width;
-  for (const namn of ["Omväg", "Kvarter", "Backe"]) {
+  for (const namn of ["Bruna sneakers", "Vita sneakers", "Vandringskängor"]) {
     await expect(async () => {
       const b = (await page.getByRole("button", { name: namn, exact: true }).boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(0);

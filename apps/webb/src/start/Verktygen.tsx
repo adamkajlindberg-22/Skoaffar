@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Foto } from "@/komponenter/Foto";
 import { Link } from "@/i18n/navigation";
 import { utseende } from "@/lib/verktygsbild";
-import { verktygsgrupper, verktygsvag, type Verktygsgrupp, type Verktygsnamn } from "@/lib/verktygen";
+import { antalVerktyg, verktygsgrupper, verktygsvag, type Verktygsgrupp, type Verktygsnamn } from "@/lib/verktygen";
 import css from "./Verktygen.module.css";
 
 /** Matcha och Jämför har flera små bilder på sin egen sida. Här behövs en stor. */
@@ -31,7 +31,7 @@ export function Verktygen({ sko }: { /** Skon som ställs på golvet. */ sko: Pi
   return (
     <section className={css.scen} aria-labelledby="verktygen">
       <div className={`innehall ${css.topp}`}>
-        <h2 id="verktygen" className="rubrik">{t("start.verktyg.rubrik")}</h2>
+        <h2 id="verktygen" className="rubrik">{t("start.verktyg.rubrik", { antal: antalVerktyg(!!sko) })}</h2>
         <div className={css.sida}>
           <p className="ingress">{t("start.verktyg.text")}</p>
           <Link href="/verktyg" className="knapp knapp-ram">{t("start.verktyg.alla")}</Link>

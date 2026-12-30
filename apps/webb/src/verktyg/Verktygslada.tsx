@@ -8,7 +8,7 @@ import { somPar } from "@/lib/hylla";
 import { idag, useFotpass, useGillade, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { utseende } from "@/lib/verktygsbild";
-import { verktygsgrupper, verktygsvag, type Verktygsgrupp, type Verktygsnamn } from "@/lib/verktygen";
+import { antalVerktyg, verktygsgrupper, verktygsvag, type Verktygsgrupp, type Verktygsnamn } from "@/lib/verktygen";
 import css from "./Verktygslada.module.css";
 
 /** Alla verktyg på en sida, efter vad man behöver just nu, med det kunden redan har sparat i vart och ett. */
@@ -33,7 +33,7 @@ export function Verktygslada({ skor }: { /** Skorna som finns i 3D. Den första 
     <div className={css.sida}>
       <header className="innehall">
         <h1 className="rubrik">{t("rubrik")}</h1>
-        <p className="ingress">{t("ingress")}</p>
+        <p className="ingress">{t("ingress", { antal: antalVerktyg(skor.length > 0) })}</p>
         <nav className={css.hopp} aria-label={t("grupper")}>{namnen.map((g) => <button key={g} type="button" className="textknapp" onClick={() => hoppa(g)}>{t(`grupp.${g}`)}</button>)}</nav>
       </header>
       {namnen.map((g, i) => {

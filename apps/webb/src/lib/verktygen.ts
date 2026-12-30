@@ -18,6 +18,10 @@ const vagar: Record<Exclude<Verktygsnamn, "golvet">, Mal> = {
   hyllan: "/skohyllan", dagens: "/dagens-skor", snorningen: "/snorningen", packa: "/packa", skovard: "/skovard", laga: { pathname: "/skovard", query: { visa: "laga" } },
 };
 
+const alla = Object.values(verktygsgrupper).flat();
+/** Så många verktyg som går att öppna. Utan en sko i 3D finns inte På golvet. */
+export const antalVerktyg = (tre: boolean) => alla.length - (tre ? 0 : 1);
+
 /** Vägen till verktyget. På golvet behöver en sko som finns i 3D, och finns ingen sådan visas det inte. */
 export const verktygsvag = (n: Verktygsnamn, sko?: Pick<Sko, "handle"> & { kategori: string }): Mal | null =>
   n !== "golvet" ? vagar[n] : sko ? { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, query: { golv: "" } } : null;
