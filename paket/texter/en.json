@@ -116,7 +116,8 @@
     "snorningen": "Lacing",
     "provrundan": "Home fitting",
     "matcha": "Match",
-    "valj": "Help me choose"
+    "valj": "Help me choose",
+    "reklamation": "Complaints"
   },
   "passning": {
     "klammer": "{storlek} pinches",
@@ -655,7 +656,19 @@
     "heltSlut": "This shoe is sold out in every size.",
     "seLiknande": "See similar shoes",
     "foton": "Photos",
-    "fotoNr": "Photo {nr} of {antal}"
+    "fotoNr": "Photo {nr} of {antal}",
+    "bevaka": {
+      "knapp": "Tell me when {storlek} is back",
+      "valj": "Choose your size and we can tell you when it is back.",
+      "epost": "E-mail",
+      "skicka": "Tell me",
+      "skickar": "Sending",
+      "liten": "One single e-mail, then we delete the address. If nothing has happened in 90 days we delete it anyway.",
+      "klart": "We will e-mail {epost} when {storlek} is back.",
+      "finns": "{storlek} is back. Reload the page to buy it.",
+      "felEpost": "Enter an e-mail address, for example name@example.com.",
+      "fel": "It could not be saved. Try again in a while."
+    }
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -1324,7 +1337,8 @@
       "provrundan": "To Home fitting",
       "fotpasset": "Measure your feet",
       "uppgifter": "Your data",
-      "skor": "All shoes"
+      "skor": "All shoes",
+      "reklamation": "How to complain"
     },
     "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe.",
     "matcha": "See the shoes with {plagg} in a photo",
@@ -1446,7 +1460,8 @@
       "ingress": "This page does not exist, or it has moved.",
       "start": "To the start page",
       "skor": "See the shoes"
-    }
+    },
+    "lagtavla": "The EU notice about your legal guarantee. The text above says the same thing."
   },
   "angra": {
     "rubrik": "Withdraw from the contract here",
@@ -1485,7 +1500,11 @@
       "tak": "Too many tries in a short time. Wait an hour or write to us.",
       "nat": "It could not be sent. Your withdrawal is not received. Try again.",
       "skriv": "You can also e-mail:"
-    }
+    },
+    "skor": "Which shoes? (optional)",
+    "skorHjalp": "Leave empty if you withdraw from the whole purchase.",
+    "hela": "The whole purchase",
+    "galler": "Applies to"
   },
   "verktyg": {
     "titel": "Tools",

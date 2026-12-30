@@ -5,7 +5,7 @@ const par: [string, string][] = [
   ["", ""], ["skor", "shoes"], ["skor/kangor", "shoes/kangor"], ["skor/sneakers/omvag", "shoes/sneakers/omvag"], ["skor/kangor/trapp", "shoes/kangor/trapp"],
   ["verktyg", "tools"], ["fotpasset", "foot-passport"], ["skorontgen", "shoe-xray"], ["studion", "studio"], ["fraga", "ask"], ["matcha", "match"], ["hjalp-mig-valja", "help-me-choose"],
   ["hjalp-mig-valja?for=kontor", "help-me-choose?for=kontor"], ["hjalp-mig-valja?for=kontor&till=marin&storlek=42", "help-me-choose?for=kontor&till=marin&storlek=42"], ["hjalp-mig-valja?for=kontor&till=marin&storlek=42&max=2000", "help-me-choose?for=kontor&till=marin&storlek=42&max=2000"], ["svep", "swipe"], ["jamfor", "compare"], ["skohyllan", "shelf"], ["dagens-skor", "todays-shoes"], ["skovard", "shoe-care"], ["snorningen", "lacing"], ["packa", "pack"], ["provrundan", "home-fitting"],
-  ["varukorg", "cart"], ["tack", "thank-you"], ["konto", "account"], ["angra", "withdraw"], ["kundservice", "customer-service"], ["frakt-och-retur", "shipping-and-returns"],
+  ["varukorg", "cart"], ["tack", "thank-you"], ["konto", "account"], ["angra", "withdraw"], ["reklamation", "complaints"], ["kundservice", "customer-service"], ["frakt-och-retur", "shipping-and-returns"],
   ["guider", "guides"], ["guider/mata-foten", "guides/mata-foten"], ["guider/brollop-pa-gras", "guides/brollop-pa-gras"], ["kopvillkor", "terms"], ["integritet", "privacy"], ["kakor", "cookies"], ["tillganglighet", "accessibility"], ["om-oss", "about"], ["finns-inte", "not-here"],
 ];
 

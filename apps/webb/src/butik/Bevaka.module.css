@@ -1,0 +1,5 @@
+.knapp { margin-top: 2px; }
+.form { display: grid; gap: 10px; margin-top: 6px; }
+.rad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.rad :global(.inmatning) { width: 100%; max-width: none; }
+@media (max-width: 24em) { .rad { grid-template-columns: minmax(0, 1fr); } }

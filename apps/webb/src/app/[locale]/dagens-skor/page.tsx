@@ -7,7 +7,7 @@ import { Dagenssida } from "@/verktyg/Dagenssida";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dagens-skor">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "dagens" });
-  return sidmeta(t("titel"), t("ingress"), "/dagens-skor", "/bilder/regn.webp");
+  return sidmeta((await params).locale, t("titel"), t("ingress"), "/dagens-skor", "/bilder/regn.webp");
 }
 
 export default async function DagensSkor({ params }: PageProps<"/[locale]/dagens-skor">) {

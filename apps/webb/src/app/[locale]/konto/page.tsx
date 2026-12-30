@@ -9,7 +9,7 @@ import css from "@/verktyg/Verktyg.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/konto">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "konto" });
-  return { ...sidmeta(t("titel"), t("beskrivning"), "/konto", "/bilder/konto.webp"), robots: { index: false } };
+  return { ...sidmeta((await params).locale, t("titel"), t("beskrivning"), "/konto", "/bilder/konto.webp"), robots: { index: false } };
 }
 
 export default async function Kontosidan({ params }: PageProps<"/[locale]/konto">) {

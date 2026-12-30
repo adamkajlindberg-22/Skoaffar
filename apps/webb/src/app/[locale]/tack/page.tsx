@@ -9,7 +9,7 @@ import { Tack, Tackrubrik } from "@/verktyg/Tack";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tack">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "tack" });
-  return { ...sidmeta(t("titel"), undefined, "/tack"), robots: { index: false } };
+  return { ...sidmeta((await params).locale, t("titel"), undefined, "/tack"), robots: { index: false } };
 }
 
 export default async function Tacksidan({ params }: PageProps<"/[locale]/tack">) {

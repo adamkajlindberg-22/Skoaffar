@@ -22,7 +22,7 @@ async function svara(vag: string, init?: RequestInit): Promise<Response> {
   const metod = init?.method ?? "GET";
   const kropp = () => JSON.parse(String(init?.body ?? "{}")) as Record<string, never>;
   switch (vag.split("?")[0]) {
-    case "/api/lage": return json({ ai: false, konto: false, studio: false, vader: false });
+    case "/api/lage": return json({ ai: false, konto: false, studio: false, vader: false, bevaka: false });
     case "/api/skor/sv": case "/api/skor/en": return json({ skor: exempelskor.map(latt) });
     case "/api/korg": {
       if (metod === "GET") return json({ korg: exempelkorg(las()) });

@@ -294,6 +294,16 @@ export async function hamtaRaa(butik: Butik): Promise<RaSko[]> {
 /** Skorna i butiken, de nyaste först. En slutsåld sko är med, så att dess sida finns kvar. */
 export const hamtaSkor = async (butik: Butik): Promise<Helsko[]> => kopplaFarger((await hamtaRaa(butik)).flatMap((p) => lasProdukt(p, butik.sprak ?? "sv").skor));
 
+/** En enda produkt, direkt från Shopify. En sko per färg, precis som i butiken. Tom om den inte finns. */
+export async function hamtaProdukt(butik: Butik, vad: { handle: string } | { id: string }): Promise<Helsko[]> {
+  const { product } = await fraga<{ product: RaSko | null }>(
+    butik,
+    `query Produkt($handle: String, $id: ID, $land: CountryCode, $sprak: LanguageCode) ${KONTEXT} { product(handle: $handle, id: $id) { ${SKOFALT} } }`,
+    vad,
+  );
+  return product ? lasProdukt(product, butik.sprak ?? "sv").skor : [];
+}
+
 /** Skovården ligger i en samling som heter "skovard" i Shopify. */
 export async function hamtaVard(butik: Butik): Promise<Vardvara[]> {
   interface Ra { id: string; handle: string; title: string; descriptionHtml: string; variants: { nodes: { id: string; availableForSale: boolean; price: RaPris }[] }; metafield: { value: string } | null }

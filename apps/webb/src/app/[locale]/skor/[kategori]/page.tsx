@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/skor/[ka
   const { locale, kategori } = await params;
   if (!ar(kategori)) return {};
   const t = await getTranslations({ locale: locale as "sv" });
-  return sidmeta(t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } }, delas[kategori]);
+  return sidmeta((await params).locale, t(`kategori.${kategori}`), t(`butik.kategoritext.${kategori}`), { pathname: "/skor/[kategori]", params: { kategori } }, delas[kategori]);
 }
 
 export default async function Kategorisida({ params }: PageProps<"/[locale]/skor/[kategori]">) {

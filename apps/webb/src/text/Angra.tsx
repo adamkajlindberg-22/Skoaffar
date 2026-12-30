@@ -8,7 +8,7 @@ import { Tradning } from "@/komponenter/Snore";
 import css from "./Angra.module.css";
 
 const orsaker = ["for_liten", "for_stor", "inte_som_bilden", "fel_vara", "angrade", "annat"] as const;
-interface Klart { ordernummer: string; epost: string; id: string | null; kvitto: boolean; tid: string }
+interface Klart { ordernummer: string; epost: string; id: string | null; kvitto: boolean; tid: string; skor: string }
 
 /** Ångra avtalet här. Två fält räcker, och kvittot kommer direkt. Orsaken frågas efteråt och är frivillig. */
 export function Angra() {
@@ -25,7 +25,7 @@ export function Angra() {
   const skicka = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const f = Object.fromEntries(new FormData(form)) as Record<"ordernummer" | "epost" | "namn", string>;
+    const f = Object.fromEntries(new FormData(form)) as Record<"ordernummer" | "epost" | "namn" | "skor", string>;
     const s = { ...(f.ordernummer.trim().length < 2 ? { ordernummer: true as const } : {}), ...(/^\S+@\S+\.\S+$/.test(f.epost.trim()) ? {} : { epost: true as const }) };
     sattSaknas(s);
     const forst = Object.keys(s)[0];
@@ -35,7 +35,7 @@ export function Angra() {
     try {
       const r = await fetch("/api/angra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, epost: f.epost.trim(), sprak }) });
       const d = (await r.json()) as { fel?: string; mejl: string | null } & Klart;
-      if (r.ok) sattKlart({ ...d, ordernummer: f.ordernummer.trim(), epost: f.epost.trim() });
+      if (r.ok) sattKlart({ ...d, ordernummer: f.ordernummer.trim(), epost: f.epost.trim(), skor: f.skor.trim() });
       else sattFel({ sort: d.fel ?? "nat", mejl: d.mejl });
     } catch { sattFel({ sort: "nat", mejl: null }); }
     sattSkickar(false);
@@ -53,6 +53,11 @@ export function Angra() {
         <label htmlFor="epost">{t("epost")}</label>
         <input className="inmatning" id="epost" name="epost" type="email" inputMode="email" autoComplete="email" maxLength={200} required aria-invalid={!!saknas.epost} aria-describedby="epost-h" />
         <p className={saknas.epost ? "liten fel" : "liten tyst"} id="epost-h">{t(saknas.epost ? "epostFel" : "epostHjalp")}</p>
+      </div>
+      <div className="falt">
+        <label htmlFor="skor">{t("skor")}</label>
+        <input className="inmatning" id="skor" name="skor" defaultValue={p.get("skor") ?? ""} autoComplete="off" maxLength={300} aria-describedby="skor-h" />
+        <p className="liten tyst" id="skor-h">{t("skorHjalp")}</p>
       </div>
       <div className="falt">
         <label htmlFor="namn">{t("namn")}</label>
@@ -82,6 +87,7 @@ function Kvitto({ klart, rubrik }: { klart: Klart; rubrik: React.RefObject<HTMLH
       <h2 className="rubrik" tabIndex={-1} ref={rubrik}>{t("klart")}</h2>
       <dl className={css.kvitto}>
         <dt>{t("ordernummer")}</dt><dd>{klart.ordernummer}</dd>
+        <dt>{t("galler")}</dt><dd>{klart.skor || t("hela")}</dd>
         <dt>{t("epost")}</dt><dd>{klart.epost}</dd>
         <dt>{t("mottaget")}</dt><dd>{klart.tid}</dd>
       </dl>

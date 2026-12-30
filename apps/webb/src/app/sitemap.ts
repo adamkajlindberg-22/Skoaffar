@@ -20,8 +20,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[...new Set(skor.map((s) => s.kategori))].map((kategori): Href => ({ pathname: "/skor/[kategori]", params: { kategori } })),
     ...skor.map((s): Href => ({ pathname: "/skor/[kategori]/[sko]", params: { kategori: s.kategori, sko: s.handle } })),
   ];
-  return alla.map((href) => {
+  /* Varje språk har en egen rad, och båda raderna pekar på varandra. */
+  return alla.flatMap((href) => {
     const languages = Object.fromEntries(routing.locales.map((locale) => [locale, `${bas}${getPathname({ locale, href })}`]));
-    return { url: languages.sv!, alternates: { languages } };
+    return routing.locales.map((l) => ({ url: languages[l]!, alternates: { languages } }));
   });
 }

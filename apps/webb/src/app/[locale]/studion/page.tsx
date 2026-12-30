@@ -16,7 +16,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/studion">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "studion" });
-  return sidmeta(t("titel"), t("beskrivning"), "/studion", "/bilder/studio.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/studion", "/bilder/studio.webp");
 }
 
 const galleri = [

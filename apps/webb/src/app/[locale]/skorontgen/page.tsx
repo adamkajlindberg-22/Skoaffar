@@ -13,7 +13,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/skorontgen">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "rontgen" });
-  return sidmeta(t("titel"), t("beskrivning"), "/skorontgen", "/bilder/hero-rontgen.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/skorontgen", "/bilder/hero-rontgen.webp");
 }
 
 export default async function Skorontgen({ params }: PageProps<"/[locale]/skorontgen">) {

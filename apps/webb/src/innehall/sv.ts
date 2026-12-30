@@ -11,7 +11,7 @@ export const sv: Innehall = {
         { id: "byta", rubrik: "Byta storlek", stycken: ["Lämna tillbaka paret och beställ den nya storleken på en gång, om den finns i lager. Då behöver du inte vänta på att det första paketet kommer fram. [Provrundan](/provrundan) säger vilken storlek du ska byta till."] },
         { id: "returfrakt", rubrik: "Vem betalar returfrakten?", stycken: ["Är det fel på skorna betalar vi. Vad en vanlig retur kostar skriver vi här innan butiken öppnar."] },
         { id: "angra", rubrik: "Ångra köpet", stycken: ["Lagen ger dig alltid 14 dagar att ångra ett köp på nätet, utan att säga varför. Det gör du på sidan [Ångra avtalet här](/angra). Ordernummer och mejladress räcker."] },
-        { id: "fel", rubrik: "Något är fel på skorna", stycken: ["Släpper sulan eller spricker en söm är det en reklamation och inget du ska betala för. Ta ett foto och skriv till [kundservice](/kundservice). Du kan reklamera i tre år."] },
+        { id: "fel", rubrik: "Något är fel på skorna", stycken: ["Släpper sulan eller spricker en söm är det en reklamation och inget du ska betala för. Du kan reklamera i tre år. [Så gör du en reklamation](/reklamation)."] },
       ],
     },
     villkor: {
@@ -26,10 +26,21 @@ export const sv: Innehall = {
         { id: "tvist", rubrik: "Om vi inte kommer överens", stycken: ["Du kan vända dig till Allmänna reklamationsnämnden, arn.se. Vi följer deras beslut. Konsumentverket ger gratis råd på hallåkonsument.se."] },
       ],
     },
+    reklamation: {
+      titel: "Reklamation", beskrivning: "Fel på skorna? Så gör du, det här räknas som ett fel, och det här har du rätt till.", rubrik: "Fel på skorna? Vi löser det.", ingress: "Du har tre års reklamationsrätt på varje par. Det är lag, och det kostar dig ingenting.",
+      delar: [
+        { id: "sa", rubrik: "Så gör du", stycken: [{ steg: ["Ta ett foto på felet och ett på hela skon.", "Skriv till [kundservice](/kundservice) med ordernumret. Berätta när du såg felet.", "Behöver vi se skorna skickar du dem till oss. Vi betalar frakten."] }] },
+        { id: "vad", rubrik: "Vad räknas som ett fel?", stycken: [["Sulan släpper eller en söm går upp, trots att du har använt skorna som vanligt.", "Skon är inte som på sidan: fel färg, fel material eller fel storlek.", "Skon klarar inte det vi har skrivit att den klarar."], "Vanligt slitage är inget fel. Det är inte heller läder som har torkat för att det aldrig fått kräm. [Skovård](/skovard) visar hur du slipper det."] },
+        { id: "sedan", rubrik: "Vad händer sedan?", stycken: ["Vi lagar skorna eller byter dem. Går det inte får du pengarna tillbaka. Vill du hellre behålla dem kan du få en del av priset tillbaka."] },
+        { id: "lagen", rubrik: "Vad säger lagen?", stycken: ["Vi svarar för fel som fanns när du fick skorna och som visar sig inom tre år. Visar sig felet inom två år räknas det som att det fanns från början, om vi inte kan visa något annat.", "Hör av dig så snart du ser felet. Inom två månader är alltid i tid."] },
+        { id: "tvist", rubrik: "Om vi inte kommer överens", stycken: ["Vänd dig till Allmänna reklamationsnämnden, arn.se. Vi följer deras beslut."] },
+      ],
+    },
     integritet: {
       titel: "Integritet", beskrivning: "Vilka uppgifter vi har om dig, varför, hur länge och hur du tar bort dem.", rubrik: "Dina fötter är dina.", ingress: "Vi sparar det som behövs för att skorna ska sitta och komma fram. Inget säljs vidare.",
       delar: [
         { id: "utan-konto", rubrik: "När du inte är inloggad", stycken: ["Fotpass, hylla, smak och stad ligger bara i din webbläsare. De skickas aldrig till oss. Du ser och raderar allt på sidan [Konto](/konto).", "Skickar du dina mått med en länk, eller flyttar hyllan till en annan enhet med koden på Konto, ligger uppgifterna i själva länken. De passerar aldrig vår server, men den som har länken kan läsa dem."] },
+        { id: "bevaka", rubrik: "När du ber oss säga till", stycken: ["Är din storlek slut kan du lämna din mejladress på skons sida. Då sparar vi adressen, skon och storleken. Grunden är ditt samtycke. När storleken finns skickar vi ett enda mejl och tar bort uppgifterna. Har inget hänt på 90 dagar tar vi bort dem ändå."] },
         { id: "konto", rubrik: "När du har ett konto", stycken: ["Då sparas fotmått, skor på hyllan, vilka dagar du haft dem, svar om hur de satt, smak och stad i vår databas, så att de finns på alla dina enheter. Grunden är avtalet om ditt konto. Vi sparar dem tills du raderar dem eller kontot.", "Namn, mejladress och ordrar ligger hos Shopify. Uppgifter om köp sparas i sju år, eftersom bokföringslagen kräver det."] },
         { id: "foton", rubrik: "Foton", stycken: [["Ställer du en sko i ditt eget foto i Studion görs allt i din webbläsare. Fotot skickas aldrig.", "Ser du skon på ditt golv genom kameran är det telefonens egen funktion som visar bilden. Kardua får aldrig se den.", "Vill du se skon på dina egna ben, med AI, skickas fotot när du trycker på knappen. Först tar vi bort plats, tid och kameramodell. Vi sparar varken fotot eller bilden du får.", "Fotar du en sko i Fråga läser en AI av fotot och svarar. Vi sparar det inte."], "Bilder med AI i Studion är bara för vuxna, och bara för den egna bilden eller någon som har sagt ja."] },
         { id: "ai", rubrik: "När du använder AI", stycken: ["Fråga och Studion använder tjänster som behandlar text och foton åt oss: Anthropic för svaren, och FASHN och fal för bilderna. De får inte använda ditt material till något eget. Hur länge var och en sparar det skriver vi här innan verktygen öppnar."] },
@@ -41,7 +52,7 @@ export const sv: Innehall = {
     kakor: {
       titel: "Kakor", beskrivning: "Vi använder bara kakor som behövs för att sidan ska fungera.", rubrik: "Bara de som behövs.", ingress: "Vi har ingen reklam och ingen spårning på sidan. Därför möts du inte av någon ruta om kakor.",
       delar: [
-        { id: "kakor", rubrik: "Kakor", stycken: [["NEXT_LOCALE minns om du läser på svenska eller engelska. Försvinner när du stänger webbläsaren.", "kardua_korg minns din varukorg i 14 dagar. I exempelbutiken heter den kardua_exempelkorg.", "kardua_gast räknar hur många bilder och frågor du gjort utan konto. Sätts först när du använder Studion eller Fråga, och finns kvar i ett år.", "kardua_inloggning finns i högst 15 minuter medan du loggar in.", "kardua_konto håller dig inloggad i 30 dagar. Den är krypterad."]] },
+        { id: "kakor", rubrik: "Kakor", stycken: [["NEXT_LOCALE minns om du läser på svenska eller engelska. Försvinner när du stänger webbläsaren.", "kardua_korg minns din varukorg i 14 dagar. Den heter kardua_exempelkorg tills butiken har öppnat.", "kardua_korgkund minns att varukorgen hör till ditt konto, så att kassan känner igen dig. Finns lika länge som varukorgen.", "kardua_gast räknar hur många bilder och frågor du gjort utan konto. Sätts först när du använder Studion eller Fråga, och finns kvar i ett år.", "kardua_inloggning finns i högst 15 minuter medan du loggar in.", "kardua_konto håller dig inloggad i 30 dagar. Den är krypterad."]] },
         { id: "webblasaren", rubrik: "Sparat i webbläsaren", stycken: ["Fotpass, hylla, smak, stad och varukorg sparas i webbläsarens eget minne, under namn som börjar med kardua. Skorna du nyss tittade på minns fliken tills du stänger den. De skickas inte till oss om du inte loggar in. Radera dem på sidan [Konto](/konto) eller i webbläsarens inställningar."] },
         { id: "framover", rubrik: "Om vi vill mäta mer", stycken: ["Börjar vi mäta besök på ett sätt som kräver ditt ja frågar vi först. Nej blir lika lätt att trycka på som ja."] },
       ],
@@ -61,7 +72,7 @@ export const sv: Innehall = {
         { id: "utbud", rubrik: "Utbudet", stycken: ["Ingen går i sneakers jämt. Därför har vi tio sorter, från gummistövlar till pumps, och räknar på samma sätt vem som än har gjort skon.", "Varje sort får den luft framför tån som den behöver. Finns inte det du letar efter säger [Fråga](/fraga) det rakt ut."] },
         { id: "rakning", rubrik: "Så räknar vi", stycken: ["En skostorlek är två tredjedels centimeter. Storlek 42 är därför 280 millimeter inuti, på pappret. I verkligheten skiljer det mellan skor, så vi vill ha innermåttet från den som gör skon, eller mäta ett par själva.", "Sedan drar vi av din längsta fot. En sneaker vill ha 10 till 15 millimeter över, en ballerina 4 till 9. Saknas måttet skriver vi det, i stället för att gissa."] },
         { id: "aldrig", rubrik: "Det vi aldrig gör", stycken: [["Räknar ner till ett pris som ändå finns kvar i morgon.", "Skriver ”bara två kvar” när det inte stämmer.", "Visar omdömen från någon som inte har köpt skon.", "Säljer dina mått."]] },
-        { id: "bilder", rubrik: "Bilderna", stycken: ["Platserna, filmerna och exempelskorna på sidan är gjorda med AI. När en riktig sko läggs in i butiken fotograferas den, och produktbilderna visar alltid skon du får hem.", "Skoröntgen är en uträkning och ingen röntgenbild. Det går inte att se något medicinskt i den."] },
+        { id: "bilder", rubrik: "Bilderna", stycken: ["Platserna och filmerna på sidan är gjorda med AI, och skorna i dem säljs inte. Varje sko du kan köpa är fotograferad på riktigt, och bilderna visar skon du får hem.", "Skoröntgen är en uträkning och ingen röntgenbild. Det går inte att se något medicinskt i den."] },
       ],
     },
   },
@@ -70,7 +81,7 @@ export const sv: Innehall = {
     { fraga: "Skorna är för små. Vad gör jag?", svar: "Behåll dem oanvända och starta en retur från [ditt konto](/konto). Välj ”För liten”, så ser du vilken storlek som hade suttit. Beställ den på en gång om den finns i lager." },
     { fraga: "Hur mäter jag fötterna?", svar: "Hälen mot väggen, ett streck vid längsta tån och en linjal. Det tar två minuter. [Fotpasset](/fotpasset) visar varje steg." },
     { fraga: "Vad betyder ”Innermått saknas”?", svar: "Leverantören har inte berättat hur lång skon är inuti. Då kan vi inte säga om den sitter, och det gör vi inte heller." },
-    { fraga: "Något är fel på skorna.", svar: "Ta ett foto på felet och skriv ditt ordernummer. Du kan reklamera i tre år, och vi betalar frakten." },
+    { fraga: "Något är fel på skorna.", svar: "Ta ett foto på felet och skriv till oss med ditt ordernummer. Du kan reklamera i tre år, och vi betalar frakten. [Så går det till](/reklamation)." },
     { fraga: "Jag vill ångra köpet.", svar: "Det gör du på [Ångra avtalet här](/angra). Du behöver inte logga in och inte säga varför." },
     { fraga: "Hur kan jag betala?", svar: "Betalsätten visas i kassan. Det är Shopifys kassa, så vi ser aldrig ditt kortnummer." },
   ],

@@ -8,7 +8,7 @@ import css from "@/text/Text.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/angra">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "angra" });
-  return sidmeta(t("rubrik"), t("ingress"), "/angra");
+  return sidmeta((await params).locale, t("rubrik"), t("ingress"), "/angra");
 }
 
 export default async function Angrasidan({ params }: PageProps<"/[locale]/angra">) {

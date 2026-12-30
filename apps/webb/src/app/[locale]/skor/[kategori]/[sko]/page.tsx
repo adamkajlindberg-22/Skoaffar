@@ -14,7 +14,7 @@ import { fokusFor } from "@/lib/fokus";
 import { Texter } from "@/komponenter/Texter";
 import { allaSkor, allVard, enSko, medNarbilder } from "@/lib/butik";
 import { kort } from "@/lib/kort";
-import { sidmeta } from "@/lib/meta";
+import { sidmeta, skotitel } from "@/lib/meta";
 import { produktdata } from "@/lib/produktdata";
 import { fokusera, ryms } from "@/lib/vitbild";
 import { Tyg } from "@/verktyg/Tyg";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, sko: handle } = await params;
   const sko = await enSko(locale as "sv", handle);
   if (!sko) return {};
-  return sidmeta(`${sko.namn}, ${sko.rubrik[locale as "sv"]}`, sko.beskrivning[locale as "sv"].split("\n")[0]!.slice(0, 300) || sko.rubrik[locale as "sv"], { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: handle } }, sko.bilder.par);
+  return sidmeta((await params).locale, skotitel(sko.namn, sko.rubrik[locale as "sv"]), sko.beskrivning[locale as "sv"] || sko.rubrik[locale as "sv"], { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: handle } }, sko.bilder.par);
 }
 
 export default async function Produkt({ params }: Props) {

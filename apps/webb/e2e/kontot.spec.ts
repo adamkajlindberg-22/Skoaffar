@@ -16,7 +16,7 @@ test("den inloggade möts av sitt namn och ser rätt val för varje order", asyn
   await expect(rad("#3").getByRole("link", { name: "Visa ordern" })).toBeVisible();
   await expect(rad("#3").getByRole("link", { name: "Ångra köpet" })).toBeVisible();
   await expect(rad("#2").getByRole("link", { name: "Följ paketet" })).toBeVisible();
-  /* Efter två månader går köpet inte att ångra. Då leder raden till kundservice i stället. */
+  /* Efter två månader går köpet inte att ångra. Då leder raden till reklamationen i stället. */
   await expect(rad("#1").getByRole("link", { name: "Ångra köpet" })).toHaveCount(0);
   await expect(rad("#1").getByRole("link", { name: "Något fel på skorna?" })).toBeVisible();
   await expect(rad("#1").locator("img")).toHaveCount(1);

@@ -53,3 +53,5 @@
 .fragor details > p { padding: 0 48px 24px 0; max-width: 42rem; }
 /* En ramknapp som ligger på ett foto med detaljer bakom. */
 .fylld:not(:hover) { background: var(--botten); }
+/* EU:s meddelande är ritat som ett A4. */
+.lagtavla { display: block; width: 100%; max-width: 44rem; height: auto; margin-top: 64px; }

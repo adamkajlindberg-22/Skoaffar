@@ -11,7 +11,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/hjalp-mig-valja">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "valj" });
-  return sidmeta(t("titel"), t("beskrivning"), "/hjalp-mig-valja", "/bilder/valj.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/hjalp-mig-valja", "/bilder/valj.webp");
 }
 
 export default async function Valjsidan({ params }: PageProps<"/[locale]/hjalp-mig-valja">) {

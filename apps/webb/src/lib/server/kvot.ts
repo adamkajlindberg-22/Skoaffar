@@ -50,6 +50,15 @@ async function kvoter(slag: Slag, vem: Vem, req: NextRequest): Promise<Kvot[]> {
   ];
 }
 
+/** Spärr per IP-adress och dygn för formulär utan egen kvot. true: för många. Går räknaren inte att läsa släpps kunden fram. */
+export async function broms(namn: string, tak: number, req: NextRequest): Promise<boolean> {
+  const db = databas();
+  if (!db) return false;
+  const nyckel = `${namn}:ip:${stampel(`${dygn()}|${ipAv(req)}`, "ip")}`;
+  const { data, error } = await db.rpc("dra_kvot", { p_kvoter: [{ nyckel, tak, galler_till: om(2) }], p_antal: 1 });
+  return !error && !!data;
+}
+
 export type Drag = { ok: true; kvar: number; ater: () => Promise<void> } | { ok: false; stopp: Stopp };
 
 /** Drar från kundens kvot, spärren per IP-adress och dygnstaket i ett svep. Är något slut dras ingenting. */

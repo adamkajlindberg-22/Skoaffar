@@ -20,6 +20,7 @@ import { useFotpass, useKund } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
 import { basta, doma, exempelfot, harMatt, motHyllan, narmast, skonHarSnoren, slutsaldFor } from "@/lib/passa";
 import { Battre } from "./Battre";
+import { Bevaka } from "./Bevaka";
 import { forladda } from "./forladda";
 import { Golvet, Golvknapp } from "./Golvet";
 import css from "./Kopruta.module.css";
@@ -135,8 +136,9 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
             <Link href={{ pathname: "/skor", query: { storlek: storlek!.eu } }}>{t("produkt.finnsI", { storlek: skriv(storlek!.eu) })}</Link>
           </p>
         )}
+        {klient && (slut || heltSlut) && <Bevaka sko={sko} eu={slut ? storlek!.eu : null} />}
         {saknar && <p className="fel" role="alert">{t("produkt.valjForst")}</p>}
-        {!heltSlut && <p>{sko.leveransdagar && klient && !slut && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>}
+        {!heltSlut && !slut && <p>{sko.leveransdagar && klient && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>}
       </div>
 
       <UrAdressen><FranLank storlekar={sko.storlekar.map((s) => s.eu)} valj={valj} lankad={sattLank} /></UrAdressen>

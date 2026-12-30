@@ -10,7 +10,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/svep">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "svep" });
-  return sidmeta(t("titel"), t("beskrivning"), "/svep", "/bilder/svep.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/svep", "/bilder/svep.webp");
 }
 
 export default async function Svepsidan({ params }: PageProps<"/[locale]/svep">) {

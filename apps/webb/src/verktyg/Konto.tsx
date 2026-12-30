@@ -77,7 +77,7 @@ export function Konto() {
                   <span className={v.rad}>
                     <span>{t(`status.${statusar[o.status] ?? "packas"}`)}</span>
                     <a className="textknapp" href={o.lank}>{t(steg.folj ? "folj" : "visaOrder")}</a>
-                    {steg.angra ? <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link> : <Link className="textknapp" href="/kundservice">{t("reklamera")}</Link>}
+                    {steg.angra ? <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link> : <Link className="textknapp" href="/reklamation">{t("reklamera")}</Link>}
                   </span>
                 </li>
               ); })}

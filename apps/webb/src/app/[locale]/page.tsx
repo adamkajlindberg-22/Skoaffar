@@ -1,4 +1,5 @@
 import type { Sko } from "@kardua/shopify";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Foto } from "@/komponenter/Foto";
 import { Konstbild } from "@/komponenter/Konstbild";
@@ -6,6 +7,7 @@ import { Texter } from "@/komponenter/Texter";
 import { allaSkor } from "@/lib/butik";
 import { filmsko, matsko } from "@/lib/filmsko";
 import { kort } from "@/lib/kort";
+import { sidmeta } from "@/lib/meta";
 import { blanda } from "@/lib/sorter";
 import { Dagens } from "@/start/Dagens";
 import { Erbjudandet } from "@/start/Erbjudandet";
@@ -19,6 +21,12 @@ import { Vaggen } from "@/start/Vaggen";
 import { Verktygen } from "@/start/Verktygen";
 
 export const revalidate = 600;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as "sv", namespace: "meta" });
+  return { ...sidmeta(locale, t("titel"), t("beskrivning"), "/"), title: { absolute: t("titel") } };
+}
 
 export default async function Start({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;

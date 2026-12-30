@@ -14,7 +14,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/fotpasset">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "fotpasset" });
-  return sidmeta(t("titel"), t("beskrivning"), "/fotpasset", "/bilder/fotpass.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/fotpasset", "/bilder/fotpass.webp");
 }
 
 export default async function Fotpasset({ params }: PageProps<"/[locale]/fotpasset">) {

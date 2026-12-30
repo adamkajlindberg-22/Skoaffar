@@ -22,9 +22,9 @@ import css from "./Fraga.module.css";
 /** Vart de praktiska frågorna leder. Den första vägen är den som löser saken. */
 const vagar = {
   order: ["konto", "kundservice"], leverans: ["frakt", "konto"], frakt: ["frakt"], land: ["frakt"], retur: ["frakt", "provrundan"], byte: ["provrundan", "frakt"], angra: ["angra"],
-  betalning: ["villkor"], reklamation: ["kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], flytta: ["uppgifter"], uppgifter: ["uppgifter"], kontakt: ["kundservice"], damherr: ["fotpasset", "skor"], hej: [], tack: [],
+  betalning: ["villkor"], reklamation: ["reklamation", "kundservice"], present: ["fotpasset", "frakt"], storlek: ["fotpasset"], flytta: ["uppgifter"], uppgifter: ["uppgifter"], kontakt: ["kundservice"], damherr: ["fotpasset", "skor"], hej: [], tack: [],
 } as const satisfies Record<Arende, readonly (keyof typeof sidor)[]>;
-const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", provrundan: "/provrundan", fotpasset: "/fotpasset", uppgifter: "/konto", skor: "/skor" } as const;
+const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", reklamation: "/reklamation", provrundan: "/provrundan", fotpasset: "/fotpasset", uppgifter: "/konto", skor: "/skor" } as const;
 /** Det nästa fråga bygger vidare på. En fråga utan svar glöms, annars blir nästa också tom. */
 const minnsAv = (turer: Tur[]) => turer.filter((x) => x.rad?.typ === "skor" && x.rad.skor.length > 0 && x.text).map((x) => x.text).slice(-4);
 interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }

@@ -13,7 +13,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/jamfor">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "jamfor" });
-  return sidmeta(t("titel"), t("beskrivning"), "/jamfor", "/bilder/disk.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/jamfor", "/bilder/disk.webp");
 }
 
 export default async function Jamforsidan({ params }: PageProps<"/[locale]/jamfor">) {

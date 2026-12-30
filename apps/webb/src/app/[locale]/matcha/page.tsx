@@ -12,7 +12,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/matcha">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "matcha" });
-  return sidmeta(t("titel"), t("beskrivning"), "/matcha", "/bilder/matcha.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/matcha", "/bilder/matcha.webp");
 }
 
 export default async function Matchasidan({ params }: PageProps<"/[locale]/matcha">) {

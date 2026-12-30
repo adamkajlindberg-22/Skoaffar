@@ -55,7 +55,7 @@ const saknas = { field: ["cartId"], message: "The specified cart does not exist.
 /* Vad varje fält med argument svarar. Allt annat läses rakt ur produkten. */
 const falt = {
   products: (o, a) => sida((o.products ?? produkter).filter((p) => !/available_for_sale:true/.test(a.query ?? "") || p.availableForSale), a),
-  product: (o, a) => (a.handle ? alla.find((p) => p.handle === a.handle) ?? null : o.product),
+  product: (o, a) => (a.handle || a.id ? alla.find((p) => p.handle === a.handle || p.id === a.id) ?? null : o.product),
   collection: (o, a) => (a.handle === "skovard" ? { __typename: "Collection", products: vardvaror } : null),
   images: (o, a) => sida(o.images, a), variants: (o, a) => sida(o.variants, a), lines: (o, a) => sida(o.lines, a), lineItems: (o, a) => sida(o.lineItems, a), orders: (o, a) => sida(o.orders, a),
   fulfillments: (o, a) => sida(o.fulfillments ?? [], a),
@@ -159,11 +159,11 @@ async function supabase(metod, vag, fraga, kropp, huvud) {
     const falten = fraga.get("select") ?? "*";
     if (metod === "POST") {
       const rad = Array.isArray(kropp) ? kropp[0] : kropp, k = Object.keys(rad);
-      const { rows } = await db.query(`insert into public.${namn} (${k}) values (${k.map((_, i) => `$${i + 1}`)}) returning ${falten}`, k.map((x) => rad[x]));
+      const { rows } = await db.query(`insert into public.${namn} (${k}) values (${k.map((_, i) => `$${i + 1}`)}) ${/merge-duplicates/.test(huvud.prefer ?? "") ? `on conflict (${fraga.get("on_conflict")}) do update set ${k.map((x) => `${x} = excluded.${x}`)}` : ""} returning ${falten}`, k.map((x) => rad[x]));
       return [201, /vnd.pgrst.object/.test(huvud.accept ?? "") ? rows[0] : rows];
     }
     if (metod === "PATCH") { const k = Object.keys(kropp); const n = arg.length; await db.query(`update public.${namn} set ${k.map((x, i) => `${x} = $${n + i + 1}`)} where ${dar}`, [...arg, ...k.map((x) => kropp[x])]); return [204, null]; }
-    if (metod === "DELETE") { await db.query(`delete from public.${namn} where ${dar}`, arg); return [204, null]; }
+    if (metod === "DELETE") { const { rows } = await db.query(`delete from public.${namn} where ${dar} returning *`, arg); return fraga.has("select") ? [200, rows] : [204, null]; }
     const { rows } = await db.query(`select ${falten} from public.${namn} where ${dar}`, arg);
     return [200, /vnd.pgrst.object/.test(huvud.accept ?? "") ? rows[0] ?? null : rows];
   } catch (e) { logg.fel.push(`databasen ${namn}: ${e.message}`); return [400, { message: e.message, code: e.code }]; }
@@ -215,7 +215,7 @@ http.createServer(async (req, res) => {
       const [status, svar] = await supabase(req.method, url.pathname.slice(9), url.searchParams, json(), req.headers);
       return skicka(status, status === 204 ? null : JSON.stringify(svar), { "Content-Type": "application/json" });
     }
-    if (url.pathname === "/konto/auktorisera") { const p = url.searchParams, kod = randomUUID(); koder.set(kod, { nonce: p.get("nonce"), kund: lage.kund ?? "7001" }); const till = new URL(p.get("redirect_uri")); till.searchParams.set("code", kod); till.searchParams.set("state", p.get("state")); return skicka(302, null, { Location: till.toString() }); }
+    if (url.pathname === "/konto/auktorisera") { const p = url.searchParams, kod = randomUUID(); koder.set(kod, { nonce: p.get("nonce"), kund: req.headers.cookie?.match(/prov_kund=(\d+)/)?.[1] ?? lage.kund ?? "7001" }); const till = new URL(p.get("redirect_uri")); till.searchParams.set("code", kod); till.searchParams.set("state", p.get("state")); return skicka(302, null, { Location: till.toString() }); }
     if (url.pathname === "/konto/ut") return skicka(302, null, { Location: url.searchParams.get("post_logout_redirect_uri") });
 
     const [, vard, ...rest] = url.pathname.split("/"), vag = `/${rest.join("/")}`, slag = tjanst[vard] ?? "";

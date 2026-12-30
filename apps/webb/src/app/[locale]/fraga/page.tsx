@@ -13,7 +13,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/fraga">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "fraga" });
-  return sidmeta(t("titel"), t("beskrivning"), "/fraga", "/bilder/disk.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/fraga", "/bilder/disk.webp");
 }
 
 export default async function Fragesidan({ params }: PageProps<"/[locale]/fraga">) {

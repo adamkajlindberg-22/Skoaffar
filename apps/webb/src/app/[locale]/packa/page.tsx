@@ -7,7 +7,7 @@ import { Packa } from "@/verktyg/Packa";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/packa">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "packa" });
-  return sidmeta(t("titel"), t("beskrivning"), "/packa", "/bilder/packa.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/packa", "/bilder/packa.webp");
 }
 
 export default async function Packsidan({ params }: PageProps<"/[locale]/packa">) {

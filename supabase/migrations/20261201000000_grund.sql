@@ -84,6 +84,7 @@ create table public.angra (
   id uuid primary key default gen_random_uuid(),
   ordernummer text not null,
   epost text not null,
+  skor text, -- tomt när hela köpet ångras
   namn text,
   sprak text not null default 'sv',
   orsak text,
@@ -92,6 +93,19 @@ create table public.angra (
 );
 create index on public.angra (ordernummer);
 
+-- Säg till när storleken finns. En rad per adress, sko och storlek. Raden tas bort när mejlet skickas.
+create table public.bevakning (
+  id uuid primary key default gen_random_uuid(),
+  epost text not null,
+  produkt text not null, -- adressen i Shopify. Flera färger kan dela den.
+  handle text not null,
+  eu numeric(4, 1) not null,
+  sprak text not null default 'sv' check (sprak in ('sv', 'en')),
+  skapad timestamptz not null default now(),
+  unique (epost, handle, eu)
+);
+create index on public.bevakning (produkt);
+
 alter table public.profil enable row level security;
 alter table public.fot enable row level security;
 alter table public.referenssko enable row level security;
@@ -99,8 +113,9 @@ alter table public.hylla enable row level security;
 alter table public.svep enable row level security;
 alter table public.kvot enable row level security;
 alter table public.angra enable row level security;
-revoke all on public.profil, public.fot, public.referenssko, public.hylla, public.svep, public.kvot, public.angra from anon, authenticated;
-grant select, insert, update, delete on public.profil, public.fot, public.referenssko, public.hylla, public.svep, public.kvot, public.angra to service_role;
+alter table public.bevakning enable row level security;
+revoke all on public.profil, public.fot, public.referenssko, public.hylla, public.svep, public.kvot, public.angra, public.bevakning from anon, authenticated;
+grant select, insert, update, delete on public.profil, public.fot, public.referenssko, public.hylla, public.svep, public.kvot, public.angra, public.bevakning to service_role;
 
 -- Drar från flera kvoter på en gång. Är någon slut dras ingenting, och namnet på den som är slut lämnas tillbaka.
 -- p_kvoter: [{ "nyckel": "…", "tak": 10, "galler_till": "2027-01-01T00:00:00Z" }]
@@ -175,12 +190,21 @@ create view public.passvar with (security_invoker = true) as
 revoke all on public.passvar from anon, authenticated;
 grant select on public.passvar to service_role;
 
--- Gamla räknare och två år gamla ångerärenden städas. Kör en gång per dygn, till exempel med pg_cron.
+-- Gamla räknare, två år gamla ångerärenden och bevakningar som ingen fick svar på städas. Körs varje natt, se längst ner.
 create function public.stada() returns void
 language sql security invoker set search_path = '' as $$
   delete from public.kvot where galler_till < now();
   delete from public.angra where skapad < now() - interval '2 years';
+  delete from public.bevakning where skapad < now() - interval '90 days';
 $$;
 
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on all functions in schema public to service_role;
+
+-- Städningen går av sig själv klockan 03.17 varje natt. Finns inte schemaläggaren, som på en utvecklingsdator, hoppas det över.
+do $$ begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    create extension if not exists pg_cron;
+    perform cron.schedule('stada', '17 3 * * *', 'select public.stada()');
+  end if;
+end $$;

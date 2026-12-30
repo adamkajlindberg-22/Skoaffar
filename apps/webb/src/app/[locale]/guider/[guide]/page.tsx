@@ -19,7 +19,7 @@ const hitta = (locale: string, namn: string) => (guidenamn.includes(namn as Guid
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, guide } = await params;
   const g = hitta(locale, guide);
-  return g ? sidmeta(g.titel, g.beskrivning, { pathname: "/guider/[guide]", params: { guide } }, g.bild) : {};
+  return g ? sidmeta((await params).locale, g.titel, g.beskrivning, { pathname: "/guider/[guide]", params: { guide } }, g.bild) : {};
 }
 
 export default async function Guidesida({ params }: Props) {

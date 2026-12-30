@@ -13,7 +13,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/skor">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "butik" });
-  return sidmeta(t("rubrik"), t("beskrivning"), "/skor", "/bilder/skovagg.webp");
+  return sidmeta((await params).locale, t("rubrik"), t("beskrivning"), "/skor", "/bilder/skovagg.webp");
 }
 
 export default async function Skor({ params }: PageProps<"/[locale]/skor">) {

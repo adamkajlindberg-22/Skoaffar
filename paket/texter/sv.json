@@ -116,7 +116,8 @@
     "snorningen": "Snörningen",
     "provrundan": "Provrundan",
     "matcha": "Matcha",
-    "valj": "Hjälp mig välja"
+    "valj": "Hjälp mig välja",
+    "reklamation": "Reklamation"
   },
   "passning": {
     "klammer": "{storlek} klämmer",
@@ -655,7 +656,19 @@
     "heltSlut": "Skon är slut i alla storlekar.",
     "seLiknande": "Se liknande skor",
     "foton": "Foton",
-    "fotoNr": "Foto {nr} av {antal}"
+    "fotoNr": "Foto {nr} av {antal}",
+    "bevaka": {
+      "knapp": "Säg till när {storlek} finns",
+      "valj": "Välj din storlek, så kan vi säga till när den finns igen.",
+      "epost": "Mejladress",
+      "skicka": "Säg till mig",
+      "skickar": "Skickar",
+      "liten": "Ett enda mejl, sedan tar vi bort adressen. Har inget hänt på 90 dagar tar vi bort den ändå.",
+      "klart": "Vi mejlar {epost} när {storlek} finns igen.",
+      "finns": "{storlek} finns igen. Ladda om sidan, så kan du köpa den.",
+      "felEpost": "Skriv en mejladress, till exempel namn@exempel.se.",
+      "fel": "Det gick inte att spara. Försök igen om en stund."
+    }
   },
   "skotyp": {
     "sneaker": "Sneakers",
@@ -1324,7 +1337,8 @@
       "provrundan": "Till Provrundan",
       "fotpasset": "Mät dina fötter",
       "uppgifter": "Dina uppgifter",
-      "skor": "Alla skor"
+      "skor": "Alla skor",
+      "reklamation": "Så reklamerar du"
     },
     "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått.",
     "matcha": "Se skorna till {plagg} i ett foto",
@@ -1446,7 +1460,8 @@
       "ingress": "Sidan finns inte, eller så har den flyttat.",
       "start": "Till startsidan",
       "skor": "Se skorna"
-    }
+    },
+    "lagtavla": "EU:s meddelande om din lagstadgade reklamationsrätt. Samma sak står i texten ovanför."
   },
   "angra": {
     "rubrik": "Ångra avtalet här",
@@ -1485,7 +1500,11 @@
       "tak": "För många försök på kort tid. Vänta en timme eller skriv till oss.",
       "nat": "Det gick inte att skicka. Din ångran är inte mottagen. Försök igen.",
       "skriv": "Du kan också mejla:"
-    }
+    },
+    "skor": "Vilka skor? (frivilligt)",
+    "skorHjalp": "Lämna tomt om du ångrar hela köpet.",
+    "hela": "Hela köpet",
+    "galler": "Gäller"
   },
   "verktyg": {
     "titel": "Verktyg",

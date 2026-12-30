@@ -11,7 +11,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/skohyllan">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "hyllan" });
-  return sidmeta(t("titel"), t("beskrivning"), "/skohyllan", "/bilder/hyllan.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning"), "/skohyllan", "/bilder/hyllan.webp");
 }
 
 export default async function Skohyllan({ params }: PageProps<"/[locale]/skohyllan">) {

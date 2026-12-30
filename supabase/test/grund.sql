@@ -20,12 +20,15 @@ begin
   assert jsonb_array_length(ut -> 'svep') = 2 and ut ->> 'stad' = 'stockholm', 'svep och stad';
   perform public.spara_kund('123', jsonb_set(data, '{hylla}', '[]'));
   assert jsonb_array_length(public.hamta_kund('123') -> 'hylla') = 0, 'borttagna skor försvinner';
+  insert into public.bevakning (epost, produkt, handle, eu, skapad) values ('gammal@exempel.invalid', 'omvag', 'omvag', 42, now() - interval '91 days'), ('ny@exempel.invalid', 'omvag', 'omvag', 42.5, now());
+  perform public.stada();
+  assert (select array_agg(epost) from public.bevakning) = array['ny@exempel.invalid'], 'gamla bevakningar städas, nya är kvar';
   delete from public.profil where kund_id = '123';
   assert not exists (select 1 from public.fot) and not exists (select 1 from public.svep), 'allt om kunden raderas med profilen';
 end $$;
 -- Den publika nyckeln ska inte komma åt något.
 do $$ declare t text; begin
-  foreach t in array array['profil','fot','referenssko','hylla','svep','kvot','angra','passvar'] loop
+  foreach t in array array['profil','fot','referenssko','hylla','svep','kvot','angra','bevakning','passvar'] loop
     assert not has_table_privilege('anon', 'public.' || t, 'select') and not has_table_privilege('authenticated', 'public.' || t, 'select'), t || ' går att läsa utifrån';
   end loop;
   assert not has_function_privilege('anon', 'public.dra_kvot(jsonb,int)', 'execute') and not has_function_privilege('anon', 'public.hamta_kund(text)', 'execute'), 'funktionerna går att köra utifrån';

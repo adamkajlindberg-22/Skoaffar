@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useInloggad } from "./konto";
 
 /** Vad som är igång på servern. Tills svaret har kommit är allt okänt, och då lovar sidan inget. */
-export interface Oppet { ai: boolean; konto: boolean; studio: boolean; vader: boolean }
+export interface Oppet { ai: boolean; konto: boolean; studio: boolean; vader: boolean; bevaka: boolean }
 
 let fraga: Promise<Oppet | null> | null = null;
 const hamta = () => (fraga ??= fetch("/api/lage").then((r) => (r.ok ? (r.json() as Promise<Oppet>) : null)).catch(() => null).then((svar) => {

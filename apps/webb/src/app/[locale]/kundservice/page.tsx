@@ -10,7 +10,7 @@ import css from "@/text/Text.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/kundservice">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "textsidor" });
-  return sidmeta(t("service.titel"), t("service.ingress"), "/kundservice", "/bilder/disk.webp");
+  return sidmeta((await params).locale, t("service.titel"), t("service.ingress"), "/kundservice", "/bilder/disk.webp");
 }
 
 export default async function Kundservice({ params }: PageProps<"/[locale]/kundservice">) {

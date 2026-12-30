@@ -47,6 +47,7 @@ const sidor: Record<Vag, () => Promise<Modul>> = {
   "/guider": () => som(import("@/app/[locale]/guider/page")),
   "/guider/[guide]": () => som(import("@/app/[locale]/guider/[guide]/page")),
   "/angra": () => som(import("@/app/[locale]/angra/page")),
+  "/reklamation": () => som(import("@/app/[locale]/reklamation/page")),
   "/kundservice": () => som(import("@/app/[locale]/kundservice/page")),
   "/frakt-och-retur": () => som(import("@/app/[locale]/frakt-och-retur/page")),
   "/kopvillkor": () => som(import("@/app/[locale]/kopvillkor/page")),

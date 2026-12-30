@@ -25,7 +25,7 @@ export const pagolvet = (sko: Pick<Sko, "kategori" | "handle" | "modell">, eu: n
 /* Sidorna som svarar på praktiska frågor. Adresserna är de som står i sajtens src/i18n/routing.ts. */
 const sidor = {
   konto: ["/konto", "/account"], kundservice: ["/kundservice", "/customer-service"], frakt: ["/frakt-och-retur", "/shipping-and-returns"],
-  angra: ["/angra", "/withdraw"], villkor: ["/kopvillkor", "/terms"],
+  angra: ["/angra", "/withdraw"], villkor: ["/kopvillkor", "/terms"], reklamation: ["/reklamation", "/complaints"],
 } as const;
 export type Sida = keyof typeof sidor;
 

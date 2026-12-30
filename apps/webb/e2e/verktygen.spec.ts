@@ -19,7 +19,7 @@ test("verktygslådan leder till alla sexton verktyg och minns var man är", asyn
 
 test("sidorna får veta vad som är igång", async ({ request }) => {
   const l = await (await request.get("/api/lage")).json();
-  expect(Object.keys(l).sort()).toEqual(["ai", "konto", "studio", "vader"]);
+  expect(Object.keys(l).sort()).toEqual(["ai", "bevaka", "konto", "studio", "vader"]);
   for (const v of Object.values(l)) expect(typeof v).toBe("boolean");
 });
 

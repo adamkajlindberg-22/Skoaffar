@@ -12,7 +12,7 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/varukorg">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as "sv", namespace: "varukorg" });
-  return { ...sidmeta(t("titel"), undefined, "/varukorg"), robots: { index: false } };
+  return { ...sidmeta((await params).locale, t("titel"), undefined, "/varukorg"), robots: { index: false } };
 }
 
 export default async function Varukorg({ params }: PageProps<"/[locale]/varukorg">) {

@@ -11,7 +11,7 @@ export const revalidate = 600;
 export async function generateMetadata({ params }: PageProps<"/[locale]/verktyg">): Promise<Metadata> {
   const locale = (await params).locale as "sv";
   const [t, skor] = await Promise.all([getTranslations({ locale, namespace: "verktyg" }), allaSkor(locale).catch(() => [])]);
-  return sidmeta(t("titel"), t("beskrivning", { antal: antalVerktyg(skor.some((s) => s.modell)) }), "/verktyg", "/bilder/fotpass.webp");
+  return sidmeta((await params).locale, t("titel"), t("beskrivning", { antal: antalVerktyg(skor.some((s) => s.modell)) }), "/verktyg", "/bilder/fotpass.webp");
 }
 
 export default async function Verktyg({ params }: PageProps<"/[locale]/verktyg">) {

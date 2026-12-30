@@ -1,0 +1,65 @@
+import { expect, test, type Page } from "@playwright/test";
+import { felen, loggaIn, skorna } from "./hjalp";
+
+/* Kontot: logga in, få med sig det man har sparat, se det på nästa enhet, hämta ut och radera. */
+const nummer = (n: number) => `9${test.info().project.name === "mobil" ? 1 : 2}${n}${Date.now() % 1e6}`;
+const maja = { id: "p", namn: "Maja", par: { vanster: { langd: 251, fel: 1 }, hoger: { langd: 253, fel: 1 }, metod: "linjal" }, uppdaterad: "2026-12-01T10:00:00.000Z" };
+const med = (page: Page, kund: object) => page.addInitScript((k) => { if (!localStorage.getItem("kardua.kund.v1")) localStorage.setItem("kardua.kund.v1", k); }, JSON.stringify({ personer: [], aktiv: null, hylla: [], svep: [], stad: null, ...kund }));
+const las = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("kardua.kund.v1") ?? "{}") as { personer?: { namn: string }[]; svep?: { handle: string }[] });
+
+test("det man har sparat flyttar med in i kontot, och finns på nästa enhet", async ({ page, browser, request }) => {
+  const fel = felen(page), kund = nummer(1), gillad = (await skorna(request))[3]!;
+  await med(page, { personer: [maja], aktiv: "p", svep: [{ handle: gillad.handle, ja: true }] });
+  await loggaIn(page, "sv", kund);
+  await expect(page.getByText("Inloggad som kund@exempel.invalid")).toBeVisible();
+  await expect(page.getByText("Fotpasset för Maja")).toBeVisible();
+  await expect(page.getByText(/^Senast sparat/)).toBeVisible();
+  const annan = await browser.newContext({ baseURL: "http://localhost:3105" }), telefon = await annan.newPage();
+  await loggaIn(telefon, "sv", kund);
+  await expect(telefon.getByText("Fotpasset för Maja")).toBeVisible();
+  expect((await las(telefon)).svep?.map((s) => s.handle)).toEqual([gillad.handle]);
+  /* Det som ändras på den ena enheten finns på den andra när den öppnas igen. */
+  await telefon.goto("/sv/fotpasset");
+  await telefon.getByRole("button", { name: "Ta bort Maja" }).click();
+  await telefon.waitForTimeout(3000);
+  await page.reload();
+  await expect.poll(async () => (await las(page)).personer?.length).toBe(0);
+  await annan.close();
+  expect(fel).toEqual([]);
+});
+
+test("ordrarna syns med rätt val, och ångra tar med ordernumret", async ({ page }) => {
+  await loggaIn(page);
+  await expect(page.getByText("Hej Alva.")).toBeVisible();
+  const rader = page.getByRole("listitem").filter({ hasText: /#10\d\d/ });
+  await expect(rader).toHaveCount(3);
+  await rader.first().getByRole("link", { name: "Ångra köpet" }).click();
+  await expect(page.getByLabel("Ordernummer")).toHaveValue(/^#10\d\d$/);
+});
+
+test("allt går att hämta ut och radera, och utloggad är man utloggad", async ({ page }) => {
+  await med(page, { personer: [maja], aktiv: "p" });
+  await loggaIn(page, "sv", nummer(2));
+  await expect(page.getByText(/^Senast sparat/)).toBeVisible();
+  const fil = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Hämta ut allt" }).click();
+  expect((await fil).suggestedFilename()).toMatch(/\.json$/);
+  await page.getByRole("button", { name: "Radera allt" }).click();
+  await page.getByRole("button", { name: "Ja, radera" }).click();
+  await expect(page.getByText("Allt är raderat.")).toBeVisible();
+  expect((await (await page.request.get("/api/konto/data")).json()).data?.personer ?? []).toEqual([]);
+  await page.getByRole("link", { name: "Logga ut" }).or(page.getByRole("button", { name: "Logga ut" })).click();
+  await expect(page.getByRole("link", { name: "Logga in med mejl" }).or(page.getByRole("button", { name: "Logga in med mejl" }))).toBeVisible();
+  expect((await page.request.get("/api/konto/data")).status()).toBe(401);
+});
+
+test("ingen annan sida kan läsa eller ändra kontot", async ({ page }) => {
+  await loggaIn(page, "sv", nummer(3));
+  for (const [metod, vag] of [["put", "/api/konto/data"], ["delete", "/api/konto/data"], ["post", "/api/kassa"], ["post", "/api/bevaka"], ["post", "/api/angra"]] as const) {
+    const svar = await page.request[metod](vag, { headers: { origin: "https://ont.example" }, data: {} });
+    expect(svar.status(), vag).toBe(403);
+  }
+  const kakor = (await page.context().cookies()).filter((k) => k.name.startsWith("kardua_"));
+  expect(kakor.length).toBeGreaterThan(0);
+  for (const k of kakor) expect(k, k.name).toMatchObject({ httpOnly: true, sameSite: "Lax" });
+});

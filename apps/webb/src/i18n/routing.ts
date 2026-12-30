@@ -31,6 +31,7 @@ export const routing = defineRouting({
     "/guider/[guide]": { en: "/guides/[guide]" },
     "/angra": { en: "/withdraw" },
     "/kundservice": { en: "/customer-service" },
+    "/reklamation": { en: "/complaints" },
     "/frakt-och-retur": { en: "/shipping-and-returns" },
     "/kopvillkor": { en: "/terms" },
     "/integritet": { en: "/privacy" },
