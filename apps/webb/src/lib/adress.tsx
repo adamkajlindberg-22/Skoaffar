@@ -50,7 +50,8 @@ function Vantande({ children }: { children: ReactNode }) {
     window.kardua_bygger = (window.kardua_bygger ?? 0) + 1;
     const text = skrivet();
     ge(new URLSearchParams(location.search));
-    return () => { window.kardua_bygger!--; if (text.length) setTimeout(() => skrivTillbaka(text)); };
+    /* Bygget är klart först när texten är tillbaka. Annars kan ett väntande formulär skickas tomt. */
+    return () => { if (text.length) setTimeout(() => { skrivTillbaka(text); window.kardua_bygger!--; }); else window.kardua_bygger!--; };
   }, [klar, ge]);
   return (
     <Adress value={a.p}>

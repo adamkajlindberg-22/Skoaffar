@@ -19,6 +19,7 @@ Sajten är stängd för sökmotorer tills `KARDUA_OPPEN=1`.
 - [ ] Lägg in länken till `https://kardua.se/sv/angra` i Shopifys orderbekräftelse (Settings → Notifications → Order confirmation), så att kunden hittar dit efter köpet
 - [ ] Skriv hur länge Anthropic, FASHN och fal sparar text och foton, på Integritet (`ai` i `apps/webb/src/innehall`). Det står i deras avtal.
 - [ ] Teckna biträdesavtal med Shopify, Supabase, Resend, Anthropic, FASHN och fal, och gör en konsekvensbedömning för Studion
+- [ ] Läs och godkänn villkoren hos vädertjänsten MET Norway innan `KARDUA_VADERKONTAKT` fylls i. Utan den väljer kunden vädret själv.
 - [ ] Bestäm appens id. Koden använder `se.kardua.app`. Det går inte att ändra efter att appen har släppts.
 
 ## Prov med riktiga nycklar

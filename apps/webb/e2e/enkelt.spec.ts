@@ -264,6 +264,21 @@ test("ett formulär som skickas innan sidan har vaknat väntar, och inget hamnar
   expect(page.url()).not.toContain("exempel.invalid");
 });
 
+/* Sidan byggs om efter adressen, och texten läggs tillbaka ett ögonblick senare. Däremellan får inget skickas. */
+test("ett väntande formulär skickas aldrig innan texten är tillbaka", async ({ page }) => {
+  await page.addInitScript(() => {
+    /* Det som ska ske strax får vänta en halv sekund, som på en överbelastad telefon. */
+    const vanlig = window.setTimeout.bind(window);
+    window.setTimeout = ((f: () => void, ms?: number, ...a: unknown[]) => vanlig(f, ms === undefined ? 500 : ms, ...a)) as typeof window.setTimeout;
+  });
+  await langsam(page, "/sv/angra?order=%231002", async () => {
+    await page.getByLabel("Mejladress").fill("vantar@exempel.invalid");
+    await page.getByRole("button", { name: "Bekräfta att jag ångrar köpet" }).click();
+  });
+  await expect(page.locator("main form [role=alert]").or(page.getByRole("heading", { name: "Du har ångrat köpet." })).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Skriv en mejladress")).toHaveCount(0);
+});
+
 test("en sökning som skickas innan sidan har vaknat kommer fram", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 900, "Sökfältet i butiken visas på datorn.");
   for (const vag of ["/sv/skor?sitter=0", "/sv/skor"]) {
