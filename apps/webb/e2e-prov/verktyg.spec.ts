@@ -167,3 +167,10 @@ test("Skohyllan: har leverantören tagit bort fotot står skon i sin kartong, in
   await page.goto("/sv/skohyllan");
   for (const namn of ["Borta", "Vit", "Tavla"]) await expect(page.getByRole("button", { name: namn, exact: true }).locator("img").first()).toHaveAttribute("src", /kartong-fri/);
 });
+
+test("Hjälp mig välja: ett långt skonamn går inte ut ur skärmen", async ({ page }) => {
+  await kund(page);
+  await page.goto("/sv/hjalp-mig-valja?for=sommar&till=beige&storlek=41&max=1500");
+  await expect(page.locator("h1[data-lang]")).toBeVisible();
+  for (const bredd of [320, 1024, 1280, 1920]) { await page.setViewportSize({ width: bredd, height: 800 }); await inteForBred(page); }
+});

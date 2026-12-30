@@ -186,7 +186,7 @@ function Valet({ skor, hela, fel }: Skorna) {
         <div className={css.foto}><Skobild key={forst.sko.handle} bilder={forst.sko.bilder} bild="par" ruta={1} alt={forst.sko.alt[sprak]} sizes="(min-width: 900px) 111vw, 100vw" quality={86} preload style={{ objectPosition: fokusFor(forst.sko) }} /></div>
         <div className={css.text}>
           {!stammer && <p className="ingress">{t("svar.narmast")}</p>}
-          <h1 className="hero-rubrik" ref={topp} tabIndex={-1}>{t("svar.rubrik", { namn: kortnamn(forst.sko.namn) })}</h1>
+          <h1 className="hero-rubrik" data-lang={kortnamn(forst.sko.namn).split(/\s/).some((o) => o.length > 8) || undefined} ref={topp} tabIndex={-1}>{t("svar.rubrik", { namn: kortnamn(forst.sko.namn) })}</h1>
           <Skalen v={forst} tillfalle={tillfalle} plagg={klader ? plagg : null} par={par} eu={eu} egna={!!pass} />
           <div className={v.rad}>
             <Link href={skoadress} className="knapp">{b ? t("svar.seI", { namn: kortnamn(forst.sko.namn), storlek: skrivTal(b.storlek.eu, sprak) }) : t("svar.se", { namn: kortnamn(forst.sko.namn) })}</Link>
