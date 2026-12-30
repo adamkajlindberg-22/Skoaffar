@@ -5,4 +5,5 @@
 /* Byxorna i fotot är vita. Här ligger färgen: masken gör allt utom byxorna vitt, och vitt ändrar ingenting i multiply. */
 .byxor { position: absolute; inset: 0; z-index: 2; isolation: isolate; background: var(--ton); mix-blend-mode: multiply; transition: background-color var(--rorelse-delad) ease-out; }
 .byxor:not([data-klar]) { visibility: hidden; }
-.byxor img { mix-blend-mode: screen; }
+/* Vitt bakom masken: är den inte målad än ändras inget i fotot. */
+.byxor img { mix-blend-mode: screen; background: #fff !important; }

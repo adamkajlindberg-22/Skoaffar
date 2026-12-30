@@ -117,7 +117,7 @@ test("butiken säger till när lästen saknas, och visar ett urval från en län
 test("två som sveper får bara se skorna båda gillade, och kan ladda om på vägen", async ({ page }) => {
   await page.goto("/sv/svep");
   const svep = async (gillar: string[], laddaOm = false) => {
-    const antal = Number((await page.locator("p[aria-live]").filter({ hasText: /^1 av \d+/ }).innerText()).match(/av (\d+)/)![1]);
+    const antal = Number((await page.locator("p[aria-live]").filter({ hasText: /\b1 av \d+/ }).innerText()).match(/av (\d+)/)![1]);
     for (let i = 0; i < antal; i++) {
       const rad = page.locator("p[aria-live]").filter({ hasText: `${i + 1} av ${antal}` });
       await expect(rad).toBeVisible();

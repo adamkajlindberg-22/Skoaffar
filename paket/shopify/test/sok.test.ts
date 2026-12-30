@@ -347,3 +347,29 @@ describe("skorna i svaret", () => {
   it("ber kunden om en sort får den sorten alla platserna", () => expect(tre("sneakers").every((s) => s.kategori === "sneakers")).toBe(true));
   it("färre träffar än tre går bra", () => { expect(tre("vita sneakers")).toHaveLength(1); expect(deBasta([])).toEqual([]); });
 });
+
+describe("leverantörernas namn", () => {
+  const bas = exempelskor.find((s) => s.typ === "sneaker")!;
+  const sko = (namn: string, mer: Partial<Sko> = {}): Sko => ({ ...bas, handle: namn, namn, leverantor: "Lagret", ...mer });
+  const skor = [
+    sko("Åsa"), sko("Åsa OLIVE", { farg: "gron" }), sko("L'Atelier Nº 7"), sko("Ö-Vik"), sko("Air Max 2090"), sko("Oak&Tide Dalarö Low-top sneaker Black Rubber Sole", { farg: "svart", leverantor: "Oak&Tide" }),
+    sko("Ros", { leverantor: "Oak&Tide", typ: "stovel", kategori: "stovlar" }), sko("Slut", { storlekar: bas.storlekar.map((s) => ({ ...s, iLager: false })) }),
+    ...Array.from({ length: 12 }, (_, i) => sko(`Modell${String.fromCharCode(97 + i)} Rubber Sole Restock`)),
+  ];
+  const forst = (q: string) => sokLista(skor, q)[0]?.namn;
+  it("hittar varje sko på sitt eget namn", () => { for (const s of skor) expect(forst(s.namn), s.namn).toBe(s.namn); });
+  it.each([["latelier", "L'Atelier Nº 7"], ["atelier nr 7", "L'Atelier Nº 7"], ["ö vik", "Ö-Vik"], ["övik", "Ö-Vik"], ["o-vik", "Ö-Vik"], ["dalarö low top", "Oak&Tide Dalarö Low-top sneaker Black Rubber Sole"], ["air max 2090", "Air Max 2090"], ["dalaro svart", "Oak&Tide Dalarö Low-top sneaker Black Rubber Sole"], ["modelc", "Modellc Rubber Sole Restock"]])("%s är %s", (q, namn) => expect(forst(q)).toBe(namn));
+  it("ett märke visar bara det märket, även tillsammans med en sort", () => {
+    expect(sokLista(skor, "oak & tide").map((s) => s.leverantor)).toEqual(["Oak&Tide", "Oak&Tide"]);
+    expect(sokLista(skor, "Oak&Tide stövlar").map((s) => s.namn)).toEqual(["Ros"]);
+  });
+  it("ord som står i många namn räknas inte som ett namn", () => {
+    expect(sokLista(skor, "restock")).toEqual([]);
+    expect(sokLista(skor, "svarta sneakers").every((s) => s.farg === "svart")).toBe(true);
+  });
+  it("en slutsåld sko syns när man skriver namnet, men föreslås aldrig", () => {
+    expect(forst("slut")).toBe("Slut");
+    expect(sokLista(skor, "sneakers").some((s) => s.namn === "Slut")).toBe(false);
+    expect(samtala(skor, ["slut"]).traffar).toEqual([]);
+  });
+});

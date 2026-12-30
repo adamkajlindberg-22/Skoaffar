@@ -44,6 +44,8 @@ export interface Fraga {
   okandFarg: Okandfarg | null;
   /** Ord som kan vara namnet på en sko. */
   ord: string[];
+  /** Hela frågan ord för ord, så att ett namn med flera ord går att känna igen. */
+  fras: string[];
   tom: boolean;
 }
 
@@ -62,7 +64,7 @@ export type Skal =
 
 export interface Traff { sko: Sko; betyg: number; skal: Skal[] }
 
-export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, damherr: false, halkfri: false, skog: false, plagg: null, okandSort: null, okandFarg: null, ord: [], tom: true });
+export const tomFraga = (): Fraga => ({ kategori: [], farg: [], inteFarg: [], material: [], underlag: [], vader: [], last: [], storlek: null, minPris: null, maxPris: null, maxKlack: null, fint: false, jobb: false, billigast: false, snorlos: false, vegan: false, bekvam: false, damherr: false, halkfri: false, skog: false, plagg: null, okandSort: null, okandFarg: null, ord: [], fras: [], tom: true });
 
 const vik = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/æ/g, "a");
 
@@ -182,6 +184,43 @@ function dela(ord: string): string[] {
   return [ord];
 }
 
+/* Skons namn. Leverantörernas namn är ofta långa: märket, modellen, färgen och sorten på en gång. */
+const bitar = (s: string) => vik(s.normalize("NFKD")).split(/[^a-z0-9]+/).filter(Boolean);
+/** Ord som betyder något annat än ett namn: färger, sorter, storlekar och vanliga ord. */
+const kant = (o: string) => uppslag.has(o) || vanliga.has(o) || fina.has(o) || konen.has(o) || nekande.has(o) || billiga.has(o) || okandFargAv.has(o) || /^\d{1,2}$/.test(o);
+interface Namn { ord: string[]; rad: string; ihop: string; marke: string | null }
+const namnen = new WeakMap<Sko, Namn>();
+function namnet(s: Sko): Namn {
+  let n = namnen.get(s);
+  if (!n) {
+    const ord = bitar(s.namn), marke = bitar(s.leverantor);
+    namnen.set(s, (n = { ord, rad: ` ${ord.join(" ")} `, ihop: ord.join(""), marke: marke.some((o) => !kant(o)) && marke.join("").length > 2 ? ` ${marke.join(" ")} ` : null }));
+  }
+  return n;
+}
+/** Ord som står i många namn, som "rubber sole" eller "restock", säger inte vilken sko det är. */
+const utslitna = new WeakMap<readonly Sko[], Set<string>>();
+function utslitet(skor: readonly Sko[]): Set<string> {
+  let ut = utslitna.get(skor);
+  if (!ut) {
+    const antal = new Map<string, number>();
+    for (const s of skor) for (const o of new Set(namnet(s).ord)) antal.set(o, (antal.get(o) ?? 0) + 1);
+    utslitna.set(skor, (ut = new Set([...antal].filter(([, n]) => n > Math.max(8, skor.length * 0.1)).map(([o]) => o))));
+  }
+  return ut;
+}
+/** Hur säkert kunden menar just den här skon. 0: inte alls. Från 25 står hela namnet, eller en hel del av det, i frågan. */
+function namnbetyg(f: Fraga, n: Namn, utslitna: ReadonlySet<string>): number {
+  if (!f.fras.length) return 0;
+  const fras = ` ${f.fras.join(" ")} `, ihop = f.fras.join("");
+  if (n.ord.some((o) => !kant(o)) && fras.includes(n.rad)) return fras === n.rad ? 60 : 30 + n.ord.length;
+  const egna = f.fras.filter((o) => !kant(o));
+  if (egna.some((o) => !utslitna.has(o)) && (n.rad.includes(fras) || (ihop.length > 3 && n.ihop.startsWith(ihop)))) return 25;
+  const ord = n.ord.filter((o) => !kant(o) && !utslitna.has(o) && !n.marke?.includes(` ${o} `));
+  const traffar = egna.filter((o) => o.length > 1 && (ord.includes(o) || (o.length > 3 && ord.some((x) => x.startsWith(o))))).length || (f.ord.some((o) => o.length > 4 && ord.some((x) => avstand(o, x, 1) <= 1)) ? 1 : 0);
+  return traffar ? 19 + traffar : 0;
+}
+
 const TAL = "(\\d{1,2}[ .,\\u00a0\\u202f]\\d{3}|\\d{3,5})";
 const tal = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
@@ -242,6 +281,7 @@ export function tolkaFraga(text: string): Fraga {
   ta(/(?:utan|inte ut i|ingen|inga|slippa|hatar|no|without|can.?t stand|flat)\s+(?:hog\s+|high\s+)?(?:klack(?:ar)?|heels?)/, () => { f.maxKlack = 30; });
   ta(/(?:lag|laga|low)\s+(?:klack|heels?)|\bplatta?\b/, () => { f.maxKlack = 40; });
 
+  f.fras = bitar(text.slice(0, 400));
   const ord = rest.split(/[^a-z0-9]+/).filter(Boolean).flatMap(dela);
   ord.forEach((o, i) => {
     if (sorg.has(o) && !f.farg.includes("svart")) f.farg.push("svart");
@@ -306,6 +346,7 @@ export function tolkaSamtal(texter: readonly string[]): Fraga {
       okandSort: n.okandSort,
       okandFarg: n.okandFarg ?? (n.farg.length ? null : g.okandFarg),
       ord: n.ord,
+      fras: n.fras,
       tom: g.tom && n.tom,
     };
   }, tomFraga());
@@ -329,17 +370,23 @@ const djur = (m: Materialnyckel | null) => m === "lader" || m === "mocka";
 const utanLader = (s: Sko) => !!s.material.ovandel && !!s.material.foder && !!s.material.yttersula && !Object.values(s.material).some(djur);
 const harSkonSnoren = (s: Sko) => s.material.snoren !== null || harSnoren(s.typ);
 
-/** Skor som klarar frågans gränser, bäst först. Pris, storlek, typ och klack är gränser. Resten är önskemål. */
-export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
+/**
+ * Skor som klarar frågans gränser, bäst först. Pris, storlek, typ och klack är gränser. Resten är önskemål.
+ * slut: visa även en slutsåld sko, sist, när kunden har skrivit dess namn.
+ */
+export function sok(skor: readonly Sko[], f: Fraga, slut = false): Traff[] {
   const traffar: Traff[] = [];
+  const slitna = utslitet(skor), fras = ` ${f.fras.join(" ")} `;
+  let nagotMarke = false;
   /* Vuxenskor är inget svar till den som letar efter skor till ett barn. */
   if (f.okandSort === "barn") return [];
   for (const sko of skor) {
-    const namn = vik(sko.namn);
-    const namntraff = f.ord.find((o) => namn === o || (o.length > 3 && namn.startsWith(o)) || (o.length > 4 && avstand(o, namn, 1) <= 1));
-    if (!iLager(sko, f.storlek)) continue;
-    if (!namntraff && f.tom) continue;
-    if (f.maxPris !== null && sko.pris.belopp > f.maxPris) continue;
+    const n = namnet(sko), namntraff = namnbetyg(f, n, slitna), marke = n.marke !== null && fras.includes(n.marke);
+    const kvar = iLager(sko, f.storlek);
+    if (!kvar && !(slut && namntraff && f.storlek === null)) continue;
+    if (!namntraff && !marke && f.tom) continue;
+    /* "Max 2090" kan vara skons namn och inte ett pris. */
+    if (f.maxPris !== null && sko.pris.belopp > f.maxPris && !(namntraff >= 25 && n.ord.includes(String(f.maxPris)))) continue;
     if (f.minPris !== null && sko.pris.belopp < f.minPris) continue;
     if (f.maxKlack !== null && (sko.klackMm === null || sko.klackMm > f.maxKlack)) continue;
     if (sko.farg && f.inteFarg.includes(sko.farg)) continue;
@@ -357,7 +404,9 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     const skal: Skal[] = [];
     let betyg = 0;
     let missar = 0;
-    if (namntraff) { betyg += 20; skal.push({ typ: "namn", varde: sko.namn }); }
+    if (!kvar) missar += 40;
+    if (marke) { betyg += 8; nagotMarke = true; }
+    if (namntraff) { betyg += namntraff; skal.push({ typ: "namn", varde: sko.namn }); }
     if (f.farg.length) { if (sko.farg && f.farg.includes(sko.farg)) { betyg += 5; skal.push({ typ: "farg", varde: sko.farg }); } else missar += 3; }
     if (f.kategori.length) betyg += 2;
     for (const u of f.underlag) if (sko.underlag.includes(u)) { betyg += 3; skal.push({ typ: "underlag", varde: u }); } else missar += 1;
@@ -374,12 +423,14 @@ export function sok(skor: readonly Sko[], f: Fraga): Traff[] {
     if (f.maxKlack !== null && sko.klackMm !== null) { betyg += 1; skal.push({ typ: "klack", varde: sko.klackMm }); }
     if (f.maxPris !== null) { betyg += 0.5; skal.push({ typ: "pris", varde: sko.pris.belopp }); }
     const bara = f.farg.length > 0 && !(sko.farg && f.farg.includes(sko.farg)) && !f.fint && !namntraff;
-    if (bara || (!namntraff && betyg - missar <= 0 && missar > 0)) continue;
+    if (bara || (!namntraff && !marke && betyg - missar <= 0 && missar > 0)) continue;
     traffar.push({ sko, betyg: betyg - missar, skal });
   }
   /* Regn och slask på samma gång: finns det skor som klarar båda visas bara de. Lästen likaså, för en bred fot får inte plats i en smal sko. */
   const bara = (lista: Traff[], ok: (s: Sko) => boolean) => { const kvar = lista.filter((t) => ok(t.sko) || t.skal.some((x) => x.typ === "namn")); return kvar.length ? kvar : lista; };
-  const klararAllt = bara(traffar, (s) => f.vader.every((v) => s.vader.includes(v)));
+  /* Den som skriver ett märke vill se det märket. */
+  const avMarket = nagotMarke ? bara(traffar, (s) => { const { marke } = namnet(s); return marke !== null && fras.includes(marke); }) : traffar;
+  const klararAllt = bara(avMarket, (s) => f.vader.every((v) => s.vader.includes(v)));
   return bara(klararAllt, (s) => !f.last.length || f.last.includes(s.last)).sort((a, b) => (f.billigast ? a.sko.pris.belopp - b.sko.pris.belopp : 0) || b.betyg - a.betyg || a.sko.pris.belopp - b.sko.pris.belopp);
 }
 
@@ -460,8 +511,8 @@ export function samtala(skor: readonly Sko[], texter: readonly string[]): Samtal
 /** För en hel lista. Finns färgen inte i den sort kunden bad om visas sorten i andra färger, och bristFor säger varför. */
 export function sokLista(skor: readonly Sko[], text: string): Sko[] {
   const f = tolkaFraga(text);
-  const traffar = sok(skor, f);
-  return (traffar.length || !f.farg.length ? traffar : sok(skor, { ...f, farg: [] })).map((t) => t.sko);
+  const traffar = sok(skor, f, true);
+  return (traffar.length || !f.farg.length ? traffar : sok(skor, { ...f, farg: [] }, true)).map((t) => t.sko);
 }
 
 /** Stämmer ingen sko på allt? Då släpper vi det som brukar gå att tänja på, ett krav i taget: priset, storleken, färgen. null när frågan inte handlade om en sko. */

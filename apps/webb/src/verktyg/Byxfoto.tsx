@@ -18,7 +18,7 @@ export function Byxfoto({ ton, sko, text, className }: { ton: string; sko: Fotos
   const [mask, sattMask] = useState(false);
   const lager = useRef<HTMLDivElement>(null);
   /* På en färdigbyggd sida kan den ha hunnit komma innan någon lyssnade. */
-  useEffect(() => { const i = lager.current?.querySelector("img"); if (i?.complete && i.naturalWidth) sattMask(true); }, []);
+  useEffect(() => { const i = lager.current?.querySelector("img"); if (i?.complete && i.naturalWidth) i.decode().then(() => sattMask(true), () => {}); }, []);
   return (
   <div className={klass(css.foto, className)} role="img" aria-label={text} style={{ "--ton": ton } as CSSProperties}>
     <Skolager sko={sko} />
