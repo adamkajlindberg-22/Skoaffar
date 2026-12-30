@@ -21,6 +21,8 @@ for (const [sv, en] of par) for (const vag of [`/sv/${sv}`, `/en/${en}`]) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("lang", vag.slice(1, 3));
     await page.waitForTimeout(400);
+    /* Tänds byxfärgen mitt i axes genomgång minns axe masken som dold och ser bara färgen. */
+    await expect(page.locator('[class*="byxor"]:not([data-klar])')).toHaveCount(0);
     const bredd = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     expect(bredd[0], "sidan får inte gå att skrolla i sidled").toBeLessThanOrEqual(bredd[1]!);
     const { violations } = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
