@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kardua",
     "slug": "kardua",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "scheme": "kardua",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -21,11 +21,22 @@
         "CFBundleAllowMixedLocalizations": true,
         "CADisableMinimumFrameDurationOnPhone": true,
         "ITSAppUsesNonExemptEncryption": false,
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true },
         "NSPhotoLibraryAddUsageDescription": "Används bara när du själv väljer att spara en bild från Studion."
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyAccessedAPITypes": [
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp", "NSPrivacyAccessedAPITypeReasons": ["0A2A.1", "3B52.1", "C617.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace", "NSPrivacyAccessedAPITypeReasons": ["85F4.1", "E174.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime", "NSPrivacyAccessedAPITypeReasons": ["35F9.1"] }
+        ]
       }
     },
     "android": {
       "package": "se.kardua.app",
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "backgroundColor": "#F6F7F5",
         "foregroundImage": "./assets/ikoner/android-fram.png",

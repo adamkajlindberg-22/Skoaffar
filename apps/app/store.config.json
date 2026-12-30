@@ -1,0 +1,53 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "sv": {
+        "title": "Kardua: skor som sitter",
+        "subtitle": "Se hur skon sitter på din fot",
+        "description": "Kardua är en skobutik som visar hur skon sitter på just dina fötter innan du köper den.\n\nMät fötterna med en linjal, det tar några minuter. Sedan säger varje sko vilken storlek som sitter och hur många millimeter du har framför tån. Saknar vi ett mått står det på skon. Vi gissar inte.\n\nI APPEN\n• Skoröntgen: dra lampan över skon och se foten inuti den.\n• Hjälp mig välja: fyra frågor, sedan ett par med skälen.\n• Matcha: se vilka skor som går till plagget.\n• Studion: ställ skon i ditt eget foto.\n• Jämför: två skor i samma skala, med samma fot i.\n• Svep: säg ja eller nej, själv eller två tillsammans.\n• Fråga: beskriv skon du letar efter.\n• Skohyllan: dina egna skor, hur ofta du haft dem och vad de kostat per gång.\n• Dagens skor: ett par ur hyllan, valt efter vädret.\n• Provrundan, Snörningen, Packa, Skovård och Laga: hjälp efter köpet.\n\nFotmåtten, hyllan och bilderna på dina skor ligger i telefonen tills du själv flyttar eller raderar dem. Ingen reklam och ingen spårning.",
+        "keywords": [
+          "skor",
+          "skostorlek",
+          "sneakers",
+          "kängor",
+          "stövlar",
+          "mäta foten",
+          "skohylla",
+          "skovård",
+          "pumps",
+          "löpskor"
+        ],
+        "releaseNotes": "Första versionen.",
+        "promoText": "Mät fötterna en gång. Sedan vet du vilken storlek som sitter i varje sko, i millimeter.",
+        "marketingUrl": "https://kardua.se/sv",
+        "supportUrl": "https://kardua.se/sv/kundservice",
+        "privacyPolicyUrl": "https://kardua.se/sv/integritet"
+      },
+      "en-GB": {
+        "title": "Kardua: shoes that fit",
+        "subtitle": "See how a shoe fits your foot",
+        "description": "Kardua is a shoe shop that shows how a shoe fits your own feet before you buy it.\n\nMeasure your feet with a ruler, it takes a few minutes. Every shoe then tells you which size fits and how many millimetres you have in front of your toes. If we lack a measurement, the shoe says so. We do not guess.\n\nIN THE APP\n• Shoe X-ray: move the lamp over the shoe and see the foot inside it.\n• Help me choose: four questions, then a pair and the reasons.\n• Match: see which shoes go with the garment.\n• The Studio: place the shoe in your own photo.\n• Compare: two shoes to the same scale, with the same foot inside.\n• Swipe: say yes or no, alone or two together.\n• Ask: describe the shoe you are looking for.\n• The shelf: your own shoes, how often you wore them and the cost per wear.\n• Today's shoes: a pair from your shelf, chosen for the weather.\n• Home fitting, Lacing, Pack, Shoe care and Repair: help after the purchase.\n\nYour foot measurements, your shelf and the photos of your shoes stay on the phone until you move or delete them. No ads and no tracking.",
+        "keywords": [
+          "shoes",
+          "shoe size",
+          "sneakers",
+          "boots",
+          "foot measure",
+          "wardrobe",
+          "shoe care",
+          "pumps",
+          "running shoes"
+        ],
+        "releaseNotes": "First version.",
+        "promoText": "Measure your feet once. Then you know which size fits in every shoe, in millimetres.",
+        "marketingUrl": "https://kardua.se/en",
+        "supportUrl": "https://kardua.se/en/customer-service",
+        "privacyPolicyUrl": "https://kardua.se/en/privacy"
+      }
+    },
+    "categories": [
+      "SHOPPING"
+    ]
+  }
+}

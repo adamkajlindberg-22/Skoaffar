@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Linking, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Bild } from "@/komponenter/Bild";
+import { Hjalplankar } from "@/komponenter/Hjalplankar";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -42,6 +43,7 @@ export default function Verktyg() {
           </ScrollView>
         </View>
       ))}
+      <Hjalplankar />
     </Skarm>
   );
 }

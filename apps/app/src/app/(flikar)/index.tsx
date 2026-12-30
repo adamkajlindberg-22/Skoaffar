@@ -34,6 +34,9 @@ import { t } from "@/lib/texter";
 import { Skobild } from "@/komponenter/Skobild";
 import { Ingaskor } from "@/komponenter/Butiken";
 
+/** Så många skor visas först när ingen har valt något. Resten kommer med ett tryck, så att slutet av sidan går att nå. */
+const FORST = 24;
+
 /** En stor bild, sedan två bredvid varandra. Med stor text står korten under varandra. */
 function rader(skor: readonly Sko[], enspalt: boolean): Sko[][] {
   if (enspalt) return skor.map((s) => [s]);
@@ -62,6 +65,7 @@ export default function Skor() {
   const [text, sattText] = useState("");
   const [sitter, sattSitter] = useState(true);
   const [sort, sattSort] = useState<Kategori | null>(null);
+  const [helaListan, visaHela] = useState(false);
   /* Den som kommer från ett verktyg vill se det svaret. En gammal sökning får inte ligga kvar och göra listan tom. */
   const hit = `${klarar ?? ""}|${valda ?? ""}`;
   const [forra, sattForra] = useState(hit);
@@ -79,7 +83,9 @@ export default function Skor() {
   const gillade = useGillade();
   const { visas, dolda, utanMatt } = bara ? { visas: gillade.flatMap((h) => traffar.find((s) => s.handle === h) ?? []), dolda: 0, utanMatt: 0 } : delaUpp(traffar, pass?.par ?? null, sitter && !utvalda.length);
   const onskan = bara && gillade.length ? onskelank(gillade, pass?.par ?? null) : null;
-  const data = rader(visas, fontScale > 1.4 || width < 340);
+  /* Några till är inget att trycka för. */
+  const kortad = hela && !sort && !helaListan && visas.length > FORST + 6;
+  const data = rader(kortad ? visas.slice(0, FORST) : visas, fontScale > 1.4 || width < 340);
   const svepEfter = !hela || sort ? -1 : Math.min(1, data.length - 1);
   const brist = fraga ? listbrist(skor, fraga, visas) : null;
   const rad = [brist, pass && !bara && doltext(sitter, dolda, utanMatt), skor[0]?.exempel && t("gemensamt.exempel")].filter(Boolean).join(" ");
@@ -148,7 +154,7 @@ export default function Skor() {
           : bara ? <Tomt text={t("butik.ingaGillade")} knapp={t("butik.tillSvep")} gor={() => router.push("/svep")} />
           : <Tomt text={fraga ? undefined : t("app.skor.ingetSitter")} knapp={t("butik.visaAlla")} gor={() => sattSitter(false)} />
         }
-        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <Erbjudandet bredd={width} /> : undefined}
+        ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <>{kortad && <View style={stil.fler}><Text sort="liten" farg="tyst">{t("butik.visar", { antal: FORST, alla: visas.length })}</Text><Knapp sort="ram" onPress={() => visaHela(true)}>{t("butik.visaFler", { antal: visas.length - FORST })}</Knapp></View>}<Erbjudandet bredd={width} /></> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
     </View>
@@ -271,6 +277,7 @@ function Hero({ bredd, mat }: { bredd: number; mat: () => void }) {
 
 const stil = StyleSheet.create({
   full: { flex: 1 },
+  fler: { paddingHorizontal: SIDA, paddingTop: 28, gap: 10 },
   huvud: { paddingHorizontal: SIDA, paddingBottom: 24, gap: 12 },
   rubrikrad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, minHeight: 48 },
   genvag: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", columnGap: 18, flexShrink: 1 },

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { scener } from "@/lib/bilder";
 import { t } from "@/lib/texter";
 import { Bild } from "./Bild";
+import { Hjalplankar } from "./Hjalplankar";
 import { Knapp } from "./Knapp";
 import { useLjus } from "./Ljus";
 import { SIDA } from "./Skarm";
@@ -36,6 +37,7 @@ export function Erbjudandet({ bredd }: { bredd: number }) {
         ))}
         <Knapp sort="ram" onPress={() => router.push("/verktyg")} style={{ marginTop: 14 }}>{t("app.verktyg.alla")}</Knapp>
       </View>
+      <Hjalplankar />
     </View>
   );
 }

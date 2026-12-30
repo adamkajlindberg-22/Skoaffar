@@ -1,0 +1,79 @@
+name: Kontroll
+
+# Körs vid varje ändring. Allt körs mot exempelbutiken och låtsastjänster, så inga nycklar behövs.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kontroll-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  logik:
+    name: Typer och uträkningar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typer
+      - run: npm test
+
+  app:
+    name: Appen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/app/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/app
+      - run: npm run typer
+        working-directory: apps/app
+      - run: npm test
+        working-directory: apps/app
+      - run: npx expo export --platform ios --platform android
+        working-directory: apps/app
+
+  sajten:
+    name: Sajten i webbläsare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e -- --retries=1
+
+  provbutiken:
+    name: Butiken med 240 skor, köp och konto
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run prov bygg
+      - run: npm run provtest -- --retries=1

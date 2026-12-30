@@ -26,6 +26,7 @@ export const pagolvet = (sko: Pick<Sko, "kategori" | "handle" | "modell">, eu: n
 const sidor = {
   konto: ["/konto", "/account"], kundservice: ["/kundservice", "/customer-service"], frakt: ["/frakt-och-retur", "/shipping-and-returns"],
   angra: ["/angra", "/withdraw"], villkor: ["/kopvillkor", "/terms"], reklamation: ["/reklamation", "/complaints"],
+  integritet: ["/integritet", "/privacy"],
 } as const;
 export type Sida = keyof typeof sidor;
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Share, StyleSheet, View } from "react-native";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
+import { Hjalplankar } from "@/komponenter/Hjalplankar";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
@@ -43,6 +44,7 @@ export default function MinaUppgifter() {
       {rader.length > 0 && <Skicka />}
       <Hamta />
       {rader.length > 0 && <Radera />}
+      <Hjalplankar />
     </Skarm>
   );
 }
