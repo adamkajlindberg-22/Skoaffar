@@ -109,7 +109,7 @@ async function fornya(ursprung: string, s: Session): Promise<Session | null> {
     return ny;
   } catch (e) {
     if (!(e instanceof Avvisad)) throw e;
-    (await cookies()).set(KONTO, "", { ...kaka, maxAge: 0 });
+    /* Kakan får ligga kvar. En annan server kan ha förnyat biljetten i samma ögonblick, och då skulle vi kasta den nya och logga ut kunden. */
     return null;
   }
 }
@@ -141,7 +141,7 @@ export async function loggaUt(ursprung: string, till: string): Promise<string> {
 const Pengar = z.object({ amount: z.string(), currencyCode: z.string() });
 const Kundsvar = z.object({ customer: z.object({
   firstName: z.string().nullable(), emailAddress: z.object({ emailAddress: z.string().nullable() }).nullable(),
-  orders: z.object({ nodes: z.array(z.object({ id: z.string(), name: z.string(), processedAt: z.string(), fulfillmentStatus: z.string().nullable(), statusPageUrl: z.string(), totalPrice: Pengar, lineItems: z.object({ nodes: z.array(z.object({ title: z.string(), variantTitle: z.string().nullable(), quantity: z.number(), image: z.object({ url: z.string() }).nullish() })) }) })) }),
+  orders: z.object({ nodes: z.array(z.object({ id: z.string(), name: z.string(), processedAt: z.string(), fulfillmentStatus: z.string().nullable(), cancelledAt: z.string().nullish(), statusPageUrl: z.string(), totalPrice: Pengar, lineItems: z.object({ nodes: z.array(z.object({ title: z.string(), variantTitle: z.string().nullable(), quantity: z.number(), image: z.object({ url: z.string() }).nullish() })) }) })) }),
 }) });
 
 export interface Order { id: string; nummer: string; datum: string; status: string; lank: string; summa: { belopp: number; valuta: string }; rader: { namn: string; detalj: string | null; antal: number; bild: string | null }[] }
@@ -159,10 +159,10 @@ export async function kontot(ursprung: string): Promise<Kontouppgifter | null> {
 }
 
 async function kontouppgifter(s: Session): Promise<Kontouppgifter> {
-  const { customer: k } = await fraga(s.tillgang, `query Konto { customer { firstName emailAddress { emailAddress } orders(first: 20, sortKey: PROCESSED_AT, reverse: true) { nodes { id name processedAt fulfillmentStatus statusPageUrl totalPrice { amount currencyCode } lineItems(first: 20) { nodes { title variantTitle quantity image { url } } } } } } }`, Kundsvar);
+  const { customer: k } = await fraga(s.tillgang, `query Konto { customer { firstName emailAddress { emailAddress } orders(first: 20, sortKey: PROCESSED_AT, reverse: true) { nodes { id name processedAt fulfillmentStatus cancelledAt statusPageUrl totalPrice { amount currencyCode } lineItems(first: 20) { nodes { title variantTitle quantity image { url } } } } } } }`, Kundsvar);
   const manad = new Date().toISOString().slice(0, 7);
-  const ordrar = k.orders.nodes.map((o): Order => ({ id: o.id, nummer: o.name, datum: o.processedAt, status: o.fulfillmentStatus ?? "UNFULFILLED", lank: o.statusPageUrl, summa: { belopp: Number(o.totalPrice.amount), valuta: o.totalPrice.currencyCode }, rader: o.lineItems.nodes.map((r) => ({ namn: r.title, detalj: r.variantTitle, antal: r.quantity, bild: r.image?.url ?? null })) }));
-  return { namn: k.firstName, epost: k.emailAddress?.emailAddress ?? null, ordrar, kopIManaden: ordrar.filter((o) => o.datum.startsWith(manad)).length };
+  const ordrar = k.orders.nodes.map((o): Order => ({ id: o.id, nummer: o.name, datum: o.processedAt, status: o.cancelledAt ? "CANCELLED" : (o.fulfillmentStatus ?? "UNFULFILLED"), lank: o.statusPageUrl, summa: { belopp: Number(o.totalPrice.amount), valuta: o.totalPrice.currencyCode }, rader: o.lineItems.nodes.map((r) => ({ namn: r.title, detalj: r.variantTitle, antal: r.quantity, bild: r.image?.url ?? null })) }));
+  return { namn: k.firstName, epost: k.emailAddress?.emailAddress ?? null, ordrar, kopIManaden: ordrar.filter((o) => o.datum.startsWith(manad) && o.status !== "CANCELLED").length };
 }
 
 /** Vem som frågar, för kvoterna. Går Shopify inte att nå räknas inga extra bilder. */

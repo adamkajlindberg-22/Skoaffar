@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { hamtaRaa, lasProdukt, type Butik } from "@kardua/shopify";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import svTexter from "@kardua/texter/sv.json";
 import enTexter from "@kardua/texter/en.json";
 import { sv } from "@/innehall/sv";
@@ -22,13 +22,20 @@ async function skorna(): Promise<Punkt[]> {
   } catch (f) { return [{ slag: "stopp", vad: "Shopify svarar inte som det ska.", gor: orsak(f) }]; }
 }
 
+/** Ångrade köp där mejlet till företaget aldrig gick i väg. Ingen annan säger till om dem, och kunden ska ha pengarna inom fjorton dagar. */
+export async function ohorda(db: Pick<SupabaseClient, "from">): Promise<Punkt[]> {
+  const { data } = await db.from("angra").select("ordernummer").eq("meddelat", false).limit(50);
+  const nr = (data ?? []).map((x) => String((x as { ordernummer: string }).ordernummer));
+  return nr.length ? [{ slag: "stopp", vad: `${nr.length} ångrade köp kom aldrig fram till er mejl: ${nr.slice(0, 5).join(", ")}${nr.length > 5 ? " med flera" : ""}.`, gor: "Öppna tabellen angra i Supabase och svara kunderna. Sätt meddelat till true när det är gjort." }] : [];
+}
+
 async function databasen(): Promise<Punkt[]> {
   const { SUPABASE_URL: adress, SUPABASE_HEMLIG_NYCKEL: nyckel } = process.env;
   if (!adress || !nyckel) return [];
   const db = createClient(adress, nyckel, { auth: { persistSession: false, autoRefreshToken: false } });
   const svar = await Promise.all(TABELLER.map(async (t) => { const { error } = await db.from(t).select("*").limit(1); return error ? `${t} (${error.message.slice(0, 80)})` : null; }));
   const fel = svar.filter((x) => x !== null);
-  return [fel.length ? { slag: "stopp", vad: `Databasen saknar eller nekar: ${fel.join(", ")}.`, gor: "Kör filen i supabase/migrations och kontrollera att nyckeln är den hemliga." } : { slag: "bra", vad: "Databasen har alla tabeller" }];
+  return [fel.length ? { slag: "stopp", vad: `Databasen saknar eller nekar: ${fel.join(", ")}.`, gor: "Kör filen i supabase/migrations och kontrollera att nyckeln är den hemliga." } : { slag: "bra", vad: "Databasen har alla tabeller" }, ...(await ohorda(db))];
 }
 
 async function sajten(): Promise<Punkt[]> {

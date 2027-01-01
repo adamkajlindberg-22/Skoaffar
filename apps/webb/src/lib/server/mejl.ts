@@ -20,16 +20,24 @@ export function brev({ rubrik, stycken, rader = [], knapp, lank, sist, sprak }: 
   return { text, html };
 }
 
-export async function skicka({ till, amne, text, html, svaraTill }: { till: string; amne: string; text: string; html?: string; svaraTill?: string }): Promise<boolean> {
-  if (!harMejl()) return false;
+/** nekat: adressen duger inte, och det gör den inte nästa gång heller. fel: försök igen senare. */
+export type Mejlsvar = "skickat" | "nekat" | "fel";
+export async function skicka({ till, amne, text, html, svaraTill }: { till: string; amne: string; text: string; html?: string; svaraTill?: string }): Promise<Mejlsvar> {
+  if (!harMejl()) return "fel";
   try {
     const svar = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(10_000),
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: process.env.KARDUA_AVSANDARE, to: [till], subject: amne, text, ...(html ? { html } : {}), ...(svaraTill ? { reply_to: svaraTill } : {}) }),
     });
-    return svar.ok;
-  } catch {
-    return false;
+    if (svar.ok) return "skickat";
+    const varfor = (await svar.text().catch(() => "")).slice(0, 300);
+    /* Klagar Resend på avsändaren är det våra inställningar som är fel, inte kundens adress. */
+    const nekat = (svar.status === 400 || svar.status === 422) && !/from|domain/i.test(varfor);
+    console.error(`Mejl: Resend svarade ${svar.status}.`, nekat ? "Mottagarens adress duger inte." : varfor.replace(/\S+@\S+/g, "…"));
+    return nekat ? "nekat" : "fel";
+  } catch (e) {
+    console.error("Mejl: Resend svarade inte.", e instanceof Error ? e.name : "");
+    return "fel";
   }
 }

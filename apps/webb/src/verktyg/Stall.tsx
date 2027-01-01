@@ -40,7 +40,7 @@ function iKvadrat(p: Plats): Lage {
 const mellan = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
 /* Fotot och skons plats ligger kvar medan man tittar på andra sidor. De sparas aldrig, så de är borta när sidan laddas om. */
-let minne: { plats: Plats | "ditt"; foto: string | null; lage: Lage } | null = null;
+let minne: { plats: Plats | "ditt"; foto: string | null; lage: Lage; kvadrat: boolean } | null = null;
 
 /** Skon i 3D i kundens eget foto, eller på en av våra platser. Allt händer i webbläsaren. */
 export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; valjare: ReactNode }) {
@@ -48,7 +48,9 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
   const [plats, sattPlats] = useState<Plats | "ditt">(minne?.plats ?? "kullersten");
   const [foto, sattFoto] = useState<string | null>(minne?.foto ?? null);
   const [lage, sattLage] = useState<Lage>(minne?.lage ?? platser.kullersten.lage);
-  useEffect(() => { minne = { plats, foto, lage }; }, [plats, foto, lage]);
+  /* Platsen hör ihop med fotots form, så formen minns vi också. Annars ställs skon om när man kommer tillbaka. */
+  const [kvadrat, sattKvadrat] = useState(minne?.kvadrat ?? false);
+  useEffect(() => { minne = { plats, foto, lage, kvadrat }; }, [plats, foto, lage, kvadrat]);
   const [status, sattStatus] = useState<"vantar" | "klar" | "fel">("vantar");
   const [sparar, sattSparar] = useState(false);
   const [fotofel, sattFotofel] = useState(false);
@@ -58,7 +60,6 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
   const vy = useRef<Stallvy | null>(null);
   const fingrar = useRef(new Map<number, { x: number; y: number }>());
   const sko = skor.find((s) => s.handle === vald)!;
-  const [kvadrat, sattKvadrat] = useState(false);
   const startFor = (p: Plats | "ditt", k = kvadrat): Lage => (p === "ditt" ? EGET : k ? iKvadrat(p) : platser[p].lage);
   useEffect(() => {
     const m = matchMedia("(max-width: 56.1875em) and (max-aspect-ratio: 1/1)");

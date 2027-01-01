@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useIsFocused, useScrollToTop } from "expo-router";
 import { useRef, type ReactNode, type RefObject } from "react";
-import { ScrollView, StyleSheet, View, type StyleProp, type ScrollViewInstance, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ScrollViewInstance, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLjus } from "./Ljus";
 
@@ -40,8 +40,10 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
   const rulle = ref ?? egen;
   /* Ett tryck på fliken man redan står i rullar till toppen, som i telefonens egna appar. */
   useScrollToTop(rulle);
+  const flyttar = !!fot || process.env.EXPO_OS === "android";
   return (
-    <View style={[stil.full, { backgroundColor: ljus[botten] }]}>
+    /* Ett fält i foten måste lyftas över tangentbordet. iPhone flyttar själv det som går att rulla, Android ingetdera. */
+    <KeyboardAvoidingView behavior="padding" enabled={flyttar} style={[stil.full, { backgroundColor: ljus[botten] }]}>
       <Statusrad ljus={ljusStatus} />
       <ScrollView
         ref={rulle}
@@ -54,13 +56,13 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        automaticallyAdjustKeyboardInsets
+        automaticallyAdjustKeyboardInsets={!flyttar}
       >
         {children}
       </ScrollView>
       {over}
       {fot && <View style={[stil.fot, { backgroundColor: ljus[botten], borderTopColor: ljus.kant, paddingBottom: (utanFlikar ? kant.bottom : 0) + 12 }]}>{fot}</View>}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

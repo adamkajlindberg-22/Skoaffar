@@ -986,7 +986,10 @@
       "spara": "Save as a picture",
       "fel": "The picture could not be saved. Try again.",
       "bildBada": "{namn} went out most, and have cost {pris} a time."
-    }
+    },
+    "prisFel": "Write the price in whole kronor.",
+    "gangerFel": "Write the number in digits, 5000 at most.",
+    "storlekFel": "Write a European size, for example 42 or 42.5."
   },
   "svep": {
     "titel": "Swipe",
@@ -1349,7 +1352,8 @@
     },
     "fotmatt": "A foot of {mm} mm usually takes {lika, select, ja {{sneaker} in both sneakers and lace-up boots} other {{sneaker} in sneakers and {kanga} in lace-up boots}}. Shoes differ, so measure both feet. Then we use the measurement of each shoe.",
     "matcha": "See the shoes with {plagg} in a photo",
-    "guide": "Answer four questions instead"
+    "guide": "Answer four questions instead",
+    "tillSamtalet": "Back to the conversation"
   },
   "konto": {
     "titel": "Account",
@@ -1380,7 +1384,8 @@
       "delvis": "Partly sent",
       "skickad": "Sent",
       "vantar": "On hold",
-      "retur": "Returned"
+      "retur": "Returned",
+      "avbestalld": "Cancelled"
     },
     "sparatHar": "Saved in this browser",
     "sparatKonto": "Saved in your account",
@@ -2142,7 +2147,7 @@
   "sedan": {
     "fotpasset": {
       "rubrik": "Which ones should you take?",
-      "text": "Say where you are going and what you are wearing. We already have your measurements, so we suggest a pair that fits.",
+      "text": "Tell us where you are going and what you are wearing, and we suggest a pair that fits your measurements.",
       "knapp": "Help me choose"
     },
     "rontgen": {

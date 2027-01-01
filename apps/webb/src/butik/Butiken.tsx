@@ -191,7 +191,7 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
       <Ruta oppen={panel} stang={() => sattPanel(false)} rubrik={t("butik.filter")}>
         <div className={css.filter}>
           <Grupp rubrik={t("butik.storlek")} antal={eu.length}>
-            {eu.map((s) => <Val key={s} pa={filter.storlek === s} gor={() => andra({ storlek: filter.storlek === s ? null : s })}>{String(s).replace(".", ",")}</Val>)}
+            {eu.map((s) => <Val key={s} pa={filter.storlek === s} gor={() => andra({ storlek: filter.storlek === s ? null : s })}>{skrivTal(s, sprak)}</Val>)}
           </Grupp>
           {listfalt.filter((l) => l !== "kategori" || !kategori).map((l) => (
             <Grupp key={l} rubrik={t(`butik.falt.${l}`)} antal={valFor(mina, l).length}>

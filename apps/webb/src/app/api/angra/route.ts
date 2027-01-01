@@ -3,6 +3,7 @@ import { z } from "zod";
 import { databas } from "@/lib/server/data";
 import { brev, kundmejl, skicka } from "@/lib/server/mejl";
 import { lasJson } from "@/lib/server/kropp";
+import { broms } from "@/lib/server/kvot";
 import { egenBegaran, ipAv } from "@/lib/server/ursprung";
 
 const Angra = z.object({ ordernummer: z.string().trim().min(2).max(40).regex(/^[#\w\- ]+$/), epost: z.email().max(200), skor: z.string().trim().max(300).default(""), namn: z.string().trim().max(120).default(""), sprak: z.enum(["sv", "en"]).default("sv") });
@@ -32,17 +33,22 @@ export async function POST(req: NextRequest) {
   if (!f.success) return nej("falt", 400);
   if (forManga(ipAv(req))) return nej("tak", 429);
   const { ordernummer, epost, namn, sprak } = f.data;
-  const skor = f.data.skor.replace(/\s+/g, " ");
+  /* Texten hamnar i ett mejl från oss. Länkar hör inte hemma där. */
+  const skor = f.data.skor.replace(/\s+/g, " ").replace(/\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\/\S*/gi, "").trim();
   const tid = new Date().toLocaleString(sprak === "sv" ? "sv-SE" : "en-GB", { timeZone: "Europe/Stockholm", dateStyle: "long", timeStyle: "short" });
   const db = databas();
   const rad = db ? await db.from("angra").insert({ ordernummer, epost, skor: skor || null, namn: namn || null, sprak }).select("id").single() : null;
   const id = rad?.data?.id as string | undefined;
   const oss = kundmejl();
-  const tillOss = oss ? await skicka({ till: oss, amne: `Ångrat köp ${ordernummer}`, text: `Ordernummer: ${ordernummer}\nGäller: ${skor || "hela köpet"}\nE-post: ${epost}\nNamn: ${namn || "inte angivet"}\nMottaget: ${tid}`, svaraTill: epost }) : false;
+  const tillOss = oss ? await skicka({ till: oss, amne: `Ångrat köp ${ordernummer}`, text: `Ordernummer: ${ordernummer}\nGäller: ${skor || "hela köpet"}\nE-post: ${epost}\nNamn: ${namn || "inte angivet"}\nMottaget: ${tid}`, svaraTill: epost }) === "skickat" : false;
   /* Kunden får aldrig höra att det gick bra om vi inte har kvar uppgiften någonstans. */
   if (!id && !tillOss) return nej("stangt", 503);
-  const skickat = await skicka({ till: epost, ...kvitto[sprak](ordernummer, tid, skor), svaraTill: oss ?? undefined });
-  if (db && id && skickat) await db.from("angra").update({ kvitto_skickat: true }).eq("id", id);
+  /* Ärendet finns i databasen men ingen hos oss har fått veta det. npm run koll säger också till. */
+  if (!tillOss) console.error(`Ångra: ärendet ${id} är sparat, men mejlet till er gick inte i väg.`);
+  /* Ångra får aldrig stoppas. Däremot skickar vi inte hur många kvitton som helst till samma adress. */
+  const mangakvitton = await broms("angrakvitto", 5, epost);
+  const skickat = !mangakvitton && (await skicka({ till: epost, ...kvitto[sprak](ordernummer, tid, skor), svaraTill: oss ?? undefined })) === "skickat";
+  if (db && id && (skickat || tillOss)) await db.from("angra").update({ kvitto_skickat: skickat, meddelat: tillOss }).eq("id", id);
   return NextResponse.json({ ok: true, id: id ?? null, kvitto: skickat, tid, mejl: oss });
 }
 

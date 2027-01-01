@@ -16,8 +16,8 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   workers: 3,
-  /* GitHubs maskiner är långsammare än en vanlig dator. */
-  timeout: process.env.CI ? 60_000 : 25_000,
+  /* GitHubs maskiner är långsammare än en vanlig dator, och utan skärmkort ritar Safaris och Firefox motorer långsammare än Chromium. */
+  timeout: motor ? 120_000 : process.env.CI ? 60_000 : 25_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: [["line"]],
   use: {

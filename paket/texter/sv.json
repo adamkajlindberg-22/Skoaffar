@@ -986,7 +986,10 @@
       "spara": "Spara som bild",
       "fel": "Bilden gick inte att spara. Prova igen.",
       "bildBada": "{namn} gick mest, och har kostat {pris} per gång."
-    }
+    },
+    "prisFel": "Skriv priset i hela kronor.",
+    "gangerFel": "Skriv antalet med siffror, högst 5000.",
+    "storlekFel": "Skriv en europeisk storlek, till exempel 42 eller 42,5."
   },
   "svep": {
     "titel": "Svep",
@@ -1349,7 +1352,8 @@
     },
     "fotmatt": "En fot på {mm} mm brukar ha {lika, select, ja {{sneaker} i både sneakers och kängor} other {{sneaker} i sneakers och {kanga} i kängor}}. Skorna skiljer sig åt, så mät båda fötterna. Då räknar vi på varje skos eget mått.",
     "matcha": "Se skorna till {plagg} i ett foto",
-    "guide": "Svara på fyra frågor i stället"
+    "guide": "Svara på fyra frågor i stället",
+    "tillSamtalet": "Till samtalet"
   },
   "konto": {
     "titel": "Konto",
@@ -1380,7 +1384,8 @@
       "delvis": "En del är skickat",
       "skickad": "Skickad",
       "vantar": "Väntar",
-      "retur": "Återlämnad"
+      "retur": "Återlämnad",
+      "avbestalld": "Avbeställd"
     },
     "sparatHar": "Sparat i den här webbläsaren",
     "sparatKonto": "Sparat i ditt konto",
@@ -2142,7 +2147,7 @@
   "sedan": {
     "fotpasset": {
       "rubrik": "Vilka ska du ta?",
-      "text": "Säg vart du ska och vad du har på dig. Dina mått har vi redan, så vi föreslår ett par som sitter.",
+      "text": "Säg vart du ska och vad du har på dig, så föreslår vi ett par som sitter på dina mått.",
       "knapp": "Hjälp mig välja"
     },
     "rontgen": {

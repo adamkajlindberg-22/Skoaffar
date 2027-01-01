@@ -1,6 +1,7 @@
 import { Column, Spacer, Text } from "@expo/ui/jetpack-compose";
 import { background, cornerRadius, fillMaxSize, height, openURL, paddingAll } from "@expo/ui/jetpack-compose/modifiers";
 import { createWidget, type Widget } from "expo-widgets";
+import { t } from "@/lib/texter";
 import type { Widgettext } from "./typer";
 
 /* Widgeten körs för sig själv, utan resten av appen. Därför står färgerna utskrivna här: kalk, natt och dis ur @kardua/design. */
@@ -17,4 +18,4 @@ function Vy({ dag, rubrik, rad }: Widgettext) {
   );
 }
 
-export const DagensSkor: Widget<Widgettext> | null = createWidget<Widgettext>("DagensSkor", Vy, { dag: "Dagens skor", rubrik: "Öppna Kardua och välj väder.", rad: "" });
+export const DagensSkor: Widget<Widgettext> | null = createWidget<Widgettext>("DagensSkor", Vy, { dag: t("dagens.titel"), rubrik: t("app.widget.oppna"), rad: "" });

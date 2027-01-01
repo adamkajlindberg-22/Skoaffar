@@ -48,7 +48,7 @@ export function Klocka({ nyckel, sok }: { nyckel: string; sok: string }) {
     <View>
       {/* Tiden läses upp när man går till den, inte varje sekund. */}
       <Text sort="rubrik" accessibilityRole="timer" style={stil.tid}>{t("skovard.kvar", { tid: visaTid(kvar) })}</Text>
-      <Text sort="liten" farg="tyst">{t(bokad ? "app.vard.sagerTill" : "app.vard.haOppen")}</Text>
+      <Text sort="liten" farg="tyst">{t(!bokad ? "app.vard.haOppen" : process.env.EXPO_OS === "android" ? "app.vard.sagerTillAndroid" : "app.vard.sagerTill")}</Text>
       <Knapp sort="text" onPress={stoppa}>{t("skovard.stoppa")}</Knapp>
     </View>
   );

@@ -12,7 +12,7 @@ const TEST = "kardua_exempelkorg";
 const fel = (sort: string, status: number) => NextResponse.json({ fel: sort }, { status, headers: { "Cache-Control": "no-store" } });
 
 const Lagg = z.object({ variantId: z.string().min(3).max(200), antal: z.number().int().min(1).max(10).default(1) });
-const Andra = z.object({ radId: z.string().min(1).max(300), antal: z.number().int().min(0).max(10), variantId: z.string().max(200).optional() });
+const Andra = z.object({ radId: z.string().min(1).max(300), /* Fler än tio går att få genom att trycka Köp flera gånger, och då måste det gå att minska. */ antal: z.number().int().min(0).max(99), variantId: z.string().max(200).optional() });
 
 /* Exempelbutikens korg ligger i en kaka. */
 function lasExempel(text: string | undefined): Exempelrad[] {

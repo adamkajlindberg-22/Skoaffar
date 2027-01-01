@@ -106,14 +106,32 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     if (v) v.muted = !(ljud && aktiv);
   }, [ljud, aktiv, fil]);
 
+  const tillHd = () => {
+    hackar = true;
+    sattFil((f) => f && f.replace(/-4k-\w+/, "-hd"));
+  };
   /* Efter tre sekunder vet vi om filmen flyter. Tappas fler än var sjunde ruta är HD vackrare. */
   const kollaFlyt = (v: HTMLVideoElement) => {
     if (!fil?.includes("-4k-")) return;
     const q = v.getVideoPlaybackQuality();
     if (q.totalVideoFrames < 72 || q.droppedVideoFrames * 7 < q.totalVideoFrames) return;
-    hackar = true;
-    sattFil(fil.replace(/-4k-\w+/, "-hd"));
+    tillHd();
   };
+
+  /* Står filmen nästan still tappas inga rutor, men då hinner varken enheten eller nätet med 4K. En film som inte ens har kommit igång får dubbelt så lång tid. */
+  const fyrak = !!fil?.includes("-4k-");
+  useEffect(() => {
+    const v = film.current;
+    if (!v || !fyrak || !syns || !aktiv || pausad) return;
+    let fran = v.currentTime, stod = 0;
+    const id = setInterval(() => {
+      const gick = v.currentTime - fran;
+      fran = v.currentTime;
+      if (document.hidden || v.ended || gick < 0 || gick >= 1.5) { stod = 0; return; }
+      if (++stod >= (v.dataset.rullar === undefined ? 2 : 1)) tillHd();
+    }, 4000);
+    return () => clearInterval(id);
+  }, [fyrak, fil, syns, aktiv, pausad]);
 
   return (
     <div ref={ref} className={klass(css.slinga, className)}>

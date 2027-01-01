@@ -1,6 +1,6 @@
 "use client";
 
-import { behover, oppetKop, valjPar, type Vaderlage } from "@kardua/passform";
+import { behover, dagensPar, oppetKop, type Vaderlage } from "@kardua/passform";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -44,7 +44,7 @@ export function Dagenssida() {
   const nu = klart?.dag ?? idag();
   const dagen = fran !== null && fran > 8 ? t(lage === "minusgrader" ? "snoFran" : lage === "slask" ? "slaskFran" : "regnFran", { tid: t(`klockan.${fran}` as "klockan.12") }) : t(`${eget ? "valt" : "idag"}.${lage}`);
   const kvar = mina.filter((s) => !hoppa.includes(s.id)).map((s) => ({ ...somPar(s), sko: s }));
-  const par = valjPar(kvar, lage, nu)?.sko ?? null;
+  const par = dagensPar(kvar, lage, nu)?.sko ?? null;
   const vard = par && behover(somPar(par), nu);
   const retur = egna && par ? oppetKop(par, nu) : null;
   const tagna = par?.burna.includes(nu) ?? false;
@@ -73,7 +73,7 @@ export function Dagenssida() {
                 <h2 className="mellan">{kortnamn(par.namn)}. {t(`varfor.${lage}`)}</h2>
                 {par.bild && <Paret key={par.id} sko={par} />}
                 <p>{egna ? t("harDu") : t("exempelRad")}</p>
-                {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("vard")}</Link></p>}
+                {vard && <p className="stark">{manad ? t("senast", { manad }) : t("aldrig")} <Link href={{ pathname: "/skovard", query: { gor: vard, material: par.material } }}>{t("vard")}</Link></p>}
                 {retur && <p>{t("gallerRetur", { dag: new Date(`${retur}T12:00:00`).toLocaleDateString(bcp(sprak), { day: "numeric", month: "long" }) })}</p>}
                 {egna ? (
                   <div className={css.rad}>

@@ -20,7 +20,7 @@ import v from "./Verktyg.module.css";
 
 interface Order { id: string; nummer: string; datum: string; status: string; lank: string; summa: { belopp: number; valuta: string }; rader: { namn: string; detalj: string | null; antal: number; bild?: string | null }[] }
 type Svar = { oppet: boolean; inloggad: false } | { oppet: true; inloggad: true; namn: string | null; epost: string | null; ordrar: Order[] };
-const statusar: Record<string, "packas" | "delvis" | "skickad" | "vantar" | "retur"> = { FULFILLED: "skickad", PARTIALLY_FULFILLED: "delvis", ON_HOLD: "vantar", RESTOCKED: "retur" };
+const statusar: Record<string, "packas" | "delvis" | "skickad" | "vantar" | "retur" | "avbestalld"> = { CANCELLED: "avbestalld", FULFILLED: "skickad", PARTIALLY_FULFILLED: "delvis", ON_HOLD: "vantar", RESTOCKED: "retur" };
 
 /** Den som redan är inloggad behöver inte läsa hur man loggar in. */
 export function Kontoingress() {
@@ -31,6 +31,7 @@ export function Kontoingress() {
 /** Kontot. Allt går att använda utan, och det som redan är sparat i webbläsaren flyttar med när man loggar in. */
 export function Konto() {
   const t = useTranslations("konto");
+  const g = useTranslations("gemensamt");
   const sprak = useLocale();
   const p = useAdress();
   const [svar, sattSvar] = useState<Svar | null>(null);
@@ -39,14 +40,13 @@ export function Konto() {
   const besked = useRef<HTMLParagraphElement>(null);
   useEffect(() => { besked.current?.scrollIntoView({ block: "center" }); }, []);
 
-  useEffect(() => {
-    fetch("/api/konto", { cache: "no-store" }).then(async (r) => {
-      if (!r.ok) throw new Error(String(r.status));
-      const s = (await r.json()) as Svar;
-      sattSvar(s);
-      if (kontoforrad.las().inloggad !== s.inloggad) kontoforrad.skriv((k) => ({ ...k, inloggad: s.inloggad }));
-    }).catch(() => sattFel("nat"));
-  }, []);
+  const hamta = () => fetch("/api/konto", { cache: "no-store" }).then(async (r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    const s = (await r.json()) as Svar;
+    sattSvar(s);
+    if (kontoforrad.las().inloggad !== s.inloggad) kontoforrad.skriv((k) => ({ ...k, inloggad: s.inloggad }));
+  }).catch(() => sattFel("nat"));
+  useEffect(() => void hamta(), []);
 
   const loggaUt = async () => {
     const allt = await sparaIKontot();
@@ -62,6 +62,7 @@ export function Konto() {
     <div className={css.konto}>
       <Flyttat />
       {fel && <p ref={besked} className="fel" role="alert">{t(fel === "avbruten" ? "fel.avbruten" : fel === "stangt" ? "fel.stangt" : "fel.nat")}</p>}
+      {!svar && fel === "nat" && <div className={v.rad}><button type="button" className="knapp knapp-ram" onClick={() => { sattFel(null); void hamta(); }}>{g("forsokIgen")}</button></div>}
       {!svar && !fel && <Tradning text={t("hamtar")} />}
       {svar?.inloggad ? (
         <section className={v.hog} aria-labelledby="ordrar">
@@ -80,7 +81,7 @@ export function Konto() {
                   <span className={v.rad}>
                     <span>{t(`status.${statusar[o.status] ?? "packas"}`)}</span>
                     <a className="textknapp" href={o.lank}>{t(steg.folj ? "folj" : "visaOrder")}</a>
-                    {steg.angra ? <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link> : <Link className="textknapp" href="/reklamation">{t("reklamera")}</Link>}
+                    {steg.angra ? <Link className="textknapp" href={{ pathname: "/angra", query: { order: o.nummer } }}>{t("angra")}</Link> : o.status !== "CANCELLED" && <Link className="textknapp" href="/reklamation">{t("reklamera")}</Link>}
                   </span>
                 </li>
               ); })}

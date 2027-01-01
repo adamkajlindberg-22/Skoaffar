@@ -88,7 +88,7 @@ function Valet({ skor, hela, fel }: Skorna) {
 
   const par = pass?.par ?? (eu ? brukar(eu) : null);
   const sits = (sko: Sko) => sitsen(sko, par);
-  const steg = <p className={v.steg}><span>{t("steg", { nr: nu ? kvar.indexOf(nu) + 1 : 1, antal: kvar.length })}</span>{nu && nu !== kvar[0] && <button type="button" className="textknapp" onClick={() => history.back()}>{t("forra")}</button>}</p>;
+  const steg = <p className={v.steg}><span>{t("steg", { nr: nu ? kvar.indexOf(nu) + 1 : 1, antal: kvar.length })}</span>{nu && nu !== kvar[0] && <button type="button" className="textknapp" onClick={() => svara(kvar[kvar.indexOf(nu) - 1]!, null)}>{t("forra")}</button>}</p>;
   const rubrik = (text: string) => <h1 className="rubrik" ref={topp} tabIndex={-1}>{text}</h1>;
 
   if (!tillfalle || nu === "for") return (

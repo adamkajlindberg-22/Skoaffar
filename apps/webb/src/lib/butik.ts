@@ -1,6 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { exempelskor, exempelvard, hamtaSkor, hamtaVard, latt, type Butik, type Helsko, type Sko, type Vardvara } from "@kardua/shopify";
+import { exempelskor, exempelvard, fraga, hamtaSkor, hamtaVard, latt, type Butik, type Helsko, type Sko, type Vardvara } from "@kardua/shopify";
 import { arVit, bildslag } from "@/lib/server/bildslag";
 
 /** Sajten är öppen för riktiga kunder. Då visas aldrig en exempelsko någonstans. */
@@ -8,13 +9,43 @@ export const oppen = () => process.env.KARDUA_OPPEN === "1";
 
 /** Skorna sparas tio minuter. Shopify hör av sig när något ändras, se api/shopify, och då hämtas de om direkt. */
 export const SKOMARKE = "skor";
-const sparad: typeof fetch = (adress, val) => fetch(adress, { ...val, cache: "force-cache", next: { revalidate: 600, tags: [SKOMARKE] } });
+/* Shopify skickar ofta sina fel med status 200: för många frågor, eller ett fel hos dem. Nexts egen cache sparar allt med 200, och då ligger felet kvar i tio minuter.
+   Därför sparas svaret först när vi har sett att det innehåller skor. Går det fel används det förra svaret, och vi frågar igen nästa gång. */
+class Trasigt extends Error { constructor(readonly status: number, readonly kropp: string) { super(`Shopify svarade ${status} med ett fel`); } }
+/* Shopify säger till när en sko ändras, och då är det sparade borta. Svarar Shopify fel just då visas det vi senast såg, i stället för en trasig sida.
+   Reserven ligger för sig och rörs inte av Shopifys meddelanden. Den skrivs över först när det finns ett nytt svar som duger. */
+const reserv = (adress: string, fraga: string, kropp: string | null) => unstable_cache(async () => { if (kropp === null) throw new Error("Det finns ingen reserv"); return kropp; }, ["shopify-reserv", adress, fraga], { revalidate: 600 })();
+const sparad: typeof fetch = async (adress, val) => {
+  const till = String(adress), vad = String(val?.body);
+  const hamta = unstable_cache(async () => {
+    const svar = await fetch(till, { ...val, cache: "no-store" }), kropp = await svar.text();
+    if (!svar.ok || (JSON.parse(kropp) as { errors?: unknown }).errors) throw new Trasigt(svar.status, kropp);
+    return kropp;
+  }, ["shopify", till, vad], { revalidate: 600, tags: [SKOMARKE] });
+  try {
+    const kropp = await hamta();
+    await reserv(till, vad, kropp);
+    return new Response(kropp);
+  } catch (e) {
+    const forra = await reserv(till, vad, null).catch(() => null);
+    if (forra) { console.error("Shopify svarade inte som det skulle. Vi visar det vi senast såg.", e instanceof Trasigt ? e.status : e instanceof Error ? e.name : ""); return new Response(forra); }
+    if (e instanceof Trasigt) return new Response(e.kropp, { status: e.status });
+    throw e;
+  }
+};
 
 /** Shopify när nycklarna finns, annars exempelbutiken. Exemplen är märkta och går inte att köpa. */
 export function butik(sprak: "sv" | "en" = "sv", ip?: string): Butik | null {
   const { SHOPIFY_DOMAN: doman, SHOPIFY_STOREFRONT_PRIVAT: nyckel, KARDUA_PROVKOP } = process.env;
   if (!doman || !nyckel) return null;
   return { doman, nyckel, sprak, ip, land: "SE", provkop: KARDUA_PROVKOP === "1" && !oppen() };
+}
+
+/** Går det att hämta om skorna just nu? Annars behåller vi dem vi har, och ber Shopify höra av sig igen. */
+export async function kanHamtaOm(): Promise<boolean> {
+  const b = butik();
+  if (!b) return true;
+  try { await fraga({ ...b, fetch: (a, v) => fetch(a, { ...v, cache: "no-store" }) }, "{ shop { name } }", {}, 1); return true; } catch { return false; }
 }
 
 /** Produktbilder på vit botten märks ut, och ett parfoto på vit botten räknas inte som en miljö. */

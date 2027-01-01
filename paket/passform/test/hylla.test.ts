@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { antalGanger, behover, gaIn, kostnadPerGang, oppetKop, raknasSomVard, sammanfatta, type Hyllpar, valjPar } from "../src";
+import { antalGanger, behover, dagensPar, gaIn, kostnadPerGang, oppetKop, raknasSomVard, sammanfatta, type Hyllpar, valjPar } from "../src";
 
 const tim = (grader: number[], mm: number[]) => grader.map((grad, i) => ({ tim: 8 + i * 2, grad, mm: mm[i] ?? 0 }));
 const sko = (id: string, o: Partial<Hyllpar> = {}): Hyllpar => ({ id, pris: 1200, material: "lader", vader: ["torrt"], burna: [], vardad: null, tillagd: "2026-12-01", ...o });
@@ -41,6 +41,15 @@ describe("Dagens skor", () => {
     expect(valjPar([sneaker, kanga], "torrt", "2026-12-27")?.id).toBe("sneaker");
   });
   it("låter gårdagens skor vila", () => expect(valjPar([sko("a", { burna: ["2026-12-26"] }), sko("b", { burna: ["2026-12-20"] })], "torrt", "2026-12-27")?.id).toBe("b"));
+  it("paret man tar på sig står kvar resten av dagen", () => {
+    const [a, b] = [sko("a"), sko("b")];
+    const forst = dagensPar([a, b], "torrt", "2026-12-27")!;
+    const efter = [a, b].map((s) => (s.id === forst.id ? { ...s, burna: ["2026-12-27"] } : s));
+    expect(dagensPar(efter, "torrt", "2026-12-27")?.id).toBe(forst.id);
+    /* Nästa dag, och när vädret blir ett annat, väljs det på nytt. */
+    expect(dagensPar(efter, "torrt", "2026-12-28")?.id).not.toBe(forst.id);
+    expect(dagensPar([{ ...sneaker, burna: ["2026-12-27"] }, kanga], "slask", "2026-12-27")?.id).toBe("kanga");
+  });
   it("säger hellre inget än fel", () => expect(valjPar([sneaker], "slask", "2026-12-27")).toBeNull());
   it("hoppar över skor som inte har kommit", () => expect(valjPar([sko("x", { paVag: true })], "torrt", "2026-12-27")).toBeNull());
 });

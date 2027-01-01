@@ -37,16 +37,17 @@ export function Vardval({ varor }: { varor: Vardvara[] }) {
   );
 }
 
-/** Liknande skor. Har kunden ett fotpass visas bara de som sitter. */
+/** Liknande skor. Har kunden ett fotpass visas bara de som sitter. Sitter ingen visas alla, för den som kom hit från en slutsåld sko ska inte mötas av ingenting. */
 export function Liknande({ skor }: { skor: Kortsko[] }) {
   const t = useTranslations("produkt");
   const pass = useFotpass();
   const vem = useVem();
-  const visa = (pass ? skor.filter((s) => sitter(s as Sko, pass.par)) : skor).slice(0, 4);
+  const sittande = pass ? skor.filter((s) => sitter(s as Sko, pass.par)) : [];
+  const visa = (sittande.length ? sittande : skor).slice(0, 4);
   if (!visa.length) return null;
   return (
     <section id="liknande" className="innehall" style={{ paddingBlock: "var(--luft)" }}>
-      <h2 className="rubrik" style={{ marginBottom: 32 }}>{pass ? t("liknandeSitter", { vem }) : t("liknande")}</h2>
+      <h2 className="rubrik" style={{ marginBottom: 32 }}>{sittande.length ? t("liknandeSitter", { vem }) : t("liknande")}</h2>
       <div className={css.rutnat}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
     </section>
   );

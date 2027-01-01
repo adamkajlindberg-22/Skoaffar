@@ -158,6 +158,11 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
             {!foto && <span className={css.rad}>{t("fotorad")}</span>}
           </label>
         )}
+        {bilder.length > 0 && arbetar === 0 && (
+          <label className="knapp knapp-ram">{t("bytFoto")}
+            <input type="file" accept="image/*" className="dold" onChange={(e) => { void oppna(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        )}
         {/* Blev några av bilderna klara står felet vid dem. */}
         {bilder.length > 0 && felrad}
         {arbetar > 0 && <div className={css.arbetar}><Tradning text={t("arbetar", { antal: arbetar })} /></div>}

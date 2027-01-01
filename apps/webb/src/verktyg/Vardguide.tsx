@@ -27,10 +27,11 @@ export function Vardguide({ varor }: { varor: Vardvara[] }) {
   const t = useTranslations("skovard");
   const m = useTranslations("material");
   const h = useTranslations("hyllan");
-  const onskad = useAdress().get("gor");
+  const adress = useAdress();
+  const onskad = adress.get("gor"), av = adress.get("material");
   const klient = useArKlient();
   const { hylla } = useKund();
-  const [material, sattMaterial] = useState<Vardmaterial>(onskad === "borste" ? "mocka" : onskad === "skolj" ? "gummi" : "lader");
+  const [material, sattMaterial] = useState<Vardmaterial>(arVardmaterial(av) ? av : onskad === "borste" ? "mocka" : onskad === "skolj" ? "gummi" : "lader");
   const [val, sattVal] = useState<Syssla | null>(arSyssla(onskad) ? onskad : null);
   const sysla = sysslaFor(material, val);
   const visaGuide = (v: Syssla, sak?: string) => { if (arVardmaterial(sak)) sattMaterial(sak); sattVal(v); document.getElementById("guide")?.scrollIntoView(); };

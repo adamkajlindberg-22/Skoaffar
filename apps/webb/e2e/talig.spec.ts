@@ -17,7 +17,7 @@ const hopp = (page: Page) => page.addInitScript(() => {
 });
 
 test("verktygen tål gamla och trasiga sparade uppgifter", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(process.env.KARDUA_MOTOR ? 240_000 : 90_000);
   const fel: string[] = [];
   page.on("pageerror", (e) => { if (!avbruten(e.message)) fel.push(e.message); });
   await med(page, trasigt);

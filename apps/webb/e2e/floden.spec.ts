@@ -214,7 +214,17 @@ test("en 4K-film som hackar byts till HD, även på nästa sida", async ({ brows
   await expect(page.locator("video").first()).toHaveAttribute("src", /skovard-hd\.mp4$/);
   await stang();
 });
-test("en 4K-film som flyter får vara kvar", async ({ browser }, info) => {
+/* En film som nästan står still tappar inga rutor. Då är det klockan som avslöjar den. */
+test("en 4K-film som står still byts till HD", async ({ browser }, info) => {
+  test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
+  const { page, vald, stang } = await enhet(browser, { av1: "krets", tappar: 0 });
+  await page.addInitScript(() => { const spela = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.src.includes("-4k-")) this.playbackRate = 0.1; return spela.call(this); }; });
+  expect(await vald("/sv/skor/kangor")).toBe("kat-kangor-4k-av1.mp4");
+  await expect(page.locator("video").first()).toHaveAttribute("src", /kat-kangor-hd\.mp4$/, { timeout: 15_000 });
+  await stang();
+});
+test("en 4K-film som flyter får vara kvar", async ({ browser, browserName }, info) => {
+  test.skip(browserName !== "chromium", "Maskinen på GitHub orkar inte spela 4K i de andra motorerna, och då ska filmen bytas");
   test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
   const { page, vald, stang } = await enhet(browser, { av1: "krets", tappar: 0.05 });
   expect(await vald("/sv/skor/kangor")).toBe("kat-kangor-4k-av1.mp4");

@@ -5,6 +5,11 @@ import { t } from "@/lib/texter";
 import { Knapp } from "./Knapp";
 import { SIDA } from "./Skarm";
 
+interface Navigering {
+  setOptions: (val: { gestureEnabled: boolean }) => void;
+  addListener: (handelse: "beforeRemove", f: (e: { data: { action: { type: string } } }) => void) => () => void;
+}
+
 /** Vägen tillbaka till vänster, läget eller en handling till höger. */
 export function Topprad({ children, tillbaka, stang = false }: { children?: ReactNode; tillbaka?: () => void; stang?: boolean }) {
   const router = useRouter();
@@ -13,16 +18,21 @@ export function Topprad({ children, tillbaka, stang = false }: { children?: Reac
   const ga = () => {
     if (!router.canGoBack()) return router.replace("/");
     router.back();
-    /* Ett verktyg som öppnades från Fråga ligger i en annan flik än svaret. */
-    if (fran === "fraga") router.navigate("/fraga");
-    /* Korgen ligger ovanpå allt annat och stängdes när skon öppnades. */
-    if (fran === "korg") router.push("/korg");
   };
   /* Telefonens egen bakåtgest går också ett steg i taget. Annars försvinner allt man har skrivit. */
-  const navigering = useNavigation();
+  const navigering = useNavigation<Navigering>();
   const framme = useIsFocused();
   const flera = !!tillbaka;
   useEffect(() => navigering.setOptions({ gestureEnabled: !flera }), [navigering, flera]);
+  /* Vägen tillbaka är densamma med knappen, ett svep och Androids bakåtknapp. */
+  useEffect(() => {
+    if (fran !== "fraga" && fran !== "korg") return;
+    return navigering.addListener("beforeRemove", (e) => {
+      if (e.data.action.type !== "GO_BACK" && e.data.action.type !== "POP") return;
+      /* Ett verktyg som öppnades från Fråga ligger i en annan flik än svaret. Korgen ligger ovanpå allt annat och stängdes när skon öppnades. */
+      setTimeout(() => (fran === "fraga" ? router.navigate("/fraga") : router.push("/korg")), 0);
+    });
+  }, [navigering, router, fran]);
   useEffect(() => {
     if (!tillbaka || !framme || process.env.EXPO_OS !== "android") return;
     const lyssnare = BackHandler.addEventListener("hardwareBackPress", () => { tillbaka(); return true; });

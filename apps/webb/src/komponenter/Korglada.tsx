@@ -4,9 +4,9 @@ import type { Korgrad, Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { leveransdag, visaDag, visaPris } from "@/lib/form";
+import { leveransdag, skrivTal, visaDag, visaPris } from "@/lib/form";
 import { katalog, useSkor } from "@/lib/katalog";
-import { andraAntal, korgforrad, laggIKorgen, tillKassan, useKorg } from "@/lib/korg";
+import { andraAntal, hamtaKorg, korgforrad, laggIKorgen, tillKassan, useKorg } from "@/lib/korg";
 import type { Urval } from "@/lib/kort";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
@@ -40,6 +40,7 @@ function useKatalog(behovs: boolean) {
 /** Hur storleken i korgen sitter på kunden. Sägs bara när både foten och skon är uppmätta. */
 function Passar({ rad, skor }: { rad: Korgrad; skor: Sko[] | null }) {
   const t = useTranslations("passning");
+  const sprak = useLocale();
   const pass = useFotpass();
   const sko = skor?.find((s) => s.handle === rad.handle);
   const storlek = sko?.storlekar.find((s) => s.eu === rad.eu);
@@ -47,7 +48,7 @@ function Passar({ rad, skor }: { rad: Korgrad; skor: Sko[] | null }) {
   const { passning, luft, sida } = doma(sko, storlek, pass.par);
   return (
     <p className={css.passar} data-sitter={passning === "sitter" || undefined}>
-      {t(passning, { storlek: String(rad.eu).replace(".", ",") })}. {luft < 0 ? t("ingenLuft", { mm: -luft }) : t(sida === "hoger" ? "luftHoger" : sida === "vanster" ? "luftVanster" : "luftLika", { mm: luft })}
+      {t(passning, { storlek: skrivTal(rad.eu!, sprak) })}. {luft < 0 ? t("ingenLuft", { mm: -luft }) : t(sida === "hoger" ? "luftHoger" : sida === "vanster" ? "luftVanster" : "luftLika", { mm: luft })}
     </p>
   );
 }
@@ -70,7 +71,7 @@ export function Korgforslag({ skor: valda, fler }: Urval) {
   );
 }
 
-const rubrik = (r: Korgrad) => (r.eu ? `${r.namn}, ${String(r.eu).replace(".", ",")}` : r.namn);
+const rubrikFor = (r: Korgrad, sprak: string) => (r.eu ? `${r.namn}, ${skrivTal(r.eu, sprak)}` : r.namn);
 
 /** Samma sko i två storlekar? Då är kunden osäker, och vi hjälper hellre än att skicka två par. */
 const dubbel = (rader: Korgrad[]) => rader.find((r) => r.eu && rader.some((x) => x !== r && x.handle === r.handle && x.eu !== r.eu));
@@ -86,7 +87,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
   const [borta, sattBorta] = useState<Korgrad | null>(null);
   const skor = useKatalog(rader.length > 0 || (!!vidLank && gillade.length > 0));
   const angra = borta && !rader.some((r) => r.variantId === borta.variantId) && (
-    <p className={css.borta} role="status">{t("borta", { namn: rubrik(borta) })} <button type="button" className="textknapp" disabled={jobbar} onClick={() => { void laggIKorgen(borta.variantId, borta.antal); sattBorta(null); }}>{t("angra")}</button></p>
+    <p className={css.borta} role="status">{t("borta", { namn: rubrikFor(borta, sprak) })} <button type="button" className="textknapp" disabled={jobbar} onClick={() => { void laggIKorgen(borta.variantId, borta.antal); sattBorta(null); }}>{t("angra")}</button></p>
   );
   if (!rader.length && vantar === "lagger") return <Tradning text={t("lagger")} />;
   if (!hamtad && !korg) return <Tradning text={t("hamtar")} />;
@@ -95,8 +96,9 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
       <div className={css.tom}>
         {fel && <p ref={synligt} className="fel" role="alert">{t(`fel.${fel}`)}</p>}
         {angra}
-        <p className="ingress">{t("tom")}</p>
-        <Link href="/skor" className="knapp" onClick={vidLank}>{t("seSkor")}</Link>
+        {/* Gick korgen inte att hämta vet vi inte om den är tom. */}
+        {fel === "hamta" ? <button type="button" className="knapp" disabled={jobbar} onClick={() => void hamtaKorg()}>{g("forsokIgen")}</button> : <p className="ingress">{t("tom")}</p>}
+        <Link href="/skor" className={fel === "hamta" ? "textknapp" : "knapp"} onClick={vidLank}>{t("seSkor")}</Link>
         {vidLank && gillade.length > 0 && skor && (
           <div className={css.gillat} onClick={vidLank}>
             <h3 className="stark">{t("gillat")}</h3>
@@ -120,7 +122,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
           <li key={r.id}>
             <div className={css.bild}>{r.bild && <Vitfoto src={r.bild} vitt={r.vitt} alt="" sizes="110px" />}</div>
             <div className={css.om}>
-              <p className="stark">{r.kategori ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: r.kategori, sko: r.handle }, ...(r.eu && { query: { storlek: r.eu } }) }} onClick={vidLank}>{rubrik(r)}</Link> : rubrik(r)}</p>
+              <p className="stark">{r.kategori ? <Link href={{ pathname: "/skor/[kategori]/[sko]", params: { kategori: r.kategori, sko: r.handle }, ...(r.eu && { query: { storlek: r.eu } }) }} onClick={vidLank}>{rubrikFor(r, sprak)}</Link> : rubrikFor(r, sprak)}</p>
               <p className="liten tyst">{r.detalj[sprak]}</p>
               <Passar rad={r} skor={skor} />
               {r.slut && <p className="fel">{t("slut")}</p>}
@@ -130,7 +132,7 @@ export function Korginnehall({ vidLank }: { vidLank?: () => void }) {
                 <span aria-live="polite">{r.antal}</span>
                 <button type="button" onClick={() => andraAntal(r.id, r.antal + 1)} disabled={jobbar || r.slut || r.antal >= 10} aria-label={t("fler", { namn: r.namn })}>+</button>
                 {valbara.length > 1 && r.eu !== null && (
-                  <select aria-label={t("storlek", { namn: r.namn })} value={r.eu} disabled={jobbar} onChange={(e) => { const ny = valbara.find((s) => s.eu === Number(e.target.value)); if (ny) void andraAntal(r.id, r.antal, ny.variantId); }}>{valbara.map((s) => <option key={s.eu} value={s.eu}>{String(s.eu).replace(".", ",")}</option>)}</select>
+                  <select aria-label={t("storlek", { namn: r.namn })} value={r.eu} disabled={jobbar} onChange={(e) => { const ny = valbara.find((s) => s.eu === Number(e.target.value)); if (ny) void andraAntal(r.id, r.antal, ny.variantId); }}>{valbara.map((s) => <option key={s.eu} value={s.eu}>{skrivTal(s.eu, sprak)}</option>)}</select>
                 )}
                 {r.antal > 1 && <button type="button" className={css.taBort} disabled={jobbar} aria-label={t("taBort", { namn: r.namn })} onClick={() => { sattBorta(r); void andraAntal(r.id, 0); }}>{g("taBort")}</button>}
               </div>

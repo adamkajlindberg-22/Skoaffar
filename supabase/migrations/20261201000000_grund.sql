@@ -89,6 +89,8 @@ create table public.angra (
   sprak text not null default 'sv',
   orsak text,
   kvitto_skickat boolean not null default false,
+  -- Har företaget fått sitt mejl? Annars syns ärendet bara här, och npm run koll säger till.
+  meddelat boolean not null default false,
   skapad timestamptz not null default now()
 );
 create index on public.angra (ordernummer);
@@ -156,6 +158,7 @@ $$;
 create function public.hamta_kund(p_kund text) returns jsonb
 language sql stable security invoker set search_path = '' as $$
   select jsonb_build_object(
+    'version', p.uppdaterad,
     'aktiv', p.aktiv_fot,
     'stad', p.stad,
     'personer', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'namn', f.namn, 'par', f.par, 'uppdaterad', f.uppdaterad) order by f.uppdaterad) from public.fot f where f.kund_id = p.kund_id), '[]'),
@@ -165,11 +168,20 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- Ersätter allt om kunden i en enda transaktion. Servern har redan kontrollerat innehållet.
-create function public.spara_kund(p_kund text, p_data jsonb, p_sprak text default 'sv') returns void
+-- p_version är den hamta_kund gav, eller tomt om kunden inte fanns. Har någon annan enhet sparat sedan dess blir det nej, så att inget skrivs över.
+create function public.spara_kund(p_kund text, p_data jsonb, p_sprak text default 'sv', p_version text default null) returns void
 language plpgsql security invoker set search_path = '' as $$
+declare
+  nu text;
 begin
+  -- Två som sparar för första gången samtidigt har ingen rad att låsa. Därför låses kundens nummer.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_kund, 0));
+  if p_version is not null then
+    select pg_catalog.to_jsonb(p.uppdaterad) #>> '{}' into nu from public.profil p where p.kund_id = p_kund;
+    if coalesce(nu, '') <> p_version then raise exception using errcode = 'KV409', message = 'ändrat'; end if;
+  end if;
   insert into public.profil (kund_id, sprak, stad, aktiv_fot) values (p_kund, p_sprak, p_data ->> 'stad', p_data ->> 'aktiv')
-    on conflict (kund_id) do update set sprak = excluded.sprak, stad = excluded.stad, aktiv_fot = excluded.aktiv_fot, uppdaterad = now();
+    on conflict (kund_id) do update set sprak = excluded.sprak, stad = excluded.stad, aktiv_fot = excluded.aktiv_fot, uppdaterad = clock_timestamp();
   delete from public.fot where kund_id = p_kund;
   insert into public.fot (kund_id, id, namn, par, uppdaterad)
     select p_kund, x.id, x.namn, x.par, x.uppdaterad from jsonb_to_recordset(p_data -> 'personer') as x(id text, namn text, par jsonb, uppdaterad timestamptz);

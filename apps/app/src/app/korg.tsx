@@ -46,7 +46,8 @@ export default function Varukorg() {
         {tom && !jobbar && (
           <>
             <Text>{adress && !korg && fel === "hamta" ? t("app.korg.utanNat") : t("korg.tom")}</Text>
-            <Knapp onPress={tillSkorna}>{t("korg.seSkor")}</Knapp>
+            {adress && !korg && fel === "hamta" && <Knapp onPress={() => void hamtaKorg()}>{t("gemensamt.forsokIgen")}</Knapp>}
+            <Knapp sort={fel === "hamta" ? "text" : undefined} onPress={tillSkorna}>{t("korg.seSkor")}</Knapp>
           </>
         )}
         {fel && !tom && <Text farg="fel" accessibilityRole="alert">{t(`korg.fel.${fel}`)}</Text>}
@@ -143,7 +144,7 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
     sattOppnar(true);
     const kassa = await hamtaKassan();
     sattOppnar(false);
-    if (kassa) await oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); }, arBetald).catch(kassanStangd);
+    if (kassa) await oppnaKassa(kassa, { kopt: () => kopKlart(korg), klart: () => { router.dismissAll(); router.replace("/hyllan"); }, stangd: kassanStangd, betald: arBetald }).catch(kassanStangd);
   };
   return (
     <View style={{ gap: 10 }}>

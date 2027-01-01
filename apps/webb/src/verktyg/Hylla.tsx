@@ -99,7 +99,7 @@ function Detalj({ sko, vara, exempel, hylla }: { sko: Hyllsko; vara?: Sko; exemp
       <div className={css.hog}>
         <dl className={css.lista}>
           {kostnad !== null && <Rad>{t("perGang", { pris: visaPris({ belopp: kostnad, valuta: "SEK" }, sprak) })}</Rad>}
-          <Rad>{vard ? <><span className="stark">{t(`vard.${vard}`)}</span> <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("seHur")}</Link></> : t("bra")}</Rad>
+          <Rad>{vard ? <><span className="stark">{t(`vard.${vard}`)}</span> <Link href={{ pathname: "/skovard", query: { gor: vard, material: sko.material } }}>{t("seHur")}</Link></> : t("bra")}</Rad>
         </dl>
         {!exempel && <Oppetkop sko={sko} />}
         {!exempel && <Gain sko={sko} />}

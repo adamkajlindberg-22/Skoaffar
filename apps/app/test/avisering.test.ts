@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const { bokade, lov } = vi.hoisted(() => ({ bokade: new Map<string, { title: string; body: string }>(), lov: { granted: true } }));
+const { bokade, lov, tryckt } = vi.hoisted(() => ({ tryckt: { svar: null as unknown }, bokade: new Map<string, { title: string; body: string }>(), lov: { granted: true } }));
 const vanta = () => new Promise((f) => setTimeout(f, 0));
 vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => {},
@@ -11,9 +11,12 @@ vi.mock("expo-notifications", () => ({
   getPermissionsAsync: async () => ({ granted: lov.granted, canAskAgain: false }),
   getAllScheduledNotificationsAsync: async () => { await vanta(); return [...bokade.keys()].map((identifier) => ({ identifier })); },
   cancelScheduledNotificationAsync: async (id: string) => { await vanta(); bokade.delete(id); },
+  getLastNotificationResponse: () => tryckt.svar,
+  clearLastNotificationResponse: () => { tryckt.svar = null; },
+  addNotificationResponseReceivedListener: () => ({ remove: () => {} }),
   scheduleNotificationAsync: async (n: { identifier: string; content: { title: string; body: string } }) => { await vanta(); bokade.set(n.identifier, n.content); },
 }));
-import { avbokaAviseringar, avbokaKlocka, avbokaRetur, bokaKlocka, bokaRetur, harRetur, planeraAviseringar } from "@/lib/avisering";
+import { avbokaAviseringar, avbokaKlocka, avbokaRetur, bokaKlocka, bokaRetur, harRetur, lyssnaPaTryck, planeraAviseringar } from "@/lib/avisering";
 import { returtid } from "@/lib/dagens";
 
 const NU = new Date(2026, 11, 27, 5, 0);
@@ -72,4 +75,15 @@ it("påminnelsen finns kvar när morgonens aviseringar stängs av, och går att 
   expect(await harRetur("abc-2")).toBe(false);
   await avbokaRetur("abc-1");
   expect(await harRetur("abc-1")).toBe(false);
+});
+
+it("öppnar skon från aviseringen, även en som lades på hyllan på sajten, men aldrig något utanför appen", () => {
+  const oppnat = (vag: string) => {
+    const oppna = vi.fn();
+    tryckt.svar = { notification: { request: { content: { data: { vag } } } } };
+    lyssnaPaTryck(oppna)();
+    return oppna.mock.calls.length === 1;
+  };
+  expect(["/hyllan/mb3k1x-a8f2kq01", "/hyllan/0f8fad5b-d9cb-469f-a165-70867728950e", "/hyllan/dagens", "/hyllan/vard?id=a"].map(oppnat)).toEqual([true, true, true, true]);
+  expect(["https://ond.invalid", "/hyllan/../konto", "/hyllan/-", "/hyllan/a b-c"].map(oppnat)).toEqual([false, false, false, false]);
 });

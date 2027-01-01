@@ -1,5 +1,7 @@
 import { appsnitt, farger } from "@kardua/design";
+import { reloadAppAsync } from "expo";
 import { useFonts } from "expo-font";
+import { useLocales } from "expo-localization";
 import { DefaultTheme, Stack, ThemeProvider, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
@@ -12,6 +14,7 @@ import { visaSparadKorg } from "@/lib/korg";
 import { kundforrad } from "@/lib/kund";
 import { uppdateraMorgonen } from "@/lib/morgon";
 import { visaAppen } from "@/lib/start";
+import { sprak, valjSprak } from "@/lib/texter";
 import { rorMorgonen, vakna } from "@/lib/vakna";
 import { hamtaForstaSkorna } from "@/lib/skor";
 
@@ -37,6 +40,12 @@ export default function Rot() {
     [appsnitt.siffraBred]: require("@kardua/design/typsnitt/app/Kardua-SiffraBred.ttf"),
   });
   const klar = laddat && (typsnitt || !!typsnittsfel);
+
+  /* iPhone startar om appen när språket byts. Det gör inte Android. */
+  const valt = valjSprak(useLocales().map((l) => l.languageCode));
+  useEffect(() => {
+    if (process.env.EXPO_OS === "android" && valt !== sprak) void reloadAppAsync("Nytt språk").catch(() => {});
+  }, [valt]);
 
   useEffect(() => {
     void laddaForraden().then(() => { visaSparadKorg(); hamtaForstaSkorna(); sattLaddat(true); });

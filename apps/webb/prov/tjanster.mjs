@@ -4,7 +4,8 @@
  * så ett fält som glömts i frågan saknas här också.
  *
  *   node prov/tjanster.mjs            startar på 3106
- *   POST /styr {"shopify":"nere"}     nere | seg | null för shopify, konto, databas, mejl, ai, bild, vader
+ *   POST /styr {"shopify":"nere"}     nere | seg | null för shopify, konto, databas, mejl, ai, bild, vader.
+ *                                     shopify kan också vara "fel200" (ett fel med status 200) och mejl "nekad" (adressen finns inte)
  *   GET  /styr                        vad som har skickats: mejl och anrop
  */
 import { PGlite } from "@electric-sql/pglite";
@@ -81,6 +82,7 @@ const falt = {
   cartLinesRemove: (o, a) => { const k = korgar.get(a.cartId); if (!k) return svaraKorg(null, saknas); k.rader = k.rader.filter((r) => !a.lineIds.includes(r.id)); return svaraKorg(k); },
   cartBuyerIdentityUpdate: (o, a) => { const k = korgar.get(a.cartId); if (!k) return svaraKorg(null, saknas); if (a.buyerIdentity.customerAccessToken) k.kopare.customer = { id: "1" }; return svaraKorg(k); },
   customer: (o) => o.customer,
+  shop: () => ({ name: "Provbutiken" }),
 };
 const vardet = (n, v) => n.kind === "Variable" ? v[n.name.value] : n.kind === "IntValue" ? Number(n.value) : n.kind === "ListValue" ? n.values.map((x) => vardet(x, v)) : n.kind === "ObjectValue" ? Object.fromEntries(n.fields.map((f) => [f.name.value, vardet(f.value, v)])) : n.kind === "NullValue" ? null : n.value;
 /** Svarar med just de fält frågan ber om. */
@@ -120,9 +122,9 @@ function graphql(kropp, rotobjekt, schema = 0) {
 const koder = new Map(), tillgangar = new Map();
 const jwt = (o) => ["eyJhbGciOiJub25lIn0", Buffer.from(JSON.stringify(o)).toString("base64url"), "x"].join(".");
 const ordrar = [];
-export function gorOrder({ kund = "7001", dagar = 3, status = "FULFILLED", rader }) {
+export function gorOrder({ kund = "7001", dagar = 3, status = "FULFILLED", avbestalld = false, rader }) {
   const nr = 1001 + ordrar.length;
-  const o = { __typename: "Order", kund, id: `gid://shopify/Order/${nr}`, name: `#${nr}`, number: nr, processedAt: new Date(Date.now() - dagar * 864e5).toISOString(), createdAt: new Date(Date.now() - dagar * 864e5).toISOString(), cancelledAt: null, financialStatus: "PAID", fulfillmentStatus: status, statusPageUrl: `${HEM}/order/${nr}`, email: "kund@exempel.invalid",
+  const o = { __typename: "Order", kund, id: `gid://shopify/Order/${nr}`, name: `#${nr}`, number: nr, processedAt: new Date(Date.now() - dagar * 864e5).toISOString(), createdAt: new Date(Date.now() - dagar * 864e5).toISOString(), cancelledAt: avbestalld ? new Date().toISOString() : null, financialStatus: "PAID", fulfillmentStatus: status, statusPageUrl: `${HEM}/order/${nr}`, email: "kund@exempel.invalid",
     totalPrice: pengar(rader.reduce((s, [v, n]) => s + Number(variant(v).price.amount) * n, 0)),
     fulfillments: status === "UNFULFILLED" ? [] : [{ status: "SUCCESS", latestShipmentStatus: dagar > 2 ? "DELIVERED" : "IN_TRANSIT", estimatedDeliveryAt: null, updatedAt: new Date(Date.now() - (dagar - 2) * 864e5).toISOString(), createdAt: new Date(Date.now() - (dagar - 1) * 864e5).toISOString(), trackingInformation: [{ company: "PostNord", number: "00373500489530470000", url: "https://www.postnord.se/vara-verktyg/spara-brev-paket-och-pall?shipmentId=00373500489530470000" }], events: [] }],
     lineItems: rader.map(([v, n], i) => { const x = variant(v); return { __typename: "LineItem", id: `gid://shopify/LineItem/${nr}${i}`, title: x.product.title, variantTitle: x.title, quantity: n, refundableQuantity: n, productId: x.product.id, variantId: x.id, image: x.image, price: x.price, totalPrice: pengar(x.price.amount * n), variantOptions: x.selectedOptions }; }) };
@@ -244,9 +246,11 @@ http.createServer(async (req, res) => {
       }
       if (/^\/api\/[\d-]+\/graphql\.json$/.test(vag)) {
         if (req.headers["shopify-storefront-private-token"] !== "prov") return skicka(401, { errors: [{ message: "UNAUTHORIZED" }] });
+        if (lage.shopify === "fel200") return skicka(200, { errors: [{ message: "Throttled", extensions: { code: "THROTTLED" } }] });
         return skicka(200, graphql(json(), {}));
       }
     }
+    if (vard === "api.resend.com" && lage.mejl === "nekad") return skicka(422, { statusCode: 422, name: "validation_error", message: "Invalid `to` field. The email address does not exist." });
     if (vard === "api.resend.com") { const m = json(); logg.mejl.push(m); return skicka(200, { id: randomUUID() }); }
     if (vard === "api.anthropic.com") {
       const { system, messages, output_config } = json(); const text = JSON.stringify(system) + JSON.stringify(messages);

@@ -17,7 +17,7 @@ export function valjSprak(koder: readonly (string | null | undefined)[]): Sprak 
   return kanda[0] ?? (koder.some(Boolean) ? "en" : "sv");
 }
 
-/* Byter man språk startar telefonen om appen, så valet behöver bara göras en gång. */
+/* Byter man språk startar appen om, så valet behöver bara göras en gång. Se _layout. */
 export const sprak: Sprak = valjSprak(getLocales().map((l) => l.languageCode));
 
 const platt = new Map<string, string>();

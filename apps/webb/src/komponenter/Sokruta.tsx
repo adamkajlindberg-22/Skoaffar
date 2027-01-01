@@ -2,7 +2,7 @@
 
 import { bristFor, sokLista, sokNara, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { katalog } from "@/lib/katalog";
 import { useForrad } from "@/lib/lager";
@@ -45,6 +45,9 @@ export function Sokruta() {
   const [forraVag, sattForra] = useState(vag);
   if (forraVag !== vag) { sattForra(vag); satt(false); }
 
+  /* Från en sko till en annan är det samma sorts sida, och då märks inte bytet ovan. Öppnas skon i en ny flik får rutan ligga kvar. */
+  const valt = (e: MouseEvent) => { if ((e.target as Element).closest("a") && !e.metaKey && !e.ctrlKey && !e.shiftKey) satt(false); };
+
   const traffar = useMemo(() => (skor && sen.trim().length > 1 ? sokLista(skor, sen) : null), [skor, sen]);
   const brist = useMemo(() => (skor && traffar ? bristFor(skor, sen, traffar) : null), [skor, sen, traffar]);
   const bristtext = useBristtext(skor ?? []);
@@ -64,7 +67,7 @@ export function Sokruta() {
         <div className={css.forslag}>
           <p className="tyst">{t("tipsa")}</p>
           <ul>{forslag.map((f) => <li key={f}><button type="button" onClick={() => sattText(f)}>{f}</button></li>)}</ul>
-          {sedda.length > 0 && <section className={css.sedda}><h3 className="tyst">{t("sedda")}</h3><div className={css.rutnat}>{sedda.map((s) => <Skokort key={s.handle} sko={s} />)}</div></section>}
+          {sedda.length > 0 && <section className={css.sedda}><h3 className="tyst">{t("sedda")}</h3><div className={css.rutnat} onClick={valt}>{sedda.map((s) => <Skokort key={s.handle} sko={s} />)}</div></section>}
           <nav aria-label={t("sorter")}><Sorter sorter={skor ? sorterI(skor) : sorter} gor={() => satt(false)} /></nav>
           <nav className={css.genvagar} aria-label={t("genvagar")}>
             <p className="tyst">{t("genvagar")}</p>
@@ -88,11 +91,11 @@ export function Sokruta() {
           {brist && <p>{bristtext(brist)}</p>}
           {traffar.length > 0
             ? <>
-                <div className={css.rutnat}>{traffar.slice(0, FLEST).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
+                <div className={css.rutnat} onClick={valt}>{traffar.slice(0, FLEST).map((sko) => <Skokort key={sko.handle} sko={sko} />)}</div>
                 {traffar.length > FLEST && <Link href={{ pathname: "/skor", query: { q: text.trim() } }} className="knapp knapp-ram" onClick={() => satt(false)}>{t("visaAlla", { antal: traffar.length })}</Link>}
               </>
-            : <p className="ingress" role={nara ? "status" : undefined}>{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }}>{t("fragaOss")}</Link></p>}
-          {nara && <><p className="stark">{t("nara")}</p><div className={css.rutnat}><Skokort sko={nara} /></div></>}
+            : <p className="ingress" role={nara ? "status" : undefined}>{t("inga")} <Link href={{ pathname: "/fraga", query: { q: text.trim() } }} onClick={valt}>{t("fragaOss")}</Link></p>}
+          {nara && <><p className="stark">{t("nara")}</p><div className={css.rutnat} onClick={valt}><Skokort sko={nara} /></div></>}
         </div>
       )}
     </Ruta>

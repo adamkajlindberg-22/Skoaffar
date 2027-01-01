@@ -1,6 +1,6 @@
 "use client";
 
-import { valjPar } from "@kardua/passform";
+import { dagensPar } from "@kardua/passform";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
@@ -17,7 +17,7 @@ export function Dagens({ bild }: { bild: ReactNode }) {
   const { stad, hylla } = useKund();
   const vader = useVader(arStad(stad) ? stad : null);
   const klart = vader.lage === "klart" ? vader : null;
-  const par = klart && valjPar(hylla, klart.dagen.lage, klart.dag);
+  const par = klart && dagensPar(hylla, klart.dagen.lage, klart.dag);
   const lage = klart?.dagen.lage ?? "regn";
   const fran = klart ? klart.dagen.fran : 12;
   const dagen = fran !== null && fran > 8 ? t(`dagens.${lage === "minusgrader" ? "snoFran" : lage === "slask" ? "slaskFran" : "regnFran"}`, { tid: t(`dagens.klockan.${fran}` as "dagens.klockan.12") }) : t(`dagens.idag.${lage}`);

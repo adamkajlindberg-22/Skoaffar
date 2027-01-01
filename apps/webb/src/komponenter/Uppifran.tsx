@@ -1,9 +1,10 @@
 "use client";
 
 import { ovanform, ovanformer, ovanifran, type Ovanform } from "@kardua/design";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId } from "react";
+import { skrivTal } from "@/lib/form";
 import css from "./Uppifran.module.css";
 
 interface Props {
@@ -31,6 +32,7 @@ const bild = (form: Ovanform) => `/bilder/ovan-${form === "sneaker" ? "sko" : fo
 /** Foten i skon, sedd uppifrån. Bilderna är måttsatta: hela bredden är 350 mm. Se bildverkstad/bilder.py. */
 export function Uppifran({ fot, sko, storlek, form = ovanform(""), andra, matt = true, sizes = "(min-width: 900px) 55vw, 100vw" }: Props) {
   const t = useTranslations("passning");
+  const sprak = useLocale();
   const id = useId();
   const luft = Math.round(sko - fot);
   const tan = HAL + 3 + fot;
@@ -38,7 +40,7 @@ export function Uppifran({ fot, sko, storlek, form = ovanform(""), andra, matt =
   const plats = (x: number, skala: number) => ({ transformOrigin: `${(x / BREDD) * 100}% 50%`, transform: `scale(${skala})` });
   return (
     <div className={css.vy} role="img" aria-labelledby={id}>
-      <span id={id} className="dold">{t("bild", { storlek: String(storlek).replace(".", ",") })}</span>
+      <span id={id} className="dold">{t("bild", { storlek: skrivTal(storlek, sprak) })}</span>
       <div className={css.lager} style={plats(HAL, sko / ovanifran.skolangd)}>
         <Image src={bild(form)} alt="" fill sizes={sizes} quality={86} draggable={false} />
       </div>

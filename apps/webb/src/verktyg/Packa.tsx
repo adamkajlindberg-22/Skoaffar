@@ -94,7 +94,7 @@ export function Packa() {
               return (
                 <li key={p.id} className={css.rad}>
                   <span className="stark">{p.sko.namn}</span>
-                  <span>{p.id === val.byte ? t("byte") : t("klarar", { vad: lista(klarar(p)) })}{vard && egna && <> <b className="stark">{t(`vard.${vard}`)}</b> <Link href={{ pathname: "/skovard", query: { gor: vard } }}>{t("saGor")}</Link></>}</span>
+                  <span>{p.id === val.byte ? t("byte") : t("klarar", { vad: lista(klarar(p)) })}{vard && egna && <> <b className="stark">{t(`vard.${vard}`)}</b> <Link href={{ pathname: "/skovard", query: { gor: vard, material: p.sko.material } }}>{t("saGor")}</Link></>}</span>
                 </li>
               );
             })}

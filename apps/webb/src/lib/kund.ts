@@ -122,5 +122,13 @@ export function useGillade(): string[] {
   const { svep } = useKund();
   return useMemo(() => svep.filter((s) => s.ja).map((s) => s.handle), [svep]);
 }
+/* Så många svep ryms i kontot. De äldsta som man inte gillade glöms först. */
+const SVEP_RYMS = 1500;
+export function medSvep(svep: Kund["svep"], handle: string, ja: boolean): Kund["svep"] {
+  const nya = [...svep.filter((s) => s.handle !== handle), { handle, ja }];
+  if (nya.length <= SVEP_RYMS) return nya;
+  const i = nya.findIndex((s) => !s.ja);
+  return nya.filter((_, n) => n !== Math.max(0, i));
+}
 export const gilla = (handle: string, ja: boolean) =>
-  kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== handle), ...(ja ? [{ handle, ja }] : [])] }));
+  kundforrad.skriv((k) => ({ ...k, svep: ja ? medSvep(k.svep, handle, true) : k.svep.filter((s) => s.handle !== handle) }));

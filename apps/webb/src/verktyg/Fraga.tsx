@@ -12,6 +12,7 @@ import { Tradning } from "@/komponenter/Snore";
 import { skrivTal, visaPris } from "@/lib/form";
 import { useTidigText } from "@/lib/tidigt";
 import { krympFoto } from "@/lib/hylla";
+import { skapaForrad, useForrad } from "@/lib/lager";
 import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { forEgnaSkor } from "@/lib/verktygsok";
@@ -27,55 +28,78 @@ const vagar = {
 } as const satisfies Record<Arende, readonly (keyof typeof sidor)[]>;
 const sidor = { konto: "/konto", kundservice: "/kundservice", frakt: "/frakt-och-retur", angra: "/angra", villkor: "/kopvillkor", reklamation: "/reklamation", provrundan: "/provrundan", fotpasset: "/fotpasset", uppgifter: "/konto", skor: "/skor" } as const;
 /** Det nästa fråga bygger vidare på. En fråga utan svar glöms, annars blir nästa också tom. */
-const minnsAv = (turer: Tur[]) => turer.filter((x) => x.rad?.typ === "skor" && x.rad.skor.length > 0 && x.text).map((x) => x.text).slice(-4);
-interface Tur { id: number; text: string; foto: string | null; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null }
+const minnsAv = (turer: Tur[]) => turer.slice(Math.max(0, turer.findLastIndex((x) => x.ny))).filter((x) => x.rad?.typ === "skor" && x.rad.skor.length > 0 && x.text).map((x) => x.text).slice(-4);
+interface Tur { id: number; text: string; rad: Rad | null; fel: "nat" | "stangd" | "bild" | "tak" | null; /** Ett nytt ämne: det som sades före räknas inte. */ ny?: boolean }
+const vantar = (x: Tur) => !x.rad && !x.fel;
+
+/* Samtalet ligger kvar under besöket, så att man kan titta på en sko och komma tillbaka. Foton sparas aldrig, de finns bara i minnet. */
+interface Samtal { turer: Tur[]; /** Frågan ur adressen som redan är ställd. */ stalld: string }
+const samtalet = skapaForrad<Samtal>("fraga.v1", { turer: [], stalld: "" }, true, [], (s) => ({ ...s, turer: s.turer.filter((x) => typeof x.id === "number" && typeof x.text === "string").slice(-20) }));
+const foton = new Map<number, string>();
+const pagar = new Set<number>();
+const svarat = (id: number, vad: Partial<Tur>) => samtalet.skriv((s) => ({ ...s, turer: s.turer.map((x) => (x.id === id ? { ...x, ...vad } : x)) }));
+
+/** Hämtar svaret. Går man till en annan sida under tiden står det där när man kommer tillbaka. */
+async function hamtaSvar(id: number, text: string, tidigare: string[], sprak: string) {
+  pagar.add(id);
+  svarat(id, { rad: null, fel: null });
+  const form = new FormData();
+  form.set("text", text);
+  form.set("sprak", sprak);
+  for (const x of tidigare) form.append("tidigare", x);
+  let vad: Partial<Tur> = { fel: "nat" };
+  try {
+    const foto = foton.get(id);
+    if (foto) form.set("foto", await (await fetch(foto)).blob(), "foto.jpg");
+    const svar = await fetch("/api/fraga", { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
+    const kropp = (await svar.json()) as Rad & { fel?: string };
+    if (svar.ok) vad = { rad: kropp };
+    else if (kropp.fel === "stangd" || kropp.fel === "bild" || kropp.fel === "tak") vad = { fel: kropp.fel };
+  } catch { /* vad är redan "nat" */ }
+  pagar.delete(id);
+  svarat(id, vad);
+}
 
 /** Fråga. Kunden beskriver med egna ord och får högst tre skor, med en mening om varför. children är fotot bakom. */
 export const Fraga = medSkor(Samtalet);
 
 function Samtalet({ skor, hela, fel: hamtfel, children }: Skorna & { children: ReactNode }) {
   const t = useTranslations("fraga");
+  const alla = useTranslations();
   const start = useAdress().get("q");
-  const [turer, sattTurer] = useState<Tur[]>([]);
-  const [arbetar, sattArbetar] = useState(false);
+  const { turer, stalld } = useForrad(samtalet);
+  const arbetar = turer.some(vantar);
   const sista = useRef<HTMLElement>(null);
-  const borjat = useRef(false);
+  const nyss = useRef(false);
   const sprak = useLocale() as "sv" | "en";
   const oppet = useOppet();
 
-  const fraga = async (text: string, foto: string | null) => {
-    if (arbetar || (!text.trim() && !foto)) return;
+  const fraga = (text: string, foto: string | null, ny = false) => {
+    if (arbetar || (!text.trim() && !foto)) return false;
     const id = Date.now();
-    const tidigare = minnsAv(turer);
-    sattTurer((l) => [...l, { id, text: text.trim(), foto, rad: null, fel: null }]);
-    sattArbetar(true);
-    const form = new FormData();
-    form.set("text", text.trim());
-    form.set("sprak", sprak);
-    for (const x of tidigare) form.append("tidigare", x);
-    let rad: Rad | null = null;
-    let fel: Tur["fel"] = "nat";
-    try {
-      if (foto) form.set("foto", await (await fetch(foto)).blob(), "foto.jpg");
-      const svar = await fetch("/api/fraga", { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
-      const kropp = (await svar.json()) as Rad & { fel?: string };
-      if (svar.ok) { rad = kropp; fel = null; }
-      else if (kropp.fel === "stangd" || kropp.fel === "bild" || kropp.fel === "tak") fel = kropp.fel;
-    } catch { /* fel är redan "nat" */ }
-    sattTurer((l) => l.map((x) => (x.id === id ? { ...x, rad, fel } : x)));
-    sattArbetar(false);
+    if (foto) foton.set(id, foto);
+    nyss.current = true;
+    samtalet.skriv((s) => ({ ...s, turer: [...s.turer, { id, text: text.trim(), rad: null, fel: null, ny }] }));
+    void hamtaSvar(id, text.trim(), ny ? [] : minnsAv(turer), sprak);
+    return true;
   };
-  /* Kommer man från sökrutan är frågan redan skriven. */
+  const igen = (x: Tur) => void hamtaSvar(x.id, x.text, x.ny ? [] : minnsAv(turer.slice(0, turer.indexOf(x))), sprak);
+  /* Laddades sidan om mitt i ett svar kommer det aldrig. Då går det att fråga igen. */
+  useEffect(() => { for (const x of samtalet.las().turer) if (vantar(x) && !pagar.has(x.id)) svarat(x.id, { fel: "nat" }); }, []);
+  /* Kommer man från sökrutan är frågan redan skriven. Den ställs en gång, även om man går till en sko och tillbaka. */
   useEffect(() => {
-    if (!start || borjat.current) return;
-    borjat.current = true;
-    void fraga(start.slice(0, 500), null);
-  });
-  useEffect(() => { if (turer.length) sista.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [turer.length]);
+    if (!start || arbetar || samtalet.las().stalld === start) return;
+    samtalet.skriv((s) => ({ ...s, stalld: start }));
+    fraga(start.slice(0, 500), null, true);
+  }, [start, arbetar, stalld]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Bara när man nyss frågade. Kommer man tillbaka till samtalet ska sidan stå där den stod. */
+  useEffect(() => { if (!nyss.current) return; nyss.current = false; sista.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [turer.length]);
 
   /* Samtalet töms, och markören går tillbaka till fältet på väggen. */
   const borjaOm = () => {
-    sattTurer([]);
+    foton.clear();
+    if (location.search) history.replaceState(null, "", location.pathname);
+    samtalet.skriv({ turer: [], stalld: "" });
     scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     document.getElementById(`f-${t("etikett")}`)?.focus({ preventScroll: true });
   };
@@ -88,8 +112,9 @@ function Samtalet({ skor, hela, fel: hamtfel, children }: Skorna & { children: R
         <div className={`innehall ${css.vagg}`}>
           <h1 className="hero-rubrik">{t("rubrik")}</h1>
           <Skriv etikett={t("etikett")} platshallare={t("platshallare")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
-          {turer.length === 0 && <ul className={css.exempel}>{exempel.map((e) => <li key={e}><button type="button" onClick={() => void fraga(e, null)}>{e}</button></li>)}</ul>}
+          {turer.length === 0 && <ul className={css.exempel}>{exempel.map((e) => <li key={e}><button type="button" onClick={() => fraga(e, null)}>{e}</button></li>)}</ul>}
           {turer.length === 0 && <Link href="/hjalp-mig-valja" className="textknapp">{t("guide")}</Link>}
+          {turer.length > 0 && !arbetar && <button type="button" className="textknapp" onClick={() => sista.current?.scrollIntoView({ block: "start" })}>{t("tillSamtalet")}</button>}
         </div>
       </section>
       <div className={`innehall ${css.samtal}`} aria-live="polite">
@@ -97,15 +122,15 @@ function Samtalet({ skor, hela, fel: hamtfel, children }: Skorna & { children: R
           <article key={x.id} ref={i === turer.length - 1 ? sista : undefined} className={css.tur}>
             <div className={css.du}>
               {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}
-              {x.foto && <img src={x.foto} alt={t("dittFoto")} />}
+              {foton.has(x.id) && <img src={foton.get(x.id)} alt={t("dittFoto")} />}
               <h2 className="mellan">{x.text || t("baraFoto")}</h2>
             </div>
-            {x.rad && (hela || hamtfel || x.rad.skor.every((r) => skor.some((s) => s.handle === r.handle))) ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} text={x.text} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}</p> : <Tradning text={t("letar")} />}
+            {x.rad && (hela || hamtfel || x.rad.skor.every((r) => skor.some((s) => s.handle === r.handle))) ? <>{x.rad.typ !== "arende" && <Egna text={x.text} />}<Svar rad={x.rad} skor={skor} text={x.text} /></> : x.fel ? <p className="fel" role="alert">{t(`fel.${x.fel}`)}{x.fel === "nat" && (x.text || foton.has(x.id)) && <> <button type="button" className="textknapp" onClick={() => igen(x)}>{alla("gemensamt.forsokIgen")}</button></>}</p> : <Tradning text={t("letar")} />}
           </article>
         ))}
         {turer.length > 0 && !arbetar && (hela || hamtfel) && (
           <div className={css.mer}>
-            <Snabbval turer={turer} skor={skor} fraga={(x) => void fraga(x, null)} />
+            <Snabbval turer={turer} skor={skor} fraga={(x) => fraga(x, null)} />
             <Skriv etikett={t("merEtikett")} platshallare={t("merExempel")} knapp={t("knapp")} arbetar={arbetar} skicka={fraga} />
             <button type="button" className={`textknapp ${css.borjaom}`} onClick={borjaOm}>{t("borjaOm")}</button>
           </div>
@@ -149,7 +174,7 @@ function Snabbval({ turer, skor, fraga }: { turer: Tur[]; skor: Sko[]; fraga: (t
   return <div className={css.snabb} role="group" aria-label={t("vidare")}>{val.map((x) => <button key={x} type="button" onClick={() => fraga(x)}>{x}</button>)}</div>;
 }
 
-function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: string; platshallare: string; knapp: string; arbetar: boolean; skicka: (text: string, foto: string | null) => Promise<void> }) {
+function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: string; platshallare: string; knapp: string; arbetar: boolean; skicka: (text: string, foto: string | null) => boolean }) {
   const t = useTranslations("fraga");
   const [text, sattText] = useState("");
   const [foto, sattFoto] = useState<string | null>(null);
@@ -157,7 +182,8 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
   const kanFota = useOppet()?.ai;
   const falt = useRef<HTMLTextAreaElement>(null);
   useTidigText(falt, sattText);
-  const gor = () => { if (!text.trim() && !foto) return; void skicka(text, foto); sattText(""); sattFoto(null); };
+  /* Hämtas ett svar just nu skickas inget, och då får texten ligga kvar. */
+  const gor = () => { if (skicka(text, foto)) { sattText(""); sattFoto(null); } };
   return (
     <form className={css.form} onSubmit={(e) => { e.preventDefault(); gor(); }}>
       <label className="dold" htmlFor={`f-${etikett}`}>{etikett}</label>

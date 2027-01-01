@@ -238,6 +238,32 @@ test("text som skrivs innan sidan har vaknat finns kvar när sidan byggs om efte
   await expect(mejl).toBeFocused();
 });
 
+/* React raderade det vid första ändringen, så den som mätte på en långsam telefon fick skriva om. */
+test("måttet som skrivs innan sidan har vaknat räknas, och trycket på Nästa också", async ({ page }) => {
+  await langsam(page, "/sv/fotpasset", async () => {
+    await page.getByLabel(/Vänster fot/).fill("264");
+    await page.getByRole("button", { name: "Nästa" }).click();
+  });
+  const hoger = page.getByLabel(/Höger fot/);
+  await expect(hoger).toBeVisible({ timeout: 12_000 });
+  /* Nästa fråga har samma plats på sidan. Den får inte fyllas i med förra svaret. */
+  await page.waitForTimeout(500);
+  await expect(hoger).toHaveValue("");
+  await hoger.fill("262");
+  await page.getByRole("button", { name: "Nästa" }).click();
+  await page.getByRole("button", { name: "Spara fotpasset" }).click();
+  await expect(page.getByText("264 mm", { exact: true }).first()).toBeVisible();
+});
+
+test("ett val i en lista som görs innan sidan har vaknat gäller", async ({ page }) => {
+  const ordning = page.getByLabel("Ordning");
+  await langsam(page, "/sv/skor", async () => { await ordning.selectOption({ index: 2 }); });
+  const vald = await ordning.inputValue();
+  await expect(page).toHaveURL(new RegExp(`=${vald}`), { timeout: 12_000 });
+  await page.waitForTimeout(400);
+  await expect(ordning).toHaveValue(vald);
+});
+
 test("går inloggningen fel syns beskedet direkt", async ({ page }) => {
   await page.goto("/sv/konto?fel=nat");
   await expect(page.locator("main").getByRole("alert").first()).toBeInViewport();

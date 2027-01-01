@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Ruta } from "@/komponenter/Ruta";
 import { synligt } from "@/lib/synligt";
+import { lasBild } from "@/lib/lasbild";
 import css from "./Matcha.module.css";
 import { Tyg } from "./Tyg";
 
@@ -49,7 +50,7 @@ function Innehall({ klar }: { klar: (plagg: Plagg, ton: string) => void }) {
 
   const ta = async (fil?: File) => {
     if (!fil) return;
-    try { sattBild(await createImageBitmap(fil, { imageOrientation: "from-image" })); sattFel(false); } catch { sattFel(true); }
+    try { sattBild(await lasBild(fil)); sattFel(false); } catch { sattFel(true); }
   };
   const flytta = (e: KeyboardEvent) => {
     const steg = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];

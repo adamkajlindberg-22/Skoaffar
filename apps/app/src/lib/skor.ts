@@ -1,5 +1,5 @@
 import { exempelskor, latt, type Helsko, type Sko } from "@kardua/shopify";
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { skapaForrad, useForrad } from "./forrad";
 import { adress, hamta, Serverfel } from "./server";
 import { sprak } from "./texter";
@@ -43,18 +43,17 @@ export const hamtaForstaSkorna = () => { if (adress && !skoforrad.las().skor.len
 
 const hela = new Map<string, Helsko>(adress ? [] : exempelskor.map((s) => [s.handle, s]));
 const oppnare = new Set<() => void>();
-const lyssnaHela = (f: () => void) => { oppnare.add(f); return () => void oppnare.delete(f); };
-/** Texten, alla foton och tillverkaren. Hämtas när skon öppnas. null tills den har kommit. */
-export function useHelsko(handle: string): Helsko | null {
-  useEffect(() => {
-    if (!adress || hela.has(handle)) return;
-    hamta<{ sko: Helsko }>(`/api/skor/${sprak}/${encodeURIComponent(handle)}`).then(({ sko }) => {
-      if (sko?.handle !== handle) return;
-      if (hela.size > 40) hela.clear();
-      hela.set(handle, sko);
-      oppnare.forEach((f) => f());
-    }).catch(() => {});
-  }, [handle]);
-  const las = () => hela.get(handle) ?? null;
-  return useSyncExternalStore(lyssnaHela, las, las);
+export const sparadHelsko = (handle: string): Helsko | null => hela.get(handle) ?? null;
+export const lyssnaHela = (f: () => void) => { oppnare.add(f); return () => void oppnare.delete(f); };
+/** Texten, alla foton och tillverkaren. Hämtas när skon öppnas. Svarar om de finns efteråt. */
+export async function hamtaHelsko(handle: string): Promise<boolean> {
+  if (!adress || hela.has(handle)) return hela.has(handle);
+  try {
+    const { sko } = await hamta<{ sko: Helsko }>(`/api/skor/${sprak}/${encodeURIComponent(handle)}`);
+    if (sko?.handle !== handle) return false;
+    if (hela.size > 40) hela.clear();
+    hela.set(handle, sko);
+    oppnare.forEach((f) => f());
+    return true;
+  } catch { return false; }
 }

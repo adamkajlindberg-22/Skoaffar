@@ -40,3 +40,33 @@ describe("när webbläsaren och kontot möts", () => {
     expect(slaIhop(en, en, basAv(en))).toEqual(en);
   });
 });
+
+/* Kunden är inloggad och allt är sparat. Sedan ändras något på en av enheterna. */
+describe("det som ändras efter senaste sparningen", () => {
+  const sparat = kund({ hylla: [sko("a", { burna: ["2026-12-01", "2026-12-02"], forut: 50, vardad: "2026-12-01", svar: "perfekt", kom: "2026-11-20" })], svep: [{ handle: "x", ja: true }], stad: "umea" });
+  const bas = basAv(sparat);
+  const med = (mer: Partial<Hyllsko>) => ({ ...sparat, hylla: [{ ...sparat.hylla[0]!, ...mer }] });
+  it("det går att ångra en dag, sänka antalet och ta tillbaka skötseln, här och på en annan enhet", () => {
+    const andrat = { burna: ["2026-12-01"], forut: 5, vardad: null, svar: null, kom: null };
+    expect(slaIhop(med(andrat), sparat, bas).hylla[0]).toMatchObject(andrat);
+    expect(slaIhop(sparat, med(andrat), bas).hylla[0]).toMatchObject(andrat);
+  });
+  it("en gammal uppgift på en enhet skriver inte över en ny i kontot", () => {
+    const nytt = { eu: 43, namn: "Nya namnet", pris: 999 };
+    expect(slaIhop(sparat, med(nytt), bas).hylla[0]).toMatchObject(nytt);
+    /* Ändras olika saker på båda gäller båda. */
+    expect(slaIhop(med({ pris: 500 }), med({ eu: 43 }), bas).hylla[0]).toMatchObject({ pris: 500, eu: 43 });
+  });
+  it("dagar som läggs till på två enheter finns båda", () => {
+    expect(slaIhop(med({ burna: ["2026-12-01", "2026-12-02", "2026-12-05"] }), med({ burna: ["2026-12-02", "2026-12-06"] }), bas).hylla[0]?.burna).toEqual(["2026-12-02", "2026-12-05", "2026-12-06"]);
+  });
+  it("hjärtan och staden följer också med åt båda hållen", () => {
+    expect(slaIhop(sparat, { ...sparat, svep: [{ handle: "x", ja: false }], stad: null }, bas)).toMatchObject({ svep: [{ handle: "x", ja: false }], stad: null });
+    expect(slaIhop({ ...sparat, svep: [{ handle: "x", ja: false }], stad: null }, sparat, bas)).toMatchObject({ svep: [{ handle: "x", ja: false }], stad: null });
+  });
+  it("den som sparade före ändringen har en enklare bas, och då tappas inget", () => {
+    const gammal = { personer: [], hylla: ["a"], svep: ["x"] };
+    expect(slaIhop(med({ burna: ["2026-12-01"] }), sparat, gammal).hylla[0]?.burna).toEqual(["2026-12-01", "2026-12-02"]);
+  });
+  it("fotot sparas inte en gång till i basen", () => expect(JSON.stringify(basAv(med({ bild: "data:image/jpeg;base64,AAAA" })))).not.toContain("AAAA"));
+});

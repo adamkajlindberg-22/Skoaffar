@@ -45,6 +45,27 @@ test("det man tar bort på en ny enhet är borta, även om man går vidare direk
   await annan.close();
 });
 
+/* Två telefoner öppna samtidigt. Ingen av dem får skriva över det den andra nyss gjorde. */
+test("två enheter som ändrar samtidigt får båda ändringarna, och en dag som ångras är borta på båda", async ({ page, browser }) => {
+  const kund = nummer(6), sko = { id: "s1", handle: null, namn: "Mina gamla", eu: 42, material: "lader", vader: [], underlag: [], burna: ["2026-12-30"], vardad: null, paVag: false, tillagd: "2026-11-01" };
+  const hyllan = (p: Page) => p.evaluate(() => (JSON.parse(localStorage.getItem("kardua.kund.v1") ?? "{}") as { hylla?: { id: string; namn: string; burna: string[] }[] }).hylla ?? []);
+  const skriv = (p: Page, f: string) => p.evaluate((kod) => { const k = JSON.parse(localStorage.getItem("kardua.kund.v1")!); new Function("k", kod)(k); localStorage.setItem("kardua.kund.v1", JSON.stringify(k)); }, f);
+  await med(page, { hylla: [sko] });
+  await loggaIn(page, "sv", kund);
+  await expect(page.getByText(/^Senast sparat/)).toBeVisible();
+  const annan = await browser.newContext({ baseURL: "http://localhost:3105" }), telefon = await annan.newPage();
+  await loggaIn(telefon, "sv", kund);
+  await expect.poll(async () => (await hyllan(telefon)).length).toBe(1);
+  /* Den ena ångrar dagen och den andra lägger till ett par, utan att ha hört av varandra. */
+  await skriv(page, "k.hylla[0].burna = []");
+  await skriv(telefon, `k.hylla.push({ ...k.hylla[0], id: "s2", namn: "Nya" })`);
+  await Promise.all([page.reload(), telefon.reload()]);
+  for (const p of [page, telefon]) {
+    await expect.poll(async () => { await p.reload(); await p.waitForTimeout(1200); return (await hyllan(p)).map((s) => `${s.id}:${s.id === "s1" ? s.burna.length : ""}`).sort(); }, { timeout: 25_000 }).toEqual(["s1:0", "s2:"]);
+  }
+  await annan.close();
+});
+
 test("ordrarna syns med rätt val, och ångra tar med ordernumret", async ({ page }) => {
   await loggaIn(page);
   await expect(page.getByText("Hej Alva.")).toBeVisible();

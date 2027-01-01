@@ -1,5 +1,7 @@
 {
-  "NSCameraUsageDescription": "Kameran används när du tar ett foto till hyllan eller Studion.",
-  "NSPhotoLibraryUsageDescription": "Kardua läser bara bilden du väljer.",
-  "NSPhotoLibraryAddUsageDescription": "Används bara när du själv väljer att spara en bild från Studion."
+  "ios": {
+    "NSCameraUsageDescription": "Kameran används när du tar ett foto till hyllan eller Studion.",
+    "NSPhotoLibraryUsageDescription": "Kardua läser bara bilden du väljer.",
+    "NSPhotoLibraryAddUsageDescription": "Används bara när du själv väljer att spara en bild från Studion."
+  }
 }

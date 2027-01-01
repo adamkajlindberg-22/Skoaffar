@@ -61,3 +61,31 @@ it("hämtar inte om allt när appen bara varit undan ett ögonblick", async () =
   expect(arbete.skor).toHaveBeenCalledTimes(2);
   expect(arbete.bakgrund).toHaveBeenCalledTimes(2);
 });
+
+it("rör inte det sparade när det inte gick att läsa", async () => {
+  await AsyncStorage.setItem("kardua.prov.d", '{"tal":7}');
+  const las = vi.spyOn(AsyncStorage, "getItem").mockRejectedValue(new Error("upptaget"));
+  const f = skapaForrad("prov.d", { tal: 0 });
+  await f.ladda();
+  f.skriv({ tal: 1 });
+  await vanta();
+  las.mockRestore();
+  expect(f.las().tal).toBe(1);
+  expect(await AsyncStorage.getItem("kardua.prov.d")).toBe('{"tal":7}');
+});
+it("försöker läsa en gång till innan den ger upp", async () => {
+  await AsyncStorage.setItem("kardua.prov.e", '{"tal":7}');
+  vi.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("upptaget"));
+  const f = skapaForrad("prov.e", { tal: 0 });
+  await f.ladda();
+  expect(f.las().tal).toBe(7);
+});
+it("lägger trasiga uppgifter åt sidan och fortsätter spara", async () => {
+  await AsyncStorage.setItem("kardua.prov.f", '{"tal":');
+  const f = skapaForrad("prov.f", { tal: 0 });
+  await f.ladda();
+  f.skriv({ tal: 2 });
+  await vanta();
+  expect(await AsyncStorage.getItem("kardua.prov.f")).toBe('{"tal":2}');
+  expect(await AsyncStorage.getItem("kardua.prov.f.trasig")).toBe('{"tal":');
+});

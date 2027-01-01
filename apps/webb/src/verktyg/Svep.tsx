@@ -10,7 +10,7 @@ import { Tradning } from "@/komponenter/Snore";
 import { Dela } from "@/komponenter/Dela";
 import { Onskelista } from "@/komponenter/Onskelista";
 import { klass, kortnamn, visaPris } from "@/lib/form";
-import { gilla as sparaGillad, kundforrad, useFotpass } from "@/lib/kund";
+import { gilla as sparaGillad, kundforrad, medSvep, useFotpass } from "@/lib/kund";
 import type { Skorna } from "@/lib/katalog";
 import { skapaForrad, useForrad } from "@/lib/lager";
 import { sitter } from "@/lib/passa";
@@ -62,21 +62,22 @@ function Svepet({ skor, hela, fel }: Skorna) {
       andra((o) => ({ svar: vem === 0 ? [nytt, o.svar[1]] : [o.svar[0], nytt], ...(sista && { fas: tva && vem === 0 ? "byt" : "klart" }) }));
       sattUt(null);
       /* Varje svep sparas direkt, så att inget försvinner om man slutar mitt i. */
-      if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: [...k.svep.filter((s) => s.handle !== sko.handle), { handle: sko.handle, ja }] }));
+      if (vem === 0) kundforrad.skriv((k) => ({ ...k, svep: medSvep(k.svep, sko.handle, ja) }));
     }, lugn ? 0 : 260);
   };
   const angra = () => {
     const sista = kort.filter((x) => x.handle in mina).at(-1);
     if (!sista) return;
     const { [sista.handle]: _, ...kvar } = mina;
-    andra((o) => ({ svar: vem === 0 ? [kvar, o.svar[1]] : [o.svar[0], kvar] }));
+    andra((o) => ({ fas: "svep", svar: vem === 0 ? [kvar, o.svar[1]] : [o.svar[0], kvar] }));
     if (vem === 0) sparaGillad(sista.handle, false);
   };
 
   useEffect(() => {
     if (fas !== "svep") return;
     const tangent = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      /* Alt och Cmd med en pil är webbläsarens bakåt och framåt. */
+      if (e.target instanceof HTMLInputElement || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === "ArrowRight") svara(true);
       if (e.key === "ArrowLeft") svara(false);
     };
@@ -141,6 +142,7 @@ function Svepet({ skor, hela, fel }: Skorna) {
             {visa.length > 1 && <Link href={{ pathname: "/jamfor", query: { a: visa[0]!.handle, b: visa[1]!.handle } }} className="textknapp">{t("jamfor", { a: kortnamn(visa[0]!.namn, 18), b: kortnamn(visa[1]!.namn, 18) })}</Link>}
             {tva && visa.length > 0 && <Dela titel={t("dela")} text={t("dela")} href={{ pathname: "/skor", query: { urval: visa.map((s) => s.handle).join(","), sitter: 0 } }} />}
             {visa.length === 0 ? <Link href="/skor" className="textknapp">{t("allaSkor")}</Link> : <button type="button" className="textknapp" onClick={() => borja(tva)}>{t("omIgen")}</button>}
+            <button type="button" className="textknapp" onClick={angra}>{t("angra")}</button>
           </div>
         </header>
         <div className={css.lista}>{visa.map((s) => <Skokort key={s.handle} sko={s} />)}</div>
@@ -171,6 +173,7 @@ function Svepet({ skor, hela, fel }: Skorna) {
             <h1 className="hero-rubrik">{t("lamnaOver")}</h1>
             <p className="ingress">{t("lamnaText")}</p>
             <button type="button" className="knapp knapp-kalk" onClick={() => andra(() => ({ vem: 1, fas: "svep" }))}>{t("minTur")}</button>
+            <button type="button" className="textknapp" onClick={angra}>{t("angra")}</button>
           </div>
         </div>
       )}

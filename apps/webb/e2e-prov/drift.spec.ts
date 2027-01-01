@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adressen, loggaIn, skorna, styr } from "./hjalp";
+import { adressen, lage, loggaIn, mejlTill, shopify, skorna, styr } from "./hjalp";
 
 /* Allt ställs tillbaka efter varje test, även när det går fel. */
 const vanligt = { shopify: null, konto: null, databas: null, mejl: null, ai: null, bild: null, vader: null, kvar: {}, kort: false };
@@ -52,8 +52,15 @@ test("svarar inte Shopify ligger korgen kvar, och sidorna går att läsa", async
   await page.goto("/sv/varukorg");
   await expect(page.locator("main").getByText(sko.namn).first()).toBeVisible();
   for (const vag of ["/sv", "/sv/skor", adressen(sko)]) expect((await request.get(vag)).status()).toBe(200);
-  await styr({ shopify: null });
+  /* På en ny flik finns inget att visa än. Då får det inte stå att korgen är tom. */
+  await page.addInitScript(() => localStorage.removeItem("kardua.korg.v1"));
   await page.reload();
+  const igen = page.locator("main").getByRole("button", { name: "Försök igen" });
+  await expect(igen).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("main").getByText("Korgen är tom.")).toHaveCount(0);
+  await styr({ shopify: null });
+  await igen.click();
+  await expect(page.locator("main").getByText(sko.namn).first()).toBeVisible();
   await page.locator("main").getByRole("button", { name: "Till kassan" }).click();
   await expect(page.getByRole("heading", { name: "Låtsaskassan" })).toBeVisible();
 });
@@ -136,6 +143,8 @@ test("är Shopify nere en stund är kunden fortfarande inloggad efteråt", async
     await expect(page.getByText("Kontot går inte att nå just nu.").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Logga in" })).toHaveCount(0);
     await styr({ konto: null });
+    await page.getByRole("button", { name: "Försök igen" }).click();
+    await expect(page.getByText("Inloggad som kund@exempel.invalid")).toBeVisible();
     /* Flera besök i rad. Sidan frågar på två ställen samtidigt, och biljetten går bara att förnya en gång. */
     for (let i = 0; i < 4; i++) {
       await page.reload();
@@ -151,4 +160,72 @@ test("det går att logga ut även när Shopify är nere", async ({ page }) => {
   await styr({ konto: "nere" });
   await page.getByRole("button", { name: "Logga ut" }).click();
   await expect(page.locator("main").getByRole("link", { name: "Logga in" })).toBeVisible({ timeout: 15_000 });
+});
+
+/* Shopify skickar ofta sina fel med status 200. Ett sådant svar får aldrig sparas som en tom butik. */
+for (const fel of ["fel200", "nere"]) test(`svarar Shopify fel (${fel}) just när en sko har ändrats visas de gamla skorna`, async ({ page, request }) => {
+  const fore = await skorna(request), sko = fore[9]!;
+  const andrad = () => shopify(request, "products/update", { handle: "en-sko-som-ingen-vantar-pa" });
+  /* Först går meddelandet fram, och sedan slutar Shopify svara innan någon har hämtat skorna igen. */
+  expect((await andrad()).status()).toBe(200);
+  await styr({ shopify: fel });
+  for (let i = 0; i < 3; i++) expect((await skorna(request)).length).toBe(fore.length);
+  await page.goto(adressen(sko));
+  await expect(page.getByRole("heading", { level: 1, name: sko.namn })).toBeVisible();
+  await page.goto("/sv/skor");
+  await expect(page.locator("main article, main li a[href*='/skor/']").first()).toBeVisible();
+  /* Kommer meddelandet medan Shopify är nere ligger allt kvar, och Shopify får försöka igen. */
+  expect((await andrad()).status()).toBe(503);
+  expect((await skorna(request)).length).toBe(fore.length);
+  await styr({ shopify: null });
+  expect((await andrad()).status()).toBe(200);
+  expect((await skorna(request)).length).toBe(fore.length);
+});
+
+test("en mejladress som inte finns stoppar inte mejlen till de andra", async ({ request }) => {
+  const sko = (await skorna(request)).filter((s) => s.storlekar.some((x) => x.iLager) && s.storlekar.some((x) => !x.iLager))[4]!;
+  const storlek = sko.storlekar.find((x) => !x.iLager)!, epost = `finns-inte-${Date.now()}@exempel.invalid`, produkt = sko.handle.split("--")[0]!;
+  expect((await request.post("/api/bevaka", { data: { epost, handle: sko.handle, eu: storlek.eu, sprak: "sv" } })).status()).toBe(200);
+  await styr({ tillbaka: storlek.variantId, mejl: "nekad" });
+  try {
+    /* Shopify får veta att allt är klart. Annars skickar de samma meddelande om och om igen, och till slut slutar de höra av sig. */
+    expect((await shopify(request, "products/update", { handle: produkt })).status()).toBe(200);
+    await styr({ mejl: null });
+    expect((await shopify(request, "products/update", { handle: produkt })).status()).toBe(200);
+    expect(await mejlTill(epost)).toHaveLength(0);
+  } finally { await styr({ slutsald: storlek.variantId }); }
+});
+
+test("når mejlet inte fram försöker Shopify igen, och kunden får det då", async ({ request }) => {
+  const sko = (await skorna(request)).filter((s) => s.storlekar.some((x) => x.iLager) && s.storlekar.some((x) => !x.iLager))[5]!;
+  const storlek = sko.storlekar.find((x) => !x.iLager)!, epost = `senare-${Date.now()}@exempel.invalid`, produkt = sko.handle.split("--")[0]!;
+  expect((await request.post("/api/bevaka", { data: { epost, handle: sko.handle, eu: storlek.eu, sprak: "sv" } })).status()).toBe(200);
+  await styr({ tillbaka: storlek.variantId, mejl: "nere" });
+  try {
+    expect((await shopify(request, "products/update", { handle: produkt })).status()).toBe(503);
+    await styr({ mejl: null });
+    expect((await shopify(request, "products/update", { handle: produkt })).status()).toBe(200);
+    expect(await mejlTill(epost)).toHaveLength(1);
+  } finally { await styr({ slutsald: storlek.variantId }); }
+});
+
+test("ett avbeställt köp visas som avbeställt och går inte att ångra", async ({ page, request }) => {
+  const kund = `8${Date.now() % 1e7}`, sko = (await skorna(request)).find((s) => s.storlekar.some((x) => x.iLager))!;
+  await styr({ order: { kund, dagar: 2, avbestalld: true, rader: [[sko.storlekar.find((x) => x.iLager)!.variantId, 1]] } });
+  await loggaIn(page, "sv", kund);
+  await expect(page.getByText("Avbeställd")).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Ångra köpet" })).toHaveCount(0);
+});
+
+test("ett ångrat köp finns kvar hos oss även när mejlet inte går i väg, och kunden får veta vad som gäller", async ({ request }) => {
+  await styr({ mejl: "nere" });
+  const epost = `utan-mejl-${Date.now()}@exempel.invalid`;
+  const svar = await (await request.post("/api/angra", { data: { ordernummer: "#1002", epost, namn: "", skor: "Ett par, se https://ont.example/x", sprak: "sv" } })).json() as { ok: boolean; id: string | null; kvitto: boolean };
+  expect(svar).toMatchObject({ ok: true, kvitto: false });
+  expect(svar.id).toBeTruthy();
+  await styr({ mejl: null });
+  await request.post("/api/angra", { data: { ordernummer: "#1002", epost, namn: "", skor: "Ett par, se https://ont.example/x", sprak: "sv" } });
+  const mejl = (await lage()).mejl.filter((m) => m.text.includes(epost) || m.to.includes(epost));
+  expect(mejl.length).toBeGreaterThanOrEqual(1);
+  for (const m of mejl) expect(m.text + m.html).not.toContain("ont.example");
 });

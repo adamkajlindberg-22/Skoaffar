@@ -73,7 +73,7 @@ function Vart({ sko, alla, valj }: { sko: Hyllsko; alla: readonly Hyllsko[]; val
       )}
       {perGang === null
         ? <Text>{t("laga.vart.saknas")}</Text>
-        : <Falt etikett={t("laga.vart.pris")} enhet="kr" keyboardType="number-pad" inputMode="numeric" maxLength={8} value={pris} onChangeText={sattPris} fel={fel ? t("app.hyllan.prisFel") : null} />}
+        : <Falt etikett={t("laga.vart.pris")} enhet="kr" keyboardType="number-pad" inputMode="numeric" maxLength={8} value={pris} onChangeText={sattPris} fel={fel ? t("hyllan.prisFel") : null} />}
       {ganger !== null && perGang !== null && <Text sort="stark" accessibilityLiveRegion="polite">{t("laga.vart.svar", { antal: ganger, pris: visaPris({ belopp: perGang, valuta: "SEK" }) })}</Text>}
     </View>
   );

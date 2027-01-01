@@ -1,8 +1,9 @@
 import type { Hyllpar, Skotyp } from "@kardua/passform";
 import type { Fargnyckel, Materialnyckel, Sko, Underlag, Vader } from "@kardua/shopify";
 import type { Hyllform, Hyllsko } from "./kund";
+import { lasBild } from "./lasbild";
 
-export { franButik, innermatt } from "@kardua/shopify";
+export { franButik, innermatt, tolkaGanger, tolkaPris, tolkaStorlek } from "@kardua/shopify";
 
 /** Sorterna man kan ställa på hyllan utan att skon är köpt här. Varje sort lånar ett friställt foto. */
 export const sorter = {
@@ -26,12 +27,6 @@ export const sortenAv = (s: Pick<Hyllsko, "bild" | "typ">): Skotyp | null =>
 /** Färgen, på samma sätt. null för egna foton. */
 export const fargenAv = (s: Pick<Hyllsko, "bild" | "farg">): Fargnyckel | null =>
   s.farg ?? Object.values(sorter).flatMap((x) => Object.entries(x.foto) as [Fargnyckel, string][]).find(([, n]) => s.bild === `/bilder/${n}-fri.webp`)?.[0] ?? null;
-
-/** Storleken så som kunden skriver den: 42, 42,5 eller 42.5. */
-export function tolkaStorlek(text: string): number | null {
-  const n = Math.round(Number(text.replace(",", ".").trim()) * 2) / 2;
-  return n >= 15 && n <= 55 ? n : null;
-}
 
 /** Vad hyllan visar innan man har ställt dit något eget: våra egna foton, inte skor ur butiken. Talen är exempel. */
 const exemplen = [
@@ -72,17 +67,18 @@ export const vaderval = ["torrt", "varme", "regn", "slask", "minusgrader"] as co
 /** Var de olika sorterna går, för skor där vi inte har fått veta det. Ett eget foto säger inget om sorten, så där räknar vi bara med gatan. */
 export const garPa: Record<Hyllform, Underlag[]> = { lag: ["gata", "kullersten", "inne"], hog: ["gata", "kullersten", "gras", "sno"], ballerina: ["gata", "inne"], hel: ["gata", "inne"], skaft: ["gata", "kullersten", "gras", "sno"] };
 /** Snön räknas bara med om kunden har sagt att skon klarar kylan. */
-export const gar = (form: Hyllform | null, vader: readonly string[]): Underlag[] => (form ? garPa[form] : ["gata" as const]).filter((u) => u !== "sno" || vader.includes("minusgrader"));
+const gar = (form: Hyllform | null, vader: readonly string[]): Underlag[] => (form ? garPa[form] : ["gata" as const]).filter((u) => u !== "sno" || vader.includes("minusgrader"));
 /** Skon så som packningen räknar på den. */
-export const tillResa = (s: Hyllsko) => ({ ...somPar(s), underlag: s.underlag.length ? s.underlag : sortensGar(s) ?? gar(s.form, s.vader), sko: s });
-const sortensGar = (s: Hyllsko): Underlag[] | null => (s.typ && s.typ in sorter ? sorter[s.typ as Sort].gar.filter((u) => u !== "sno" || s.vader.includes("minusgrader")) : null);
+export const tillResa = (s: Hyllsko) => ({ ...somPar(s), underlag: s.underlag.length ? s.underlag : underlagFor(s), sko: s });
+/** Sorten vet mer än formen: en toffel och en sneaker är båda låga, men bara den ena går på gatan. */
+export const underlagFor = (s: Pick<Hyllsko, "typ" | "form" | "vader">): Underlag[] => (s.typ && s.typ in sorter ? sorter[s.typ as Sort].gar.filter((u) => u !== "sno" || s.vader.includes("minusgrader")) : gar(s.form, s.vader));
 
 export const somPar = (s: Hyllsko): Hyllpar => ({ ...s, forut: s.forut ?? 0 });
 export type { Materialnyckel };
 
 /** Gör fotot litet nog att spara i webbläsaren. Plats och tid ur kameran följer inte med. */
 export async function krympFoto(fil: File, langsta = 760): Promise<string> {
-  const b = await createImageBitmap(fil, { imageOrientation: "from-image" });
+  const b = await lasBild(fil);
   const k = Math.min(1, langsta / Math.max(b.width, b.height));
   const c = document.createElement("canvas");
   c.width = Math.round(b.width * k);

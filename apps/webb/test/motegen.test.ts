@@ -1,7 +1,7 @@
 import { inreMatt } from "@kardua/passform";
 import type { Sko } from "@kardua/shopify";
 import { describe, expect, it } from "vitest";
-import { tolkaStorlek } from "@/lib/hylla";
+import { tillResa, underlagFor } from "@/lib/hylla";
 import type { Hyllsko } from "@/lib/kund";
 import { motHyllan } from "@/lib/passa";
 
@@ -20,7 +20,18 @@ describe("jämfört med skor man redan har", () => {
     for (const s of [{ svar: null }, { eu: null }, { paVag: true }, { handle: "backe", eu: 43 }]) expect(motHyllan([egen(s)], sko, storlek)).toBeNull();
     expect(motHyllan([egen({})], sko, { ...storlek, matt: null })).toBeNull();
   });
-  it("läser storleken så som man skriver den", () => {
-    expect(["42", "42,5", " 42.5 ", "42.3", "", "abc", "270", "0"].map(tolkaStorlek)).toEqual([42, 42.5, 42.5, 42.5, null, null, null, null]);
+});
+
+describe("var skon på hyllan går", () => {
+  const vinter = ["regn", "slask", "minusgrader"];
+  it("sorten bestämmer, även när kunden har ett eget foto", () => {
+    expect(underlagFor({ typ: "kanga", form: null, vader: vinter })).toContain("sno");
+    expect(underlagFor({ typ: "kanga", form: null, vader: ["regn"] })).not.toContain("sno");
+    expect(underlagFor({ typ: "toffla", form: "lag", vader: ["torrt"] })).toEqual(["inne"]);
+    expect(underlagFor({ typ: "lopsko", form: "hel", vader: ["torrt"] })).toContain("gras");
+  });
+  it("vet vi inte sorten räknar vi bara med det bilden visar", () => {
+    expect(underlagFor({ typ: null, form: null, vader: vinter })).toEqual(["gata"]);
+    expect(tillResa(egen({ typ: null, form: "hog", underlag: [], vader: vinter })).underlag).toContain("sno");
   });
 });

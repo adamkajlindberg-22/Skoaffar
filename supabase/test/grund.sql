@@ -4,6 +4,7 @@ declare
   k jsonb := '[{"nyckel":"egen","tak":2,"galler_till":"2099-01-01"},{"nyckel":"alla","tak":3,"galler_till":"2099-01-01"}]';
   data jsonb := '{"aktiv":"p1","stad":"stockholm","personer":[{"id":"p1","namn":"Jag","par":{"vanster":{"langd":264,"fel":1},"hoger":{"langd":267,"fel":1},"metod":"linjal"},"uppdaterad":"2026-12-01T10:00:00Z"}],"hylla":[{"id":"b","handle":"omvag","namn":"Omväg","bild":null,"form":"lag","vitt":{"x":0.1,"y":0.2,"b":0.8,"h":0.5,"form":1.5,"ljus":1},"typ":"sneaker","farg":"konjak","eu":42,"pris":1299,"material":"lader","vader":["torrt"],"underlag":["gata"],"burna":["2026-12-01","2026-12-03"],"forut":4,"vardad":null,"paVag":false,"tillagd":"2026-11-01","svar":"perfekt","inre":268.5,"kom":"2026-12-10"},{"id":"a","handle":null,"namn":"Gamla kängan","bild":null,"form":null,"vitt":null,"typ":null,"farg":null,"eu":null,"pris":null,"material":"lader","vader":[],"underlag":[],"burna":[],"forut":0,"vardad":"2026-10-01","paVag":false,"tillagd":"2026-11-02","svar":null,"inre":null,"kom":null}],"svep":[{"handle":"omvag","ja":true},{"handle":"sent","ja":false}]}';
   ut jsonb;
+  version text;
 begin
   assert public.dra_kvot(k, 1) is null, 'första dragningen';
   assert public.dra_kvot(k, 1) is null, 'andra dragningen';
@@ -20,6 +21,23 @@ begin
   assert jsonb_array_length(ut -> 'svep') = 2 and ut ->> 'stad' = 'stockholm', 'svep och stad';
   perform public.spara_kund('123', jsonb_set(data, '{hylla}', '[]'));
   assert jsonb_array_length(public.hamta_kund('123') -> 'hylla') = 0, 'borttagna skor försvinner';
+  -- Två enheter hämtar samtidigt. Den som sparar sist får nej och måste hämta igen.
+  version := public.hamta_kund('123') ->> 'version';
+  perform public.spara_kund('123', data, 'sv', version);
+  begin
+    perform public.spara_kund('123', jsonb_set(data, '{hylla}', '[]'), 'sv', version);
+    assert false, 'en gammal version får inte spara';
+  exception when sqlstate 'KV409' then null;
+  end;
+  begin
+    perform public.spara_kund('123', jsonb_set(data, '{hylla}', '[]'), 'sv', '');
+    assert false, 'den som tror att kontot är nytt får inte spara över det';
+  exception when sqlstate 'KV409' then null;
+  end;
+  assert jsonb_array_length(public.hamta_kund('123') -> 'hylla') = 2, 'skorna är kvar';
+  perform public.spara_kund('456', data, 'sv', '');
+  assert public.hamta_kund('456') is not null, 'ett nytt konto går att spara';
+  delete from public.profil where kund_id = '456';
   insert into public.bevakning (epost, produkt, handle, eu, skapad) values ('gammal@exempel.invalid', 'omvag', 'omvag', 42, now() - interval '91 days'), ('ny@exempel.invalid', 'omvag', 'omvag', 42.5, now());
   perform public.stada();
   assert (select array_agg(epost) from public.bevakning) = array['ny@exempel.invalid'], 'gamla bevakningar städas, nya är kvar';

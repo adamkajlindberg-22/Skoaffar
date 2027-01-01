@@ -17,6 +17,15 @@ export function laddaForraden() {
   return Promise.all(forraden.map((f) => f.ladda()));
 }
 
+/* Ett minne som är upptaget just när appen startar brukar svara andra gången. */
+const hamtaText = (nyckel: string) => AsyncStorage.getItem(nyckel).catch(() => AsyncStorage.getItem(nyckel));
+function tolka<T extends object>(text: string, laga: (v: Partial<T>) => T): T | null {
+  try {
+    const v: unknown = JSON.parse(text);
+    return v && typeof v === "object" ? laga(v as Partial<T>) : null;
+  } catch { return null; }
+}
+
 /** `stada` lagar det som lästs in, när en äldre version kan ha skrivit det. */
 export function skapaForrad<T extends object>(nyckel: string, start: T, stada: (v: T) => T = (v) => v): Forrad<T> {
   const full = `kardua.${nyckel}`;
@@ -25,10 +34,12 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, stada: (
   let laddat: Promise<void> | null = null;
   let sparat: T = start;
   let sparas = false;
+  /* Gick det sparade inte att läsa ligger det kvar orört. Annars skriver en tom hylla över den riktiga. */
+  let last = true;
 
   /* En skrivning i taget, annars kan en äldre hinna landa sist. Det som ändras under tiden kommer med i nästa, så tio snabba tryck blir två skrivningar. */
   async function spara() {
-    if (sparas) return;
+    if (sparas || !last) return;
     sparas = true;
     await null;
     while (sparat !== varde) {
@@ -53,14 +64,16 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, stada: (
       return () => void lyssnare.delete(f);
     },
     ladda: () =>
-      (laddat ??= AsyncStorage.getItem(full)
-        .then((text) => {
-          const last = text ? (JSON.parse(text) as Partial<T>) : null;
-          if (!last || typeof last !== "object") return;
-          varde = sparat = stada({ ...start, ...last });
+      (laddat ??= hamtaText(full)
+        .then(async (text) => {
+          const fanns = text ? tolka<T>(text, (v) => stada({ ...start, ...v })) : null;
+          /* Det som inte går att tolka läggs åt sidan, så att det går att rädda, och appen börjar om. */
+          if (text && !fanns) return AsyncStorage.setItem(`${full}.trasig`, text).catch(() => {});
+          if (!fanns) return;
+          varde = sparat = fanns;
           lyssnare.forEach((f) => f());
         })
-        .catch(() => {})),
+        .catch(() => { last = false; })),
   };
   forraden.push(forrad);
   /* Skärmarna läses in först när de behövs. Ett förråd som bara en av dem använder kan komma till efter starten. */

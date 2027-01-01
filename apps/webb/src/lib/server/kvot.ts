@@ -51,18 +51,22 @@ async function kvoter(slag: Slag, vem: Vem, req: NextRequest): Promise<Kvot[]> {
   ];
 }
 
-/** Spärr per IP-adress och dygn för formulär utan egen kvot. true: för många. Går räknaren inte att läsa släpps kunden fram. */
-export async function broms(namn: string, tak: number, req: NextRequest): Promise<boolean> {
+/** Spärr per dygn för formulär utan egen kvot, per IP-adress eller per mejladress. true: för många. Går räknaren inte att läsa släpps kunden fram. */
+export async function broms(namn: string, tak: number, vem: NextRequest | string): Promise<boolean> {
   const db = databas();
   if (!db) return false;
-  const nyckel = `${namn}:ip:${stampel(`${dygn()}|${ipAv(req)}`, "ip")}`;
+  const nyckel = typeof vem === "string" ? `${namn}:till:${stampel(`${dygn()}|${vem.toLowerCase()}`, "ip")}` : `${namn}:ip:${stampel(`${dygn()}|${ipAv(vem)}`, "ip")}`;
   const { data, error } = await db.rpc("dra_kvot", { p_kvoter: [{ nyckel, tak, galler_till: om(2) }], p_antal: 1 });
   return !error && !!data;
 }
 
 export type Drag = { ok: true; kvar: number; ater: () => Promise<void> } | { ok: false; stopp: Stopp };
 
-/** Drar från kundens kvot, spärren per IP-adress och dygnstaket i ett svep. Är något slut dras ingenting. */
+/**
+ * Drar från kundens kvot, spärren per IP-adress och dygnstaket i ett svep. Är något slut dras ingenting.
+ * ater lämnar tillbaka kundens egen fråga eller bild när det inte blev något. Spärren per IP-adress och dygnstaket står kvar: AI-anropet har redan kostat,
+ * och annars kan någon skicka sådant som alltid får nej hur länge som helst.
+ */
 export async function dra(slag: Slag, antal: number, vem: Vem, req: NextRequest): Promise<Drag> {
   const lista = await kvoter(slag, vem, req);
   const db = databas();
@@ -71,13 +75,13 @@ export async function dra(slag: Slag, antal: number, vem: Vem, req: NextRequest)
     const slut = lista.find((k) => (minne.get(k.nyckel) ?? 0) + antal > k.tak);
     if (slut) return { ok: false, stopp: slut.stopp };
     for (const k of lista) minne.set(k.nyckel, (minne.get(k.nyckel) ?? 0) + antal);
-    return { ok: true, kvar: egen.tak - minne.get(egen.nyckel)!, ater: async () => { for (const k of lista) minne.set(k.nyckel, Math.max(0, (minne.get(k.nyckel) ?? 0) - antal)); } };
+    return { ok: true, kvar: egen.tak - minne.get(egen.nyckel)!, ater: async () => void minne.set(egen.nyckel, Math.max(0, (minne.get(egen.nyckel) ?? 0) - antal)) };
   }
   const { data: slut, error } = await db.rpc("dra_kvot", { p_kvoter: lista.map(({ nyckel, tak, galler_till }) => ({ nyckel, tak, galler_till })), p_antal: antal });
   if (error) throw new Error(`Kvoten gick inte att läsa: ${error.message}`);
   if (slut) return { ok: false, stopp: lista.find((k) => k.nyckel === slut)?.stopp ?? "tak" };
   const { data: brukat } = await db.rpc("las_kvot", { p_nyckel: egen.nyckel });
-  return { ok: true, kvar: Math.max(0, egen.tak - Number(brukat ?? 0)), ater: async () => { await db.rpc("ater_kvot", { p_nycklar: lista.map((k) => k.nyckel), p_antal: antal }); } };
+  return { ok: true, kvar: Math.max(0, egen.tak - Number(brukat ?? 0)), ater: async () => { await db.rpc("ater_kvot", { p_nycklar: [egen.nyckel], p_antal: antal }); } };
 }
 
 /** Hur många bilder som är kvar, utan att dra något. */

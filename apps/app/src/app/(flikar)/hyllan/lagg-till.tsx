@@ -94,7 +94,7 @@ function UrButiken() {
 
 /** Skor man redan äger är sällan nya. Med ett ungefär stämmer priset per gång från början. */
 function Ganger({ value, satt, fel }: { value: string; satt: (v: string) => void; fel: boolean }) {
-  return <Falt etikett={t("hyllan.ganger")} hjalp={t("app.hyllan.gangerHjalp")} keyboardType="number-pad" inputMode="numeric" value={value} onChangeText={satt} maxLength={4} fel={fel ? t("app.hyllan.gangerFel") : null} />;
+  return <Falt etikett={t("hyllan.ganger")} hjalp={t("app.hyllan.gangerHjalp")} keyboardType="number-pad" inputMode="numeric" value={value} onChangeText={satt} maxLength={4} fel={fel ? t("hyllan.gangerFel") : null} />;
 }
 
 function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
@@ -148,7 +148,7 @@ function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
     <View ref={rutan} style={stil.egen} collapsable={false}>
       <View ref={forsta} style={stil.egen} collapsable={false}>
         <Falt ref={namnfalt} etikett={t("hyllan.namn")} hjalp={t("hyllan.namnExempel")} value={namn} onChangeText={sattNamn} maxLength={40} fel={provat && !namn.trim() ? t("hyllan.namnFel") : null} />
-        <Falt etikett={t("hyllan.storlekFalt")} hjalp={t("hyllan.storlekHjalp")} keyboardType="decimal-pad" inputMode="decimal" value={storlek} onChangeText={sattStorlek} maxLength={5} fel={provat && !matt.ok ? t("app.hyllan.storlekFel") : null} />
+        <Falt etikett={t("hyllan.storlekFalt")} hjalp={t("hyllan.storlekHjalp")} keyboardType="decimal-pad" inputMode="decimal" value={storlek} onChangeText={sattStorlek} maxLength={5} fel={provat && !matt.ok ? t("hyllan.storlekFel") : null} />
       </View>
       <View style={stil.grupp}>
         <Text sort="stark">{t("hyllan.foto")}</Text>
@@ -168,7 +168,7 @@ function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
         <Val flera etikett={t("app.hyllan.klarar")} val={vader.map((v) => [v, t(`vader.${v}`)] as const)} valda={klarar} valj={(v) => sattKlarar((k) => (k.includes(v) ? k.filter((x) => x !== v) : [...k, v]))} />
         {provat && !klarar.length ? <Text sort="liten" farg="fel" accessibilityRole="alert">{t("app.hyllan.klararFel")}</Text> : <Text sort="liten" farg="tyst">{t("app.hyllan.klararHjalp")}</Text>}
       </View>
-      <Falt etikett={t("hyllan.pris")} hjalp={t("hyllan.prisHjalp")} enhet="kr" keyboardType="number-pad" inputMode="numeric" value={pris} onChangeText={sattPris} maxLength={9} fel={provat && !kronor.ok ? t("app.hyllan.prisFel") : null} />
+      <Falt etikett={t("hyllan.pris")} hjalp={t("hyllan.prisHjalp")} enhet="kr" keyboardType="number-pad" inputMode="numeric" value={pris} onChangeText={sattPris} maxLength={9} fel={provat && !kronor.ok ? t("hyllan.prisFel") : null} />
       <Ganger value={forut} satt={sattForut} fel={provat && !ganger.ok} />
       <Knapp onPress={() => void spara()}>{t("hyllan.staller")}</Knapp>
     </View>

@@ -9,9 +9,6 @@ export const generateStaticParams = () => [{ sprak: "sv" }, { sprak: "en" }];
 export async function GET(_: Request, { params }: { params: Promise<{ sprak: string }> }) {
   const { sprak } = await params;
   if (sprak !== "sv" && sprak !== "en") return NextResponse.json({ fel: "sprak" }, { status: 404 });
-  try {
-    return NextResponse.json({ skor: await allaSkor(sprak) });
-  } catch {
-    return NextResponse.json({ fel: "skor" }, { status: 502, headers: { "Cache-Control": "no-store" } });
-  }
+  /* Felet fångas inte. Kastar vi behåller Next den förra listan och försöker igen om en stund. Ett svar med felet i hade sparats i stället. */
+  return NextResponse.json({ skor: await allaSkor(sprak) });
 }

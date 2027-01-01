@@ -13,22 +13,35 @@ export const useInloggad = () => useForrad(kontoforrad).inloggad;
 let sparar: Promise<boolean> | null = null;
 let igen = false;
 
-async function synka(): Promise<boolean> {
+/* Fick hyllan inte plats i webbläsaren är den tom igen efter en omladdning. Då får vi inte ha skrivit upp att skorna fanns här, för det ser ut som att kunden tagit bort dem. Så länge sidan är öppen räcker det att minnas. */
+let iMinnet: Bas | null = null;
+const basen = () => iMinnet ?? kontoforrad.las().bas;
+function skrivBas(bas: Bas, mer: Partial<Kontostatus> = {}) {
+  iMinnet = kundforrad.fast() ? null : bas;
+  kontoforrad.skriv((k) => ({ ...k, ...mer, ...(iMinnet ? {} : { bas }) }));
+}
+const vanta = (ms: number) => new Promise((klar) => setTimeout(klar, ms));
+
+async function synka(forsok = 1): Promise<boolean> {
   const svar = await fetch("/api/konto/data", { cache: "no-store" });
+  /* Två anrop kan förnya inloggningen samtidigt, och då får det ena nej. Strax efter gäller den nya. */
+  if (svar.status === 401 && kontoforrad.las().inloggad && forsok === 1) { await vanta(1200); return synka(2); }
   if (svar.status === 401) { kontoforrad.skriv((k) => ({ ...k, inloggad: false })); return false; }
   if (!svar.ok) return false;
-  const { data } = (await svar.json()) as { data: Partial<Kund> | null };
+  const { data, version } = (await svar.json()) as { data: Partial<Kund> | null; version: string };
   const iKontot = { ...tomKund, ...(data ?? {}) };
-  const ihop = slaIhop(kundforrad.las(), iKontot, kontoforrad.las().bas);
+  const ihop = slaIhop(kundforrad.las(), iKontot, basen());
   if (JSON.stringify(ihop) !== JSON.stringify(kundforrad.las())) kundforrad.skriv(ihop);
   /* Nu vet webbläsaren vad kontot har. Det sparas direkt: går kunden vidare innan allt är uppladdat och tar bort något, ska det inte komma tillbaka. */
-  kontoforrad.skriv((k) => ({ ...k, bas: basAv(iKontot) }));
+  skrivBas(basAv(iKontot));
   /* Efter "Radera allt" ska inget tomt konto läggas upp på nytt. */
   if (!data && !ihop.personer.length && !ihop.hylla.length && !ihop.svep.length) return true;
   const sprak = document.documentElement.lang === "en" ? "en" : "sv";
-  const spara = await fetch(`/api/konto/data?sprak=${sprak}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ihop) });
+  const spara = await fetch(`/api/konto/data?sprak=${sprak}&version=${encodeURIComponent(version)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ihop) });
+  /* En annan enhet hann före. Vi hämtar det den sparade och lägger ihop igen. */
+  if (spara.status === 409 && forsok < 5) { await vanta(200 * forsok); return synka(forsok + 1); }
   if (!spara.ok) return false;
-  kontoforrad.skriv((k) => ({ ...k, sparat: new Date().toISOString(), bas: basAv(ihop) }));
+  skrivBas(basAv(ihop), { sparat: new Date().toISOString() });
   return true;
 }
 

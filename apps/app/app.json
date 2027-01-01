@@ -26,6 +26,10 @@
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
+        "NSPrivacyCollectedDataTypes": [
+          { "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypeLinked": true, "NSPrivacyCollectedDataTypeTracking": false, "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
+          { "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory", "NSPrivacyCollectedDataTypeLinked": true, "NSPrivacyCollectedDataTypeTracking": false, "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] }
+        ],
         "NSPrivacyAccessedAPITypes": [
           { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"] },
           { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp", "NSPrivacyAccessedAPITypeReasons": ["0A2A.1", "3B52.1", "C617.1"] },
@@ -105,8 +109,8 @@
           "widgets": [
             {
               "name": "DagensSkor",
-              "displayName": "Dagens skor",
-              "description": "Ett par ur din egen hylla, valt efter vädret.",
+              "displayName": "Kardua",
+              "description": "Dagens skor · Today’s shoes",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium"]
               },
@@ -121,6 +125,7 @@
           ]
         }
       ],
+      ["expo-build-properties", { "android": { "minSdkVersion": 29 } }],
       "expo-background-task",
       "expo-image",
       "expo-status-bar",

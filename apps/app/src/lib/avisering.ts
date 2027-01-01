@@ -90,7 +90,7 @@ export async function bokaRetur(id: string, sista: string, text: { titel: string
 }
 
 /** Bara våra egna vägar, så att en avisering aldrig kan öppna något annat. */
-const arVag = (v: unknown): v is Vag => typeof v === "string" && (v === VAG || v.startsWith(VARD) || /^\/hyllan\/[a-z0-9]+-[a-z0-9]+$/.test(v));
+const arVag = (v: unknown): v is Vag => typeof v === "string" && (v === VAG || v.startsWith(VARD) || /^\/hyllan\/[a-z0-9]+(?:-[a-z0-9]+)+$/.test(v));
 
 /** Trycket på aviseringen öppnar Dagens skor eller guiden med klockan, även när appen var helt stängd. */
 export function lyssnaPaTryck(oppna: (vag: Vag) => void): () => void {

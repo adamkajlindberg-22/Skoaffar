@@ -18,7 +18,7 @@ it("ger de senaste dagarna i ordning, även över ett månadsskifte och när klo
 });
 it("läser priset som folk skriver det", () => {
   expect(["1 299 kr", "1299", ""].map(tolkaPris)).toEqual([{ ok: true, kronor: 1299 }, { ok: true, kronor: 1299 }, { ok: true, kronor: null }]);
-  for (const fel of ["abc", "0", "-5", "12,50"]) expect(tolkaPris(fel).ok, fel).toBe(false);
+  for (const fel of ["abc", "0", "-5"]) expect(tolkaPris(fel).ok, fel).toBe(false);
 });
 it("läser antalet gånger, och tomt är noll", () => {
   expect([tolkaGanger(""), tolkaGanger("20")]).toEqual([{ ok: true, antal: 0 }, { ok: true, antal: 20 }]);

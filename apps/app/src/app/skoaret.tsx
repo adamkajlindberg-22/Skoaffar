@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View, type ViewInstance } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Bild } from "@/komponenter/Bild";
+import { Avfotas, Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
 import { Ljus, useLjus } from "@/komponenter/Ljus";
 import { SIDA, Statusrad } from "@/komponenter/Skarm";
@@ -59,7 +59,7 @@ function Bladen() {
         <View ref={yta} collapsable={false} style={[stil.vaxer, { backgroundColor: ljus.botten }]}>
           <View style={{ height: height * 0.54, overflow: "hidden" }}>
             <Animated.View key={b.nyckel} entering={lugnt ? undefined : FadeIn.duration(260)} style={StyleSheet.absoluteFill}>
-              {"scen" in b.foto && b.foto.scen === "hylla" ? <Vagg skor={hylla} bredd={width} /> : <Bild source={kalla(b.foto)} style={StyleSheet.absoluteFill} accessible={false} />}
+              <Avfotas value>{"scen" in b.foto && b.foto.scen === "hylla" ? <Vagg skor={hylla} bredd={width} /> : <Bild source={kalla(b.foto)} style={StyleSheet.absoluteFill} accessible={false} />}</Avfotas>
             </Animated.View>
             {/* Ligger ovanpå, så att ett tryck på en sko i hyllan bläddrar och inte öppnar skon. */}
             <Tryck ner={1} accessible={false} onPress={(e) => steg(punkten(e).x < width * 0.3 ? -1 : 1)} style={StyleSheet.absoluteFill} />

@@ -23,11 +23,12 @@ if (process.env.EXPO_OS !== "web") {
   });
 }
 
-/** Ber telefonen läsa vädret i bakgrunden några gånger om dygnet. Behövs bara när det finns en server och en vald stad. */
+/** Ber telefonen läsa vädret i bakgrunden några gånger om dygnet. Behövs när det finns en server och en vald stad, och på Android för att widgeten ska byta dag. */
 export async function stallInBakgrund(): Promise<void> {
   if (process.env.EXPO_OS === "web") return;
   try {
-    const behovs = !!adress && !!kundforrad.las().stad;
+    const { stad, hylla } = kundforrad.las();
+    const behovs = (!!adress && !!stad) || (process.env.EXPO_OS === "android" && hylla.length > 0);
     const finns = await TaskManager.isTaskRegisteredAsync(JOBB);
     if (behovs && !finns) await BackgroundTask.registerTaskAsync(JOBB, { minimumInterval: 180 });
     if (!behovs && finns) await BackgroundTask.unregisterTaskAsync(JOBB);

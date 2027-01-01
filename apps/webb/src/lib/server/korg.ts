@@ -31,7 +31,8 @@ export async function minKorg(b: Butik): Promise<Korg | null> {
   const id = kakor.get(KORGKAKA)?.value;
   if (!id) return null;
   const korg = await hamtaKorg(b, id);
-  if (!korg) for (const k of [KORGKAKA, KUNDKAKA]) kakor.set(k, "", { ...kakval, maxAge: 0 });
+  /* Fjorton dagar räknas från senaste besöket, inte från första varan. */
+  for (const k of [KORGKAKA, KUNDKAKA]) { const v = kakor.get(k)?.value; if (!korg) kakor.set(k, "", { ...kakval, maxAge: 0 }); else if (v) kakor.set(k, v, kakval); }
   return korg;
 }
 
@@ -41,7 +42,9 @@ export async function lagg(b: Butik, vara: Korgvara): Promise<Korg> {
   const id = kakor.get(KORGKAKA)?.value;
   if (id) {
     try {
-      return await laggTill(b, id, [vara]);
+      const korg = await laggTill(b, id, [vara]);
+      kakor.set(KORGKAKA, id, kakval);
+      return korg;
     } catch (e) {
       /* Finns korgen kvar var det något annat som gick fel. Då får kunden inte bli av med det som redan ligger där. */
       if (await hamtaKorg(b, id)) throw e;

@@ -151,3 +151,7 @@ export function valjPar<T extends Hyllpar>(hylla: readonly T[], lage: Vaderlage,
   }
   return bast;
 }
+
+/** Paret att visa i dag. Det man redan har tagit på sig står kvar om det klarar vädret. Annars byts förslaget i samma stund som man tar paret, för då har det burits en gång mer. */
+export const dagensPar = <T extends Hyllpar>(hylla: readonly T[], lage: Vaderlage, idag: string): T | null =>
+  hylla.find((s) => s.burna.includes(idag) && valjPar([s], lage, idag) !== null) ?? valjPar(hylla, lage, idag);

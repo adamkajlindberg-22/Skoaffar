@@ -39,25 +39,29 @@ export async function sagTill(vad: { handle: string } | { id: string }): Promise
   const db = databas(), b = butik("sv");
   if (!db || !b || !harMejl()) return 0;
   const vantar = async (produkt: string) => {
-    const { data, error } = await db.from("bevakning").select("id,epost,handle,eu,sprak").eq("produkt", produkt).limit(500);
+    const { data, error } = await db.from("bevakning").select("id,epost,handle,eu,sprak,skapad").eq("produkt", produkt).limit(500);
     if (error) throw new Error(`Bevakningarna gick inte att läsa: ${error.message}`);
-    return (data ?? []) as (Bevakning & { id: string })[];
+    return (data ?? []) as (Bevakning & { id: string; skapad: string })[];
   };
   let rader = "handle" in vad ? await vantar(vad.handle) : null;
   if (rader && !rader.length) return 0;
   /* Förbi vårt eget minne: det är just det nya lagret vi vill se. */
-  const skor = (await hamtaProdukt({ ...b, fetch: (a, v) => fetch(a, { ...v, cache: "no-store" }) }, vad)).filter((s) => !oppen() || !s.exempel);
+  const hamta = async (sprak: Sprak) => (await hamtaProdukt({ ...b, sprak, fetch: (a, v) => fetch(a, { ...v, cache: "no-store" }) }, vad)).filter((s) => !oppen() || !s.exempel);
+  const skor = await hamta("sv");
   if (!skor.length) return 0;
   rader ??= await vantar(produkten(skor[0]!.handle));
+  /* Den som läser på engelska får skons namn på engelska. */
+  const pa = { sv: skor, en: rader.some((r) => r.sprak === "en") ? await hamta("en").catch(() => skor) : skor };
   let misslyckade = 0;
   for (const { id, ...rad } of rader) {
-    const eu = Number(rad.eu), sko = skor.find((s) => s.handle === rad.handle);
+    const eu = Number(rad.eu), finns = (s: Helsko) => s.handle === rad.handle, sko = pa[rad.sprak].find(finns) ?? skor.find(finns);
     if (!sko?.storlekar.some((x) => x.eu === eu && x.iLager)) continue;
     const { data: tagen } = await db.from("bevakning").delete().eq("id", id).select("id");
     if (!tagen?.length) continue;
     const { amne, ...innehall } = texter[rad.sprak](sko, String(eu).replace(".", rad.sprak === "sv" ? "," : "."));
     const vag = getPathname({ locale: rad.sprak, href: { pathname: "/skor/[kategori]/[sko]", params: { kategori: sko.kategori, sko: sko.handle }, query: { storlek: eu } } });
-    if (await skicka({ till: rad.epost, amne, ...brev({ ...innehall, lank: `${process.env.KARDUA_ADRESS ?? ""}${vag}`, sprak: rad.sprak }) })) continue;
+    /* En adress som inte finns får aldrig ett mejl. Läggs den tillbaka svarar vi fel för evigt, och till slut slutar Shopify höra av sig. */
+    if ((await skicka({ till: rad.epost, amne, ...brev({ ...innehall, lank: `${process.env.KARDUA_ADRESS ?? ""}${vag}`, sprak: rad.sprak }) })) !== "fel") continue;
     misslyckade++;
     await db.from("bevakning").upsert({ ...rad, eu, produkt: produkten(rad.handle) }, { onConflict: "epost,handle,eu" });
   }

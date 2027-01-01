@@ -28,13 +28,15 @@
       "finnsInte": "Den skon finns inte i butiken längre.",
       "lampa": "Tryck på Genomlys för att se foten inuti skon.",
       "gilla": "Gilla {namn}",
-      "andraI": "Se andra skor i {storlek}"
+      "andraI": "Se andra skor i {storlek}",
+      "resten": "Texten om skon och tillverkaren gick inte att hämta."
     },
     "korg": {
       "exempelknapp": "Exempelskor går inte att köpa",
       "storlek": "Storlek {storlek}",
       "utanNat": "Varukorgen behöver nät. Den hämtas så fort du är uppkopplad.",
-      "bytStorlek": "Byt storlek"
+      "bytStorlek": "Byt storlek",
+      "kassan": "Kassan"
     },
     "fotpass": {
       "bada": "Mät båda fötterna. De är nästan aldrig lika långa.",
@@ -92,11 +94,9 @@
       "klarar": "Vad klarar de?",
       "klararHjalp": "Dagens skor väljer efter det här.",
       "klararFel": "Välj minst ett väder.",
-      "prisFel": "Skriv priset i hela kronor.",
       "storlek": "Vilken storlek har du?",
       "gangerHjalp": "Frivilligt. Ett ungefär räcker.",
       "forutHjalp": "{antal, plural, =0 {Ett ungefär räcker.} one {Ett ungefär räcker. Dagen du har noterat här läggs till.} other {Ett ungefär räcker. De # dagarna du har noterat här läggs till.}}",
-      "gangerFel": "Skriv antalet med siffror, högst 9999.",
       "saSkoter": "Så sköter du dem",
       "finnsInte": "Den skon står inte på hyllan längre.",
       "paminn": "Påminn mig tre dagar före",
@@ -104,8 +104,7 @@
       "paminnInte": "Ta bort påminnelsen",
       "paminnFel": "Telefonen tillåter inga aviseringar från oss. Skriv upp dagen, eller ändra det i telefonens inställningar.",
       "tidigare": "De kom en dag tidigare",
-      "paminnText": "Sista dagen är {dag}. Skorna ska vara oanvända och ligga i sin kartong.",
-      "storlekFel": "Skriv en europeisk storlek, till exempel 42 eller 42,5."
+      "paminnText": "Sista dagen är {dag}. Skorna ska vara oanvända och ligga i sin kartong."
     },
     "dagens": {
       "sjalv": "Du har valt vädret själv. Det gäller i dag.",
@@ -159,7 +158,8 @@
       "rena": "Rena skor. När de har torkat kan du impregnera dem.",
       "nasta": "Visa hur",
       "noterad": "Noterat på {namn} i dag.",
-      "angra": "Ångra"
+      "angra": "Ångra",
+      "sagerTillAndroid": "Du får en avisering när tiden är ute. Den kan dröja någon minut."
     },
     "stall": {
       "rubrik": "Ställ skon i ditt foto.",

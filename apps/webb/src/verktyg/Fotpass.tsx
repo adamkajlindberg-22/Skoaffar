@@ -44,6 +44,7 @@ function Passet(skorna: Skorna) {
   const [fel, sattFel] = useState<string | null>(null);
   const [namn, sattNamn] = useState("");
   const [par, sattPar] = useState<Fotpar | null>(null);
+  const [skosvar, sattSkosvar] = useState<Skosvar | null>(null);
   const falt = useRef<HTMLInputElement>(null);
   const steget = useRef<HTMLParagraphElement>(null);
   const [borta, sattBorta] = useState<Person | null>(null);
@@ -93,9 +94,9 @@ function Passet(skorna: Skorna) {
     requestAnimationFrame(() => { ruta.current?.scrollIntoView({ block: "center" }); ruta.current?.querySelector("button")?.focus({ preventScroll: true }); });
   };
 
-  if (nu === "visa" && pass) return <Klart skorna={skorna} pass={pass} personer={personer} angra={angra} taBort={taBort} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(undefined); ga("sko"); }} />;
+  if (nu === "visa" && pass) return <Klart skorna={skorna} pass={pass} personer={personer} angra={angra} taBort={taBort} mat={() => borja(pass)} ny={() => borja()} sko={() => { sattId(pass.id); sattNamn(pass.namn); ga("sko"); }} />;
 
-  if (nu === "sko") return <FranSko skorna={skorna} tillbaka={() => ga("vanster")} klar={(p) => { sattPar(p); ga("namn"); }} />;
+  if (nu === "sko") return <FranSko skorna={skorna} start={skosvar} tillbaka={() => ga("vanster")} klar={(p, s) => { sattPar(p); sattSkosvar(s); ga("namn"); }} />;
 
   if (nu === "namn" && par) {
     return (
@@ -230,16 +231,17 @@ function Klart({ skorna, pass, personer, angra, taBort, mat, ny, sko }: { skorna
   );
 }
 
-function FranSko({ skorna, tillbaka, klar }: { skorna: Skorna; tillbaka: () => void; klar: (p: Fotpar) => void }) {
+interface Skosvar { val: string | null; typ: Skotyp; eu: string; satt: Satt; inner: string }
+function FranSko({ skorna, start, tillbaka, klar }: { skorna: Skorna; /** Det man svarade nyss, om man går tillbaka. */ start: Skosvar | null; tillbaka: () => void; klar: (p: Fotpar, s: Skosvar) => void }) {
   const t = useTranslations("fotpasset");
   const g = useTranslations("gemensamt");
   const typnamn = useTranslations("skotyp");
   const mattsatta = useMemo(() => skorna.skor.filter((s) => s.storlekar.some((x) => x.matt)), [skorna.skor]);
-  const [val, sattVal] = useState<string | null>(null);
-  const [typ, sattTyp] = useState<Skotyp>("sneaker");
-  const [eu, sattEu] = useState("");
-  const [inner, sattInner] = useState("");
-  const [satt, sattSatt] = useState<Satt>("sitter");
+  const [val, sattVal] = useState<string | null>(start?.val ?? null);
+  const [typ, sattTyp] = useState<Skotyp>(start?.typ ?? "sneaker");
+  const [eu, sattEu] = useState(start?.eu ?? "");
+  const [inner, sattInner] = useState(start?.inner ?? "");
+  const [satt, sattSatt] = useState<Satt>(start?.satt ?? "sitter");
   const [fel, sattFel] = useState(false);
   const sko = mattsatta.find((s) => s.handle === val);
   const tal = Number(eu.replace(",", "."));
@@ -250,7 +252,7 @@ function FranSko({ skorna, tillbaka, klar }: { skorna: Skorna; tillbaka: () => v
   const fot = !sko && inner.trim() ? (sula.ok ? fotFranInnersula(sula.mm, typ, satt) : null) : giltig ? fotFranSko(tal, sko?.typ ?? typ, satt, inre) : null;
   const storleksfel = fel && !fot && !innerFel;
   return (
-    <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); if (!fot) { sattFel(true); return; } klar({ vanster: fot, hoger: fot, metod: "sko" }); }}>
+    <form className={css.tva} noValidate onSubmit={(e) => { e.preventDefault(); if (!fot) { sattFel(true); return; } klar({ vanster: fot, hoger: fot, metod: "sko" }, { val, typ, eu, satt, inner }); }}>
       <div className={css.mork} data-ljus="rontgen"><Matband langd={fot?.langd ?? 264} sida="hoger" text={t("bild", { mm: fot?.langd ?? 264 })} /></div>
       <div className={css.hog}>
         <h2 className="mellan">{t("sko.rubrik")}</h2>

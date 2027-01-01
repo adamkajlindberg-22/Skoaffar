@@ -10,4 +10,5 @@ export * from "./arende";
 export * from "./valj";
 export * from "./vitbild";
 export * from "./hyllan";
+export * from "./skrivet";
 export { helgdag, kortnamn, leveransdag } from "./form";

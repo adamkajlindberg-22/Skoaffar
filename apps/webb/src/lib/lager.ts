@@ -7,6 +7,8 @@ export interface Forrad<T> {
   las: () => T;
   skriv: (andra: T | ((nu: T) => T)) => void;
   lyssna: (f: () => void) => () => void;
+  /** Falskt när det som skrevs senast bara finns i minnet, för att webbläsaren inte hade plats. */
+  fast: () => boolean;
   start: T;
 }
 
@@ -57,6 +59,7 @@ export function skapaForrad<T extends object>(nyckel: string, start: T, besok = 
   return {
     start,
     las,
+    fast: () => !nekade.has(full),
     skriv(andra) {
       varde = typeof andra === "function" ? (andra as (nu: T) => T)(las()) : andra;
       /* Privat läge eller fullt minne: valet gäller ändå tills sidan stängs. */

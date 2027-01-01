@@ -4,5 +4,5 @@ const NYTT_KOP = 60;
 /** Vad kunden kan göra med en order just nu. */
 export function ordersteg(datum: string, status: string, nu = new Date()): { folj: boolean; angra: boolean } {
   const nytt = nu.getTime() - Date.parse(datum) <= NYTT_KOP * 86_400_000;
-  return { folj: nytt && (status === "FULFILLED" || status === "PARTIALLY_FULFILLED"), angra: nytt && status !== "RESTOCKED" };
+  return { folj: nytt && (status === "FULFILLED" || status === "PARTIALLY_FULFILLED"), angra: nytt && status !== "RESTOCKED" && status !== "CANCELLED" };
 }

@@ -30,7 +30,8 @@ import { kannKlart, kannVal } from "@/lib/kann";
 import { basta, exempelfot, harMatt, mattFor, motHyllan, narmast } from "@/lib/passa";
 import { pagolvet, skolank } from "@/lib/sajten";
 import { sag } from "@/lib/senast";
-import { useHelsko, useSkor } from "@/lib/skor";
+import { useHelsko } from "@/lib/helsko";
+import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
 import { medSkor } from "@/komponenter/Butiken";
 import { Skobild } from "@/komponenter/Skobild";
@@ -62,7 +63,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const hylla = useHylla();
   const butiken = useSkor();
   const { jobbar, fel } = useKorg();
-  const hela = useHelsko(sko.handle);
+  const { hela, fel: helaFel, igen } = useHelsko(sko.handle);
   const rulle = useRef<ScrollViewInstance>(null);
   const storlekarna = useRef(0);
   const [lagger, sattLagger] = useState(false);
@@ -178,6 +179,12 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
 
       <View style={[stil.del, { paddingTop: 28 }]}>
         {hela && <View>{hela.beskrivning[sprak].split("\n").filter(Boolean).map((s, i) => <Text key={i} style={{ marginTop: !i ? 0 : s.startsWith("– ") ? 4 : 14 }}>{s}</Text>)}</View>}
+          {helaFel && !hela && (
+            <View style={{ alignItems: "flex-start", gap: 4 }}>
+              <Text accessibilityRole="alert">{t("app.sko.resten")}</Text>
+              <Knapp sort="text" onPress={igen}>{t("gemensamt.forsokIgen")}</Knapp>
+            </View>
+          )}
           <View>
             {sko.bilder.fri && <Knapp sort="text" onPress={() => router.dismissTo({ pathname: "/studion", params: { sko: sko.handle } })}>{t("produkt.prova")}</Knapp>}
             <Knapp sort="text" onPress={() => router.push({ pathname: "/jamfor", params: { a: sko.handle } })}>{t("app.jamfor.med")}</Knapp>

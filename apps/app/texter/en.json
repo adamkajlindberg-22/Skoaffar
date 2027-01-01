@@ -28,13 +28,15 @@
       "finnsInte": "That shoe is no longer in the shop.",
       "lampa": "Press See through to see the foot inside the shoe.",
       "gilla": "Like {namn}",
-      "andraI": "See other shoes in {storlek}"
+      "andraI": "See other shoes in {storlek}",
+      "resten": "The text about the shoe and its maker could not be loaded."
     },
     "korg": {
       "exempelknapp": "Example shoes cannot be bought",
       "storlek": "Size {storlek}",
       "utanNat": "The cart needs a connection. It loads as soon as you are online.",
-      "bytStorlek": "Change size"
+      "bytStorlek": "Change size",
+      "kassan": "Checkout"
     },
     "fotpass": {
       "bada": "Measure both feet. They are almost never the same length.",
@@ -92,11 +94,9 @@
       "klarar": "What can they handle?",
       "klararHjalp": "Today's shoes are chosen from this.",
       "klararFel": "Choose at least one kind of weather.",
-      "prisFel": "Write the price in whole kronor.",
       "storlek": "Which size do you have?",
       "gangerHjalp": "Optional. A rough number is fine.",
       "forutHjalp": "{antal, plural, =0 {A rough number is fine.} one {A rough number is fine. The day you have noted here is added.} other {A rough number is fine. The # days you have noted here are added.}}",
-      "gangerFel": "Write the number in digits, 9999 at most.",
       "saSkoter": "How to care for them",
       "finnsInte": "That shoe is no longer on the shelf.",
       "paminn": "Remind me three days before",
@@ -104,8 +104,7 @@
       "paminnInte": "Remove the reminder",
       "paminnFel": "Your phone does not allow notifications from us. Write the day down, or change it in the phone's settings.",
       "tidigare": "They arrived a day earlier",
-      "paminnText": "The last day is {dag}. The shoes must be unworn and in their box.",
-      "storlekFel": "Write a European size, for example 42 or 42.5."
+      "paminnText": "The last day is {dag}. The shoes must be unworn and in their box."
     },
     "dagens": {
       "sjalv": "You chose the weather yourself. It applies today.",
@@ -159,7 +158,8 @@
       "rena": "Clean shoes. Once they are dry you can waterproof them.",
       "nasta": "Show me how",
       "noterad": "Noted on {namn} today.",
-      "angra": "Undo"
+      "angra": "Undo",
+      "sagerTillAndroid": "You get a notification when the time is up. It can be a minute or so late."
     },
     "stall": {
       "rubrik": "Put the shoe in your photo.",

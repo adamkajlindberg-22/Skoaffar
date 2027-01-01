@@ -47,6 +47,8 @@ async function anropa(metod: "GET" | "POST" | "PATCH", kropp?: object): Promise<
   }
 }
 
+export const hamtaKorg = () => anropa("GET");
+
 export async function laggIKorgen(variantId: string, antal = 1): Promise<boolean> {
   korgforrad.skriv((k) => ({ ...k, oppen: true }));
   return anropa("POST", { variantId, antal });

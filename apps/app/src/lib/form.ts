@@ -22,22 +22,4 @@ export const visaVeckodag = (d: Date) => d.toLocaleDateString(bcp, { weekday: "l
 export const visaDagnamn = (d: Date) => d.toLocaleDateString(bcp, { weekday: "short" }).replace(".", "");
 export const visaKortDag = (d: Date) => d.toLocaleDateString(bcp, { day: "numeric", month: "long" });
 
-const siffror = (text: string) => text.replace(/[\s\u00a0]|kr|sek/gi, "");
-/** Ett pris i hela kronor. Tomt är ett svar, noll är det inte. */
-export function tolkaPris(text: string): { ok: true; kronor: number | null } | { ok: false } {
-  const s = siffror(text);
-  if (!s) return { ok: true, kronor: null };
-  return /^\d{1,6}$/.test(s) && Number(s) > 0 ? { ok: true, kronor: Number(s) } : { ok: false };
-}
-/** Ungefär hur många gånger en sko har burits. Tomt är noll. */
-export function tolkaGanger(text: string): { ok: true; antal: number } | { ok: false } {
-  const s = siffror(text);
-  return /^\d{0,4}$/.test(s) ? { ok: true, antal: Number(s) } : { ok: false };
-}
-/** Storleken så som kunden skriver den: 42, 42,5 eller 42.5. Tomt är ett svar. */
-export function tolkaStorlek(text: string): { ok: true; eu: number | null } | { ok: false } {
-  const s = text.trim().replace(",", ".");
-  if (!s) return { ok: true, eu: null };
-  const eu = Math.round(Number(s) * 2) / 2;
-  return eu >= 15 && eu <= 55 ? { ok: true, eu } : { ok: false };
-}
+export { tolkaGanger, tolkaPris, tolkaStorlek } from "@kardua/shopify";
