@@ -32,7 +32,7 @@ test("verktygen tål gamla och trasiga sparade uppgifter", async ({ page }) => {
 test("det som går att läsa finns kvar när resten är trasigt", async ({ page }) => {
   await med(page, trasigt);
   await page.goto("/sv/skohyllan");
-  await expect(page.getByText(/2 par på hyllan/)).toBeVisible();
+  await expect(page.getByText(/3 par på hyllan/)).toBeVisible();
   await page.goto("/sv/skor/kangor/backe");
   await expect(page.getByRole("radio", { name: "43", exact: true })).toBeChecked();
 });

@@ -16,6 +16,21 @@ name: Kassan i webbläsaren
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: webben-01-efter-trycket
+# Första gången Safari öppnas visar den ett tips om sin meny, och då döljs sidan för provet. Krysset sitter uppe till höger i rutan.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Visa bokmärken.*|View Bookmarks.*"
+          timeout: 20000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Visa bokmärken.*|View Bookmarks.*"
+          commands:
+            - tapOn:
+                point: "91%,71%"
 - extendedWaitUntil:
     visible: "Betala"
     timeout: 150000
