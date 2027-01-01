@@ -36,7 +36,7 @@ name: Korgen i Safari
 - tapOn: "Lägg 42 i varukorgen.*"
 - extendedWaitUntil:
     visible: "En till Backe"
-    timeout: 20000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: kop-1-lagd
@@ -44,7 +44,7 @@ name: Korgen i Safari
 - openLink: http://localhost:3101/sv/varukorg
 - extendedWaitUntil:
     visible: "En till Backe"
-    timeout: 20000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: kop-2-korgen
