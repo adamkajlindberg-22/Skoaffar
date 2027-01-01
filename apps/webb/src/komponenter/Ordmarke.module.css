@@ -4,7 +4,7 @@
 .bokstaver { fill: currentColor; transition: fill var(--rorelse-rontgen) var(--kurva); }
 .snore { fill: var(--snore); transition: fill var(--rorelse-rontgen) var(--kurva); }
 .ordmarke[data-stor] .snore { fill: var(--patio); }
-.nal { fill: none; stroke: #FFFFFF; stroke-width: 74; stroke-dasharray: 1; stroke-dashoffset: 0; animation: tra var(--rorelse-snore) var(--kurva-mjuk) 180ms backwards; }
+.nal { fill: none; stroke: #FFFFFF; stroke-width: 80; stroke-dasharray: 1; stroke-dashoffset: 0; animation: tra var(--rorelse-snore) var(--kurva-mjuk) 180ms backwards; }
 @keyframes tra { from { stroke-dashoffset: 1; } }
 :global(html[data-besokt]) .nal { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nal { animation: none; } }

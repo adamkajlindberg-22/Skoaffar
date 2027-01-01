@@ -15,6 +15,11 @@
     },
     "ios": {
       "bundleIdentifier": "se.kardua.app",
+      "icon": {
+        "light": "./assets/ikoner/ikon.png",
+        "dark": "./assets/ikoner/ikon-mork.png",
+        "tinted": "./assets/ikoner/ikon-tonad.png"
+      },
       "supportsTablet": false,
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": true,
@@ -43,7 +48,7 @@
       "package": "se.kardua.app",
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
-        "backgroundColor": "#F6F7F5",
+        "backgroundColor": "#2342E0",
         "foregroundImage": "./assets/ikoner/android-fram.png",
         "monochromeImage": "./assets/ikoner/android-enfargad.png"
       }

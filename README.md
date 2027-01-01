@@ -29,6 +29,7 @@ npm run dev
 | Läs | Om |
 |---|---|
 | [Hela planen](https://claude.ai/artifact/V7XuMJX3PGnhiFd9hsJ3M4) (kräver inloggning) | Varumärke, design och byggplan |
+| [paket/design/logga](paket/design/logga) | Loggan som SVG, för ljus och mörk botten, i svart och i vitt |
 | [docs/nycklar.md](docs/nycklar.md) | Vilka nycklar som behövs och var de läggs in |
 | [docs/skor-i-shopify.md](docs/skor-i-shopify.md) | Hur en sko läggs in |
 | [docs/fore-lansering.md](docs/fore-lansering.md) | Vad som återstår före lansering |

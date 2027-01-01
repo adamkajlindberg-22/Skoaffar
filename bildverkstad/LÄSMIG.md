@@ -14,6 +14,7 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 | `skarp.py <mapp> ut=film+foto` | Lägger fotots skärpa i en film där kameran står still. Kör före `loop.py` |
 | `loop.py <mapp> ut=in` | Filmerna som går runt: AV1 och HEVC i 4K, H.264 i HD |
 | `apps/webb/skript/telefon.mjs` | Telefonens utsnitt av miljöerna. Kör om när en miljö eller dess fokus ändras. |
+| `logga.py` | Loggan, appikonens k och flikens k. De färdiga filerna ligger i `paket/design/logga`. Kör `npm run ikoner` i `apps/webb` och `apps/app` efteråt |
 | `matcha.py` | Fotot till Matcha: kontoret med vita byxor och fyra olika skor, masken som byxorna färgas genom, tygprovet och de tre färdiga exemplen |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
 | `skovagg.py <mapp>` | Skoväggen med alla sorter. Rättar mastern för hand: egna sneakers i stället för tre som såg ut som ett känt märke. Här står också var varje sko finns och masken som friställer den |

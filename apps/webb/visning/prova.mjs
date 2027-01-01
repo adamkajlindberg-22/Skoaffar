@@ -65,8 +65,21 @@ async function handla() {
   await stang();
 }
 
+/** Flikens ikon, hemskärmens ikon och bilden i ett delat meddelande. */
+async function ikoner() {
+  const hamta = async (vag) => { const s = await fetch(new URL(vag, adress)); if (!s.ok) fel.push(`ikon: ${s.status} ${vag}`); return s; };
+  const html = await (await hamta("./")).text();
+  const lankar = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
+  /* Länken på claude.ai har bara flikens ikon. Den på GitHub Pages har alla. */
+  if (!html.includes('rel="manifest"')) return;
+  if (lankar.length !== 4) fel.push(`ikon: ${lankar.length} länkar i stället för 4`);
+  await Promise.all([...lankar, "./delning.jpg"].map(hamta));
+  await Promise.all((await (await hamta("./kardua.webmanifest")).json()).icons.map((i) => hamta(i.src)));
+}
+
 const ko = sidor.flatMap((s) => [() => oppna(s, { viewport: { width: 1440, height: 900 } }), () => oppna(s, devices["Pixel 7"])]);
 ko.push(() => handla().catch((e) => fel.push(`köpet: ${e.message.slice(0, 300)}`)));
+ko.push(() => ikoner().catch((e) => fel.push(`ikon: ${e.message.slice(0, 300)}`)));
 /* Är versionen trasig är alla sidor det. Då räcker några för att veta varför. */
 const NOG = 8;
 await Promise.all(Array.from({ length: 4 }, async () => { for (let gor = ko.shift(); gor && fel.length < NOG; gor = ko.shift()) await gor(); }));

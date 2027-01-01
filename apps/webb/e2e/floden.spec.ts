@@ -215,10 +215,10 @@ test("en 4K-film som hackar byts till HD, även på nästa sida", async ({ brows
   await stang();
 });
 /* En film som nästan står still tappar inga rutor. Då är det klockan som avslöjar den. */
-test("en 4K-film som står still byts till HD", async ({ browser }, info) => {
+for (const [hur, fart] of [["står still", 0.1], ["går i halv fart", 0.5]] as const) test(`en 4K-film som ${hur} byts till HD`, async ({ browser }, info) => {
   test.skip(info.project.name !== "dator", "Testet bestämmer själv vilken enhet det gäller");
   const { page, vald, stang } = await enhet(browser, { av1: "krets", tappar: 0 });
-  await page.addInitScript(() => { const spela = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.src.includes("-4k-")) this.playbackRate = 0.1; return spela.call(this); }; });
+  await page.addInitScript((fart) => { const spela = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.src.includes("-4k-")) this.playbackRate = fart; return spela.call(this); }; }, fart);
   expect(await vald("/sv/skor/kangor")).toBe("kat-kangor-4k-av1.mp4");
   await expect(page.locator("video").first()).toHaveAttribute("src", /kat-kangor-hd\.mp4$/, { timeout: 15_000 });
   await stang();

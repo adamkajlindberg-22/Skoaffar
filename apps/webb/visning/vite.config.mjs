@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import sv from "../../../paket/texter/sv.json" with { type: "json" };
@@ -20,6 +20,21 @@ const delas = `<meta name="robots" content="noindex">
 <meta name="twitter:card" content="summary_large_image">`;
 
 const har = (fil) => fileURLToPath(new URL(fil, import.meta.url));
+
+/* Ikonerna får fasta namn, så att en sida som är sparad på hemskärmen hittar dem även efter en ny version. */
+const ikonfiler = { "favicon.ico": "../src/app/favicon.ico", "apple-touch-icon.png": "../src/app/apple-icon.png", "ikon-192.png": "../public/ikon-192.png", "ikon-512.png": "../public/ikon-512.png", "ikon-mask-512.png": "../public/ikon-mask-512.png" };
+const ikoner = `<link rel="icon" href="./favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./kardua.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kardua">
+`;
+const manifest = {
+  name: "Kardua", short_name: "Kardua", description: sv.meta.beskrivning, lang: "sv", start_url: "./", scope: "./", display: "standalone", background_color: "#F6F7F5", theme_color: "#F6F7F5",
+  icons: [
+    { src: "ikon-192.png", sizes: "192x192", type: "image/png" }, { src: "ikon-512.png", sizes: "512x512", type: "image/png" },
+    { src: "ikon-mask-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+};
 
 export default defineConfig(async () => {
   const bilder = await media();
@@ -60,6 +75,15 @@ export default defineConfig(async () => {
       transform: (kod, id) => (/node_modules/.test(id) || !/\.tsx?$/.test(id) ? null : { code: kod.replace(/^"use client";/, "").replace(/(["'`])\/(bilder|film|slinga|3d|matt)\//g, "$1$2/"), map: null }),
       /* På GitHub Pages kan vem som helst öppna sidan. Den ska inte hamna i Google förrän butiken är på riktigt. */
       transformIndexHtml: (html) => (pages ? html.replace(/<meta name="claude:search"[^>]*>/, delas).replace(/<title>[^<]*/, `<title>${sv.meta.titel}`) : html),
+    }, {
+      /* Läggs in efter att Vite har gått igenom sidans länkar, annars byter den namn på filerna. */
+      name: "kardua-ikoner",
+      transformIndexHtml: { order: "post", handler: (html) => (pages ? html.replace(/<link rel="icon"/, `${ikoner}$&`) : html) },
+      async generateBundle() {
+        if (!pages) return;
+        for (const [fileName, fil] of Object.entries(ikonfiler)) this.emitFile({ type: "asset", fileName, source: await readFile(har(fil)) });
+        this.emitFile({ type: "asset", fileName: "kardua.webmanifest", source: JSON.stringify(manifest) });
+      },
     }],
     build: {
       outDir: ut,

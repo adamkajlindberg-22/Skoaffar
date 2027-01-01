@@ -52,6 +52,9 @@
 | Egna paret kommer före nya skor i Matcha | Den som redan har ett par som går till ska få veta det först. Skor med eget foto är inte med, för vi vet inte vilken färg de har. |
 | Ditt skoår säger bara det som går att räkna | Dagar, gånger och pris per gång kommer ur hyllan. Är det för få dagar för en vana visas inget om den. Bilden lämnar enheten först när kunden sparar den. |
 | "Du tittade nyss på" glöms när fliken stängs | Skorna sparas i webbläsarens minne för besöket, inte på någon server. Se `apps/webb/src/lib/senast.ts`. |
+| Snöret i loggan är lika tjockt som bokstäverna | Förut var det tunnare, och k:et såg svagare ut än resten. Alla mellanrum i k:et är 13 enheter, och samma mått skiljer k:et från a:et. Loggan ritas av `bildverkstad/logga.py`. |
+| Ikonen är blå, inte ljus | En ljus ikon försvann i en ljus flik och på en ljus hemskärm. På blått syns den på båda. Snöret är ljusast, för det ligger framför stapeln. |
+| Flikens k är grövre än appens | Sexton punkter räcker inte till tunna mellanrum. Den minsta ikonen är ritad på hela punkter. |
 | Loggan står till vänster i telefonen | Mitt i menyn hängde snöret i startsidans foto rakt över den. Över mörka foton är loggans eget snöre ljust, annars försvinner k:et. |
 | Startsidans foto sänks på låga telefoner | I Safari på en liten iPhone låg texten över skon. Fotot och filmen sänks lika mycket: `--sank` i `Vaggen.module.css` och `sankt()` i `Film.tsx`. |
 | Ett foto hämtas efter fotots bredd, inte rutans | Ett brett foto i en hög ruta beskärs. Räknar `sizes` på rutan blir fotot mjukt, och det syns först på en riktig skärm. `e2e/skarpa.spec.ts` säger till. |

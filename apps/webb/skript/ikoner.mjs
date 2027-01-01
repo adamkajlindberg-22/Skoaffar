@@ -1,21 +1,13 @@
-/* Ritar webbplatsens ikoner ur k-märket i @kardua/design. Kör: npm run ikoner -w webb. */
+/* Ritar webbplatsens ikoner och bilden som syns när någon delar sajten, ur loggan i @kardua/design. Kör: npm run ikoner -w apps/webb. */
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { ikonfarger as f, ikonSvg } from "../../../paket/design/logga/ikon.mjs";
 
 const vag = (v) => fileURLToPath(new URL(v, import.meta.url));
-const kalla = await readFile(vag("../../../paket/design/src/banor.ts"), "utf8");
-const stil = await readFile(vag("../../../paket/design/src/index.ts"), "utf8");
-const stam = kalla.match(/kmarke = \{[^}]*?stam: "([^"]+)"/)[1];
-const snore = kalla.match(/ordmarke = \{[^}]*?snore: "([^"]+)"/)[1];
-const farg = (n) => stil.match(new RegExp(`${n}: "(#[0-9A-F]{6})"`))[1];
-const [natt, patio, kalk] = ["natt", "patio", "kalk"].map(farg);
-
-const marke = (sida, andel, radie = 0) => {
-  const h = sida * andel, b = (h * 334.8) / 364.5;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sida} ${sida}" width="${sida}" height="${sida}"><rect width="${sida}" height="${sida}" rx="${radie}" fill="${kalk}"/><svg x="${((sida - b) / 2).toFixed(1)}" y="${((sida - h) / 2).toFixed(1)}" width="${b.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 334.8 364.5"><path d="${stam}" fill="${natt}"/><path d="${snore}" fill="${patio}"/></svg></svg>`;
-};
-const png = (sida, andel) => sharp(Buffer.from(marke(sida, andel))).flatten({ background: kalk }).ensureAlpha().png({ palette: false }).toBuffer();
+const png = (val) => sharp(Buffer.from(ikonSvg({ ...f, ...val }))).png({ compressionLevel: 9 }).toBuffer();
+/* Telefonen rundar hörnen själv, så de här fyller hela kvadraten och har ingen genomskinlighet. */
+const hel = (val) => sharp(Buffer.from(ikonSvg({ ...f, ...val }))).flatten({ background: f.botten }).png({ compressionLevel: 9 }).toBuffer();
 
 /* En .ico är en liten lista över PNG-bilder. */
 function ico(bilder) {
@@ -31,10 +23,29 @@ function ico(bilder) {
   return Buffer.concat([huvud, ...bilder.map(([, d]) => d)]);
 }
 
-await writeFile(vag("../src/app/icon.svg"), marke(512, 0.72, 96));
-await writeFile(vag("../src/app/favicon.ico"), ico([[16, await png(16, 0.9)], [32, await png(32, 0.84)], [48, await png(48, 0.8)]]));
-await writeFile(vag("../src/app/apple-icon.png"), await png(180, 0.58));
-await writeFile(vag("../public/ikon-192.png"), await png(192, 0.6));
-await writeFile(vag("../public/ikon-512.png"), await png(512, 0.6));
-await writeFile(vag("../public/ikon-mask-512.png"), await png(512, 0.44));
+/* Flikens k är grövre än appikonens, och i sexton punkter ligger kanterna på hela punkter. */
+await writeFile(vag("../src/app/icon.svg"), ikonSvg({ ...f, sida: 512, andel: 0.7, form: "flik", rund: 0.2 }));
+await writeFile(vag("../src/app/favicon.ico"), ico([
+  [16, await png({ sida: 16, andel: 1, form: "flik16", rund: 0.19 })],
+  [32, await png({ sida: 32, andel: 0.7, form: "flik", rund: 0.2 })],
+  [48, await png({ sida: 48, andel: 0.68, form: "flik", rund: 0.2 })],
+]));
+await writeFile(vag("../src/app/apple-icon.png"), await hel({ sida: 180, andel: 0.58 }));
+await writeFile(vag("../public/ikon-192.png"), await png({ sida: 192, andel: 0.58, rund: 0.22 }));
+await writeFile(vag("../public/ikon-512.png"), await png({ sida: 512, andel: 0.58, rund: 0.22 }));
+await writeFile(vag("../public/ikon-mask-512.png"), await hel({ sida: 512, andel: 0.46 }));
+
+/* Delningsbilden: loggan målad på sockeln under skon. Putsen syns igenom, annars ser den ditklistrad ut. */
+const B = 1200, H = 630, bred = 440, x = 246, y = 424;
+const scen = await sharp(vag("../public/bilder/hero-dag.webp")).extract({ left: 960, top: 648, width: 2880, height: 1512 }).resize(B, H).sharpen({ sigma: 0.5 }).toBuffer();
+const ordmarke = (await readFile(vag("../../../paket/design/logga/kardua-pa-morkt.svg"), "utf8")).replace("<svg ", `<svg width="${bred}" `);
+const { data: marke, info } = await sharp(Buffer.from(ordmarke)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const puts = await sharp(scen).extract({ left: x, top: y, width: info.width, height: info.height }).greyscale().raw().toBuffer();
+const medel = puts.reduce((s, v) => s + v, 0) / puts.length;
+for (let i = 0; i < puts.length; i++) {
+  const ljus = Math.min(1.06, Math.max(0.72, 1 + ((puts[i] - medel) / medel) * 0.85));
+  for (let k = 0; k < 3; k++) marke[i * 4 + k] = Math.min(255, marke[i * 4 + k] * ljus * 0.97);
+}
+await sharp(scen).composite([{ input: marke, raw: { width: info.width, height: info.height, channels: 4 }, left: x, top: y }])
+  .jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(vag("../public/delning.jpg"));
 console.log("Ikonerna är klara.");

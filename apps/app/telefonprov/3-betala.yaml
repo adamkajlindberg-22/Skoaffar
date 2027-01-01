@@ -26,7 +26,7 @@ name: Betala och se skorna på hyllan
     visible: "Tack för köpet"
     timeout: 60000
 - takeScreenshot: betala-02-kvittot
-# Kassan stängs som en kund gör det: på iPhone dras bladet ner, på Android trycker man bakåt tills appen syns.
+# Kassan stängs som en kund gör det: på iPhone dras bladet ner, på Android trycker man på krysset uppe till vänster.
 - runFlow:
     when:
       platform: iOS
@@ -39,19 +39,33 @@ name: Betala och se skorna på hyllan
     when:
       platform: Android
     commands:
-      - back
-      - extendedWaitUntil:
-          visible: "Låtsaskassan"
-          timeout: 8000
-          optional: true
-      - runFlow:
-          when:
-            visible: "Låtsaskassan"
-          commands:
-            - back
+      - tapOn:
+          point: "6%,9%"
 - extendedWaitUntil:
     visible: ".*På väg.*"
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: betala-03-hyllan
+# Hur ikonen ser ut på hemskärmen: nästa sida på iPhone, listan med alla appar på Android.
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: ikon-01-hem
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          direction: LEFT
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: "50%,85%"
+          end: "50%,15%"
+          duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: ikon-02-hem

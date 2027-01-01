@@ -118,7 +118,7 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     tillHd();
   };
 
-  /* Står filmen nästan still tappas inga rutor, men då hinner varken enheten eller nätet med 4K. En film som inte ens har kommit igång får dubbelt så lång tid. */
+  /* Går filmen långsamt tappas inga rutor, men då hinner varken enheten eller nätet med 4K. Står den nästan still byts den efter fyra sekunder, och går den under trekvarts fart efter åtta. En film som inte ens har kommit igång får dubbelt så lång tid. */
   const fyrak = !!fil?.includes("-4k-");
   useEffect(() => {
     const v = film.current;
@@ -127,8 +127,9 @@ export function Slinga({ namn, mobil = false, bild, aktiv = true, ljud = false, 
     const id = setInterval(() => {
       const gick = v.currentTime - fran;
       fran = v.currentTime;
-      if (document.hidden || v.ended || gick < 0 || gick >= 1.5) { stod = 0; return; }
-      if (++stod >= (v.dataset.rullar === undefined ? 2 : 1)) tillHd();
+      if (document.hidden || v.ended || gick < 0 || gick >= 3) { stod = 0; return; }
+      stod += gick < 1.5 ? 2 : 1;
+      if (stod >= (v.dataset.rullar === undefined ? 4 : 2)) tillHd();
     }, 4000);
     return () => clearInterval(id);
   }, [fyrak, fil, syns, aktiv, pausad]);

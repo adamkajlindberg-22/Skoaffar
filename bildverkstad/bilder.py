@@ -281,17 +281,6 @@ def genomlysta(m):
             yield f.stem, cv2.cvtColor(cv2.imread(str(f), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA), 84
 
 
-@recept
-def delning(m):
-    # Bilden som syns när någon delar en länk. 1200 x 630, beskuren kring skon.
-    b = skala(las(m / "hero-a.png"), 1500)
-    h, w = b.shape[:2]
-    b = b[int(h * .17):int(h * .17) + 630, w - 1200:]
-    cv2.imwrite(str(UT.parent / "delning.jpg"), cv2.cvtColor(b, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
-    return
-    yield
-
-
 def kor(arg):
     n, m = arg
     return [skriv(*x) for x in RECEPT[n](m)]
