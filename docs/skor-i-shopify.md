@@ -30,7 +30,7 @@ Varje variant ska ha ett alternativ som heter **Storlek** med EU-storleken, till
 
 **Omdömen** läses ur Shopifys egna fält `reviews.rating` och `reviews.rating_count`, som omdömesapparna fyller i. Släpp bara in omdömen från kunder som har köpt skon, och berätta på sajten hur ni kontrollerar det. Så säger lagen.
 
-**Engelska:** översätt namn, produkttyp, beskrivning och bildernas alt-text i Shopify. Översätt aldrig adressen (handle), då hittar sajten inte skon.
+**Engelska:** översätt namn, produkttyp, beskrivning och bildernas alt-text i Shopify. Översätt aldrig adressen (handle), då hittar sajten inte skon. Översätt inte heller alternativet Färg eller värdena i fälten, till exempel skotyp. Färgens namn blir en del av skons adress. Sajten översätter dem själv, och `npm run koll` säger till om något har blivit översatt ändå.
 
 En sort syns i menyn, i sökrutan och på startsidans skovägg så fort det finns en sko i den, och försvinner när den sista är borta. Gummistövlar är `stovel` med `material_ovandel` satt till `gummi`.
 

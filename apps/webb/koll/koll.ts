@@ -5,7 +5,7 @@ import svTexter from "@kardua/texter/sv.json";
 import enTexter from "@kardua/texter/en.json";
 import { sv } from "@/innehall/sv";
 import { en } from "@/innehall/en";
-import { granskaMiljo, granskaSkor, granskaTexter, rapport, utanEngelska, type Punkt } from "./granska";
+import { granskaMiljo, granskaSkor, granskaTexter, oversattAdress, rapport, utanEngelska, type Punkt } from "./granska";
 
 const TABELLER = ["profil", "fot", "hylla", "svep", "kvot", "angra", "bevakning"];
 const orsak = (f: unknown) => (f instanceof Error ? f.message : String(f)).slice(0, 160);
@@ -18,13 +18,15 @@ async function skorna(): Promise<Punkt[]> {
     const [pa, engelska] = await Promise.all([hamtaRaa(butik), hamtaRaa({ ...butik, sprak: "en" })]);
     const sv = pa.map((p) => lasProdukt(p, "sv")), en = engelska.map((p) => lasProdukt(p, "en"));
     const skor = sv.flatMap((x) => x.skor);
-    return [{ slag: "bra", vad: "Shopify svarar" }, ...granskaSkor(skor, [...sv.flatMap((x) => x.brister), ...utanEngelska(skor, en.flatMap((x) => x.skor))])];
+    const paEngelska = en.flatMap((x) => x.skor);
+    return [{ slag: "bra", vad: "Shopify svarar" }, ...granskaSkor(skor, [...sv.flatMap((x) => x.brister), ...utanEngelska(skor, paEngelska)]), ...oversattAdress(skor, paEngelska)];
   } catch (f) { return [{ slag: "stopp", vad: "Shopify svarar inte som det ska.", gor: orsak(f) }]; }
 }
 
 /** Ångrade köp där mejlet till företaget aldrig gick i väg. Ingen annan säger till om dem, och kunden ska ha pengarna inom fjorton dagar. */
 export async function ohorda(db: Pick<SupabaseClient, "from">): Promise<Punkt[]> {
-  const { data } = await db.from("angra").select("ordernummer").eq("meddelat", false).limit(50);
+  const { data, error } = await db.from("angra").select("ordernummer").eq("meddelat", false).limit(50);
+  if (error) return [{ slag: "stopp", vad: "Det går inte att se om något ångrat köp ligger obesvarat.", gor: orsak(error.message) }];
   const nr = (data ?? []).map((x) => String((x as { ordernummer: string }).ordernummer));
   return nr.length ? [{ slag: "stopp", vad: `${nr.length} ångrade köp kom aldrig fram till er mejl: ${nr.slice(0, 5).join(", ")}${nr.length > 5 ? " med flera" : ""}.`, gor: "Öppna tabellen angra i Supabase och svara kunderna. Sätt meddelat till true när det är gjort." }] : [];
 }

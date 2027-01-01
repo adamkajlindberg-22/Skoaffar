@@ -3,7 +3,7 @@
 source "$(dirname "$0")/gemensamt.sh"
 export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$SDK"
-BILD="system-images;android-36;google_apis;x86_64"
+BILD="system-images;android-35;google_apis;x86_64"
 if [ -n "${CI:-}" ]; then
   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
   sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -20,8 +20,22 @@ wait $B
 (cd android && ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=x86_64 > "$UT/gradle.log" 2>&1) || { grep -nE "error:|FAILED|What went wrong" -A6 "$UT/gradle.log" | head -60; tail -30 "$UT/gradle.log"; exit 1; }
 wait $K
 echo no | avdmanager create avd -n kardua -k "$BILD" -d pixel_7 --force > /dev/null
-nohup emulator -avd kardua -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$UT/emulator.log" 2>&1 &
-timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+emulator -accel-check || true
+# Ibland startar den inte på första försöket. Då säger vi vad den skrev och försöker en gång till.
+starta() {
+  nohup emulator -avd kardua -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 "$@" > "$UT/emulator.log" 2>&1 &
+  E=$!
+  for _ in $(seq 120); do
+    [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && return 0
+    kill -0 $E 2> /dev/null || break
+    sleep 2
+  done
+  echo "Telefonen startade inte:"; tail -40 "$UT/emulator.log"; adb devices
+  kill -9 $E 2> /dev/null || true; adb kill-server || true
+  return 1
+}
+starta || starta -wipe-data
+echo "Telefonen är igång: $(adb shell getprop ro.build.version.release | tr -d '\r')"
 for a in window_animation_scale transition_animation_scale; do adb shell settings put global $a 1; done
 adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106
 adb install -r android/app/build/outputs/apk/release/app-release.apk

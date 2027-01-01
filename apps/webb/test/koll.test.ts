@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exempelskor, type Faltbrist, type Helsko } from "@kardua/shopify";
-import { granskaMiljo, granskaSkor, granskaTexter, rapport, utanEngelska } from "../koll/granska";
+import { ohorda } from "../koll/koll";
+import { granskaMiljo, granskaSkor, granskaTexter, oversattAdress, rapport, utanEngelska } from "../koll/granska";
 
 const klar = {
   KARDUA_ADRESS: "https://kardua.exempel", KARDUA_HEMLIGHET: "x".repeat(40), KARDUA_OPPEN: "1", KARDUA_BOLAG: "a", KARDUA_ORGNR: "a", KARDUA_POSTADRESS: "a", KARDUA_KUNDMEJL: "a", KARDUA_TELEFON: "a",
@@ -38,6 +39,18 @@ describe("startkontrollen", () => {
     const p = granskaSkor([riktig(exempelskor[0]!)], [brist("skotyp", "stopp"), brist("tillverkare", "saknas"), brist("tillverkare", "saknas", "b"), brist("innermatt", "saknas"), brist("klackhojd", "saknas")]);
     expect(stopp(p)).toEqual(["1 skor visas inte. De saknar skotyp.", "2 skor saknar tillverkarens kontaktuppgifter."]);
     expect(p.filter((x) => x.slag === "bor").map((x) => x.vad)).toEqual(["1 skor saknar innermått."]);
+  });
+  it("säger till om ångrade köp som aldrig kom fram till er mejl, och när det inte går att se", async () => {
+    const db = (svar: object) => ({ from: () => ({ select: () => ({ eq: () => ({ limit: async () => svar }) }) }) }) as never;
+    expect(await ohorda(db({ data: [], error: null }))).toEqual([]);
+    const sju = await ohorda(db({ data: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ ordernummer: `#100${n}` })), error: null }));
+    expect(stopp(sju).join()).toContain("7 ångrade köp kom aldrig fram till er mejl: #1001, #1002, #1003, #1004, #1005 med flera");
+    expect(stopp(await ohorda(db({ data: null, error: { message: "column angra.meddelat does not exist" } })))).toHaveLength(1);
+  });
+  it("ser när färgens namn har översatts, för då byter skon adress", () => {
+    const vit = riktig(exempelskor[0]!, "omvag--vit");
+    expect(oversattAdress([vit], [vit])).toEqual([]);
+    expect(stopp(oversattAdress([vit], [riktig(exempelskor[0]!, "omvag--white")])).join()).toContain("omvag--vit");
   });
   it("ser när beskrivningen inte är översatt", () => {
     const s = riktig(exempelskor[0]!), samma = { ...s, beskrivning: { sv: "Text", en: "Text" } };

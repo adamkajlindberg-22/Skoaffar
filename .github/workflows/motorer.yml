@@ -33,11 +33,11 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium ${{ matrix.motor }}
-      # Firefox ritar bara i 3D när det finns en skärm, om så en låtsad. Därför körs den med fönster.
+      # Firefox ritar bara i 3D när det finns en skärm, om så en låtsad. Därför körs den med fönster, ett i taget så att de inte tar fokus från varandra.
       - if: matrix.motor == 'firefox'
         run: sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
       - run: npm run build
-      - run: ${{ matrix.motor == 'firefox' && 'xvfb-run -a -s "-screen 0 1600x1100x24" ' || '' }}npm run e2e -- --retries=1 --shard=${{ matrix.del }}/2 ${{ matrix.motor == 'firefox' && '--headed' || '' }}
+      - run: ${{ matrix.motor == 'firefox' && 'xvfb-run -a -s "-screen 0 1600x1100x24" ' || '' }}npm run e2e -- --retries=1 --shard=${{ matrix.del }}/2 ${{ matrix.motor == 'firefox' && '--headed --workers=1' || '' }}
       - if: failure()
         run: bash skript/visafel.sh
 

@@ -1,6 +1,6 @@
 # Appen till App Store och Google Play
 
-Appen är byggd och provad i webbläsare mot en låtsasbutik med 255 skor. Den har aldrig körts på en riktig telefon. Börja där.
+Appen är byggd och provad i webbläsare mot en låtsasbutik med 255 skor. Den har körts i simulerade telefoner men aldrig i en riktig. Börja där.
 
 ## Det du behöver
 
@@ -37,7 +37,11 @@ npx eas-cli metadata:push
 
 `submit` till Google Play lägger appen i det interna spåret som utkast. Hos Apple hamnar den i TestFlight. Inget syns för kunder förrän du själv trycker på släpp.
 
+Appen kräver iOS 16.4 eller Android 10 och senare. Widgeten på Android behöver det.
+
 ## Prova på en riktig telefon
+
+GitHub bygger appen på riktigt vid varje ändring och går igenom den i en simulerad iPhone och en simulerad Android (`.github/workflows/telefoner.yml`). Det visar att den startar, att köpet går till kassan och att måtten finns kvar. Hur den känns i handen visar bara en riktig telefon.
 
 På en iPhone och en äldre Android:
 
@@ -67,6 +71,8 @@ Svaren gäller appen som den är byggd nu. Lägger du till en mätning eller rek
 | Stad i Dagens skor | Bara stadens namn, för vädret | Ungefärlig plats samlas inte in. Kunden väljer staden själv. |
 | Köp och betalning | Sköts av Shopifys kassa | Köphistorik samlas in av butiken |
 | Spårning mellan appar, reklam-id | Nej | Nej |
+
+För Apple står samma svar i appens integritetsfil: `privacyManifests` i `apps/app/app.json`. Ändrar du ett svar, ändra på båda ställena.
 
 Appen har inget konto. Den som vill ha konto använder sajten, och där går det att radera.
 

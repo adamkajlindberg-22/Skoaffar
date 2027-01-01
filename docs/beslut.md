@@ -117,3 +117,12 @@
 | Bara ett nej från Shopify loggar ut kunden | Svarar Shopify inte vet vi inget. Då säger vi att kontot inte går att nå, och kunden är inloggad när det är över. |
 | Köpet går före kontot | Går kontot inte att nå vid kassan handlar kunden vidare som gäst. |
 | Felbesked rullas fram på telefonen | Ett besked under skärmkanten ser ut som att knappen inte fungerar. |
+| Det man skriver medan sidan vaknar räknas alltid | React märker ett fält en stund innan det lyssnar, och i Safari hinner kunden skriva då. Sajten jämför därför med vad React har noterat, och släpper fram tryck först när det stämmer. Se `apps/webb/src/lib/tidigatryck.ts`. |
+| Skorna har en reserv som inte töms | Shopify säger till när något ändras, och då töms den vanliga kopian. Svarar Shopify fel just då visas reserven i stället för en felsida. Se `reserv` i `apps/webb/src/lib/butik.ts`. |
+| Två enheter får aldrig skriva över varandra | Kontot har ett versionsnummer. Hann en annan enhet före hämtas det den sparade, och båda ändringarna läggs ihop mot det som fanns sist. Se `slaihop.ts`. |
+| Kontot sparas även på ett dåligt nät | Varje anrop har en tidsgräns. Går det fel försöker webbläsaren igen efter 4, 15, 60 och 300 sekunder, och direkt när nätet är tillbaka. Har inget ändrats laddas inget upp. |
+| En misslyckad AI-bild kostar inget, men missbruk gör det | Kundens kvot lämnas tillbaka när det var vårt eller leverantörens fel. Spärren per IP-adress lämnas aldrig tillbaka, annars går den att kringgå. |
+| Kakorna är bara osäkra på den egna datorn | Safari slänger säkra kakor utan https. Är adressen `localhost` skickas de utan kravet, annars aldrig. |
+| Står en 4K-film still byts den till HD | Resten av besöket. En film som hackar ser billigare ut än en i HD. Se `Slinga.tsx`. |
+| Appen visar kvittot tills kunden stänger det | Shopifys kassa säger till när köpet är klart. Förut stängdes den direkt, och kunden hann inte se sitt ordernummer. |
+| Testerna körs i Safari, Firefox och i låtsade telefoner | `motorer.yml`, `safari.yml` och `telefoner.yml`. Nästan alla fel som bara syntes ibland har visat sig vara riktiga fel för den som har en långsam telefon. |

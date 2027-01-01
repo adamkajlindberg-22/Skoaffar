@@ -87,6 +87,12 @@ export const utanEngelska = (sv: readonly Helsko[], en: readonly Helsko[]): Falt
   return sv.filter((s) => !s.exempel && s.beskrivning.sv && pa.get(s.handle) === s.beskrivning.sv).map((s) => ({ handle: s.handle, namn: s.namn, falt: "engelska", slag: "saknas" }));
 };
 
+/** En sko i flera färger får sin adress av färgens namn. Är namnet översatt hittar den engelska sajten inte skon. */
+export function oversattAdress(sv: readonly Helsko[], en: readonly Helsko[]): Punkt[] {
+  const finns = new Set(en.map((s) => s.handle)), borta = sv.filter((s) => !s.exempel && !finns.has(s.handle));
+  return borta.length && en.length ? [{ slag: "stopp", vad: `${borta.length} skor har en annan adress på engelska: ${borta.slice(0, 3).map((s) => s.handle).join(", ")}.`, gor: "Ta bort översättningen av adressen och av alternativet Färg i Shopify. Sajten översätter färgerna själv." }] : [];
+}
+
 const RUBRIK = { stopp: "Måste rättas innan butiken öppnar", bor: "Går att öppna utan, men kunden märker det", bra: "Klart" } as const;
 /** Listan som skrivs ut. */
 export function rapport(punkter: readonly Punkt[]): string {
