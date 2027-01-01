@@ -6,125 +6,146 @@ name: Sidorna i Safari
     file: steg/sida.yaml
     env:
       VAG: ""
+      SYNS: "Börja nerifrån.*"
       NAMN: "sida-01-hem"
       NER: "2"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skor"
+      SYNS: "Mät och se vad som sitter.*"
       NAMN: "sida-02-skor"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skor/sneakers/omvag"
+      SYNS: "Dra lampan över skon.*"
       NAMN: "sida-03-omvag"
       NER: "2"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skor/kangor"
+      SYNS: "För regn, lera och minusgrader.*"
       NAMN: "sida-04-kangor"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/verktyg"
+      SYNS: "Prova dig fram.*"
       NAMN: "sida-05-verktyg"
       NER: "2"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/fotpasset"
+      SYNS: "Mät en gång.*"
       NAMN: "sida-06-fotpasset"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skorontgen"
+      SYNS: "Se foten inuti skon.*"
       NAMN: "sida-07-rontgen"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/studion"
+      SYNS: "Ta ett foto på golvet.*"
       NAMN: "sida-08-studion"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/fraga?q=bekv%C3%A4ma%20skor%20till%20jobbet"
+      SYNS: "Vad ska skorna klara.*"
       NAMN: "sida-09-fraga"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/hjalp-mig-valja"
+      SYNS: "Vart ska skorna.*"
       NAMN: "sida-10-valj"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/matcha"
+      SYNS: "Vad har du på dig.*"
       NAMN: "sida-11-matcha"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/svep"
+      SYNS: "Höger om.*"
       NAMN: "sida-12-svep"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/jamfor"
+      SYNS: "Två skor, samma.*"
       NAMN: "sida-13-jamfor"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skohyllan"
+      SYNS: "Dina skor, samlade.*"
       NAMN: "sida-14-skohyllan"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/dagens-skor"
+      SYNS: "Hur är vädret hos dig.*"
       NAMN: "sida-15-dagens"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/packa"
+      SYNS: "Vilka skor ska med.*"
       NAMN: "sida-16-packa"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/skovard"
+      SYNS: "Fem minuter.*"
       NAMN: "sida-18-skovard"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/snorningen"
+      SYNS: "Snöra om innan.*"
       NAMN: "sida-19-snorningen"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/provrundan"
+      SYNS: "Behålla.*"
       NAMN: "sida-20-provrundan"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/konto"
+      SYNS: "Dina skor.*"
       NAMN: "sida-22-konto"
       NER: "1"
 - runFlow:
     file: steg/sida.yaml
     env:
       VAG: "/kundservice"
+      SYNS: "Vad har hänt.*"
       NAMN: "sida-23-kundservice"
       NER: "1"

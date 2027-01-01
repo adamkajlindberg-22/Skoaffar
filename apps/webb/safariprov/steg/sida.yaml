@@ -2,6 +2,10 @@
 appId: com.apple.mobilesafari
 ---
 - openLink: http://localhost:3101/sv${VAG}
+# Sidan ska ha kommit fram, annars fotograferas en tom skärm.
+- extendedWaitUntil:
+    visible: ${SYNS}
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: ${NAMN}-1
