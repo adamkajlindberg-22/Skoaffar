@@ -16,10 +16,10 @@ export function Aretband({ hylla, bredd }: { hylla: readonly Hyllsko[]; bredd: n
   const router = useRouter();
   const ar = skoaret(hylla, idag());
   if (!ar) return null;
-  const foto = arsfoto(ar.mest, false, bredd) ?? scener.hyllan;
+  const foto = arsfoto(ar.mest, 1 / 0.62, false, bredd) ?? { source: scener.hyllan };
   return (
     <View style={{ gap: 16, marginHorizontal: -SIDA, paddingVertical: 12 }}>
-      <Bild source={foto} style={{ width: bredd, height: bredd * 0.62 }} accessible={false} />
+      <Bild {...foto} style={{ width: bredd, height: bredd * 0.62 }} accessible={false} />
       <View style={stil.ord}>
         <Text sort="mellan">{t("hyllan.aret.rubrik")}</Text>
         <Text>{t("hyllan.aret.ingress", { ganger: skrivTal(ar.ganger) })}</Text>

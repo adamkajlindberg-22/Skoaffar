@@ -1,7 +1,8 @@
 import type { Hyllpar, Skotyp } from "@kardua/passform";
-import type { Fargnyckel, Materialnyckel, Sko, Underlag, Vader } from "@kardua/shopify";
+import type { Fargnyckel, Materialnyckel, Motiv, Sko, Underlag, Vader, Vitbild } from "@kardua/shopify";
 import type { Hyllform, Hyllsko } from "./kund";
 import { lasBild } from "./lasbild";
+import { ryms } from "./vitbild";
 
 export { franButik, innermatt, tolkaGanger, tolkaPris, tolkaStorlek } from "@kardua/shopify";
 
@@ -55,10 +56,24 @@ export function exempelar(hylla: readonly Hyllsko[], nu: string): Hyllsko[] {
   });
 }
 
-/** Ett helt foto av skon: i sin miljö om den är köpt här, annars kundens eget eller det lånade. andra ger ett annat foto av samma sko. */
-export function fotoAv(s: Pick<Hyllsko, "bild">, vara?: Sko, andra = false): string {
-  if (vara) return andra ? (vara.bilder.nara[0]?.src ?? vara.bilder.kort) : vara.bilder.par;
-  return s.bild?.replace(/-fri\.webp$/, ".webp") ?? "/bilder/hyllan-fylld.webp";
+/** Hyllan full av skor. Visas när en sko inte har något eget foto att fylla en sida med. */
+export const HYLLFOTO = "/bilder/hyllan-fylld.webp";
+/** Ett stort foto av skon. vitt: en produktbild på vit botten. motiv: var skon står i ett miljöfoto. fri: en friställd sko, som visas hel. */
+export interface Helfoto { src: string; vitt?: Vitbild; motiv?: Motiv; fri?: true }
+
+/** Skon i Ditt skoår: i sin miljö om den säljs här, annars kundens eget foto eller det sparade. andra ger ett annat foto av samma sko. */
+export function fotoAv(s: Pick<Hyllsko, "bild" | "form" | "vitt">, vara?: Pick<Sko, "bilder">, andra = false): Helfoto {
+  if (vara) {
+    const { bilder: b } = vara, nara = andra ? b.nara[0] : undefined;
+    if (nara) return { src: nara.src, vitt: nara.vitt, motiv: nara.motiv };
+    /* Paret i sin miljö, om det får plats när fotot beskärs till en nästan kvadratisk sida. */
+    const par = !andra && b.par !== b.kort && (!b.motiv || (b.motiv.par ? ryms(b.motiv.par, 0.9) > 0.8 : false));
+    return par ? { src: b.par, motiv: b.motiv?.par } : { src: b.kort, vitt: b.vitt, motiv: b.motiv?.kort };
+  }
+  if (!s.bild) return { src: HYLLFOTO };
+  /* Våra egna friställda bilder har alltid ett helt foto bredvid sig. Leverantörens har det inte. */
+  if (/^\/bilder\/.+-fri\.webp$/.test(s.bild)) return { src: s.bild.replace(/-fri\.webp$/, ".webp") };
+  return s.form ? { src: s.bild, fri: true } : { src: s.bild, vitt: s.vitt ?? undefined };
 }
 
 /** Vädret man väljer mellan för skor som inte är köpta här. Vi gissar aldrig vad de tål. */

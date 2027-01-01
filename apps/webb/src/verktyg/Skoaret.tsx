@@ -5,17 +5,17 @@ import type { Sko } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import { Foto } from "@/komponenter/Foto";
 import { Ruta } from "@/komponenter/Ruta";
 import { bcp, kortnamn, skrivTal, visaPris } from "@/lib/form";
-import { exempelar, fotoAv, somPar } from "@/lib/hylla";
+import { exempelar, fotoAv, HYLLFOTO, somPar, type Helfoto as Bilden } from "@/lib/hylla";
 import { idag, type Hyllsko } from "@/lib/kund";
 import { sparaFil } from "@/lib/sparafil";
 import { synligt } from "@/lib/synligt";
+import { Helfoto } from "./Helfoto";
 import css from "./Skoaret.module.css";
 import { Vagg } from "./Vagg";
 
-interface Blad { nyckel: string; /** null är kundens egen hylla. */ foto: string | null; stort: string; text: string; lank?: boolean }
+interface Blad { nyckel: string; /** null är kundens egen hylla. */ foto: Bilden | null; stort: string; text: string; lank?: boolean }
 
 /** Ditt skoår. Hyllans dagar som fem foton med varsin siffra. Räknas ut i webbläsaren och delas bara om man sparar bilden. */
 export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[]; exempel: boolean }) {
@@ -37,7 +37,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
       : { nyckel: "dagar", foto: null, stort: t("ganger", { antal: ar.ganger }), text: t("gangerText") },
     { nyckel: "mest", foto: foto(mest.sko.rad), stort: t("ganger", { antal: mest.ganger }), text: t("mest", { namn: kortnamn(mest.sko.rad.namn) }) },
     ...(varde ? [{ nyckel: "varde", foto: foto(varde.sko.rad, varde.sko === mest.sko), stort: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), text: t("varde", { namn: kortnamn(varde.sko.rad.namn) }) }] : []),
-    ...(veckodag ? [{ nyckel: "veckodag", foto: "/bilder/underlag-kullersten.webp", stort: versal(dagnamn(veckodag.dag)), text: t("veckodag", { namn: kortnamn(veckodag.sko.rad.namn) }) }] : []),
+    ...(veckodag ? [{ nyckel: "veckodag", foto: { src: "/bilder/underlag-kullersten.webp" }, stort: versal(dagnamn(veckodag.dag)), text: t("veckodag", { namn: kortnamn(veckodag.sko.rad.namn) }) }] : []),
     ...(glomd ? [{ nyckel: "glomd", foto: foto(glomd.sko.rad), stort: t("dagar", { antal: glomd.dagar }), text: t("glomd", { namn: kortnamn(glomd.sko.rad.namn) }), lank: true }] : []),
   ];
   const b = blad[Math.min(nr, blad.length - 1)]!;
@@ -47,7 +47,11 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
   const spara = async () => {
     try {
       const { ritaFotkort } = await import("@/lib/fotkort");
-      const bild = await ritaFotkort({ foto: foto(mest.sko.rad), x: 0.5, y: 0.6, topp: t("rubrik"), stort: t("ganger", { antal: mest.ganger }), rader: varde?.sko === mest.sko ? [t("bildBada", { namn: kortnamn(mest.sko.rad.namn), pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak) })] : [t("mest", { namn: kortnamn(mest.sko.rad.namn) }), ...(varde ? [t("bildPris", { pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), namn: kortnamn(varde.sko.rad.namn) })] : [])] });
+      const { src, vitt, motiv, fri } = foto(mest.sko.rad);
+      const mitt = vitt ?? motiv;
+      const rita = (bild: string, x: number, y: number) => ritaFotkort({ foto: bild, x, y, topp: t("rubrik"), stort: t("ganger", { antal: mest.ganger }), rader: varde?.sko === mest.sko ? [t("bildBada", { namn: kortnamn(mest.sko.rad.namn), pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak) })] : [t("mest", { namn: kortnamn(mest.sko.rad.namn) }), ...(varde ? [t("bildPris", { pris: visaPris({ belopp: varde.perGang, valuta: "SEK" }, sprak), namn: kortnamn(varde.sko.rad.namn) })] : [])] });
+      /* En friställd sko har ingen bakgrund att fylla kortet med, och leverantörens foto kan vara borta. Då blir det hyllan. */
+      const bild = await (fri ? rita(HYLLFOTO, 0.5, 0.6) : rita(src, mitt ? mitt.x + mitt.b / 2 : 0.5, mitt ? mitt.y + mitt.h / 2 : 0.6).catch(() => rita(HYLLFOTO, 0.5, 0.6)));
       if (!bild) throw new Error();
       await sparaFil(bild, "kardua-skoar.jpg");
       sattFel(false);
@@ -55,7 +59,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
   };
   return (
     <section className={css.band}>
-      <div className={css.bandfoto}><Foto src={foto(mest.sko.rad)} alt="" fill sizes="(min-width: 900px) 70vw, 134vw" quality={86} unoptimized={foto(mest.sko.rad).startsWith("data:")} /></div>
+      <div className={css.bandfoto}><Helfoto foto={foto(mest.sko.rad)} ruta={4 / 3} sizes="(min-width: 900px) 70vw, 134vw" /></div>
       <div className={css.bandtext}>
         <h2 className="rubrik">{t("rubrik")}</h2>
         <p className="ingress">{t("ingress", { ganger: skrivTal(ar.ganger, sprak) })}</p>
@@ -64,7 +68,7 @@ export function Skoaret({ hylla, skor, exempel }: { hylla: Hyllsko[]; skor: Sko[
       </div>
       <Ruta oppen={oppen} stang={() => oppna(false)} rubrik={t("rubrik")} form="film">
         <div className={css.blad} onKeyDown={pil}>
-          <div className={css.foto} onClick={(e) => steg(e.clientX < innerWidth * 0.3 ? -1 : 1)}>{b.foto ? <Foto key={b.foto} src={b.foto} alt="" fill sizes="(min-width: 900px) 60vw, 100vw" quality={86} unoptimized={b.foto.startsWith("data:")} /> : <div className={css.hyllan} inert><Vagg skor={hylla.slice(0, 9)} vald={null} valj={() => {}} /></div>}</div>
+          <div className={css.foto} onClick={(e) => steg(e.clientX < innerWidth * 0.3 ? -1 : 1)}>{b.foto ? <Helfoto key={b.foto.src} foto={b.foto} ruta={1} sizes="(min-width: 900px) 60vw, 100vw" /> : <div className={css.hyllan} inert><Vagg skor={hylla.slice(0, 9)} vald={null} valj={() => {}} /></div>}</div>
           <div className={css.text}>
             <div key={b.nyckel} className={css.siffra} aria-live="polite">
               <p className="tyst">{t("nr", { nr: Math.min(nr, blad.length - 1) + 1, antal: blad.length })}</p>

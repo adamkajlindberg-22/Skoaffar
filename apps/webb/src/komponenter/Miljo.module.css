@@ -32,7 +32,8 @@
   .miljo { display: block; min-height: 0; background: var(--botten); }
   .miljo[data-miljo="mork"] { background: var(--botten); color: var(--text); }
   .bild { position: relative; height: 58vh; height: 58svh; }
-  .hel .bild { height: 66vh; height: 66svh; }
+  /* Rubriken och knapparna ska synas under fotot, ovanför flikarna. */
+  .hel .bild { height: 60vh; height: clamp(46svh, 100svh - 330px, 66svh); }
   .miljo[data-miljo] .text { padding-block: 28px 12px; background: none; }
   .text :global(.knapp-kalk) { background: var(--knapp); border-color: var(--knapp); color: var(--knapptext); }
 }

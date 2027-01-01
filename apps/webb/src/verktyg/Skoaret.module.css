@@ -1,10 +1,11 @@
 .band { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; margin-bottom: var(--luft); }
 .bandfoto { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--yta); }
-.bandfoto img { object-fit: cover; object-position: 60% 62%; }
+.bandfoto > img { object-fit: cover; object-position: 60% 62%; }
 .bandtext { display: grid; gap: 16px; justify-items: start; padding-inline: clamp(24px, 5vw, 96px) var(--sida); }
 .blad { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); background: var(--botten); color: var(--text); }
 .foto { position: relative; overflow: hidden; cursor: pointer; }
-.foto img { object-fit: cover; object-position: 60% 62%; animation: in 900ms var(--kurva); }
+.foto > img { object-fit: cover; object-position: 60% 62%; }
+.foto > :not(.hyllan) { animation: in 900ms var(--kurva); }
 /* Hyllan fyller rutan på höjden, med de två första kolumnerna mitt i. */
 .hyllan { position: absolute; inset: 0; }
 .hyllan > div { position: absolute; inset: 0 auto 0 50%; height: 100%; aspect-ratio: 16 / 9; overflow: hidden; transform: translateX(-43.75%); animation: none; }

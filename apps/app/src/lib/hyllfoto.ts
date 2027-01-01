@@ -1,4 +1,4 @@
-import { franButik, type Friform, type Vitbild } from "@kardua/shopify";
+import { fokus, franButik, type Friform, type Motiv, type Vitbild } from "@kardua/shopify";
 import type { ImageSource } from "expo-image";
 import { useState } from "react";
 import { bild } from "./bilder";
@@ -33,10 +33,16 @@ export function useHyllfoto(sko: Hyllsko | null, bredd?: number): { foto: Hyllfo
   return { foto, fel: () => { const vag = foto && "vag" in foto ? foto.vag : sko?.bild; if (vag && vag !== KARTONG) sattBorta(vag); } };
 }
 
-/** Skons foto till Ditt skoår: kundens eget, annars skon i sin miljö. En produktbild på vit botten är inget foto att fylla en sida med, och då svarar den null. andra ger ett annat foto av samma sko. */
-export function arsfoto(sko: Hyllsko, andra = false, bredd?: number): number | ImageSource | null {
-  if (sko.foto) return { uri: fotoUri(sko.foto) };
+/**
+ * Skons foto till Ditt skoår: kundens eget, annars skon i sin miljö. En produktbild på vit botten är inget foto att fylla en sida med, och då svarar den null.
+ * andra ger ett annat foto av samma sko. plats ställer skon mitt i rutan, så att den inte beskärs.
+ */
+export function arsfoto(sko: Hyllsko, ruta: number, andra = false, bredd?: number): { source: number | ImageSource; contentPosition?: { left: `${number}%`; top: `${number}%` } } | null {
+  if (sko.foto) return { source: { uri: fotoUri(sko.foto) } };
   const ur = finnSko(sko.handle);
   if (!ur || ur.bilder.vitt) return null;
-  return bild(andra ? (ur.bilder.nara.find((n) => !n.vitt)?.src ?? ur.bilder.kort) : ur.bilder.kort, bredd);
+  const nara = andra ? ur.bilder.nara.find((n) => !n.vitt) : undefined;
+  const motiv: Motiv | undefined = nara ? nara.motiv : ur.bilder.motiv?.kort, f = motiv && fokus(motiv, ruta);
+  const source = bild(nara?.src ?? ur.bilder.kort, bredd);
+  return source === null ? null : { source, ...(f && { contentPosition: { left: `${f.x}%`, top: `${f.y}%` } }) };
 }

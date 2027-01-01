@@ -19,10 +19,7 @@ import { skoaret, type Bladfoto } from "@/lib/skoaret";
 import { t } from "@/lib/texter";
 import { arsfoto } from "@/lib/hyllfoto";
 
-const kalla = (f: Bladfoto) => {
-  if ("scen" in f) return scener.kullersten;
-  return arsfoto(f.sko, f.andra) ?? scener.hyllan;
-};
+const fotot = (f: Bladfoto, ruta: number) => ("scen" in f ? { source: scener.kullersten } : arsfoto(f.sko, ruta, f.andra) ?? { source: scener.hyllan });
 
 /** Ditt skoår. Hyllans dagar som några foton med varsin siffra. Räknas ut i telefonen, och delas bara om man skickar bilden. */
 export default function Skoaret() {
@@ -59,7 +56,7 @@ function Bladen() {
         <View ref={yta} collapsable={false} style={[stil.vaxer, { backgroundColor: ljus.botten }]}>
           <View style={{ height: height * 0.54, overflow: "hidden" }}>
             <Animated.View key={b.nyckel} entering={lugnt ? undefined : FadeIn.duration(260)} style={StyleSheet.absoluteFill}>
-              <Avfotas value>{"scen" in b.foto && b.foto.scen === "hylla" ? <Vagg skor={hylla} bredd={width} /> : <Bild source={kalla(b.foto)} style={StyleSheet.absoluteFill} accessible={false} />}</Avfotas>
+              <Avfotas value>{"scen" in b.foto && b.foto.scen === "hylla" ? <Vagg skor={hylla} bredd={width} /> : <Bild {...fotot(b.foto, width / (height * 0.54))} style={StyleSheet.absoluteFill} accessible={false} />}</Avfotas>
             </Animated.View>
             {/* Ligger ovanpå, så att ett tryck på en sko i hyllan bläddrar och inte öppnar skon. */}
             <Tryck ner={1} accessible={false} onPress={(e) => steg(punkten(e).x < width * 0.3 ? -1 : 1)} style={StyleSheet.absoluteFill} />
