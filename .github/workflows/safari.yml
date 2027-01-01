@@ -17,6 +17,8 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   MAESTRO_CLI_NO_ANALYTICS: "true"
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  # GitHubs datorer är långsamma första gången.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
 
 jobs:
   iphone:

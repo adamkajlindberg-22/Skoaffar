@@ -12,7 +12,9 @@ xcrun simctl bootstatus "$TELEFON" -b > /dev/null
 command -v maestro > /dev/null || { curl -fsSL "https://get.maestro.mobile.dev" | bash > /dev/null; export PATH="$PATH:$HOME/.maestro/bin"; }
 fel=0
 for f in kop sidor; do maestro test --test-output-dir "$UT/$f" --debug-output "$UT/$f" "$HAR/$f.yaml" || fel=1; done
-# Rör sig filmerna? Åtta sekunder av startsidan.
+# Rör sig filmerna? Fyra bilder med en sekund emellan, och åtta sekunder film av startsidan.
 xcrun simctl openurl booted http://localhost:3101/sv; sleep 6
+for i in 1 2 3 4; do xcrun simctl io booted screenshot "$UT/film-$i.png" > /dev/null 2>&1; sleep 1; done
 xcrun simctl io booted recordVideo --codec=h264 --force "$UT/startsidan.mp4" & V=$!; sleep 8; kill -INT $V; wait $V || true
+node "$ROT/skript/ark.mjs" "$UT" || true
 exit $fel

@@ -19,6 +19,8 @@ env:
   EXPO_NO_TELEMETRY: "1"
   MAESTRO_CLI_NO_ANALYTICS: "true"
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  # GitHubs datorer är långsamma första gången.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
   EXPO_PUBLIC_KARDUA_ADRESS: http://localhost:3105
 
 jobs:
