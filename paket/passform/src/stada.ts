@@ -10,6 +10,8 @@ const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ?
 const tal = (v: unknown, min: number, max: number): number | null => (typeof v === "number" && v >= min && v <= max ? v : null);
 const datum = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 const ord = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+/** Formerna en friställd sko kan ha. En okänd form, från en nyare version på en annan enhet, går inte att ställa på hyllan. Då visas bilden som ett vanligt foto. */
+export const friformer = ["lag", "hog", "ballerina", "hel", "skaft"] as const;
 const svaren: readonly Passvar[] = ["for_liten", "lite_liten", "perfekt", "lite_stor", "for_stor"];
 
 export function stadaPar(v: unknown): Fotpar | null {
@@ -52,7 +54,8 @@ export function stadaHyllsko<T extends object>(v: unknown, start: T): T | null {
   if ("svar" in s) hel.svar = svaren.includes(s.svar as Passvar) ? s.svar : null;
   if ("typ" in s) hel.typ = typeof s.typ === "string" && s.typ in utrymme ? s.typ : null;
   if ("vitt" in s) hel.vitt = vitbild(s.vitt);
-  for (const bild of ["bild", "foto", "form", "farg"]) if (bild in s) hel[bild] = text(s[bild]);
+  for (const bild of ["bild", "foto", "farg"]) if (bild in s) hel[bild] = text(s[bild]);
+  if ("form" in s) hel.form = friformer.find((f) => f === s.form) ?? null;
   return hel as T;
 }
 

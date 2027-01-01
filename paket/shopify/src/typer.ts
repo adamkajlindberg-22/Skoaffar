@@ -1,4 +1,4 @@
-import type { Granser, Last, Skostorlek, Skotyp } from "@kardua/passform";
+import type { friformer, Granser, Last, Skostorlek, Skotyp } from "@kardua/passform";
 
 export type Sprak = "sv" | "en";
 export type Flertext = Record<Sprak, string>;
@@ -33,7 +33,7 @@ export interface Tillverkare {
 }
 
 /** lag: låg sko. hog: ett par kängor. ballerina: låg ballerina. hel: sko upp till fotleden. skaft: stövel. */
-export type Friform = "lag" | "hog" | "ballerina" | "hel" | "skaft";
+export type Friform = (typeof friformer)[number];
 
 /** Var skon står i en bild på vit botten, i andelar av bilden. form: bildens bredd delat med höjden. ljus: hur mycket ljusare bilden ska bli för att botten ska vara helt vit. */
 export interface Vitbild { x: number; y: number; b: number; h: number; form: number; ljus: number }

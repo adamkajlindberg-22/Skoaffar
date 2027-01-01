@@ -118,12 +118,13 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
       </nav>}
 
       {!tomt && mina.length > 0 && <div className={css.vanster}>
+        {/* Står först. Knapparna efter den kommer till när vi vet vad kunden har sparat, och då ska den inte flytta sig. */}
+        <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
         {pass
           ? <button type="button" className="knapp knapp-ram" aria-pressed={sitterPa} onClick={() => andra({ sitter: !sitterPa })}>{t("butik.sitter", { namn: vems })}</button>
           : <Link href="/fotpasset" className="knapp knapp-ram">{t("start.skor.mat")}</Link>}
         {(gillade.length > 0 || filter.gillade) && <button type="button" className="knapp knapp-ram" aria-pressed={filter.gillade} onClick={() => andra({ gillade: !filter.gillade })}>{t("butik.gillade", { antal: gillade.length })}</button>}
         {filter.urval.length > 0 && <button type="button" className="knapp knapp-ram" aria-pressed="true" onClick={() => andra({ urval: [] })}>{t("butik.urval", { antal: hela ? skor.filter((s) => filter.urval.includes(s.handle)).length : filter.urval.length })}</button>}
-        <button type="button" className="knapp knapp-ram" onClick={() => sattPanel(true)}>{antal ? t("butik.filterAntal", { antal }) : t("butik.filter")}</button>
         <Vems />
       </div>}
 

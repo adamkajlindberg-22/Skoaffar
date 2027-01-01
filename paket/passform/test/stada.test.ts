@@ -22,6 +22,7 @@ describe("sparade uppgifter lagas när de läses", () => {
   });
   it("bilden, sorten och färgen på en köpt sko följer med, men bara om de går att läsa", () => {
     const vitt = { x: 0.1, y: 0.2, b: 0.8, h: 0.5, form: 1.5, ljus: 1 };
+    expect([stadaHyllsko({ ...sko, form: "skaft" }, start)!.form, stadaHyllsko({ ...sko, form: "okänd" }, start)!.form]).toEqual(["skaft", null]);
     expect(stadaHyllsko({ ...sko, vitt, typ: "kanga", farg: "brun" }, start)).toMatchObject({ vitt, typ: "kanga", farg: "brun" });
     expect(stadaHyllsko({ ...sko, vitt: { ...vitt, b: 0 }, typ: "träsko", farg: 4 }, start)).toMatchObject({ vitt: null, typ: null, farg: null });
     expect(stadaHyllsko({ ...sko, vitt: { x: 1 } }, start)).toMatchObject({ vitt: null });

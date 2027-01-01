@@ -207,6 +207,51 @@ test("ett tryck räknas även om knappen byts ut medan musknappen är nere", asy
   await expect(page).toHaveTitle("xx");
 });
 
+test("ett tryck räknas även om knappen eller länken flyttar sig medan musknappen är nere", async ({ page }) => {
+  await page.setContent(`<script>${tidigaTryck}</script><p id="text">Text</p><button type="button">Lägg till</button> <a href="#dit">Läs</a>`);
+  const utfall = await page.evaluate(() => {
+    Object.assign(document, { __reactContainer$prov: {} });
+    const w = window as unknown as { antal: number; hoppa: (h: number) => void };
+    w.antal = 0; w.hoppa = (h) => { document.querySelector<HTMLElement>("#text")!.style.marginTop = `${h}px`; };
+    document.querySelector("button")!.addEventListener("click", () => w.antal++);
+    return typeof w.hoppa;
+  });
+  expect(utfall).toBe("function");
+  const antal = () => page.evaluate(() => (window as unknown as { antal: number }).antal);
+  const hoppa = (h: number) => page.evaluate((x) => (window as unknown as { hoppa: (h: number) => void }).hoppa(x), h);
+  const knapp = page.getByRole("button"), lank = page.getByRole("link");
+  await knapp.hover(); await page.mouse.down(); await hoppa(200); await page.mouse.up();
+  await expect.poll(antal).toBe(1);
+  /* Den som drar undan musen har ångrat sig. Då händer inget. */
+  await knapp.hover(); await page.mouse.down(); await page.mouse.move(5, 5); await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await antal()).toBe(1);
+  await lank.hover(); await page.mouse.down(); await hoppa(0); await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#dit");
+});
+
+/* Det kunden har sparat kommer fram först när sidan vaknar. Knappen får inte flytta sig då, för då missar man den. */
+for (const [vag, knapp, klart, sparat] of [
+  ["skohyllan", "Lägg till skor", "Hylla med 1 par skor", { hylla: [{ id: "a", handle: "trapp", namn: "Trapp", bild: "/bilder/trapp-fri.webp", form: "hog", eu: 42, pris: 1800, material: "lader", vader: ["regn"], underlag: ["gata"], burna: [], vardad: null, paVag: false, tillagd: "2026-11-01" }] }],
+  ["skor", "Filter", "Gillade", { ...fotter, svep: [{ handle: "torg", ja: true }] }],
+] as const) {
+  test(`${knapp} står still medan sidan vaknar`, async ({ page }) => {
+    await med(page, sparat);
+    let slapp = () => {};
+    const vakna = new Promise<void>((r) => { slapp = r; });
+    await page.route(/_next\/static\/chunks\/.*\.js/, async (r) => { await vakna; await r.continue(); });
+    await page.goto(`/sv/${vag}`, { waitUntil: "commit" });
+    const k = page.getByRole("main").getByRole("button", { name: knapp, exact: true }).first();
+    await k.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const fore = await k.boundingBox();
+    slapp();
+    await expect(page.getByRole("main").getByLabel(klart).or(page.getByRole("main").getByRole("button", { name: klart })).first()).toBeVisible();
+    const efter = await k.boundingBox();
+    expect([Math.round(efter!.x - fore!.x), Math.round(efter!.y - fore!.y)]).toEqual([0, 0]);
+  });
+}
+
 /* Skoväljaren visar skons namn. Den nya knappen heter därför något annat än den man tryckte ner, men har samma id. */
 test("ett tryck räknas även om knappen byts ut och får ett nytt namn medan musknappen är nere", async ({ page }) => {
   await page.setContent(`<script>${tidigaTryck}</script><button type="button" id="sko-a">Omväg</button>`);

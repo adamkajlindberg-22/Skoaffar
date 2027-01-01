@@ -33,7 +33,13 @@
   .sida { padding-top: calc(80px + env(safe-area-inset-top)); }
   .tva > .mork { margin-inline: calc(var(--sida) * -1); padding-inline: var(--sida); }
 }
-.hyllhuvud { padding-block: calc(88px + clamp(20px, 2.4vw, 40px)) clamp(24px, 3vw, 44px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 48px; }
-.hyllhuvud > :last-child { gap: 10px; justify-items: start; }
+/* Knappen står still när texten bredvid byts ut mot kundens egen. Annars hinner den flytta sig under fingret medan sidan vaknar. */
+.hyllhuvud { padding-block: calc(88px + clamp(20px, 2.4vw, 40px)) clamp(24px, 3vw, 44px); display: grid; align-items: end; gap: 20px 48px; }
+.hyllhuvud > :last-child { gap: 10px; align-content: start; min-height: 82px; }
 .hyllhuvud > :last-child > * { width: auto; }
+@media (min-width: 75em) {
+  .hyllhuvud { grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); }
+  .hyllhuvud > :last-child { justify-items: end; align-content: end; text-align: right; }
+  .hyllhuvud > :last-child > :last-child { order: -1; }
+}
 .hyllrad { padding: 14px 0; border-bottom: 1px solid var(--kant); }

@@ -5,7 +5,7 @@ import { avbruten } from "./motor";
 const trasigt = {
   personer: [{ id: "p1", par: { vanster: { langd: 264 }, hoger: { langd: 267 } }, uppdaterad: "2026-11-01" }, null, { id: "p2", namn: "Kim", par: null }],
   aktiv: "p2",
-  hylla: [{ id: "h1", handle: "backe", namn: "Backe", burna: ["2026-12-01"] }, null, 7, { id: "h3", namn: "Sommarskorna", eu: "42", vader: "regn", burna: null, svar: "bra", tillagd: "i går" }],
+  hylla: [{ id: "h1", handle: "backe", namn: "Backe", burna: ["2026-12-01"] }, { id: "h2", handle: "trapp", namn: "Trapp", bild: "/bilder/trapp-fri.webp", form: "okänd", vader: ["hagel"], underlag: ["måne"], material: "guld", farg: "x", typ: "x" }, null, 7, { id: "h3", namn: "Sommarskorna", eu: "42", vader: "regn", burna: null, svar: "bra", tillagd: "i går" }],
   svep: [null, { handle: "torg", ja: true }],
   stad: 5,
 };
