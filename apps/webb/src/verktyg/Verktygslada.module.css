@@ -19,6 +19,8 @@
 .text { display: grid; gap: 6px; padding-inline: clamp(16px, 1.6vw, 28px); }
 .lada li[data-forst] .text { padding-left: var(--sida); }
 .text > span { max-width: 30rem; }
+/* Ett steg mindre än gruppens rubrik. */
+.text > :global(.mellan) { font-size: clamp(1.25rem, 1.12rem + 0.5vw, 1.625rem); }
 .text :global(.stark) { color: var(--lank); }
 @media (max-width: 56.1875em) {
   .sida { padding-top: calc(80px + env(safe-area-inset-top)); }
