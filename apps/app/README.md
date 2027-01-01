@@ -93,7 +93,7 @@ Fotpass, hylla, svepta skor, påbörjad skovård, vald stad, eget väder och var
 
 ## Inte provat på en riktig telefon
 
-GitHub bygger appen och går igenom den i en simulerad iPhone och en simulerad Android, med samma låtsasbutik som sajten (`telefonprov/`, `.github/workflows/telefoner.yml`). På iPhone går köpet genom Shopifys inbyggda kassa mot en låtsaskassa, och två prov visar vad som händer när kassan svarar med fel eller inte går att öppna. På Android går det genom webbläsaren. En simulator har ingen kamera, inga vibrationer och en annan fart. Det här återstår att prova:
+GitHub bygger appen och går igenom den i en simulerad iPhone och en simulerad Android, med samma låtsasbutik som sajten (`telefonprov/`, `.github/workflows/telefoner.yml`). Köpet går genom Shopifys inbyggda kassa mot en låtsaskassa, och två prov visar vad som händer när kassan svarar med fel och när den måste öppnas i telefonens webbläsare. En simulator har ingen kamera, inga vibrationer och en annan fart. Det här återstår att prova:
 
 - att lampan följer fingret i 60 bilder per sekund, helst på en äldre Android
 - vibrationerna när lampan går in i foten, när en storlek väljs och när ett kort sveps
