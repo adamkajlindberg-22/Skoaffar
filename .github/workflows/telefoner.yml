@@ -4,7 +4,7 @@ name: Appen i telefoner
 # Det tar en halvtimme, så det körs bara när appen eller det den bygger på ändras.
 on:
   push:
-    paths: ["apps/app/**", "paket/**", ".github/workflows/telefoner.yml"]
+    paths: ["apps/app/**", "paket/**", "skript/maestro.sh", ".github/workflows/telefoner.yml"]
   workflow_dispatch:
 
 permissions:

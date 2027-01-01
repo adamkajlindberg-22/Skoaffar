@@ -3,7 +3,7 @@ name: Sajten i Safari på en iPhone
 # Riktiga Safari i en iPhone-simulator. Bilderna och filmen ligger under körningen på GitHub i sju dagar.
 on:
   push:
-    paths: ["apps/webb/**", "paket/**", ".github/workflows/safari.yml"]
+    paths: ["apps/webb/**", "paket/**", "skript/maestro.sh", ".github/workflows/safari.yml"]
   workflow_dispatch:
 
 permissions:
