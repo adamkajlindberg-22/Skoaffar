@@ -2,7 +2,7 @@
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { ikonfarger as f, ikonSvg, kalk, natt, patio, sken } from "../../../paket/design/logga/ikon.mjs";
+import { ikonfarger as f, ikonSvg, natt, patio } from "../../../paket/design/logga/ikon.mjs";
 
 const till = fileURLToPath(new URL("../assets/ikoner/", import.meta.url));
 const skriv = (namn, val, botten) => {
