@@ -20,7 +20,7 @@ export const miljo = {
   SHOPIFY_DOMAN: "prov.myshopify.com", SHOPIFY_STOREFRONT_PRIVAT: "prov", SHOPIFY_KUNDKLIENT: "prov-klient", SHOPIFY_KUNDHEMLIGHET: "", SHOPIFY_WEBHOOKHEMLIGHET: "prov-webhook",
   SUPABASE_URL: `${TJANST}/supabase`, SUPABASE_HEMLIG_NYCKEL: "prov", ANTHROPIC_API_KEY: "prov", FASHN_API_KEY: "prov", FAL_KEY: "prov",
   RESEND_API_KEY: "prov", KARDUA_AVSANDARE: "Kardua <hej@prov.invalid>", KARDUA_VADERKONTAKT: "prov/1.0 hej@prov.invalid",
-  KARDUA_FRAGETAK: "1000", KARDUA_STUDIOTAK: "200", NEXT_TELEMETRY_DISABLED: "1",
+  KARDUA_FRAGETAK: "1000", KARDUA_STUDIOTAK: "200", KARDUA_WEBP: "1", NEXT_TELEMETRY_DISABLED: "1",
 };
 const vad = process.argv[2] ?? "allt";
 const next = fileURLToPath(new URL("../../../node_modules/next/dist/bin/next", import.meta.url));

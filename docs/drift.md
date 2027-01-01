@@ -10,6 +10,7 @@ Koden är gjord så att den passar på Vercel utan ändringar. Välj ett abonnem
 |---|---|
 | Svar som tar upp till 180 sekunder | Studion väntar på AI-bilden |
 | Uppladdning på minst 4 MB | Foton till Studion och Fråga |
+| HTTP/2 eller nyare | Utan det hämtas bara sex saker åt gången, och ett tryck på en sko får vänta i kö bakom bilderna. Uppmätt: nästan 5 sekunder i stället för 0,2 när bilderna är nya. Vercel och de flesta andra har det. |
 | En egen rad i begäran med kundens IP-adress | Spärren mot missbruk. På Vercel hittas den av sig själv. Hos andra skriver du radens namn i `KARDUA_IP_HUVUD`, till exempel `cf-connecting-ip` bakom Cloudflare. |
 | Serverdelen i EU | Kundernas uppgifter. På Vercel: Settings → Functions → Region → Stockholm. |
 
