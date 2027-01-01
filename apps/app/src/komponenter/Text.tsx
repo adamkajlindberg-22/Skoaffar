@@ -15,8 +15,11 @@ interface Props extends TextProps {
 export function Text({ sort = "brod", farg = "text", style, ...rest }: Props) {
   const ljus = useLjus();
   const rubrik = sort === "hero" || sort === "rubrik" || sort === "mellan";
-  return <Bas accessibilityRole={rubrik ? "header" : undefined} maxFontSizeMultiplier={tak[sort]} {...rest} style={[snitt[sort], { color: ljus[farg] }, style]} />;
+  return <Bas accessibilityRole={rubrik ? "header" : undefined} maxFontSizeMultiplier={tak[sort]} {...rest} style={[utanfor, snitt[sort], { color: ljus[farg] }, style]} />;
 }
+
+/* Rubrikerna har tätare rader än typsnittets egna mått. Android skär då av nederdelen på g, p och y och ringen på Å, om texten inte får rita utanför sin ruta. */
+const utanfor = process.env.EXPO_OS === "android" ? ({ overflow: "visible" } as const) : null;
 
 const snitt = StyleSheet.create({
   hero: { fontFamily: appsnitt.hero, fontSize: 50, lineHeight: 51, letterSpacing: -1 },

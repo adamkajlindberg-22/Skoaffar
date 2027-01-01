@@ -38,11 +38,15 @@ starta() {
   return 1
 }
 starta || starta -wipe-data
-echo "Telefonen är igång: $(adb shell getprop ro.build.version.release | tr -d '\r')"
+# Hela telefonen på svenska, som iPhone-provet. Appens eget språkval nollställs när provet tömmer appen.
+adb root > /dev/null; sleep 2; adb wait-for-device
+adb shell "setprop persist.sys.locale sv-SE; setprop sys.boot_completed 0; setprop ctl.restart zygote"
+for _ in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+adb shell cmd package wait-for-handler --timeout 60000 > /dev/null 2>&1 || sleep 10
+echo "Telefonen är igång: Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell getprop persist.sys.locale | tr -d '\r')"
 for a in window_animation_scale transition_animation_scale; do adb shell settings put global $a 1; done
 adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106
 adb install -r android/app/build/outputs/apk/release/app-release.apk
-adb shell cmd locale set-app-locales se.kardua.app --locales sv-SE || true
 maestro_finns
 adb logcat -c
 K2=0; kor || K2=1
