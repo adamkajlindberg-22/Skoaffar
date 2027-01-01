@@ -81,9 +81,11 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
   /* Hur många skor som visas står i adressen, så att man kommer tillbaka till samma plats. */
   const gransen = Math.max(FORSTA, Number(params.get("visa")) || 0);
   const synliga = visa.slice(0, gransen);
+  /* Kunden vill se fler än vi har hunnit hämta. Trycket räknas ändå, och knappen säger vad som händer. */
+  const hamtar = vantar || (!hela && !fel && gransen > visa.length);
   const rutnat = useRef<HTMLDivElement>(null);
   const [nyFran, sattNyFran] = useState<number | null>(null);
-  const fler = () => { const q = new URLSearchParams(skrivFilter(filter)); q.set("visa", String(gransen + FORSTA)); sattNyFran(gransen); skrivFraga(q.toString()); };
+  const fler = () => { if (hamtar && gransen > FORSTA) return; const q = new URLSearchParams(skrivFilter(filter)); q.set("visa", String(gransen + FORSTA)); sattNyFran(gransen); skrivFraga(q.toString()); };
   /* Den som använder tangentbord fortsätter på den första av de nya skorna. */
   useEffect(() => { if (nyFran === null) return; const lank = rutnat.current?.querySelectorAll<HTMLElement>("article > a")[nyFran]; if (lank) { lank.focus({ preventScroll: true }); sattNyFran(null); } }, [nyFran, synliga.length]);
 
@@ -158,10 +160,10 @@ export function Butiken({ urval, totalt, sorter, kategori, rubrik, text: ingress
             {/* Sista raden blir aldrig halv: rutan fyller det som är över, olika mycket beroende på hur många skor som får plats i bredd. */}
             <Fragaruta className={css.fyll} over={{ r4: rest(fa ? 2 : 4, 3), r3: rest(fa ? 2 : 3, 3), r2: fa ? 1 : rest(2, -1) }} />
           </div>
-          {!vantar && traffar > synliga.length && (
+          {(hamtar ? totalt : traffar) > synliga.length && (
             <div className={css.fler}>
-              <p className={css.antal}>{t("butik.visar", { antal: synliga.length, alla: traffar })}</p>
-              <button type="button" className="knapp knapp-ram" onClick={fler}>{t("butik.visaFler", { antal: Math.min(FORSTA, traffar - synliga.length) })}</button>
+              {!hamtar && <p className={css.antal}>{t("butik.visar", { antal: synliga.length, alla: traffar })}</p>}
+              <button id="visa-fler" type="button" className="knapp knapp-ram" aria-busy={hamtar || undefined} onClick={fler}>{hamtar ? t("butik.hamtar") : t("butik.visaFler", { antal: Math.min(FORSTA, traffar - synliga.length) })}</button>
             </div>
           )}
         </div>

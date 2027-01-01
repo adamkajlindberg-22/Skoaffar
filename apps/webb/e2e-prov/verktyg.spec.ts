@@ -198,3 +198,33 @@ test("Hjälp mig välja: ett långt skonamn går inte ut ur skärmen", async ({ 
   await expect(page.locator("h1[data-lang]")).toBeVisible();
   for (const bredd of [320, 1024, 1280, 1920]) { await page.setViewportSize({ width: bredd, height: 800 }); await inteForBred(page); }
 });
+
+test("fotot hinner inte bli klart innan man trycker: då väntar knappen, och fotot kommer med", async ({ page }) => {
+  const fel = felen(page);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": egenAdress() });
+  /* En långsam telefon: varje foto tar en och en halv sekund att läsa. */
+  await page.addInitScript(() => { const las = window.createImageBitmap.bind(window) as (...a: unknown[]) => Promise<ImageBitmap>; window.createImageBitmap = (async (...a: unknown[]) => { await new Promise((r) => setTimeout(r, 1500)); return las(...a); }) as typeof window.createImageBitmap; });
+  const foto = () => page.evaluate(() => { const c = document.createElement("canvas"); c.width = 600; c.height = 800; const g = c.getContext("2d")!; g.fillStyle = "#8a6f52"; g.fillRect(0, 0, 600, 800); return c.toDataURL("image/png").split(",")[1]!; });
+  const fil = async () => ({ name: "jag.png", mimeType: "image/png", buffer: Buffer.from(await foto(), "base64") });
+
+  await page.goto("/sv/studion");
+  await page.locator('#stall input[type="file"]').setInputFiles(await fil());
+  await page.getByRole("button", { name: "Prova skon" }).click();
+  await expect(page.getByText("Kryssa i att personen på bilden har sagt ja.")).toBeVisible();
+  /* Två snabba tryck ger en bild, inte två. */
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Prova skon" }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
+  await expect(page.getByText(/Illustration gjord med AI/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("1 bild kvar.")).toBeVisible();
+
+  await page.goto("/sv/skohyllan");
+  await page.getByRole("button", { name: /^(Ställ|Lägg) / }).first().click();
+  const ruta = page.getByRole("dialog");
+  await ruta.getByLabel("Vad heter skon?").or(ruta.locator("#hnamn")).first().fill("Mormors kängor");
+  await ruta.getByRole("button", { name: "Regn", exact: true }).click();
+  await ruta.locator("#hfoto").setInputFiles(await fil());
+  await ruta.locator('button[type="submit"]').click();
+  await expect(ruta).toBeHidden();
+  await expect.poll(() => page.evaluate(() => JSON.stringify({ ...localStorage }).includes("data:image/jpeg"))).toBe(true);
+  expect(fel).toEqual([]);
+});

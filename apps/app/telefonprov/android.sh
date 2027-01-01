@@ -39,7 +39,9 @@ starta() {
 }
 starta || starta -wipe-data
 # Hela telefonen på svenska, som iPhone-provet. Appens eget språkval nollställs när provet tömmer appen.
-adb root > /dev/null; sleep 2; adb wait-for-device
+# Strax efter starten stänger telefonen ibland dörren mitt i. Då frågar vi igen.
+for n in $(seq 10); do timeout 20 adb root > /dev/null 2>&1 && break; [ "$n" = 10 ] && { echo "adb root gick inte"; adb devices; exit 1; }; sleep 3; done
+sleep 2; timeout 60 adb wait-for-device
 adb shell "setprop persist.sys.locale sv-SE; setprop sys.boot_completed 0; setprop ctl.restart zygote"
 for _ in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
 adb shell cmd package wait-for-handler --timeout 60000 > /dev/null 2>&1 || sleep 10

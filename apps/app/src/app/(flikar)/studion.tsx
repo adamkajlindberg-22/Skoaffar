@@ -1,6 +1,6 @@
 import { blanda, type Sko } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Bild } from "@/komponenter/Bild";
 import { Knapp } from "@/komponenter/Knapp";
@@ -15,6 +15,7 @@ import { Text } from "@/komponenter/Text";
 import { Val } from "@/komponenter/Val";
 import { scener } from "@/lib/bilder";
 import { taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
+import { skapaFotoval } from "@/lib/fotoval";
 import { kannKlart } from "@/lib/kann";
 import { adress } from "@/lib/server";
 import { useSkor } from "@/lib/skor";
@@ -71,22 +72,29 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
   const [foto, sattFoto] = useState<Valtfoto | null>(null);
   const [samtycke, sattSamtycke] = useState(false);
   const [jobbar, sattJobbar] = useState(false);
+  const [fotoval] = useState(skapaFotoval);
+  const pagar = useRef(false);
   const [svar, sattSvar] = useState<{ bild: string; sko: Sko } | null>(null);
   const [fel, sattFel] = useState<Studiofel | "kamera" | "samtycke" | null>(null);
   const sko = skor.find((s) => s.handle === vald) ?? skor[0]!;
 
   const ta = async (hur: () => Promise<Valtfoto | null | "nekad">) => {
-    const nytt = await hur().catch(() => "trasig" as const);
+    const nytt = await fotoval.valj(hur).catch(() => "trasig" as const);
     if (nytt === "nekad") return sattFel("kamera");
     if (nytt === "trasig") return sattFel("bild");
     if (nytt) { sattFoto(nytt); sattSvar(null); sattFel(null); sattSamtycke(false); }
   };
   const prova = async () => {
-    if (!foto) return;
-    if (!samtycke) return sattFel("samtycke");
+    /* Två snabba tryck får inte bli två bilder. */
+    if (pagar.current) return;
+    pagar.current = true;
+    const fotot = await fotoval.invanta(foto);
+    /* Ett nytt foto kan visa någon annan. Då behövs ett nytt ja. */
+    if (!fotot || !samtycke || fotot !== foto) { pagar.current = false; if (fotot) sattFel("samtycke"); return; }
     sattJobbar(true);
     sattFel(null);
-    const s = await provaIStudion(foto, sko.handle);
+    const s = await provaIStudion(fotot, sko.handle);
+    pagar.current = false;
     sattJobbar(false);
     if (s.ok) { sattSvar({ bild: s.bild, sko }); if (s.kvar !== null) sattKvar(s.kvar); kannKlart(); } else { sattFel(s.fel); if (s.fel === "prova" || s.fel === "manad") sattKvar(0); }
   };

@@ -51,6 +51,22 @@ test("ordningen efter pris stämmer, och Visa fler fortsätter där man var", as
   await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(200);
 });
 
+test("trycker man på Visa fler innan alla skor har kommit säger knappen det, och trycket räknas", async ({ page }) => {
+  let slapp = () => {};
+  const kom = new Promise<void>((r) => { slapp = r; });
+  await page.route("**/api/skor/**", async (r) => { await kom; await r.continue(); });
+  for (const vag of ["/sv/skor", "/sv/skor?sort=pris"]) {
+    await page.goto(vag);
+    const fore = await korten(page).count();
+    await page.getByRole("button", { name: /^(Visa \d+ till|Hämtar skorna)$/ }).click();
+    await expect(page.getByRole("button", { name: "Hämtar skorna" })).toBeVisible();
+    expect(await korten(page).count()).toBe(fore);
+    if (vag.includes("sort")) slapp();
+  }
+  await expect.poll(() => korten(page).count()).toBe(48);
+  await expect(page.getByRole("button", { name: /^Visa \d+ till$/ })).toBeVisible();
+});
+
 test("varje sort har en sida som bara visar den sorten", async ({ page, request }) => {
   const alla = await skorna(request);
   await page.goto("/sv/skor");

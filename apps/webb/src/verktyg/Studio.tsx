@@ -9,7 +9,7 @@ import { Tradning } from "@/komponenter/Snore";
 import { useAdress } from "@/lib/adress";
 import { delaFil } from "@/lib/dela";
 import { klass } from "@/lib/form";
-import { krympFoto } from "@/lib/hylla";
+import { useFotoval } from "@/lib/fotoval";
 import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
@@ -55,6 +55,8 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
   const [fel, sattFel] = useState<Fel | null>(null);
   const [bilder, sattBilder] = useState<Bild[]>([]);
   const resultat = useRef<HTMLDivElement>(null);
+  const pagar = useRef(false);
+  const fotoval = useFotoval();
   const namn = (h: string) => skor.find((s) => s.handle === h)?.namn ?? "";
 
   useEffect(() => {
@@ -63,7 +65,7 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
 
   const oppna = async (fil: File | undefined) => {
     if (!fil) return;
-    try { sattFoto(await krympFoto(fil, 1600)); sattBilder([]); sattFel(null); } catch { sattFel("bild"); }
+    try { const klart = await fotoval.gorKlart(fil, 1600); if (klart) { sattFoto(klart); sattBilder([]); sattFel(null); if (foto) sattSamtycke(false); } } catch { sattFel("bild"); }
   };
 
   /* Hela looken: den valda skon och två till, så olika som möjligt. */
@@ -71,13 +73,22 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
   const antal = lage === "look" ? trio.length : 1;
 
   const gor = async () => {
-    if (!foto) return sattFel("foto");
-    if (!samtycke) return sattFel("samtycke");
+    /* Två snabba tryck får inte bli två bilder. */
+    if (pagar.current) return;
+    pagar.current = true;
+    try { await prova(); } finally { pagar.current = false; }
+  };
+  const prova = async () => {
+    const fotot = await fotoval.invanta(foto);
+    if (fotot === undefined) return;
+    if (!fotot) return sattFel("foto");
+    /* Ett nytt foto kan visa någon annan. Då behövs ett nytt ja. */
+    if (!samtycke || (foto && fotot !== foto)) return sattFel("samtycke");
     if (lage === "fritt" && !onskan.trim()) return sattFel("text");
     if (!info?.oppen) return sattFel("stangd");
     sattFel(null);
     sattBilder([]);
-    const blob = await (await fetch(foto)).blob();
+    const blob = await (await fetch(fotot)).blob();
     const handtag = lage === "look" ? trio : [vald];
     let klara = 0;
     sattArbetar(handtag.length);

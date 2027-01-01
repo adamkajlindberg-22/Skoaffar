@@ -3,9 +3,10 @@
 import type { Fargnyckel } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Ruta } from "@/komponenter/Ruta";
-import { franButik, krympFoto, sorter, tolkaGanger, tolkaPris, tolkaStorlek, type Sort } from "@/lib/hylla";
+import { useFotoval } from "@/lib/fotoval";
+import { franButik, sorter, tolkaGanger, tolkaPris, tolkaStorlek, type Sort } from "@/lib/hylla";
 import type { Skorna } from "@/lib/katalog";
 import { laggPaHyllan } from "@/lib/kund";
 import { Skolista } from "./Skolista";
@@ -49,6 +50,8 @@ function Egen({ klar }: { klar: (id: string) => void }) {
   const farger = Object.keys(foton) as Fargnyckel[];
   const vald = foton[farg] ? farg : farger[0]!;
   const [provat, sattProvat] = useState(false);
+  const fotoval = useFotoval();
+  const sparar = useRef(false);
   const matt = tolkaStorlek(storlek), kronor = tolkaPris(pris), burna = tolkaGanger(ganger);
   return (
     <form className={css.form} noValidate onSubmit={(e) => {
@@ -58,7 +61,13 @@ function Egen({ klar }: { klar: (id: string) => void }) {
       const saknas = { namn: !namn.trim(), vader: !vader.length };
       if (saknas.namn || saknas.vader) { sattFel({ ...saknas, foto: false }); if (saknas.namn) document.getElementById("hnamn")?.focus(); return; }
       if (!matt.ok || !kronor.ok || !burna.ok) { document.getElementById(!matt.ok ? "hstorlek" : !burna.ok ? "hgang" : "hpris")?.focus(); return; }
-      klar(laggPaHyllan({ namn: namn.trim(), eu: matt.eu, bild: foto ?? `/bilder/${foton[vald]}-fri.webp`, form: foto ? null : sorter[sort].form, typ: sort, farg: foto ? null : vald, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: kronor.kronor, forut: burna.antal, vader }));
+      if (sparar.current) return;
+      sparar.current = true;
+      void fotoval.invanta(foto).then((fotot) => {
+        sparar.current = false;
+        if (fotot === undefined) return;
+        klar(laggPaHyllan({ namn: namn.trim(), eu: matt.eu, bild: fotot ?? `/bilder/${foton[vald]}-fri.webp`, form: fotot ? null : sorter[sort].form, typ: sort, farg: fotot ? null : vald, underlag: sorter[sort].gar.filter((u) => u !== "sno" || vader.includes("minusgrader")), material, pris: kronor.kronor, forut: burna.antal, vader }));
+      });
     }}>
       <p className="liten tyst">{t("behovs")}</p>
       <div className="falt">
@@ -85,7 +94,7 @@ function Egen({ klar }: { klar: (id: string) => void }) {
             <input id="hfoto" type="file" accept="image/*" className="dold" onChange={async (e) => {
               const fil = e.target.files?.[0];
               if (!fil) return;
-              try { sattFoto(await krympFoto(fil)); sattFel((f) => ({ ...f, foto: false })); } catch { sattFel((f) => ({ ...f, foto: true })); }
+              try { const klart = await fotoval.gorKlart(fil); if (klart) { sattFoto(klart); sattFel((f) => ({ ...f, foto: false })); } } catch { sattFel((f) => ({ ...f, foto: true })); }
             }} />
           </label>
         </div>

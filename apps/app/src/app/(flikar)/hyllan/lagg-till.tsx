@@ -15,6 +15,7 @@ import { Val } from "@/komponenter/Val";
 import { bild } from "@/lib/bilder";
 import { tolkaGanger, tolkaPris, tolkaStorlek } from "@/lib/form";
 import { sparaFoto, taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
+import { skapaFotoval } from "@/lib/fotoval";
 import { laggPaHyllan, useFotpass } from "@/lib/kund";
 import { kannKlart } from "@/lib/kann";
 import { basta } from "@/lib/passa";
@@ -109,6 +110,8 @@ function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
   const [forut, sattForut] = useState("");
   const [provat, sattProvat] = useState(false);
   const [fotofel, sattFotofel] = useState<string | null>(null);
+  const [fotoval] = useState(skapaFotoval);
+  const sparar = useRef(false);
   const [storlek, sattStorlek] = useState("");
   const namnfalt = useRef<TextInputInstance>(null);
   const forsta = useRef<ViewInstance>(null);
@@ -124,7 +127,7 @@ function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
 
   const ta = async (hur: () => Promise<Valtfoto | null | "nekad">) => {
     try {
-      const f = await hur();
+      const f = await fotoval.valj(hur);
       if (f === "nekad") return sattFotofel(t("app.studion.nekad"));
       if (f) { sattFoto(f); sattFotofel(null); }
     } catch {
@@ -132,13 +135,17 @@ function Egen({ rulle }: { rulle: RefObject<ScrollViewInstance | null> }) {
     }
   };
   const spara = async () => {
+    if (sparar.current) return;
     sattProvat(true);
     if (!namn.trim()) { tillFelet(forsta); return namnfalt.current?.focus(); }
     if (!matt.ok) return tillFelet(forsta);
     if (!klarar.length) return tillFelet(vadren);
     if (!kronor.ok || !ganger.ok) return;
     /* Går fotot inte att spara kommer skon ändå med. Namnet räcker för att räkna. */
-    const fil = foto ? await sparaFoto(foto).catch(() => null) : null;
+    sparar.current = true;
+    const fotot = await fotoval.invanta(foto);
+    if (fotot === undefined) { sparar.current = false; return; }
+    const fil = fotot ? await sparaFoto(fotot).catch(() => null) : null;
     laggPaHyllan({ namn: namn.trim(), eu: matt.eu, foto: fil, material: mat, vader: klarar, pris: kronor.kronor, forut: ganger.antal });
     kannKlart();
     router.back();

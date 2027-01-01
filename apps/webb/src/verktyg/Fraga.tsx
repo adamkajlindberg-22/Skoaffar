@@ -11,7 +11,7 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { skrivTal, visaPris } from "@/lib/form";
 import { useTidigText } from "@/lib/tidigt";
-import { krympFoto } from "@/lib/hylla";
+import { useFotoval } from "@/lib/fotoval";
 import { skapaForrad, useForrad } from "@/lib/lager";
 import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
@@ -181,13 +181,21 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
   const [fel, sattFel] = useState(false);
   const kanFota = useOppet()?.ai;
   const falt = useRef<HTMLTextAreaElement>(null);
+  const fotoval = useFotoval();
+  const skickar = useRef(false);
   useTidigText(falt, sattText);
   /* Hämtas ett svar just nu skickas inget, och då får texten ligga kvar. */
-  const gor = () => { if (skicka(text, foto)) { sattText(""); sattFoto(null); } };
+  const gor = async () => {
+    if (skickar.current) return;
+    skickar.current = true;
+    const fotot = await fotoval.invanta(foto);
+    skickar.current = false;
+    if (fotot !== undefined && skicka(text, fotot)) { sattText(""); sattFoto(null); }
+  };
   return (
-    <form className={css.form} onSubmit={(e) => { e.preventDefault(); gor(); }}>
+    <form className={css.form} onSubmit={(e) => { e.preventDefault(); void gor(); }}>
       <label className="dold" htmlFor={`f-${etikett}`}>{etikett}</label>
-      <textarea ref={falt} id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gor(); } }} />
+      <textarea ref={falt} id={`f-${etikett}`} rows={2} maxLength={500} placeholder={platshallare} value={text} onChange={(e) => sattText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void gor(); } }} />
       <div className={css.knappar}>
         {kanFota ? <label className={css.fota}>
           {/* eslint-disable-next-line @next/next/no-img-element -- fotot finns bara i den här webbläsaren */}
@@ -197,7 +205,7 @@ function Skriv({ etikett, platshallare, knapp, arbetar, skicka }: { etikett: str
             const fil = e.target.files?.[0];
             e.target.value = "";
             if (!fil) return;
-            try { sattFoto(await krympFoto(fil, 1200)); sattFel(false); } catch { sattFel(true); }
+            try { const klart = await fotoval.gorKlart(fil, 1200); if (klart) { sattFoto(klart); sattFel(false); } } catch { sattFel(true); }
           }} />
         </label> : <span />}
         <button type="submit" className="knapp" disabled={arbetar || (!text.trim() && !foto)}>{knapp}</button>
