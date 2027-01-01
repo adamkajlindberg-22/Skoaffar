@@ -235,20 +235,19 @@ for (const [vag, knapp, klart, sparat] of [
   ["skohyllan", "Lägg till skor", "Hylla med 1 par skor", { hylla: [{ id: "a", handle: "trapp", namn: "Trapp", bild: "/bilder/trapp-fri.webp", form: "hog", eu: 42, pris: 1800, material: "lader", vader: ["regn"], underlag: ["gata"], burna: [], vardad: null, paVag: false, tillagd: "2026-11-01" }] }],
   ["skor", "Filter", "Gillade", { ...fotter, svep: [{ handle: "torg", ja: true }] }],
 ] as const) {
-  test(`${knapp} står still medan sidan vaknar`, async ({ page }) => {
+  test(`${knapp} står still medan sidan vaknar`, async ({ page, browser }, { project }) => {
+    const plats = async (p: Page) => { const r = (await p.getByRole("main").getByRole("button", { name: knapp, exact: true }).first().boundingBox())!; return [Math.round(r.x), Math.round(r.y)]; };
+    /* Utan skript står sidan kvar som den kom från servern. Så ser den ut tills den har vaknat. */
+    const { baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = project.use;
+    const sovande = await browser.newContext({ baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale: "sv-SE", javaScriptEnabled: false });
+    const fran = await sovande.newPage();
+    await fran.goto(`/sv/${vag}`);
+    const fore = await plats(fran);
+    await sovande.close();
     await med(page, sparat);
-    let slapp = () => {};
-    const vakna = new Promise<void>((r) => { slapp = r; });
-    await page.route(/_next\/static\/chunks\/.*\.js/, async (r) => { await vakna; await r.continue(); });
-    await page.goto(`/sv/${vag}`, { waitUntil: "commit" });
-    const k = page.getByRole("main").getByRole("button", { name: knapp, exact: true }).first();
-    await k.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    const fore = await k.boundingBox();
-    slapp();
+    await page.goto(`/sv/${vag}`);
     await expect(page.getByRole("main").getByLabel(klart).or(page.getByRole("main").getByRole("button", { name: klart })).first()).toBeVisible();
-    const efter = await k.boundingBox();
-    expect([Math.round(efter!.x - fore!.x), Math.round(efter!.y - fore!.y)]).toEqual([0, 0]);
+    expect(await plats(page)).toEqual(fore);
   });
 }
 
