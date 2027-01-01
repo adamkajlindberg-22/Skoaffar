@@ -6,7 +6,7 @@
  *   node prov/tjanster.mjs            startar på 3106
  *   POST /styr {"shopify":"nere"}     nere | seg | null för shopify, konto, databas, mejl, ai, bild, vader.
  *                                     shopify kan också vara "fel200" (ett fel med status 200) och mejl "nekad" (adressen finns inte)
- *                                     kassa "http" lägger kassan utan https även när den annars har det
+ *                                     kassa "http" lägger kassan utan https även när den annars har det, och "trasig" svarar med ett fel
  *   GET  /styr                        vad som har skickats: mejl och anrop
  */
 import { PGlite } from "@electric-sql/pglite";
@@ -215,6 +215,7 @@ const svara = async (req, res) => {
     }
     /* Betalar man finns korgen inte längre, precis som hos Shopify. */
     if (url.pathname.startsWith("/kassa/") && url.searchParams.has("betala")) { for (const id of korgar.keys()) if (id.includes(url.pathname.slice(7))) korgar.delete(id); return skicka(302, null, { Location: url.searchParams.get("betala") }); }
+    if (url.pathname.startsWith("/kassa/") && lage.kassa === "trasig") return skicka(500, "<h1>Fel hos kassan</h1>");
     if (url.pathname.startsWith("/kassa/")) return skicka(200, `<!doctype html><meta name=viewport content="width=device-width"><title>Kassan</title><h1>Låtsaskassan</h1><p><a href="?betala=/kassa-klar" style="font-size:2em">Betala</a></p><p id=korg>${url.pathname.slice(7)}</p><p id=sprak>${url.searchParams.get("locale")}</p><p id=kund>${[...korgar.values()].find((k) => k.id.includes(url.pathname.slice(7)))?.kopare.customer ? "inloggad" : "gäst"}</p>`);
     if (url.pathname === "/kassa-klar") return skicka(200, `<!doctype html><meta name=viewport content="width=device-width"><title>Klart</title><h1>Tack för köpet</h1>`);
     if (url.pathname.startsWith("/order/")) return skicka(200, `<!doctype html><title>Order</title><h1>Order ${url.pathname.slice(7)}</h1>`);

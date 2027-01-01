@@ -24,6 +24,8 @@ export function Snorning() {
   const alla = antalSteg(namn);
   const [visning, sattVisning] = useState<Visning>({ fran: 0, till: alla, gang: 0 });
   const [nu, sattNu] = useState(0);
+  /* Snöret väntar på skon. Annars hänger det i luften tills fotot har kommit. */
+  const [skon, sattSkon] = useState(false);
   const visa = (f: number, till: number) => sattVisning((v) => ({ fran: f, till, gang: v.gang + 1 }));
   const valj = (n: Snorningsnamn) => { sattNamn(n); sattNu(0); visa(0, antalSteg(n)); };
   const steg = Array.from({ length: alla }, (_, i) => i);
@@ -41,8 +43,8 @@ export function Snorning() {
       </header>
       <div className={css.scen} role="img" aria-label={t("bild", { namn: t(`satt.${namn}.namn`) })}>
         <div className={css.foto}>
-          <Image src="/bilder/snorning.webp" alt="" fill sizes="(max-aspect-ratio: 1/1) 170vw, 62vw" quality={86} preload />
-          <Snorduk key={namn} snorning={snorningar[namn]} visning={visning} vidSteg={sattNu} />
+          <Image src="/bilder/snorning.webp" alt="" fill sizes="(max-aspect-ratio: 1/1) 170vw, 62vw" quality={86} preload onLoad={() => sattSkon(true)} onError={() => sattSkon(true)} />
+          {skon && <Snorduk key={namn} snorning={snorningar[namn]} visning={visning} vidSteg={sattNu} />}
         </div>
       </div>
       <div className={css.text}>

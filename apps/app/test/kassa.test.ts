@@ -3,17 +3,17 @@ import "./telefon";
 
 type Ropen = { onComplete: () => void; onFail: (h: { error: { code: string } }) => void; onDismiss: () => void };
 const { kit, visat } = vi.hoisted(() => {
-  const visat = { ropen: null as unknown, installt: null as unknown, finns: true, stangda: 0, webben: 0 };
+  const visat = { ropen: null as unknown, installt: null as unknown, finns: true, stangda: 0, webben: 0, webbenFinns: true };
   return { visat, kit: { CheckoutAppearanceType: { storefront: "storefront" }, CheckoutErrorCode: { sdkError: "sdk_error", unknown: "unknown", webViewNotSupported: "webview_not_supported", webContentProcessTerminated: "web_content_process_terminated", networkError: "network_error", cartExpired: "cart_expired" }, ShopifyCheckout: class { setConfig = async (k: unknown) => { visat.installt = k; }; present = (_: string, r: unknown) => { visat.ropen = r; }; dismiss = () => { visat.stangda++; }; } } };
 });
 vi.mock("@/lib/kassadel", () => ({ kassadelen: () => { if (!visat.finns) throw new Error("finns inte"); return kit; } }));
-vi.mock("expo-web-browser", () => ({ openBrowserAsync: async () => { visat.webben++; return { type: "dismiss" }; } }));
+vi.mock("@/lib/webblasare", () => ({ slutaLyssna: () => {}, oppnaIWebben: async (_: string, tillbaka: () => Promise<boolean>) => { visat.webben++; if (!visat.webbenFinns) throw new Error("ingen webbläsare"); await tillbaka(); } }));
 import { oppnaKassa } from "@/lib/kassa";
 
 const vanta = () => new Promise((f) => setTimeout(f, 0));
 const svar = (betald = false) => ({ kopt: vi.fn(), klart: vi.fn(), stangd: vi.fn(), betald: vi.fn(async () => betald) });
 const oppna = async (s: ReturnType<typeof svar>) => { await oppnaKassa("https://butik.invalid/kassa", s); return visat.ropen as Ropen; };
-beforeEach(() => { visat.finns = true; visat.stangda = 0; visat.webben = 0; });
+beforeEach(() => { vi.spyOn(console, "error").mockImplementation(() => {}); visat.webbenFinns = true; visat.finns = true; visat.stangda = 0; visat.webben = 0; });
 
 it("låter Shopifys kvitto ligga kvar tills kunden stänger det", async () => {
   const s = svar(), kassa = await oppna(s);
@@ -49,6 +49,16 @@ it("går vidare till telefonens webbläsare när den inbyggda kassan inte klarar
     expect([visat.stangda, visat.webben]).toEqual([1, 0]);
     await vi.advanceTimersByTimeAsync(1200);
     expect([visat.webben, s.kopt.mock.calls.length, s.klart.mock.calls.length, s.stangd.mock.calls.length]).toEqual([1, 1, 1, 0]);
+  } finally { vi.useRealTimers(); }
+});
+it("säger till i korgen när varken kassan eller webbläsaren går att öppna", async () => {
+  vi.useFakeTimers();
+  try {
+    visat.webbenFinns = false;
+    const s = svar(), kassa = await oppna(s);
+    kassa.onFail({ error: { code: "unknown" } });
+    await vi.advanceTimersByTimeAsync(1200);
+    expect([visat.webben, s.stangd.mock.calls.length, s.klart.mock.calls.length]).toEqual([1, 1, 0]);
   } finally { vi.useRealTimers(); }
 });
 it("låter kvittot ligga kvar om något går fel efter köpet", async () => {

@@ -31,4 +31,7 @@ xcrun simctl install booted "$(ls -d ios/bygge/Build/Products/Release-iphonesimu
 xcrun simctl keychain booted add-root-cert "$KARDUA_KASSATLS/rot.pem"
 curl -s --cacert "$KARDUA_KASSATLS/rot.pem" -o /dev/null -w "Kassan över https: %{http_code}\n" https://localhost:3107/kassa/prov
 maestro_finns
-kor 4-kassan-i-webben
+fel=0; kor 4-kassan-trasig 5-kassan-i-webben || fel=1
+# Vad sade telefonen om kassan? Bra att ha när något faller.
+xcrun simctl spawn booted log show --last 40m --style compact --predicate 'process == "Kardua" AND (eventMessage CONTAINS[c] "checkout" OR eventMessage CONTAINS[c] "kassan" OR eventMessage CONTAINS "Attempt to present")' 2> /dev/null | cut -c1-260 | sort -u | tail -40 || true
+exit $fel

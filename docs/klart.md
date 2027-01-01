@@ -77,7 +77,7 @@ Spärr per IP-adress, kvot per kund och tak per dygn. Främmande sidor kan inte 
 
 ## Appen
 
-Byggd för iPhone och Android, och provad i båda simulatorerna och i webbläsare mot samma låtsasbutik: alla skärmar, hela köpet till kassan, utan nät, långsamt nät, borttagna foton och trasiga sparade uppgifter. Se [appen.md](appen.md).
+Byggd för iPhone och Android, och provad i båda simulatorerna och i webbläsare mot samma låtsasbutik: alla skärmar, hela köpet från korgen genom en låtsaskassa till ”På väg” på hyllan, kassan som svarar med fel, utan nät, långsamt nät, borttagna foton och trasiga sparade uppgifter. Se [appen.md](appen.md).
 
 ## Inte provat
 

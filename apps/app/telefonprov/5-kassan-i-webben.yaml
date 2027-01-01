@@ -1,0 +1,32 @@
+# Bara iPhone: kassan ligger utan https, och då öppnar inte Shopifys inbyggda kassa den. Då ska Safari ta över, och appen ska märka att köpet är betalt.
+appId: se.kardua.app
+name: Kassan i Safari
+---
+- evalScript: "${http.post('http://localhost:3106/styr', { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kassa: 'http' }) })}"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Hyllan"
+    timeout: 90000
+- openLink: kardua://korg
+- extendedWaitUntil:
+    visible: "Till kassan"
+    timeout: 30000
+- tapOn: "Till kassan"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: webben-01-efter-trycket
+- extendedWaitUntil:
+    visible: "Betala"
+    timeout: 150000
+- takeScreenshot: webben-02-kassan
+- tapOn: "Betala"
+- extendedWaitUntil:
+    visible: "Tack för köpet"
+    timeout: 60000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: ".*På väg.*"
+    timeout: 60000
+- takeScreenshot: webben-03-hyllan

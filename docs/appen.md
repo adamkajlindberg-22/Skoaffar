@@ -41,7 +41,7 @@ Appen kräver iOS 16.4 eller Android 10 och senare. Widgeten på Android behöve
 
 ## Prova på en riktig telefon
 
-GitHub bygger appen på riktigt vid varje ändring och går igenom den i en simulerad iPhone och en simulerad Android (`.github/workflows/telefoner.yml`). Det visar att den startar, att köpet går till kassan och att måtten finns kvar. Hur den känns i handen visar bara en riktig telefon.
+GitHub bygger appen på riktigt vid varje ändring och går igenom den i en simulerad iPhone och en simulerad Android (`.github/workflows/telefoner.yml`). Det visar att den startar, att köpet går genom kassan till hyllan och att måtten finns kvar. Hur den känns i handen visar bara en riktig telefon.
 
 På en iPhone och en äldre Android:
 

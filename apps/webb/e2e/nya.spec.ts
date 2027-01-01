@@ -149,3 +149,14 @@ test("sökningen hittar verktygen på det man känner", async ({ page }) => {
   await page.getByRole("dialog").getByRole("link", { name: "Snörningen" }).click();
   await expect(page).toHaveURL(/snorningen/);
 });
+
+test("snörningen: snöret väntar tills skon syns", async ({ page }) => {
+  let slapp = () => {};
+  const vanta = new Promise<void>((k) => { slapp = k; });
+  await page.route(/snorning\.webp/, async (r) => { await vanta; await r.continue(); });
+  await page.goto("/sv/snorningen", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("radio", { name: "Hälen glider" })).toBeChecked();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  slapp();
+  await expect(page.locator("canvas")).toHaveCount(2);
+});
