@@ -2,7 +2,7 @@ import { File } from "expo-file-system";
 import type { Valtfoto } from "./foto";
 import { adress, hamta } from "./server";
 
-const kanda = ["prova", "manad", "dag", "tak", "barn", "naken", "ingen_person", "oklart", "bild", "stangd", "nat"] as const;
+const kanda = ["prova", "manad", "delat", "tak", "barn", "naken", "ingen_person", "oklart", "bild", "stangd", "nat"] as const;
 export type Studiofel = (typeof kanda)[number];
 export type Studiosvar = { ok: true; bild: string; kvar: number | null } | { ok: false; fel: Studiofel };
 

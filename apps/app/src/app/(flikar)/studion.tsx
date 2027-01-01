@@ -88,7 +88,7 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
     sattFel(null);
     const s = await provaIStudion(foto, sko.handle);
     sattJobbar(false);
-    if (s.ok) { sattSvar({ bild: s.bild, sko }); if (s.kvar !== null) sattKvar(s.kvar); kannKlart(); } else sattFel(s.fel);
+    if (s.ok) { sattSvar({ bild: s.bild, sko }); if (s.kvar !== null) sattKvar(s.kvar); kannKlart(); } else { sattFel(s.fel); if (s.fel === "prova" || s.fel === "manad") sattKvar(0); }
   };
 
   return (
@@ -124,7 +124,7 @@ function Oppen({ kvar, sattKvar, vald, valj, children }: Props) {
             <Knapp style={stil.vaxer} sort="ram" onPress={() => void ta(taFoto)}>{t("app.studion.taFoto")}</Knapp>
           </View>
         )}
-        <Text sort="liten" farg="tyst">{t("studion.integritet")}{kvar !== null ? ` ${t("studion.kvar", { antal: kvar })}` : ""}</Text>
+        <Text sort="liten" farg="tyst">{t("studion.integritet")}{kvar !== null && fel !== "delat" && fel !== "tak" ? ` ${t("studion.kvar", { antal: kvar })}` : ""}</Text>
         {sko.exempel && foto && <Text sort="liten" farg="tyst">{t("gemensamt.exempel")}</Text>}
       </View>
       <Sedan fran="studion" utanFoto />
