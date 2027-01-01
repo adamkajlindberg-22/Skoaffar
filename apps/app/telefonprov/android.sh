@@ -10,14 +10,18 @@ if [ -n "${CI:-}" ]; then
   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
   sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 fi
+kassabevis
 (butiken) &
 B=$!
 ( (yes || true) | sdkmanager --install emulator "$BILD" > "$UT/sdk.log" 2>&1 || { tail -20 "$UT/sdk.log"; exit 1; } ) &
 K=$!
 cd "$HAR/.."
 CI=1 npx expo prebuild --platform android --clean --no-install > "$UT/prebuild.log" 2>&1 || { tail -40 "$UT/prebuild.log"; exit 1; }
-# Provbutiken ligger på den egna datorn utan https. Det är bara det här bygget som får prata med den.
-sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+# Provbutiken ligger på den egna datorn utan https, och kassan har provets eget bevis. Det är bara det här bygget som får lita på dem.
+RES=android/app/src/main/res; mkdir -p $RES/raw $RES/xml; cp "$KARDUA_KASSATLS/rot.pem" $RES/raw/provrot.pem
+echo '<network-security-config><base-config cleartextTrafficPermitted="true"><trust-anchors><certificates src="system"/><certificates src="@raw/provrot"/></trust-anchors></base-config></network-security-config>' > $RES/xml/provnat.xml
+sed -i 's/<application /<application android:networkSecurityConfig="@xml\/provnat" /' android/app/src/main/AndroidManifest.xml
+grep -q provnat android/app/src/main/AndroidManifest.xml
 wait $B
 (cd android && ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=x86_64 > "$UT/gradle.log" 2>&1) || { grep -nE "error:|FAILED|What went wrong" -A6 "$UT/gradle.log" | head -60; tail -30 "$UT/gradle.log"; exit 1; }
 wait $K
@@ -47,12 +51,12 @@ for _ in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /d
 adb shell cmd package wait-for-handler --timeout 60000 > /dev/null 2>&1 || sleep 10
 echo "Telefonen är igång: Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell getprop persist.sys.locale | tr -d '\r')"
 for a in window_animation_scale transition_animation_scale; do adb shell settings put global $a 1; done
-adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106
+adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106; adb reverse tcp:3107 tcp:3107
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 # Chrome visar annars sin egen välkomstruta första gången, framför kassan.
 adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'; adb shell am set-debug-app --persistent com.android.chrome
 maestro_finns
 adb logcat -c
-K2=0; kor || K2=1
+K2=0; kor 4-kassan-trasig 5-kassan-i-webben || K2=1
 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E > "$UT/logg.txt" || true
 exit $K2

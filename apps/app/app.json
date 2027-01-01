@@ -59,6 +59,7 @@
     },
     "plugins": [
       "expo-router",
+      "./skript/kassatext.cjs",
       [
         "expo-font",
         {

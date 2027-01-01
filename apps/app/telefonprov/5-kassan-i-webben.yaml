@@ -1,6 +1,6 @@
-# Bara iPhone: kassan ligger utan https, och då öppnar inte Shopifys inbyggda kassa den. Då ska Safari ta över, och appen ska märka att köpet är betalt.
+# Kassan ligger utan https, och då öppnar inte Shopifys inbyggda kassa den. Då ska telefonens webbläsare ta över, och appen ska märka att köpet är betalt.
 appId: se.kardua.app
-name: Kassan i Safari
+name: Kassan i webbläsaren
 ---
 - evalScript: "${http.post('http://localhost:3106/styr', { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kassa: 'http' }) })}"
 - launchApp:
@@ -24,8 +24,17 @@ name: Kassan i Safari
 - extendedWaitUntil:
     visible: "Tack för köpet"
     timeout: 60000
-- launchApp:
-    stopApp: false
+# På iPhone går kunden tillbaka till appen. På Android ligger webbläsaren ovanpå den och stängs med krysset.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          stopApp: false
+- runFlow:
+    when:
+      platform: Android
+    file: steg/stang-webblasaren.yaml
 - extendedWaitUntil:
     visible: ".*På väg.*"
     timeout: 60000

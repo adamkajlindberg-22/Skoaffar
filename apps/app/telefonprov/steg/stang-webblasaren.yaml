@@ -1,0 +1,18 @@
+# Android: stänger webbläsaren ovanpå appen med krysset uppe till vänster.
+# Statusraden är olika hög från gång till gång, och krysset ligger strax under den.
+appId: se.kardua.app
+---
+- tapOn:
+    point: "6%,6%"
+- runFlow:
+    when:
+      visible: "Tack för köpet"
+    commands:
+      - tapOn:
+          point: "6%,7%"
+- runFlow:
+    when:
+      visible: "Tack för köpet"
+    commands:
+      - tapOn:
+          point: "6%,9%"

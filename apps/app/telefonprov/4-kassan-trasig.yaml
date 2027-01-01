@@ -1,4 +1,4 @@
-# Bara iPhone: Shopifys kassa svarar med ett fel. Ytan ska stängas, och korgen ska säga vad som hände.
+# Shopifys kassa svarar med ett fel. Ytan ska stängas, och korgen ska säga vad som hände.
 appId: se.kardua.app
 name: Kassan svarar inte
 ---
