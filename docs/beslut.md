@@ -54,6 +54,7 @@
 | "Du tittade nyss på" glöms när fliken stängs | Skorna sparas i webbläsarens minne för besöket, inte på någon server. Se `apps/webb/src/lib/senast.ts`. |
 | Snöret i loggan är lika tjockt som bokstäverna | Förut var det tunnare, och k:et såg svagare ut än resten. Alla mellanrum i k:et är 13 enheter, och samma mått skiljer k:et från a:et. Loggan ritas av `bildverkstad/logga.py`. |
 | Ikonen är blå, inte ljus | En ljus ikon försvann i en ljus flik och på en ljus hemskärm. På blått syns den på båda. Snöret är ljusast, för det ligger framför stapeln. |
+| iPhone får tre platta ikoner | En ljus, en mörk och en grå som telefonen färgar själv. Apples nya ikoner i lager får glas och skuggor, och det passar inte Karduas raka yta. |
 | Flikens k är grövre än appens | Sexton punkter räcker inte till tunna mellanrum. Den minsta ikonen är ritad på hela punkter. |
 | Loggan står till vänster i telefonen | Mitt i menyn hängde snöret i startsidans foto rakt över den. Över mörka foton är loggans eget snöre ljust, annars försvinner k:et. |
 | Startsidans foto sänks på låga telefoner | I Safari på en liten iPhone låg texten över skon. Fotot och filmen sänks lika mycket: `--sank` i `Vaggen.module.css` och `sankt()` i `Film.tsx`. |
