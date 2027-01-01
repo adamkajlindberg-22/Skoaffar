@@ -33,6 +33,7 @@ import { sag } from "@/lib/senast";
 import { useHelsko } from "@/lib/helsko";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri, versal } from "@/lib/texter";
+import { useVagTillbaka } from "@/lib/vagtillbaka";
 import { medSkor } from "@/komponenter/Butiken";
 import { Skobild } from "@/komponenter/Skobild";
 import { Bevaka } from "@/komponenter/Bevaka";
@@ -212,6 +213,7 @@ function Rad({ namn, topp }: { namn: string; topp: number }) {
 function Tillbaka({ topp }: { topp: number }) {
   const router = useRouter();
   const ljus = useLjus();
+  useVagTillbaka();
   return (
     <Tryck onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={[stil.platta, { left: SIDA, top: topp + 8, backgroundColor: ljus.botten }]}>
       <Text sort="knapp">{t("gemensamt.tillbaka")}</Text>
