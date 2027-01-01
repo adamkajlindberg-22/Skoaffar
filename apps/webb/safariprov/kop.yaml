@@ -2,6 +2,18 @@
 appId: com.apple.mobilesafari
 name: Korgen i Safari
 ---
+# Första gången visar Safari ett eget tips som lägger sig över sidan. Krysset har inget namn, så vi trycker där det sitter.
+- openLink: http://localhost:3101/sv
+- extendedWaitUntil:
+    visible: "View Bookmarks.*"
+    timeout: 25000
+    optional: true
+- runFlow:
+    when:
+      visible: "View Bookmarks.*"
+    commands:
+      - tapOn:
+          point: "91%,71%"
 - openLink: http://localhost:3101/sv/skor/kangor/backe?storlek=42
 - extendedWaitUntil:
     visible: "Backe"
