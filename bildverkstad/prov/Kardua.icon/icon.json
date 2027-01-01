@@ -1,0 +1,77 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.13725,0.25882,0.87843,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.01961,0.05882,0.20000,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "snore",
+      "layers": [
+        {
+          "image-name": "snore.svg",
+          "name": "snore",
+          "glass": true,
+          "fill": {
+            "solid": "srgb:0.96471,0.96863,0.96078,1.00000"
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "stapel",
+      "layers": [
+        {
+          "image-name": "stapel.svg",
+          "name": "stapel",
+          "glass": true,
+          "fill": {
+            "solid": "srgb:0.66275,0.76863,1.00000,1.00000"
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.66275,0.76863,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.62000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

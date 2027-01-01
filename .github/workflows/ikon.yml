@@ -1,0 +1,23 @@
+name: Lagerikonen
+on:
+  push:
+    paths: ["bildverkstad/prov/**", ".github/workflows/ikon.yml"]
+permissions:
+  contents: read
+jobs:
+  ikon:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rita ikonen med Apples verktyg
+        run: |
+          cd bildverkstad/prov; mkdir -p ut
+          xcodebuild -version
+          T="$(find "$(xcode-select -p)/.." /Applications/Xcode*.app -name ictool -type f 2>/dev/null | head -1)"; echo "ictool: $T"
+          for r in Default Dark TintedLight TintedDark ClearLight ClearDark; do
+            "$T" Kardua.icon --export-image --output-file "ut/$r.png" --platform iOS --rendition $r --width 512 --height 512 --scale 1 || "$T" Kardua.icon --export-preview iOS $r 512 512 1 "ut/$r.png" || true
+          done
+          xcrun actool Kardua.icon --compile ut --output-format human-readable-text --notices --warnings --errors --app-icon Kardua --include-all-app-icons --enable-on-demand-resources NO --development-region en --target-device iphone --minimum-deployment-target 16.4 --platform iphoneos --output-partial-info-plist ut/info.plist
+          ls -la ut; cat ut/info.plist
+          for f in ut/*.png; do sips -Z 320 "$f" --out "$f" > /dev/null; echo "BILD $(basename "$f") $(base64 -i "$f" | tr -d '\n')"; done
