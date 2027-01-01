@@ -24,7 +24,7 @@ jobs:
   iphone:
     name: Sajten i Safari på en iPhone
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -2,6 +2,8 @@
 # Bygger appen för iPhone-simulatorn och går igenom den. Körs på en Mac: bash apps/app/telefonprov/iphone.sh
 source "$(dirname "$0")/gemensamt.sh"
 TELEFON="${TELEFON:-iPhone 17}"
+# En lånad Mac börjar med att söka igenom hela disken, samtidigt som vi bygger. Det behövs inte här.
+[ -z "${CI:-}" ] || sudo mdutil -a -i off > /dev/null 2>&1 || true
 # Shopifys inbyggda kassa öppnar bara https. Provet gör ett eget bevis som bara den här simulatorn litar på.
 export KARDUA_KASSATLS="$(mktemp -d)"
 (
