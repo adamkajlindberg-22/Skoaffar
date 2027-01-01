@@ -2,12 +2,13 @@ import { utanLast, type Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import { visaPris } from "@/lib/form";
+import { skopris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
 import { basta, harMatt, slutsaldFor } from "@/lib/passa";
 import { skrivTal, sprak, t } from "@/lib/texter";
 import { SIDA } from "./Skarm";
 import { Skobild } from "./Skobild";
+import { Struken } from "./Struken";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
@@ -26,14 +27,14 @@ export function useSittrad(sko: Sko): { text: string; sitter: boolean } | null {
 export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sko: Sko; bredd: number; plats?: "hel" | "vanster" | "hoger" }) {
   const router = useRouter();
   const rad = useSittrad(sko);
-  const pris = visaPris(sko.pris);
+  const pris = skopris(sko);
   /* I två spalter står priset intill sitt eget namn. Ute i kanten hade det sett ut att höra till skon bredvid. */
   const halvt = plats !== "hel";
   return (
     <Tryck
       ner={0.985}
       accessibilityRole="link"
-      accessibilityLabel={[sko.namn, pris, sko.forePris && visaPris(sko.forePris), rad?.text, sko.alt[sprak]].filter(Boolean).join(". ")}
+      accessibilityLabel={[sko.namn, pris.upplast, rad?.text, sko.alt[sprak]].filter(Boolean).join(". ")}
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={{ width: bredd }}
     >
@@ -42,8 +43,8 @@ export const Skokort = memo(function Skokort({ sko, bredd, plats = "hel" }: { sk
         <View style={[stil.rad, halvt && stil.intill]}>
           <Text sort="stark">{sko.namn}</Text>
           <View style={stil.pris}>
-            {sko.forePris && <Text farg="tyst" style={stil.struken}>{visaPris(sko.forePris)}</Text>}
-            <Text farg={halvt ? "tyst" : "text"}>{pris}</Text>
+            {pris.fore && <Struken>{pris.fore}</Struken>}
+            <Text farg={halvt ? "tyst" : "text"}>{pris.nu}</Text>
           </View>
         </View>
         <Text sort={rad?.sitter ? "knapp" : "liten"} farg={rad?.sitter ? "lank" : "tyst"}>{rad?.text ?? utanLast(sko.rubrik[sprak])}</Text>
@@ -57,5 +58,4 @@ const stil = StyleSheet.create({
   rad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 },
   intill: { justifyContent: "flex-start" },
   pris: { flexDirection: "row", gap: 8 },
-  struken: { textDecorationLine: "line-through" },
 });

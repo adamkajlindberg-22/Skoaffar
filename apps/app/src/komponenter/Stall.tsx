@@ -42,6 +42,8 @@ export function Stall({ skor, vald, valj, children }: Props) {
   const yta = useRef<ViewInstance>(null);
   const sko = skor.find((s) => s.handle === vald) ?? skor[0]!;
   const eget = plats === "ditt" ? foto : null;
+  /* Husen bakom kullerstenen är mörka, så där är klockan vit. */
+  const scen = plats === "ditt" ? "kullersten" : plats;
   const start = plats === "ditt" ? EGET : platser[plats];
   const lage = useSkolage(start);
   const matt = fotoyta(eget, width, height * 0.5);
@@ -70,9 +72,9 @@ export function Stall({ skor, vald, valj, children }: Props) {
 
   return (
     <View style={[stil.full, { backgroundColor: ljus.botten }]}>
-      <Statusrad ljus={false} />
+      <Statusrad ljus={!eget && scen === "kullersten"} />
       <View style={[stil.scen, { backgroundColor: ljus.yta, paddingTop: eget ? kant.top : 0 }]}>
-        <Stallyta ref={yta} bakgrund={eget ? { uri: eget.uri } : scener[plats === "ditt" ? "kullersten" : plats]} sko={sko} skobild={friSko(sko)!} {...matt} lage={lage} />
+        <Stallyta ref={yta} bakgrund={eget ? { uri: eget.uri } : scener[scen]} sko={sko} skobild={friSko(sko)!} {...matt} lage={lage} />
       </View>
       <ScrollView style={stil.full} contentContainerStyle={stil.under}>
         <Skovaljare skor={skor} vald={sko.handle} valj={valj} />

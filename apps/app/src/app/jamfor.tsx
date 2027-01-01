@@ -58,7 +58,7 @@ function Jamfor() {
     [t("jamfor.ovandel"), bada((r) => tfri(`material.${r.sko.material.ovandel ?? "saknas"}`))],
     [t("jamfor.sula"), bada((r) => tfri(`material.${r.sko.material.yttersula ?? "saknas"}`))],
     [t("jamfor.vader"), bada((r) => rada(r.sko.vader.map((v) => t(`vader.${v}`))) || saknas)],
-    [t("jamfor.pris"), bada((r) => visaPris(r.sko.pris))],
+    [t("jamfor.pris"), bada((r) => visaPris(r.storlek.pris ?? r.sko.pris))],
   ];
   /* Saknas måttet säger vi det, i stället för att gissa hur skon sitter. */
   const sitter = skorna.filter((r) => r.storlek.matt && r.dom.passning === "sitter");

@@ -1,6 +1,6 @@
 import { fotFranSko, storleksskal, type Fotpar } from "@kardua/passform";
 import { fragarKlader, grad, matchskal, type Plagg, type Sits, type Sko, type Tillfalle, type Underlag, type Vader, type Valt } from "@kardua/shopify";
-import { visaPris } from "./form";
+import { skopris, visaPris } from "./form";
 import { basta, harMatt } from "./passa";
 import { rada, skrivTal, t } from "./texter";
 
@@ -51,6 +51,6 @@ export function skalen(v: Valt, svar: Svar, par: Fotpar | null): string[] {
     : v.sits === "nara" ? t("valj.skal.brukarNara", { storlek: skrivTal(b.storlek.eu), eu, dom: t(b.passning === "tajt" ? "valj.skal.tajt" : "valj.skal.rymlig") })
     : t("valj.skal.brukar", { storlek: skrivTal(b.storlek.eu), eu });
   const annan = svar.storlek && b && v.sits !== "sitter_inte" ? storleksskal(svar.storlek, b.storlek, sko.typ) : null;
-  const pris = `${visaPris(sko.pris)}.${v.over > 0 ? ` ${t("valj.skal.over", { pris: visaPris({ belopp: v.over, valuta: sko.pris.valuta }) })}` : ""}`;
+  const pris = `${skopris(sko).nu.replace(/^./, (x) => x.toUpperCase())}.${v.over > 0 ? ` ${t("valj.skal.over", { pris: visaPris({ belopp: v.over, valuta: sko.pris.valuta }) })}` : ""}`;
   return [gjord, farg, annan ? `${passar} ${t(`valj.skal.varfor.${annan}`)}` : passar, pris].filter((x) => x !== null);
 }

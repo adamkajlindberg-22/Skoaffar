@@ -8,6 +8,7 @@ export * from "./lampan";
 export * from "./matcha";
 export * from "./arende";
 export * from "./valj";
+export * from "./pris";
 export * from "./vitbild";
 export * from "./hyllan";
 export * from "./skrivet";

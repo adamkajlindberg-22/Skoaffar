@@ -69,7 +69,7 @@ function Jamforelsen(skorna: Skorna) {
     [t("ovandel"), alla(`material.${A.material.ovandel ?? "saknas"}`), alla(`material.${B.material.ovandel ?? "saknas"}`)],
     [t("sula"), alla(`material.${A.material.yttersula ?? "saknas"}`), alla(`material.${B.material.yttersula ?? "saknas"}`)],
     [t("vader"), rada(A.vader.map((v) => alla(`vader.${v}`))) || t("saknas"), rada(B.vader.map((v) => alla(`vader.${v}`))) || t("saknas")],
-    [t("pris"), visaPris(A.pris, sprak), visaPris(B.pris, sprak)],
+    [t("pris"), visaPris(sa.pris ?? A.pris, sprak), visaPris(sb.pris ?? B.pris, sprak)],
   ];
 
   /* Saknas måttet säger vi det. Ritningen är då räknad från storleken, och det räcker inte till en dom. */

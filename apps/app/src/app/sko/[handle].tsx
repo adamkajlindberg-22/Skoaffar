@@ -15,6 +15,7 @@ import { Ljus, useLjus } from "@/komponenter/Ljus";
 import { Narbilder } from "@/komponenter/Narbilder";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Storlekar } from "@/komponenter/Storlekar";
+import { Struken } from "@/komponenter/Struken";
 import { Text } from "@/komponenter/Text";
 import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
@@ -22,7 +23,7 @@ import { Tyg } from "@/komponenter/Tyg";
 import { Uppgifter } from "@/komponenter/Uppgifter";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
-import { leveransdag, visaDag, visaPris } from "@/lib/form";
+import { leveransdag, skopris, visaDag, visaPris } from "@/lib/form";
 import { fotkant } from "@/lib/foten";
 import { laggIKorgen, useKorg } from "@/lib/korg";
 import { gilla, useArGillad, useFotpass, useHylla } from "@/lib/kund";
@@ -81,6 +82,7 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
   const forslag = pass ? basta(sko, pass.par) : null;
   const eu = giltigt?.eu ?? forslag?.storlek.eu ?? null;
   const storlek = sko.storlekar.find((s) => s.eu === eu) ?? null;
+  const pris = skopris(sko, eu);
   /* Utan vald storlek visas den som passar foten, så att bilden aldrig är tom. */
   const visad = storlek ?? narmast(sko, par);
   const rontgen = bild(sko.bilder.rontgen, width);
@@ -149,13 +151,13 @@ function Skon({ sko, fran }: { sko: Sko; /** Storleken från Provrundan. */ fran
           <View style={stil.namn}>
             <Text sort={sko.namn.length > 34 ? "mellan" : "rubrik"} accessibilityRole="header">{sko.namn}</Text>
             <View style={stil.pris}>
-              {sko.forePris && !storlek?.pris && <Text farg="tyst" style={{ textDecorationLine: "line-through" }}>{visaPris(sko.forePris)}</Text>}
-              <Text sort="mellan" accessibilityRole="none">{visaPris(storlek?.pris ?? sko.pris)}</Text>
+              {pris.fore && <Struken accessibilityLabel={`${t("pris.forut")} ${pris.fore}`}>{pris.fore}</Struken>}
+              <Text sort="mellan" accessibilityRole="none">{pris.nu}</Text>
             </View>
           </View>
           <Text farg="tyst">{sko.rubrik[sprak]}</Text>
           {sko.omdomen && <Text>{t("produkt.betyg", { snitt: skrivTal(sko.omdomen.snitt), antal: sko.omdomen.antal })}</Text>}
-          {sko.lagstaPris30 && !storlek?.pris && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}</Text>}
+          {sko.lagstaPris30 && !storlek?.pris && <Text sort="liten" farg="tyst">{t("produkt.lagsta30", { pris: visaPris(sko.lagstaPris30) })}{sko.forePris && sko.forePris.belopp > sko.lagstaPris30.belopp ? ` ${t("produkt.ordinarie", { pris: visaPris(sko.forePris) })}` : ""}</Text>}
         </View>
         {/* Den valda storleken följer med till den andra färgen, och domen räknas om för den. */}
         <Fargval sko={sko} skor={butiken} valj={(n) => router.setParams({ handle: n, storlek: giltigt ? String(giltigt.eu) : undefined })} />

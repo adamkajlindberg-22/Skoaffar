@@ -1,8 +1,15 @@
 # Vad som är provat
 
-Allt i listan har körts mot en låtsasbutik med 255 stökiga leverantörsskor, låtsastjänster i stället för Shopify, konto, databas, mejl, AI och väder, och i en simulerad telefon och dator. **Inget är kört mot de riktiga tjänsterna eller på en riktig telefon.** Det står sist här, och i [fore-lansering.md](fore-lansering.md).
+Allt i listan har körts mot en låtsasbutik med 255 stökiga leverantörsskor, låtsastjänster i stället för Shopify, konto, databas, mejl, AI och väder. Sajten är provad i Chrome, Firefox och Safari, i dator- och telefonstorlek. Appen är provad i en simulerad iPhone och en simulerad Android. **Inget är kört mot de riktiga tjänsterna eller på en riktig telefon.** Det står sist här, och i [fore-lansering.md](fore-lansering.md).
 
-Testerna körs av sig själva på GitHub vid varje ändring (`.github/workflows/kontroll.yml`). Går något sönder blir ändringen röd.
+Testerna körs av sig själva på GitHub vid varje ändring. Går något sönder blir ändringen röd.
+
+| Kontroll | Vad den gör |
+|---|---|
+| `kontroll.yml` | Alla tester i Chrome, servern, appens kod, och varje sida i versionen på GitHub Pages |
+| `motorer.yml` | Samma tester i Safaris och Firefox egna motorer |
+| `safari.yml` | Ett köp i Safari på en simulerad iPhone |
+| `telefoner.yml` | Appen byggd på riktigt, i en simulerad iPhone och en simulerad Android |
 
 ## Så gick det till
 
@@ -70,7 +77,7 @@ Spärr per IP-adress, kvot per kund och tak per dygn. Främmande sidor kan inte 
 
 ## Appen
 
-Byggd för iPhone och Android, och provad i webbläsare mot samma låtsasbutik: alla skärmar, hela köpet till kassan, utan nät, långsamt nät, borttagna foton och trasiga sparade uppgifter. Se [appen.md](appen.md).
+Byggd för iPhone och Android, och provad i båda simulatorerna och i webbläsare mot samma låtsasbutik: alla skärmar, hela köpet till kassan, utan nät, långsamt nät, borttagna foton och trasiga sparade uppgifter. Se [appen.md](appen.md).
 
 ## Inte provat
 

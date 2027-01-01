@@ -6,9 +6,9 @@ import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInsta
 import { useReducedMotion } from "react-native-reanimated";
 import { kannVal } from "@/lib/kann";
 import { skrivTal, t } from "@/lib/texter";
-import { useLjus } from "./Ljus";
 import { SIDA } from "./Skarm";
 import { Ogla } from "./Snore";
+import { Struken } from "./Struken";
 import { Text } from "./Text";
 import { Tryck } from "./Tryck";
 
@@ -27,7 +27,6 @@ interface Props {
 
 /** Storlekarna. Siffrorna är lika breda som skons läst, och snöret slår en ögla runt den valda. */
 export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) {
-  const ljus = useLjus();
   const { fontScale, width } = useWindowDimensions();
   const lugnt = useReducedMotion();
   const lista = useRef<ScrollViewInstance>(null);
@@ -43,6 +42,7 @@ export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) 
   const rutor: ReactNode = sko.storlekar.map((s) => {
     const vald = s.eu === eu;
     const siffra = skrivTal(s.eu);
+    const Siffra = s.iLager ? Text : Struken;
     return (
       <Tryck
         key={s.eu}
@@ -54,7 +54,7 @@ export function Storlekar({ sko, eu, valj, sitter = null, rad = false }: Props) 
         style={[stil.ruta, { width: b, height: h }]}
       >
         {vald && <Ogla slas={rord} bredd={b} hojd={h} />}
-        <Text maxFontSizeMultiplier={1.8} style={[stil.siffra, { fontFamily: snitt[sifferbredd(sko.last ?? "normal")] }, !s.iLager && { color: ljus.tyst, textDecorationLine: "line-through" }]}>{siffra}</Text>
+        <Siffra maxFontSizeMultiplier={1.8} style={[stil.siffra, { fontFamily: snitt[sifferbredd(sko.last ?? "normal")] }]}>{siffra}</Siffra>
       </Tryck>
     );
   });

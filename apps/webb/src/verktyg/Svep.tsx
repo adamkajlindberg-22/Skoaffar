@@ -9,7 +9,8 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
 import { Dela } from "@/komponenter/Dela";
 import { Onskelista } from "@/komponenter/Onskelista";
-import { klass, kortnamn, visaPris } from "@/lib/form";
+import { Pris } from "@/komponenter/Pris";
+import { klass, kortnamn } from "@/lib/form";
 import { gilla as sparaGillad, kundforrad, medSvep, useFotpass } from "@/lib/kund";
 import type { Skorna } from "@/lib/katalog";
 import { skapaForrad, useForrad } from "@/lib/lager";
@@ -189,7 +190,7 @@ function Svepet({ skor, hela, fel }: Skorna) {
             </div>
           </div>
           <div className={css.fot}>
-            <p aria-live="polite"><b>{sko.namn}</b> {visaPris(sko.pris, sprak)}<br /><span>{tva && `${t(vem ? "person2" : "person1")}, `}{t("raknare", { nu: index + 1, alla: kort.length })}</span>{index === 0 && <><br /><span>{t("tips")}</span></>}</p>
+            <p aria-live="polite"><b>{sko.namn}</b> <Pris sko={sko} /><br /><span>{tva && `${t(vem ? "person2" : "person1")}, `}{t("raknare", { nu: index + 1, alla: kort.length })}</span>{index === 0 && <><br /><span>{t("tips")}</span></>}</p>
             <div className={css.knappar}>
               <button type="button" className="knapp knapp-ram" onClick={() => svara(false)}>{t("nasta")}</button>
               <button type="button" className="knapp knapp-kalk" onClick={() => svara(true)}>{t("gilla")}</button>

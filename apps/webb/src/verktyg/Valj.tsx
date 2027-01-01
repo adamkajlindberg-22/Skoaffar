@@ -2,7 +2,7 @@
 
 import { ovanform } from "@kardua/design";
 import { fotFranSko, langstaFoten, storleksskal, type Fotpar } from "@kardua/passform";
-import { arTillfalle, fragarKlader, grad, matchskal, plaggen, plaggton, pristak, tillfallen, valjTre, type Kategori, type Plagg, type Sits, type Sko, type Tillfalle, type Underlag, type Vader, type Valt } from "@kardua/shopify";
+import { arTillfalle, fragarKlader, grad, matchskal, plaggen, plaggton, prislage, pristak, tillfallen, valjTre, type Kategori, type Plagg, type Sits, type Sko, type Tillfalle, type Underlag, type Vader, type Valt } from "@kardua/shopify";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
@@ -273,7 +273,8 @@ function Skalen({ v: x, tillfalle, plagg, par, eu, egna, kort }: { v: Valt; till
     : t("brukar", { storlek: skriv(b.storlek.eu), eu: skriv(eu!) });
   const annan = !egna && b && x.sits !== "sitter_inte" ? storleksskal(eu!, b.storlek, sko.typ) : null;
   const passform = annan ? `${passar} ${t(`varfor.${annan}`)}` : passar;
-  const pris = <>{visaPris(sko.pris, sprak)}. {x.over > 0 && t("over", { pris: visaPris({ belopp: x.over, valuta: sko.pris.valuta }, sprak) })}</>;
+  const p = prislage(sko);
+  const pris = <>{p.fran ? alla("pris.fran", { pris: visaPris(p.nu, sprak) }).replace(/^./, (x) => x.toUpperCase()) : visaPris(p.nu, sprak)}. {x.over > 0 && t("over", { pris: visaPris({ belopp: x.over, valuta: sko.pris.valuta }, sprak) })}</>;
   /* På korten står passformen och priset redan. */
   const rader = kort ? [gjord, farg, x.over > 0 && t("over", { pris: visaPris({ belopp: x.over, valuta: sko.pris.valuta }, sprak) }), !egna && par && passform] : [gjord, farg, passform, pris];
   return <ul className={kort ? css.kortskal : css.skal}>{rader.map((r, i) => r && <li key={i}>{r}</li>)}</ul>;

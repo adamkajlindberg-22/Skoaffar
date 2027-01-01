@@ -21,7 +21,7 @@ import { Val } from "@/komponenter/Val";
 import { bild, scener } from "@/lib/bilder";
 import { listbrist } from "@/lib/brist";
 import { sockelns } from "@/lib/foten";
-import { visaPris } from "@/lib/form";
+import { skopris } from "@/lib/form";
 import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
@@ -205,7 +205,7 @@ function Nyss({ skor }: { skor: readonly Sko[] }) {
       <Text sort="stark" accessibilityRole="header">{t("app.skor.nyss")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={stil.rulle} contentContainerStyle={stil.genvagar}>
         {visas.map((s) => (
-          <Tryck key={s.handle} accessibilityRole="link" accessibilityLabel={`${s.namn}. ${visaPris(s.pris)}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: s.handle } })} style={{ width: bredd, gap: 6 }}>
+          <Tryck key={s.handle} accessibilityRole="link" accessibilityLabel={`${s.namn}. ${skopris(s).upplast}`} onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: s.handle } })} style={{ width: bredd, gap: 6 }}>
             <Skobild sko={s} bredd={bredd} />
             <Text sort="liten">{s.namn}</Text>
           </Tryck>

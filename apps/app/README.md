@@ -93,7 +93,7 @@ Fotpass, hylla, svepta skor, påbörjad skovård, vald stad, eget väder och var
 
 ## Inte provat på en riktig telefon
 
-Appen är byggd utan tillgång till telefon eller simulator. Skärmarna är granskade i webbläsaren, och paketen för iOS och Android går att packa. Det här återstår att prova:
+GitHub bygger appen och går igenom den i en simulerad iPhone och en simulerad Android, med samma låtsasbutik som sajten (`telefonprov/`, `.github/workflows/telefoner.yml`). En simulator har ingen kamera, inga vibrationer och en annan fart. Det här återstår att prova:
 
 - att lampan följer fingret i 60 bilder per sekund, helst på en äldre Android
 - vibrationerna när lampan går in i foten, när en storlek väljs och när ett kort sveps

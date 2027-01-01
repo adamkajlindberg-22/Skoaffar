@@ -1,5 +1,5 @@
-import type { Pris } from "@kardua/shopify";
-import { sprak } from "./texter";
+import { prislage, type Pris, type Sko } from "@kardua/shopify";
+import { sprak, t } from "./texter";
 
 const bcp = sprak === "sv" ? "sv-SE" : "en-SE";
 
@@ -12,6 +12,14 @@ export function visaPris({ belopp, valuta }: Pris): string {
   const [skilje, decimal] = sprak === "sv" ? ["\u00a0", ","] : [",", "."];
   const tal = tusental(hel, skilje) + (ore ? `${decimal}${String(ore).padStart(2, "0")}` : "");
   return sprak === "sv" && valuta === "SEK" ? `${tal}\u00a0kr` : `${valuta}\u00a0${tal}`;
+}
+
+/** Skons pris i text, det som stryks, och hur de läses upp. Samma regler som på sajten, se prislage. */
+export function skopris(sko: Pick<Sko, "pris" | "lagstaPris30" | "storlekar">, eu?: number | null): { nu: string; fore: string | null; upplast: string } {
+  const p = prislage(sko, eu);
+  const nu = p.fran ? t("pris.fran", { pris: visaPris(p.nu) }) : visaPris(p.nu);
+  const fore = p.fore && visaPris(p.fore);
+  return { nu, fore, upplast: fore ? `${t("pris.forut")} ${fore}. ${t("pris.nu")} ${nu}` : nu };
 }
 
 export { kortnamn, leveransdag } from "@kardua/shopify";

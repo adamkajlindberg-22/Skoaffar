@@ -40,7 +40,7 @@ function Bladen() {
   const yta = useRef<ViewInstance>(null);
   useEffect(() => { kanDela().then(sattDelbar, () => {}); }, []);
   const stang = () => (router.canGoBack() ? router.back() : router.replace("/hyllan"));
-  if (!ar) return <View style={[stil.full, stil.tom, { backgroundColor: ljus.botten, paddingTop: kant.top + 24 }]}><Statusrad ljus /><Text sort="rubrik">{t("hyllan.aret.rubrik")}</Text><Text>{t("app.hyllan.tomText")}</Text><Knapp onPress={stang}>{t("gemensamt.stang")}</Knapp></View>;
+  if (!ar) return <View style={[stil.full, stil.tom, { backgroundColor: ljus.botten, paddingTop: kant.top + 24 }]}><Statusrad ljus /><Text sort="rubrik">{t("hyllan.aret.rubrik")}</Text><Text>{t("app.hyllan.tomText")}</Text><Knapp onPress={() => router.replace("/hyllan/lagg-till")}>{t("hyllan.laggTill")}</Knapp><Knapp sort="text" onPress={stang}>{t("gemensamt.stang")}</Knapp></View>;
   const i = Math.min(nr, ar.blad.length - 1);
   const b = ar.blad[i]!;
   const sista = i === ar.blad.length - 1;

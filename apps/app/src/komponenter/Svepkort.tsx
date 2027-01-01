@@ -6,7 +6,7 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { bild } from "@/lib/bilder";
-import { visaPris } from "@/lib/form";
+import { skopris } from "@/lib/form";
 import { fjader, kurva } from "@/lib/rorelse";
 import { sveptAt } from "@/lib/smak";
 import { sprak, t } from "@/lib/texter";
@@ -88,14 +88,14 @@ export function Svepkort({ sko, sida, bredd, lage, ja, svara }: Props) {
         <Animated.View collapsable={false} style={[stil.kopia, { width: sida }, flytt]}>
           <View
             accessible={nu}
-            accessibilityLabel={`${sko.namn}. ${visaPris(sko.pris)}. ${sko.alt[sprak]}`}
+            accessibilityLabel={`${sko.namn}. ${skopris(sko).upplast}. ${sko.alt[sprak]}`}
             accessibilityActions={[{ name: "ja", label: t("svep.gilla") }, { name: "nej", label: t("svep.nasta") }]}
             onAccessibilityAction={(e) => svara(e.nativeEvent.actionName === "ja")}
           >
             <Skobild sko={sko} bredd={sida - KANT * 2} draggable={false} />
             <View style={stil.text}>
               <Text sort="stark" style={stil.black}>{sko.namn}</Text>
-              <Text style={stil.black}>{visaPris(sko.pris)}</Text>
+              <Text style={stil.black}>{skopris(sko).nu}</Text>
             </View>
           </View>
           <Animated.View style={[stil.lapp, stil.ja, jaLapp]} aria-hidden importantForAccessibility="no-hide-descendants"><Text sort="knapp" style={stil.vit}>{t("svep.gilla")}</Text></Animated.View>

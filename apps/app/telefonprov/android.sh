@@ -47,6 +47,8 @@ echo "Telefonen är igång: Android $(adb shell getprop ro.build.version.release
 for a in window_animation_scale transition_animation_scale; do adb shell settings put global $a 1; done
 adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106
 adb install -r android/app/build/outputs/apk/release/app-release.apk
+# Chrome visar annars sin egen välkomstruta första gången, framför kassan.
+adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'; adb shell am set-debug-app --persistent com.android.chrome
 maestro_finns
 adb logcat -c
 K2=0; kor || K2=1

@@ -1,7 +1,7 @@
 import type { Sko } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { visaPris } from "@/lib/form";
+import { skopris } from "@/lib/form";
 import { t } from "@/lib/texter";
 import { Skobild } from "./Skobild";
 import { useSittrad } from "./Skokort";
@@ -16,7 +16,7 @@ export function Skorad({ sko, varfor, saknar }: { sko: Sko; varfor: string; sakn
     <Tryck
       ner={0.985}
       accessibilityRole="link"
-      accessibilityLabel={[sko.namn, visaPris(sko.pris), varfor, saknar, sitt?.text].filter(Boolean).join(". ")}
+      accessibilityLabel={[sko.namn, skopris(sko).upplast, varfor, saknar, sitt?.text].filter(Boolean).join(". ")}
       onPress={() => router.push({ pathname: "/sko/[handle]", params: { handle: sko.handle } })}
       style={stil.rad}
     >
@@ -24,7 +24,7 @@ export function Skorad({ sko, varfor, saknar }: { sko: Sko; varfor: string; sakn
       <View style={stil.text}>
         <View style={stil.namn}>
           <Text sort="stark">{sko.namn}</Text>
-          <Text sort="stark">{visaPris(sko.pris)}</Text>
+          <Text sort="stark">{skopris(sko).nu}</Text>
         </View>
         <Text sort="liten">{varfor}</Text>
         {saknar && <Text sort="liten" farg="tyst">{saknar}</Text>}
