@@ -63,6 +63,7 @@ Varje sak provades på samma sätt:
 |---|---|
 | Shopify svarar inte | Korgen ligger kvar, sidorna går att läsa, kassan säger att den inte svarar |
 | Shopify svarar långsamt | ”Lägger i varukorgen” och ”Öppnar kassan”. Korgen ser aldrig tom ut |
+| Appen: kunden betalar i webbläsaren, eller telefonen stänger appen under betalningen | Skorna ställs på hyllan när kunden är tillbaka. Beskedet kommer en gång |
 | Kontot svarar inte | ”Kontot går inte att nå just nu”. Kunden är fortfarande inloggad när det svarar igen, och det går alltid att logga ut och handla |
 | Databasen svarar inte | Ett besked inom åtta sekunder, aldrig en evig väntan |
 | AI:n svarar inte | Fråga svarar med vår egen sökning. Studion säger att det inte gick och att ingen bild har dragits |

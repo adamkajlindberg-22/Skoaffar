@@ -77,9 +77,13 @@ describe("korgen och kassan", () => {
     svar = () => [200, { skor: [sko] }];
     const { uppdateraSkor } = await import("@/lib/skor");
     await uppdateraSkor();
-    const { kopKlart } = await import("@/lib/korg");
+    const { hamtaKassan, hamtaKorg, kopKlart } = await import("@/lib/korg");
     const { kundforrad } = await import("@/lib/kund");
-    kopKlart(korg);
+    svar = (vag) => (vag.startsWith("/api/kassa") ? [200, { kassa: "https://butik.invalid/kassa" }] : [200, { korg }]);
+    await hamtaKorg(); await hamtaKassan();
+    /* Kassan och servern kan båda säga att köpet är klart. Skorna ställs på hyllan en gång. */
+    kopKlart(); kopKlart();
+    expect(kundforrad.las().hylla).toHaveLength(1);
     const [min] = kundforrad.las().hylla;
     expect(min).toMatchObject({ handle: "riktig", paVag: true, bild: sko.bilder.kort, vitt, typ: sko.typ, eu: rad.eu, pris: 999 });
     const { hyllfoto } = await import("@/lib/hyllfoto");
@@ -91,5 +95,40 @@ describe("korgen och kassan", () => {
     /* Är fotot borta och skon inte längre i butiken står kartongen där. */
     expect(hyllfoto(min!, 84, sko.bilder.kort)).toMatchObject({ sort: "fri", form: "kartong" });
     expect(hyllfoto({ ...min!, handle: null, bild: null, form: null, vitt: null })).toMatchObject({ sort: "fri", form: "kartong" });
+  });
+  it("hittar köpet när telefonen stängde appen medan kunden betalade", async () => {
+    /* En ny start av appen: minnet är tomt, men det sparade i telefonen finns kvar. */
+    const starta = async () => {
+      vi.resetModules();
+      const [k, { kundforrad }, { laddaForraden }] = [await import("@/lib/korg"), await import("@/lib/kund"), await import("@/lib/forrad")];
+      await laddaForraden();
+      return { ...k, hylla: () => kundforrad.las().hylla.map((x) => [x.namn, x.paVag]) };
+    };
+    const tillKassan = async () => {
+      svar = (vag) => (vag.startsWith("/api/kassa") ? [200, { kassa: "https://butik.invalid/kassa" }] : [200, { korg }]);
+      const app = await starta();
+      await app.hamtaKorg(); await app.hamtaKassan(); await new Promise((f) => setTimeout(f, 5));
+      return app;
+    };
+    await tillKassan();
+    /* Skon från provet ovanför står redan på hyllan. */
+    /* Utan nät och med korgen kvar hos Shopify vet vi inget, och då påstås inget köp. */
+    const app = await starta(), fore = app.hylla().length;
+    app.hittaKopet(await app.hamtaKorg());
+    svar = () => [0, null];
+    app.hittaKopet(await app.hamtaKorg());
+    expect(app.hylla()).toHaveLength(fore);
+    svar = () => [200, { korg: null }];
+    const senare = await starta(), hamtad = await senare.hamtaKorg();
+    senare.hittaKopet(hamtad, Date.now() + 8 * 86_400_000);
+    expect(senare.hylla()).toHaveLength(fore);
+    senare.hittaKopet(hamtad); senare.hittaKopet(hamtad);
+    expect(senare.hylla().slice(fore)).toEqual([["Riktig sko", true]]);
+    /* Den som ändrar i korgen efter kassan har inte köpt den. */
+    const angrat = await tillKassan();
+    svar = () => [200, { korg: null }];
+    await angrat.andraAntal("r", 0);
+    angrat.hittaKopet(await angrat.hamtaKorg());
+    expect(angrat.hylla()).toHaveLength(fore + 1);
   });
 });

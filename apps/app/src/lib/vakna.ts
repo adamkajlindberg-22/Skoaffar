@@ -1,5 +1,5 @@
 import { stallInBakgrund } from "./bakgrund";
-import { hamtaKorg } from "./korg";
+import { hamtaKorg, hittaKopet } from "./korg";
 import { kundforrad, type Kund } from "./kund";
 import { uppdateraMorgonen } from "./morgon";
 import { uppdateraSkor } from "./skor";
@@ -16,7 +16,8 @@ export async function vakna(nu = Date.now()): Promise<boolean> {
   if (nu - senast < MELLANRUM) return false;
   senast = nu;
   const { stad } = kundforrad.las();
-  await Promise.all([uppdateraSkor(), hamtaKorg(), stad ? hamtaVader(stad) : null]);
+  const [, korgen] = await Promise.all([uppdateraSkor(), hamtaKorg(), stad ? hamtaVader(stad) : null]);
+  hittaKopet(korgen);
   await uppdateraMorgonen();
   await stallInBakgrund();
   return true;

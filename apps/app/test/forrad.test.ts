@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 const arbete = vi.hoisted(() => ({ skor: vi.fn(), korg: vi.fn(), morgon: vi.fn(), bakgrund: vi.fn() }));
 vi.mock("@/lib/skor", () => ({ uppdateraSkor: arbete.skor }));
-vi.mock("@/lib/korg", () => ({ hamtaKorg: arbete.korg }));
+vi.mock("@/lib/korg", () => ({ hittaKopet: () => {}, hamtaKorg: arbete.korg }));
 vi.mock("@/lib/morgon", () => ({ uppdateraMorgonen: arbete.morgon }));
 vi.mock("@/lib/bakgrund", () => ({ stallInBakgrund: arbete.bakgrund }));
 vi.mock("@/lib/vader", () => ({ hamtaVader: vi.fn() }));

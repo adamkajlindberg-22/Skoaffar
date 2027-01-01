@@ -43,7 +43,16 @@ export const antalVaror = (korg: Korg | null) => korg?.rader.reduce((s, r) => s 
 export const useAntalVaror = () => useSyncExternalStore(lyssna, () => antalVaror(lage.korg), () => antalVaror(lage.korg));
 export const useKorgenJobbar = () => useSyncExternalStore(lyssna, () => lage.jobbar, () => lage.jobbar);
 
+/**
+ * Korgen som är på väg att betalas. Kunden lämnar ofta appen för Swish eller BankID, och då kan telefonen stänga den.
+ * Den ligger kvar här tills köpet är klart eller kunden ändrar i korgen.
+ */
+const VECKA = 7 * 86_400_000;
+const betalas = skapaForrad<{ korg: Korg | null; nar: number }>("betalas.v1", { korg: null, nar: 0 }, (f) => ({ korg: Array.isArray(f.korg?.rader) ? f.korg : null, nar: Number(f.nar) || 0 }));
+export const glomKopet = () => { if (betalas.las().korg) betalas.skriv({ korg: null, nar: 0 }); };
+
 async function anropa(init?: RequestInit): Promise<boolean> {
+  if (init) glomKopet();
   /* Att läsa en korg som redan visas ska inte låsa köpknappen. */
   satt({ jobbar: init !== undefined || !lage.korg, fel: null });
   try {
@@ -87,6 +96,7 @@ export async function hamtaKassan(): Promise<string | null> {
   try {
     const { kassa } = await hamta<{ kassa: string }>(`/api/kassa?sprak=${sprak}`, { method: "POST" });
     if (!sakerKassa(kassa)) throw new Error("Kassans adress är inte säker");
+    betalas.skriv({ korg: lage.korg, nar: Date.now() });
     satt({ jobbar: false });
     return kassa;
   } catch (e) {
@@ -98,12 +108,20 @@ export async function hamtaKassan(): Promise<string | null> {
 /** Shopify glömmer en betald korg. Finns den inte längre när kunden kommer tillbaka från kassan är köpet klart. */
 export const arBetald = async (): Promise<boolean> => (await hamtaKorg()) && lage.korg === null;
 
-/** Efter köpet ställs skorna på hyllan med texten "På väg". */
-export function kopKlart(korg: Korg): void {
-  for (const r of korg.rader) {
+/** Efter köpet ställs skorna på hyllan med texten "På väg". Beskedet kan komma från flera håll, men skorna ställs dit en gång. */
+export function kopKlart(): void {
+  const { korg } = betalas.las();
+  glomKopet();
+  for (const r of korg?.rader ?? []) {
     if (r.eu === null) continue;
     const sko = finnSko(r.handle);
     laggPaHyllan({ ...(sko && franButik(sko, r.eu)), namn: r.namn.slice(0, 80), handle: r.handle, eu: r.eu, pris: r.pris.belopp, paVag: true });
   }
   satt({ korg: null, fel: null });
+}
+
+/** Stängdes appen innan kunden var tillbaka från kassan? Finns korgen inte längre hos Shopify blev köpet av. `hamtad` är svaret från hamtaKorg. */
+export function hittaKopet(hamtad: boolean, nu = Date.now()): void {
+  const { korg, nar } = betalas.las();
+  if (hamtad && korg && lage.korg === null && nu - nar < VECKA) kopKlart();
 }

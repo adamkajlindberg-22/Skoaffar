@@ -144,7 +144,7 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
     sattOppnar(true);
     const kassa = await hamtaKassan();
     sattOppnar(false);
-    if (kassa) await oppnaKassa(kassa, { kopt: () => kopKlart(korg), klart: () => { router.dismissAll(); router.replace("/hyllan"); }, stangd: kassanStangd, betald: arBetald }).catch(kassanStangd);
+    if (kassa) await oppnaKassa(kassa, { kopt: kopKlart, klart: () => { router.dismissAll(); router.replace("/hyllan"); }, stangd: kassanStangd, betald: arBetald }).catch(kassanStangd);
   };
   return (
     <View style={{ gap: 10 }}>

@@ -14,6 +14,7 @@ import { lasKod, skrivKod, taEmot } from "@/lib/flytt";
 import { taBortFoto } from "@/lib/foto";
 import { langdrad } from "@/lib/fotmatt";
 import { kannKlart } from "@/lib/kann";
+import { glomKopet } from "@/lib/korg";
 import { kundforrad, tomKund, useFotpass, useGillade, useHylla, useStad } from "@/lib/kund";
 import { flyttlank } from "@/lib/sajten";
 import { useSkor } from "@/lib/skor";
@@ -97,6 +98,7 @@ function Radera() {
     for (const s of hylla) { taBortFoto(s.foto); avbokaRetur(s.id).catch(() => {}); }
     avbokaAviseringar().catch(() => {});
     kundforrad.skriv(tomKund);
+    glomKopet();
   };
   return (
     <View style={stil.del}>
