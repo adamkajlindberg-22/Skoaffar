@@ -11,15 +11,15 @@ name: Kassan svarar inte
 - openLink: kardua://sko/${SKO}
 - extendedWaitUntil:
     visible: "Lägg .* i varukorgen"
-    timeout: 30000
+    timeout: 60000
 - tapOn: "Lägg .* i varukorgen"
 - extendedWaitUntil:
     visible: "Ligger i korgen"
-    timeout: 20000
+    timeout: 60000
 - tapOn: "Öppna varukorgen"
 - extendedWaitUntil:
     visible: "Till kassan"
-    timeout: 20000
+    timeout: 60000
 - tapOn: "Till kassan"
 - waitForAnimationToEnd:
     timeout: 8000

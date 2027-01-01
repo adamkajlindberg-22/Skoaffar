@@ -7,6 +7,10 @@ appId: se.kardua.app
       visible: "Öppna|Open"
     commands:
       - tapOn: "Öppna|Open"
+# Skärmen ska ha kommit fram, annars fotograferas den förra. Punkten i SYNS står för vilket tecken som helst.
+- extendedWaitUntil:
+    visible: ${SYNS}
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: ${NAMN}

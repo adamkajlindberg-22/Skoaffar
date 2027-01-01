@@ -21,6 +21,9 @@ name: Mät, välj, lägg i korgen och gå till kassan
       visible: "Öppna|Open"
     commands:
       - tapOn: "Öppna|Open"
+- extendedWaitUntil:
+    visible: "Börja mäta"
+    timeout: 60000
 - tapOn: "Börja mäta"
 - tapOn: "Vänster fot.*"
 - inputText: "264"
@@ -34,32 +37,32 @@ name: Mät, välj, lägg i korgen och gå till kassan
 - tapOn: "Se vad som sitter"
 - extendedWaitUntil:
     visible: "Så här långa är dina fötter."
-    timeout: 15000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: kop-04-fotpasset
 - openLink: kardua://sko/${SKO}
 - extendedWaitUntil:
     visible: "Lägg .* i varukorgen"
-    timeout: 30000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: kop-05-skon
 - tapOn: "Lägg .* i varukorgen"
 - extendedWaitUntil:
     visible: "Ligger i korgen"
-    timeout: 20000
+    timeout: 60000
 - tapOn: "Öppna varukorgen"
 - extendedWaitUntil:
     visible: "Till kassan"
-    timeout: 20000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: kop-06-korgen
 - tapOn: "Till kassan"
 - extendedWaitUntil:
     visible: "Låtsaskassan"
-    timeout: 40000
+    timeout: 60000
 - takeScreenshot: kop-07-kassan
 - stopApp
 - launchApp:
@@ -70,12 +73,12 @@ name: Mät, välj, lägg i korgen och gå till kassan
 - openLink: kardua://korg
 - extendedWaitUntil:
     visible: "Till kassan"
-    timeout: 20000
+    timeout: 60000
 - takeScreenshot: kop-08-korgen-efter-omstart
 - openLink: kardua://fotpass
 - extendedWaitUntil:
     visible: "Ta bort fotpasset|Börja mäta"
-    timeout: 20000
+    timeout: 60000
 - scrollUntilVisible:
     element: "Ta bort fotpasset"
     direction: DOWN

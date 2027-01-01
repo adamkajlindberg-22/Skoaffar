@@ -30,6 +30,8 @@ xcrun simctl shutdown "$TELEFON"; xcrun simctl boot "$TELEFON"; xcrun simctl boo
 xcrun simctl install booted "$(ls -d ios/bygge/Build/Products/Release-iphonesimulator/*.app | head -1)"
 xcrun simctl keychain booted add-root-cert "$KARDUA_KASSATLS/rot.pem"
 curl -s --cacert "$KARDUA_KASSATLS/rot.pem" -o /dev/null -w "Kassan över https: %{http_code}\n" https://localhost:3107/kassa/prov
+# Den allra första starten efter en installation är långsam i simulatorn. Den görs här, och sedan börjar provet om från en tom app.
+xcrun simctl launch booted se.kardua.app > /dev/null && sleep 20 && xcrun simctl terminate booted se.kardua.app || true
 maestro_finns
 fel=0; kor 4-kassan-trasig 5-kassan-i-webben || fel=1
 # Vad sade telefonen om kassan? Bra att ha när något faller.

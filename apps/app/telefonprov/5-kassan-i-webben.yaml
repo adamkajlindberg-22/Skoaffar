@@ -11,7 +11,7 @@ name: Kassan i Safari
 - openLink: kardua://korg
 - extendedWaitUntil:
     visible: "Till kassan"
-    timeout: 30000
+    timeout: 60000
 - tapOn: "Till kassan"
 - waitForAnimationToEnd:
     timeout: 8000

@@ -11,125 +11,146 @@ name: Alla skärmar
     file: steg/till.yaml
     env:
       VAG: "verktyg"
+      SYNS: "Prova dig fram."
       NAMN: "skarm-01-verktyg"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "rontgen"
+      SYNS: "Se foten inuti skon."
       NAMN: "skarm-02-rontgen"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "studion"
+      SYNS: "Ställ skon i ditt foto."
       NAMN: "skarm-03-studion"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "fraga"
+      SYNS: "Beskriv skon du letar efter."
       NAMN: "skarm-04-fraga"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan"
+      SYNS: "Ställ in skorna du redan äger."
       NAMN: "skarm-05-hyllan"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "valj"
+      SYNS: "Vart ska skorna."
       NAMN: "skarm-06-valj"
       NER: "nej"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "matcha"
+      SYNS: "Vad har du på dig."
       NAMN: "skarm-07-matcha"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "svep"
+      SYNS: "Höger om du gillar den."
       NAMN: "skarm-08-svep"
       NER: "nej"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "jamfor"
+      SYNS: "Två skor, samma skala."
       NAMN: "skarm-09-jamfor"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "skoaret"
+      SYNS: "Ditt skoår"
       NAMN: "skarm-10-skoaret"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "uppgifter"
+      SYNS: "Dina uppgifter"
       NAMN: "skarm-11-uppgifter"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/dagens"
+      SYNS: "Dagens skor"
       NAMN: "skarm-12-dagens"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/packa"
+      SYNS: "Vilka skor ska med."
       NAMN: "skarm-13-packa"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/laga"
+      SYNS: "Går de att rädda."
       NAMN: "skarm-14-laga"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/prova"
+      SYNS: "Behålla eller byta."
       NAMN: "skarm-15-prova"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/snorning"
+      SYNS: "Snöra om innan du ger upp."
       NAMN: "skarm-16-snorning"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/vard"
+      SYNS: "Ge lädret fett."
       NAMN: "skarm-17-vard"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/lagg-till"
+      SYNS: "Lägg till skor"
       NAMN: "skarm-18-lagg-till"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "hyllan/andra"
+      SYNS: "Den skon står inte på hyllan längre."
       NAMN: "skarm-19-andra"
       NER: "nej"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "sko/${SKO}"
+      SYNS: "Välj storlek|Lägg .* i varukorgen"
       NAMN: "skarm-20-sko"
       NER: "ja"
 - runFlow:
     file: steg/till.yaml
     env:
       VAG: "finns-inte"
+      SYNS: "Den sidan finns inte."
       NAMN: "skarm-21-finns-inte"
       NER: "nej"
