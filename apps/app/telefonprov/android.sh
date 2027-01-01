@@ -3,6 +3,8 @@
 source "$(dirname "$0")/gemensamt.sh"
 export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$SDK"
+# På GitHubs datorer lägger avdmanager telefonen på ett ställe och emulatorn letar på ett annat. Här får båda samma mapp.
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 BILD="system-images;android-35;google_apis;x86_64"
 if [ -n "${CI:-}" ]; then
   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
@@ -20,6 +22,7 @@ wait $B
 (cd android && ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=x86_64 > "$UT/gradle.log" 2>&1) || { grep -nE "error:|FAILED|What went wrong" -A6 "$UT/gradle.log" | head -60; tail -30 "$UT/gradle.log"; exit 1; }
 wait $K
 echo no | avdmanager create avd -n kardua -k "$BILD" -d pixel_7 --force > /dev/null
+emulator -list-avds | grep -qx kardua || { echo "Telefonen skapades inte i $ANDROID_AVD_HOME"; ls -la "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2> /dev/null; exit 1; }
 emulator -accel-check || true
 # Ibland startar den inte på första försöket. Då säger vi vad den skrev och försöker en gång till.
 starta() {
