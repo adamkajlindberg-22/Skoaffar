@@ -89,6 +89,7 @@ test("Hjälp mig välja: svaret är en sko som går att köpa", async ({ page, r
 });
 
 test("Fråga: AI:n svarar med skor ur sortimentet", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": egenAdress() });
   const fel = felen(page);
   await page.goto("/sv/fraga");
   await page.locator("main").getByRole("textbox").first().fill("Något till jobbet när det regnar");
