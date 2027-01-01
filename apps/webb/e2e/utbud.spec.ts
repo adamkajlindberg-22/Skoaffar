@@ -6,12 +6,26 @@ const sorter = ["Sneakers", "Stövlar", "Kängor", "Loafers", "Finskor", "Baller
 test("skoväggen på startsidan leder till varje sort", async ({ page }) => {
   await page.goto("/sv");
   const vagg = page.getByRole("region", { name: "Hela skobutiken på en vägg." });
-  for (const s of [...sorter, "Gummistövlar"]) await expect(vagg.getByRole("link", { name: s, exact: true }).first()).toBeVisible();
-  /* På telefonen står alla sorter också i text under väggen, för där syns bara en del av den. */
-  await vagg.getByRole("link", { name: "Gummistövlar" }).last().click();
+  for (const s of [...sorter, "Gummistövlar"]) await expect(vagg.getByRole("link", { name: s, exact: true })).toHaveCount(1);
+  await vagg.getByRole("link", { name: "Gummistövlar" }).click();
   await expect(page).toHaveURL(/\/skor\/stovlar\?material=gummi/);
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("main").getByRole("article")).toContainText("Pöl");
+});
+
+/* Väggen ska aldrig behöva dras i sidled, och namnen på hyllkanten får inte stöta ihop. */
+for (const [bredd, hojd] of [[320, 640], [390, 844], [640, 1000], [700, 1000], [844, 390]] as const) test(`hela skoväggen syns på en skärm som är ${bredd} punkter bred`, async ({ browser }) => {
+  for (const [sprak, rubrik] of [["sv", "Hela skobutiken på en vägg."], ["en", "The whole shoe shop on one wall."]] as const) {
+    const sida = await browser.newPage({ viewport: { width: bredd, height: hojd } });
+    await sida.goto(`/${sprak}`);
+    await sida.evaluate(() => document.fonts.load("600 16px 'Mona Sans'"));
+    const namn = sida.getByRole("region", { name: rubrik }).locator("li a[href*='/skor/'], li a[href*='/shoes/']");
+    const rutor = await namn.evaluateAll((l) => (l as HTMLElement[]).filter((a) => a.offsetParent).map((a) => { const r = a.firstElementChild!.getBoundingClientRect(); return { ord: a.innerText, v: r.left, h: r.right, t: r.top, b: r.bottom }; }));
+    expect(rutor).toHaveLength(11);
+    for (const r of rutor) expect(r.v >= 0 && r.h <= bredd, `${r.ord} ${r.v}–${r.h}`).toBe(true);
+    for (const [i, a] of rutor.entries()) for (const b of rutor.slice(i + 1)) expect(a.h + 3 <= b.v || b.h + 3 <= a.v || a.b <= b.t + 1 || b.b <= a.t + 1, `${a.ord} och ${b.ord}`).toBe(true);
+    await sida.close();
+  }
 });
 
 test("en genväg efter vad man ska göra ger skor som passar", async ({ page }) => {

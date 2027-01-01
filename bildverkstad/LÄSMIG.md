@@ -17,7 +17,7 @@ python3 -m venv .venv && .venv/bin/pip install opencv-python-headless numpy pill
 | `logga.py` | Loggan, appikonens k och flikens k. De färdiga filerna ligger i `paket/design/logga`. Kör `npm run ikoner` i `apps/webb` och `apps/app` efteråt |
 | `matcha.py` | Fotot till Matcha: kontoret med vita byxor och fyra olika skor, masken som byxorna färgas genom, tygprovet och de tre färdiga exemplen |
 | `skofarg.py` | Färgar om lädret i ett foto. Används för exempelskornas färger |
-| `skovagg.py <mapp>` | Skoväggen med alla sorter. Rättar mastern för hand: egna sneakers i stället för tre som såg ut som ett känt märke. Här står också var varje sko finns och masken som friställer den |
+| `skovagg.py <mapp>` | Skoväggen med alla sorter. Rättar mastern för hand: egna sneakers i stället för tre som såg ut som ett känt märke. Bygger också den stående väggen för telefonen (`skovagg-telefon`): fyra hyllor klippta ur samma foto. Här står också var varje sko finns och masken som friställer den |
 | `hylla_kort.py <mapp> <modell.pth> [sko…]` | Förstorar skorna ur skoväggen fyra gånger med Real-ESRGAN, som är gratis och körs på egen dator (cirka 45 sekunder per sko). `bilder.py <mapp> vaggen` gör sedan korten och de friställda bilderna |
 | `genomlys_fot.py` | Lyfter foten ur den riktiga röntgenbilden av sneakern, så att den går att ställa i andra skor. Kräver scipy |
 | `genomlys.py <mapp> [sko…]` | Genomlyser skorna från skoväggen från sidan, ur fotona och måtten. Varje sko har sina egna linjer: spikar, gelenk, dragkedja, kork. Körs efter `hylla_kort.py` |

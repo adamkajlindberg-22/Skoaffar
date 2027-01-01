@@ -243,12 +243,13 @@ def fria(m):
 
 @recept
 def vaggen(m):
-    """Skoväggen: hela fotot, ett kort per sko, och de elva skorna friställda. Kör `skovagg.py` och `hylla_kort.py` först."""
+    """Skoväggen: hela fotot och den stående väggen, ett kort per sko, och de elva skorna friställda. Kör `skovagg.py` och `hylla_kort.py` först."""
     import frilagg
     import skovagg as V
     varm = lambda b: np.clip(b * V.VARMT, 0, 255).astype(np.uint8)
     hel = varm(las(m / "skovagg-ren.png"))
     yield "skovagg", skala(beskar(hel, 16 / 9), HEL), 86
+    yield "skovagg-telefon", skala(varm(las(m / "skovagg-hog.png")), 2160), 88
     for namn, form in V.FORMER.items():
         kort = las(m / f"{namn}-stor.png")
         if namn != "ballerina":

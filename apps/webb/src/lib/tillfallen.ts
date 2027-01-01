@@ -6,7 +6,7 @@ export const tillfallefoto: Record<Tillfalle, [src: string, fokus: string]> = {
   kontor: ["/bilder/kontor.webp", "76% 82%"],
   fest: ["/bilder/dans.webp", "72% 84%"],
   lopning: ["/bilder/plats-kullersten.webp", "50% 60%"],
-  skog: ["/bilder/backe-par.webp", "66% 56%"],
-  sommar: ["/bilder/omvag-par.webp", "64% 72%"],
-  hemma: ["/bilder/torg-par.webp", "66% 72%"],
+  skog: ["/bilder/trapp-par.webp", "66% 56%"],
+  sommar: ["/bilder/borta.webp", "72% 62%"],
+  hemma: ["/bilder/vals-par.webp", "66% 72%"],
 };

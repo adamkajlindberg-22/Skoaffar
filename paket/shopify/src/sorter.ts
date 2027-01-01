@@ -61,5 +61,18 @@ export const vaggplatser = [
   plats("loafers", 2, 236, 512, 140), plats("finskor", 2, 540, 826, 140), plats("pumps", 2, 848, 1108, 140), plats("sandaler", 2, 1126, 1404, 140), plats("tofflor", 2, 1420, 1692, 140),
 ];
 
+/* Den stående väggen för telefonen är klippt ur samma foto, tre skor på varje hylla. Måtten är i en 1066 punkter bred bild. */
+const hogkant = [320, 636, 951, 1266] as const;
+const hogplats = (sort: Kategori, plan: 0 | 1 | 2 | 3, mitt: number, bredd: number, hojd: number, gummi = false) =>
+  ({ sort, gummi, x: (mitt - bredd / 2) / 10.66, y: (hogkant[plan] - hojd) / 13.47, b: bredd / 10.66, h: (hojd + (plan === 3 ? 66 : 54)) / 13.47 });
+
+/** Sorterna på den stående skoväggen, i procent av fotot. Under den nedersta hyllan finns mer plats för namnet. */
+export const vaggplatserHog: typeof vaggplatser = [
+  hogplats("stovlar", 0, 258, 292, 236), hogplats("kangor", 0, 553, 292, 170), hogplats("stovlar", 0, 853, 300, 236, true),
+  hogplats("sneakers", 1, 408, 580, 150), hogplats("lopskor", 1, 850, 292, 150),
+  hogplats("loafers", 2, 253, 290, 150), hogplats("finskor", 2, 559, 300, 150), hogplats("pumps", 2, 857, 290, 150),
+  hogplats("ballerinor", 3, 270, 280, 150), hogplats("sandaler", 3, 557, 288, 150), hogplats("tofflor", 3, 848, 290, 150),
+];
+
 /** Vad det är för sko, utan lästen: "Löpsko i ljusgrå stickad väv". Står på kortet när vi inte vet hur skon sitter. */
 export const utanLast = (rubrik: string) => rubrik.replace(/, [^,]+ (läst|last)$/, "");

@@ -4,7 +4,7 @@
 
 Mastern är `skovagg.png`. Här rättas den för hand: tre sneakers byts mot våra egna (två hade fått ett
 riktigt märkes logga), stövelskaftet kortas så att det ryms under hyllan ovanför, och text och märken tas bort.
-Skriver `skovagg-ren.png` i samma mapp. Alla mått nedan är i en 1900 punkter bred bild.
+Skriver `skovagg-ren.png` och den stående `skovagg-hog.png` i samma mapp. Alla mått nedan är i en 1900 punkter bred bild.
 """
 import sys
 from pathlib import Path
@@ -169,6 +169,104 @@ def stada(b):
     return b
 
 
+# Den stående väggen för telefonen: fyra hyllor ur samma foto, tre skor på varje. En bit är (hyllplan, från, till, bredd).
+# Bredden är en annan än till − från bara för tomma bitar längst till vänster, som får dras ut lite.
+HOG_B, HOG_TOPP, HOG_MITT = 1066, 30, 27
+VANSTER, HOGER = 120, 1775
+HOGA = [
+    [(0, VANSTER, 527, 407), (0, 816, 1112, 296), (0, 1412, HOGER, 363)],
+    [(1, VANSTER, 820, 700), (1, 1124, 1407, 283), (1, 1692, HOGER, 83)],
+    [(2, VANSTER, 1103, 983), (2, 1692, HOGER, 83)],
+    [(2, VANSTER, 228, 120), (1, 1404, 1693, 289), (2, 1118, HOGER, 657)],
+]
+
+
+def skarv(v, h, axel=1, langd=70, mjuk=5, ton=True):
+    """Fogar två bitar som har `mjuk` för mycket åt varandra. Tonen jämnas ut på båda sidor, så att skarven inte syns."""
+    if axel == 0:
+        return skarv(v.swapaxes(0, 1), h.swapaxes(0, 1), 1, langd, mjuk, ton).swapaxes(0, 1)
+    m = round(mjuk * K) * 2
+    if ton:
+        n = round(8 * K)
+        skillnad = cv2.GaussianBlur((v[:, -n:].mean(1) - h[:, :n].mean(1)).reshape(-1, 1, 3), (1, 2 * round(6 * K) + 1), 0)
+        for bit, tecken in ((v, -1), (h, 1)):
+            d = min(round(langd * K), bit.shape[1])
+            t = (np.linspace(0, 1, d) if tecken < 0 else np.linspace(1, 0, d))[None, :, None] ** 1.5
+            del_ = np.s_[:, -d:] if tecken < 0 else np.s_[:, :d]
+            bit[del_] += skillnad * t * tecken / 2
+    t = np.linspace(0, 1, m)[None, :, None]
+    t = t * t * (3 - 2 * t)
+    return np.concatenate([v[:, :-m], v[:, -m:] * (1 - t) + h[:, :m] * t, h[:, m:]], 1)
+
+
+def ballerinan(b):
+    """Ballerinan står längst till höger på sin hylla, intill hörnet. På den stående väggen står den till vänster, så putsen runt den tas från andra delar av fotot."""
+    x0, x1, f, g, ner = 1396, 1700, 5, HYLLA[1], HYLLA[2] - HYLLA[1]
+    bredd = px(x1 - x0)[0]
+
+    def bit(a, y0, y1):
+        X, Y0, Y1 = px(a, y0, y1)
+        return b[Y0:Y1, X:X + bredd].copy()
+    mitt = bit(x0, g - 102 - f, g + 17 + f)
+    # hörnet bort: samma solremsa, hämtad från den fria putsen mellan löpskon och ballerinan
+    n, h0 = px(36, 77)
+    lapp = bit(1404, g - 102 - f, g - 30)[:h0, :n]
+    lapp += cv2.GaussianBlur((mitt[:h0, bredd - n - 24:bredd - n].mean(1) - lapp[:, :24].mean(1)).reshape(-1, 1, 3), (1, 61), 0)
+    m = np.zeros(mitt.shape[:2], np.float32)
+    m[:h0 - 20, bredd - n + 20:] = 1
+    m = suddig(m, 7)[:h0, bredd - n:, None]
+    mitt[:h0, bredd - n:] = mitt[:h0, bredd - n:] * (1 - m) + lapp * m
+    # det här hyllplanet är sex punkter högre än det nedersta
+    over = cv2.resize(bit(829, 354, g - 102 + f), (bredd, px(g - 102 + f - 360)[0]), interpolation=cv2.INTER_AREA)
+    # tonen strax ovanför solremsan ska vara densamma som högre upp, annars syns ett band
+    n = px(22)[0]
+    skillnad = suddig(over[-n:].mean(0, keepdims=True) - mitt[8:8 + n].mean(0, keepdims=True), 60)
+    mitt[:px(32)[0]] += skillnad * np.clip(np.linspace(6, 0, px(32)[0]), 0, 1)[:, None, None]
+    ruta = skarv(over, mitt, axel=0, langd=12, mjuk=f)
+    ruta = skarv(ruta, bit(532, g + ner + 17 - f, 1058), axel=0, langd=12, mjuk=f)
+    # Vänster vägg skuggar putsen snett ner åt höger, som bakom de andra skorna längst till vänster
+    h, w = ruta.shape[:2]
+    topp, golv = g - 360 - 72, g - 360 - 14
+    lag, sol = [np.median(ruta[px(topp + a)[0]:px(topp + c)[0], px(212)[0]:px(262)[0]], axis=(0, 1)) for a, c in ((-16, -8), (8, 16))]
+    skugga = np.zeros((h, w), np.float32)
+    cv2.fillPoly(skugga, [np.array([px(-20, topp - 20), px(186, topp - 20), px(198, topp), px(238, golv), px(-20, golv)], np.int32)], 1)
+    puts = np.clip((ruta.min(2) - 105) / 30, 0, 1) * np.clip((ruta.mean(2) - lag.mean() - 2) / (sol.mean() - lag.mean() - 6), 0, 1)
+    return ruta * (1 - (suddig(skugga, 2.4 * K) * suddig(puts, 1.5))[..., None] * (1 - lag / sol))
+
+
+def hog(b):
+    """Alla sorter på en stående vägg. Inget är tecknat: varje bit är klippt ur fotot."""
+    f = 5
+    hyllor = []
+    for nr, bitar in enumerate(HOGA):
+        rad = None
+        sist = nr == len(HOGA) - 1
+        if sist:
+            ny = ballerinan(b)
+            b1 = b.copy()
+            b1[px(360)[0]:px(360)[0] + len(ny), px(1396)[0]:px(1396)[0] + ny.shape[1]] = ny
+        for i, (plan, x0, x1, bredd) in enumerate(bitar):
+            topp, botten = (HYLLA[plan] - HYLLA[0] + HOG_TOPP if plan == 0 else HYLLA[plan - 1] + HOG_MITT), HYLLA[plan] + HOG_MITT
+            if sist:
+                botten = 1050 - (HYLLA[2] - HYLLA[plan])
+            f0, f1 = (f if i else 0), (f if i < len(bitar) - 1 else 0)
+            X0, X1, Y0, Y1 = px(x0 - f0, x1 + f1, topp - f, botten + f)
+            bit = (b1 if sist and plan == 1 else b)[Y0:Y1, X0:X1].copy()
+            B = round((bredd + f0 + f1) * K)
+            if abs(B - bit.shape[1]) > 2:
+                bit = cv2.resize(bit, (B, bit.shape[0]), interpolation=cv2.INTER_CUBIC)
+            if rad is None:
+                rad = bit
+                continue
+            n = min(rad.shape[0], bit.shape[0])
+            rad = skarv(rad[:n], bit[:n], mjuk=f, langd=30 if x0 == 1692 else 70, ton=x0 != 1692)
+        hyllor.append(rad[:, :round(HOG_B * K) - 2])
+    ut = hyllor[0]
+    for h in hyllor[1:]:
+        ut = skarv(ut, h, axel=0, langd=18, mjuk=f)
+    return ut
+
+
 def main(mapp):
     b = cv2.imread(str(mapp / "skovagg.png")).astype(np.float32)
     # tre sneakers ut, tre egna in
@@ -183,6 +281,7 @@ def main(mapp):
     ren = stada(kort_skaft(ren))
     ren += rng.normal(0, .8, ren.shape[:2])[..., None]
     cv2.imwrite(str(mapp / "skovagg-ren.png"), np.clip(ren, 0, 255).astype(np.uint8))
+    cv2.imwrite(str(mapp / "skovagg-hog.png"), np.clip(hog(np.clip(ren, 0, 255)), 0, 255).astype(np.uint8))
 
 
 if __name__ == "__main__":

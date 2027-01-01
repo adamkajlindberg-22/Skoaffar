@@ -1,0 +1,27 @@
+/* Sju platser som foton, från kant till kant: tre överst och fyra under. */
+.platser { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(200px, 1fr); gap: 4px; }
+.platser li { grid-column: span 3; }
+.platser li:nth-child(-n+3) { grid-column: span 4; }
+.platser :is(a, button) { position: relative; display: block; text-decoration: none; width: 100%; height: 100%; overflow: hidden; background: var(--skugga); color: #FFFFFF; text-align: left; }
+.platser img { object-fit: cover; transition: transform 900ms var(--kurva); }
+/* Mörkret nederst finns bara för att namnet ska gå att läsa. */
+.platser :is(a, button)::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(rgba(5, 15, 51, 0), rgba(5, 15, 51, .72)); }
+.platser span { position: absolute; z-index: 1; left: clamp(14px, 1.6vw, 32px); right: 14px; bottom: clamp(12px, 1.4vw, 28px); font-size: clamp(1.125rem, 1.5vw, 1.75rem); font-stretch: 112%; font-weight: 600; line-height: 1.15; }
+.platser :is(a, button):focus-visible { outline-offset: -5px; outline-color: #FFFFFF; }
+@media (hover: hover) { .platser :is(a, button):hover img { transform: scale(1.035); } }
+
+/* På startsidan bestämmer fotona själva hur höga raderna är. I Hjälp mig välja fyller de skärmen. */
+.fri { grid-auto-rows: clamp(200px, 21vw, 560px); }
+
+/* Stående skärm: en bred bild och sedan två i bredd. */
+@media (max-width: 56.1875em) and (max-aspect-ratio: 1/1) {
+  .platser { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(112px, 1fr); }
+  .platser li, .platser li:nth-child(-n+3) { grid-column: auto; }
+  .platser li:first-child { grid-column: 1 / -1; }
+  .fri { grid-auto-rows: clamp(144px, 31vw, 260px); }
+  .fri li:first-child { aspect-ratio: 16 / 9; }
+  .fri { grid-template-rows: auto; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .platser { grid-auto-rows: minmax(150px, 1fr); } }
+/* Med stor text får varje namn en egen rad. */
+@media (max-width: 20em) { .platser { grid-template-columns: minmax(0, 1fr); } }

@@ -48,6 +48,7 @@
     "allaSkor": "Alla skor",
     "visaSorter": "Visa alla sorter",
     "tillfallen": "Vad ska du göra?",
+    "tillfallenText": "Tryck på platsen, så visar vi skorna som passar där.",
     "tillfalle": {
       "regn": {
         "namn": "Regn och slask",
@@ -238,8 +239,7 @@
       "text": "Från gummistövlar till pumps. Tryck på den sort du behöver.",
       "alla": "{antal, plural, one {Se skon} other {Se alla # skor}}",
       "gummistovlar": "Gummistövlar",
-      "alt": "En kalkad vägg med tre hyllplan i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor.",
-      "sorter": "Alla sorter",
+      "alt": "En kalkad vägg med hyllor i solljus. På dem står stövlar, kängor, gummistövlar, sneakers, löpskor, ballerinor, loafers, finskor, pumps, sandaler och tofflor.",
       "textKort": "Tryck på den sort du behöver."
     },
     "erbjudande": {

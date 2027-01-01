@@ -11,6 +11,7 @@ import { Foto } from "@/komponenter/Foto";
 import { Skobild } from "@/komponenter/Skobild";
 import { Skokort } from "@/komponenter/Skokort";
 import { Tradning } from "@/komponenter/Snore";
+import { Tillfallen } from "@/komponenter/Tillfallen";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { useAdress } from "@/lib/adress";
 import { bcp, klass, kortnamn, skrivTal, visaPris } from "@/lib/form";
@@ -94,16 +95,7 @@ function Valet({ skor, hela, fel }: Skorna) {
   if (!tillfalle || nu === "for") return (
     <section className={css.forst}>
       <header className={`innehall ${css.huvud}`}>{steg}{rubrik(t("for.rubrik"))}</header>
-      <ul className={css.platser} aria-label={t("for.alt")}>
-        {tillfallen.map((x, i) => (
-          <li key={x}>
-            <button type="button" onClick={() => svara("for", x)}>
-              <Foto src={tillfallefoto[x][0]} alt="" fill sizes="(min-width: 900px) 34vw, 100vw" quality={86} preload={i < 3} style={{ objectPosition: tillfallefoto[x][1] }} />
-              <span>{alla(`meny.tillfalle.${x}.namn`)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Tillfallen etikett={t("for.alt")} valj={(x) => svara("for", x)} />
     </section>
   );
 

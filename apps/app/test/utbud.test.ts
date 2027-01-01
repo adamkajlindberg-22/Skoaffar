@@ -1,4 +1,4 @@
-import { exempelskor, sokLista, sortbild, sorter, sorterI, tillfallen, vaggplatser } from "@kardua/shopify";
+import { exempelskor, sokLista, sortbild, sorter, sorterI, tillfallen, vaggplatser, vaggplatserHog } from "@kardua/shopify";
 import { texter } from "@kardua/texter";
 import { describe, expect, it } from "vitest";
 
@@ -14,10 +14,13 @@ describe("bredden i appen", () => {
     }
   });
   it("visar varje sort på skoväggen, inom fotot och utan att rutorna krockar", () => {
-    expect(new Set(vaggplatser.map((p) => p.sort))).toEqual(new Set(sorter));
     expect(sorterI(exempelskor)).toEqual(sorter);
-    for (const p of vaggplatser) expect([p.x > 0, p.y > 0, p.x + p.b < 100, p.y + p.h < 100]).toEqual([true, true, true, true]);
-    for (const [i, a] of vaggplatser.entries()) for (const b of vaggplatser.slice(i + 1)) expect(a.x + a.b <= b.x || b.x + b.b <= a.x || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01, `${a.sort} ${b.sort}`).toBe(true);
+    for (const vagg of [vaggplatser, vaggplatserHog]) {
+      expect(new Set(vagg.map((p) => p.sort))).toEqual(new Set(sorter));
+      expect(vagg.filter((p) => p.gummi)).toHaveLength(1);
+      for (const p of vagg) expect([p.x > 0, p.y > 0, p.x + p.b < 100, p.y + p.h < 100]).toEqual([true, true, true, true]);
+      for (const [i, a] of vagg.entries()) for (const b of vagg.slice(i + 1)) expect(a.x + a.b <= b.x || b.x + b.b <= a.x || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01, `${a.sort} ${b.sort}`).toBe(true);
+    }
   });
   it("varje genväg ger skor, på båda språken", () => {
     for (const sprak of ["sv", "en"] as const) {

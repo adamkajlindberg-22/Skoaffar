@@ -48,6 +48,7 @@
     "allaSkor": "All shoes",
     "visaSorter": "Show every kind",
     "tillfallen": "What are you doing?",
+    "tillfallenText": "Press the place and we show the shoes that suit it.",
     "tillfalle": {
       "regn": {
         "namn": "Rain and slush",
@@ -238,8 +239,7 @@
       "text": "From wellies to pumps. Press the kind you need.",
       "alla": "{antal, plural, one {See the shoe} other {See all # shoes}}",
       "gummistovlar": "Wellies",
-      "alt": "A limewashed wall with three shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers.",
-      "sorter": "All kinds",
+      "alt": "A limewashed wall with shelves in sunlight. On them stand pull-on boots, lace-up boots, wellies, sneakers, running shoes, ballet flats, loafers, dress shoes, pumps, sandals and slippers.",
       "textKort": "Press the kind you need."
     },
     "erbjudande": {

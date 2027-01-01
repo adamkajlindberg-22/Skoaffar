@@ -3,21 +3,27 @@
 .text { display: grid; gap: 20px; justify-items: start; }
 .ram { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .ram::-webkit-scrollbar { display: none; }
-.vagg { position: relative; width: max(100%, 64rem); aspect-ratio: 16 / 9; background: var(--skugga); }
-.vagg img { object-fit: cover; }
+/* Väggen fyller bredden. Med stor text blir den bredare än skärmen, så att namnen får plats på hyllkanten, och går att dra i sidled. */
+.vagg { --kantlist: max(1.136rem, 2.4vw); position: relative; width: max(100%, 40rem); aspect-ratio: 16 / 9; background: var(--skugga); }
+.vagg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vagg li { position: absolute; }
 .vagg a { display: flex; align-items: flex-end; justify-content: center; height: 100%; color: var(--natt); text-decoration: none; outline-offset: -4px; }
-/* Namnet står mitt på hyllkanten. Kanten är 2,8 procent av väggens bredd. */
-.vagg a > span { display: flex; align-items: center; height: max(1.9rem, 2.4vw); padding-inline: .5em; font-size: clamp(1rem, 1.28vw, 2.5rem); font-stretch: 106%; font-weight: 600; line-height: 1; white-space: nowrap; background: linear-gradient(var(--patio), var(--patio)) 50% calc(50% + .82em) / 0 2px no-repeat; transition: background-size var(--rorelse-delad) var(--kurva), color var(--rorelse-knapp) ease-out; }
+/* Namnet står mitt på hyllkanten. */
+.vagg a > span { display: flex; align-items: center; height: var(--kantlist); padding-inline: .5em; font-size: clamp(.9375rem, 1.28vw, 2.5rem); font-stretch: 106%; font-weight: 600; line-height: 1; white-space: nowrap; background: linear-gradient(var(--patio), var(--patio)) 50% calc(50% + .82em) / 0 2px no-repeat; transition: background-size var(--rorelse-delad) var(--kurva), color var(--rorelse-knapp) ease-out; }
 .vagg a:hover > span, .vagg a:focus-visible > span { color: var(--patio); background-size: calc(100% - 1em) 2px; }
+.hog { display: none; }
 
-.tillfallen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px clamp(20px, 2.6vw, 48px); }
-.tillfallen ul { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.2vw, 40px); }
-.tillfallen a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lank); text-underline-offset: 5px; }
-.sorter { display: none; }
-/* Så länge hela väggen inte får plats, se bredden på .vagg. */
-@media (max-width: 64em) { .sorter { display: flex; } .sorter + .tillfallen { margin-top: -14px; } }
-@media (max-width: 56.1875em) { .topp { grid-template-columns: minmax(0, 1fr); } }
-/* Telefon: börja vid skorna och inte vid den tomma väggen bredvid. */
-@media (max-width: 40em) { .vagg { margin-left: -3.2rem; } }
+.gora { display: grid; gap: clamp(24px, 3vw, 48px); margin-top: clamp(28px, 4vw, 72px); }
+
+@media (max-width: 56.1875em) { .topp { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* På en platta står namnen tätare. */
+@media (max-width: 64em) { .vagg a > span { font-stretch: 97%; padding-inline: .15em; } }
+/* Samma gräns som i Konstbild: telefonen får den stående väggen. */
+@media (max-aspect-ratio: 1/1) and (max-width: 640px) {
+  .vagg { --kantlist: max(1rem, 5.07vw); width: max(100%, 19.5rem); aspect-ratio: 2160 / 2729; }
+  .vagg a > span { font-size: clamp(.8125rem, 3.7vw, 1.25rem); font-stretch: 94%; padding-inline: 0; }
+  .bred { display: none; }
+  .hog { display: block; }
+  .vagg a:hover > span, .vagg a:focus-visible > span { background-size: 100% 2px; }
+}
 @media (prefers-reduced-motion: reduce) { .vagg a > span { transition: none; } }
