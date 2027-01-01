@@ -40,7 +40,20 @@ name: Betala och se skorna på hyllan
       platform: Android
     commands:
       - tapOn:
-          point: "6%,9%"
+          point: "6%,6%"
+      # Statusraden är olika hög från gång till gång, och krysset ligger strax under den.
+      - runFlow:
+          when:
+            visible: "Tack för köpet"
+          commands:
+            - tapOn:
+                point: "6%,7%"
+      - runFlow:
+          when:
+            visible: "Tack för köpet"
+          commands:
+            - tapOn:
+                point: "6%,9%"
 - extendedWaitUntil:
     visible: ".*På väg.*"
     timeout: 60000
