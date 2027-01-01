@@ -25,6 +25,15 @@ export function blanda<T extends Pick<Sko, "kategori">>(skor: readonly T[], anta
   return ut;
 }
 
+/**
+ * Har kunden mätt sig kommer skorna som sitter först, sedan de vi saknar mått på och sist de som inte sitter. Slutsålda par ligger alltid efter dem som går att köpa.
+ * I övrigt behålls ordningen.
+ */
+export function sittandeForst<T extends Pick<Sko, "storlekar">>(skor: readonly T[], sitter: ((s: T) => boolean) | null): T[] {
+  const plats = (s: T) => (!s.storlekar.some((x) => x.iLager) ? 3 : !sitter || sitter(s) ? 0 : s.storlekar.some((x) => x.matt) ? 2 : 1);
+  return skor.map((s) => [plats(s), s] as const).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+}
+
 /** Sorter man väljer mellan för samma sak: till festen, ute i vätan, till vardags och i värmen. */
 const slakter: readonly Kategori[][] = [["pumps", "ballerinor", "loafers", "finskor"], ["stovlar", "kangor"], ["sneakers", "lopskor"], ["sandaler", "tofflor"]];
 

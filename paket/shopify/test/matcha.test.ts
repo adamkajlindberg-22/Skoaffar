@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { exempelskor } from "../src/exempel";
 import { fargUrBild, finnPlagg, grad, lasPlagg, matcha, matchskal, plaggen, plaggTill, plaggton, type Plagg } from "../src/matcha";
 import { samtala, tolkaFraga } from "../src/sok";
+import { sittandeForst } from "../src/sorter";
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 const farger = ["konjak", "vit", "svart", "marin", "brun", "vinrod", "gra", "gron", "beige"] as const;
@@ -62,4 +63,12 @@ describe("plagget i en fråga", () => {
     expect(f.plagg).toBe("marin");
     expect(samtala(exempelskor, ["skor till svarta byxor", "de ska klara regn"]).fraga.plagg).toBe("svart");
   });
+});
+
+describe("ordningen i en grupp", () => {
+  const lager = (iLager: boolean, matt: boolean) => [{ iLager, matt: matt ? {} : null }] as never;
+  const skor = [{ n: "sitter inte", storlekar: lager(true, true) }, { n: "slut", storlekar: lager(false, true) }, { n: "utan mått", storlekar: lager(true, false) }, { n: "sitter", storlekar: lager(true, true) }, { n: "sitter också", storlekar: lager(true, true) }];
+  const namn = (l: { n: string }[]) => l.map((s) => s.n);
+  test("den som har mätt sig ser skorna som sitter först", () => expect(namn(sittandeForst(skor, (s) => s.n.startsWith("sitter") && s.n !== "sitter inte"))).toEqual(["sitter", "sitter också", "utan mått", "sitter inte", "slut"]));
+  test("utan mått ligger bara de slutsålda sist", () => expect(namn(sittandeForst(skor, null))).toEqual(["sitter inte", "utan mått", "sitter", "sitter också", "slut"]));
 });

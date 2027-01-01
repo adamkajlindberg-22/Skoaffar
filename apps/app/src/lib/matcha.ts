@@ -1,5 +1,7 @@
-import { blanda, forKlader, grad, hoppskal, matcha, matchskal, plaggen, type Fargnyckel, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
+import { blanda, forKlader, grad, hoppskal, matcha, matchskal, plaggen, sittandeForst, type Fargnyckel, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
+import type { Fotpar } from "@kardua/passform";
 import type { Hyllsko } from "./kund";
+import { sitter } from "./passa";
 
 /** Skorna som finns i fotot, i den ordning vi föredrar dem när flera går lika bra. Samma som på sajten. */
 export const iFotot = [["omvag", "konjak"], ["kvarter", "vit"], ["sent", "svart"], ["kaj", "marin"]] as const satisfies readonly (readonly [string, Fargnyckel])[];
@@ -9,13 +11,14 @@ export const kladval: readonly Klader[] = ["alla", "vardag", "fint"];
 export const arPlagg = (s: string | undefined): s is Plagg => !!s && (plaggen as readonly string[]).includes(s);
 
 const skalen: readonly Matchskal[] = ["varm", "vit", "ton", "mork", "lugn"];
-/** Skorna till plagget: grupperade efter varför de går ihop, de som också går bra, och färgerna vi hade hoppat över. */
-export function skorTill(plagg: Plagg, skor: readonly Sko[], klader: Klader) {
+/** Skorna till plagget: grupperade efter varför de går ihop, de som också går bra, och färgerna vi hade hoppat över. Går två par lika bra kommer det som sitter först. */
+export function skorTill(plagg: Plagg, skor: readonly Sko[], klader: Klader, par: Fotpar | null = null) {
+  const iOrdning = (l: Sko[]) => sittandeForst(blanda(l), par && ((s) => sitter(s, par)));
   const { bast, bra } = matcha(plagg, forKlader(skor, klader));
   const { hoppa } = matcha(plagg, skor);
   return {
-    grupper: skalen.map((s) => ({ skal: s, skor: blanda(bast.filter((x) => matchskal(plagg, x.farg!) === s)) })).filter((g) => g.skor.length).sort((a, b) => b.skor.length - a.skor.length),
-    bra: blanda(bra),
+    grupper: skalen.map((s) => ({ skal: s, skor: iOrdning(bast.filter((x) => matchskal(plagg, x.farg!) === s)) })).filter((g) => g.skor.length).sort((a, b) => b.skor.length - a.skor.length),
+    bra: iOrdning(bra),
     hoppa: (["nara", "strider"] as const).map((h) => ({ skal: h, farger: hoppa.filter((f) => hoppskal(f) === h) })).filter((h) => h.farger.length),
   };
 }

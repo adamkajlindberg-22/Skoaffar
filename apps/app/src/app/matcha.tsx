@@ -20,7 +20,7 @@ import { Val } from "@/komponenter/Val";
 import { bild } from "@/lib/bilder";
 import { taFoto, valjFoto, type Valtfoto } from "@/lib/foto";
 import { kannVal } from "@/lib/kann";
-import { useHylla } from "@/lib/kund";
+import { useFotpass, useHylla } from "@/lib/kund";
 import { arPlagg, battre, hyllanTill, iFotot, kladval, skorTill, type Fotosko } from "@/lib/matcha";
 import type { Lastfarg } from "@/lib/plaggfarg";
 import { useSkor } from "@/lib/skor";
@@ -110,7 +110,8 @@ function Svaret({ plagg, namn, skor, klader, sattKlader, bredd }: { plagg: Plagg
   const router = useRouter();
   const ljus = useLjus();
   const mina = hyllanTill(plagg, useHylla(), skor).slice(0, 3);
-  const { grupper, bra, hoppa } = skorTill(plagg, skor, klader);
+  const pass = useFotpass();
+  const { grupper, bra, hoppa } = skorTill(plagg, skor, klader, pass?.par ?? null);
   return (
     <View style={stil.svar}>
       <View style={stil.del}>

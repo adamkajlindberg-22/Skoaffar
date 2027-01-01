@@ -1,7 +1,7 @@
 "use client";
 
 import { antalGanger } from "@kardua/passform";
-import { blanda, forKlader, grad, hoppskal, matcha, matchskal, plaggen, plaggton, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
+import { blanda, forKlader, grad, hoppskal, matcha, matchskal, plaggen, plaggton, sittandeForst, type Klader, type Matchskal, type Plagg, type Sko } from "@kardua/shopify";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
@@ -14,8 +14,9 @@ import { klass } from "@/lib/form";
 import { breddI } from "@/lib/frimatt";
 import { fargenAv, somPar } from "@/lib/hylla";
 import type { Skorna } from "@/lib/katalog";
-import { useKund, type Hyllsko } from "@/lib/kund";
+import { useFotpass, useKund, type Hyllsko } from "@/lib/kund";
 import { useArKlient } from "@/lib/lager";
+import { sitter } from "@/lib/passa";
 import { piltangent } from "@/lib/rorelse";
 import { skrivFraga } from "@/lib/skrivfraga";
 import delat from "./Verktyg.module.css";
@@ -94,10 +95,13 @@ function Svaret({ skor, plagg, klader, sattKlader }: { skor: Sko[]; plagg: Plagg
   const t = useTranslations("matcha");
   const klient = useArKlient();
   const { hylla } = useKund();
+  const pass = useFotpass();
+  /* Går två par lika bra till plagget vill kunden se det som sitter. */
+  const iOrdning = (l: Sko[]) => sittandeForst(blanda(l), pass && ((s) => sitter(s, pass.par)));
   const namn = t(`plagg.${plagg}`).toLowerCase();
   const { bast, bra } = matcha(plagg, forKlader(skor, klader));
   const { hoppa } = matcha(plagg, skor);
-  const grupper = (["varm", "vit", "ton", "mork", "lugn"] as Matchskal[]).map((s) => [s, blanda(bast.filter((x) => matchskal(plagg, x.farg!) === s))] as const).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+  const grupper = (["varm", "vit", "ton", "mork", "lugn"] as Matchskal[]).map((s) => [s, iOrdning(bast.filter((x) => matchskal(plagg, x.farg!) === s))] as const).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
   const mina = !klient ? [] : hylla.flatMap((s) => {
     const farg = skor.find((x) => x.handle === s.handle)?.farg ?? fargenAv(s);
     return !s.paVag && farg && s.bild && grad(plagg, farg) >= 2 ? [{ s, grad: grad(plagg, farg) }] : [];
@@ -127,7 +131,7 @@ function Svaret({ skor, plagg, klader, sattKlader }: { skor: Sko[]; plagg: Plagg
         </section>
       )}
       {grupper.map(([s, lista]) => <Grupp key={`${plagg}-${klader}-${s}`} rubrik={t(`skal.${s}.rubrik`)} text={t(`skal.${s}.text`)} lista={lista} />)}
-      {bra.length > 0 && <Grupp key={`${plagg}-${klader}-bra`} rubrik={t("ocksa")} lista={blanda(bra)} />}
+      {bra.length > 0 && <Grupp key={`${plagg}-${klader}-bra`} rubrik={t("ocksa")} lista={iOrdning(bra)} />}
       {!bast.length && !bra.length && <p className="ingress">{t("ingen", { plagg: namn })}</p>}
       {hoppa.length > 0 && (
         <section className={css.hoppa}>
