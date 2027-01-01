@@ -33,7 +33,8 @@ export default function Packa() {
   const mina = (egna ? hylla : exempelhylla()).map((s) => tillResa(s, butiken));
   const krav: Krav[] = [...vader, ...underlag];
   const val = packa(mina, { dagar, vader, underlag });
-  const namn = rada(val.par.map((p) => p.namn));
+  /* Exempelskorna heter bara vad de är, så mitt i en mening skrivs de med liten bokstav. */
+  const namn = rada(val.par.map((p) => (egna ? p.namn : p.namn.toLowerCase())));
   const saknas = krav.length ? ([...val.saknas.vader, ...val.saknas.underlag] as Krav[]) : [];
   /* Saknas något räcker paren inte, och då får det inte stå att de gör det. */
   const resten = saknas.length ? t("packa.inteNog", { vad: rada(saknas.map(ord)) }) : t("packa.racker", { antal: val.par.length });

@@ -1,4 +1,4 @@
-import { bedom, bedomPar, harSnoren, luftFramforTan, inreMatt, langstaFoten, motEgen, slutsald, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
+import { bedom, bedomPar, harSnoren, luftFramforTan, inreMatt, langstaFoten, motEgen, slutsald, utrymme, valjStorlek, type Fotpar, type Heldom, type Passning, type Skostorlek } from "@kardua/passform";
 import type { Sko, Storlek } from "@kardua/shopify";
 import { somPar, sortenAv } from "./hylla";
 import type { Hyllsko } from "./kund";
@@ -26,10 +26,13 @@ export interface Dom {
   sida: "vanster" | "hoger" | "lika";
 }
 
+/** Så mycket luft framför tån ska just den skon ha. Leverantörens egna gränser går före sortens. */
+export const granserna = (sko: Pick<Sko, "granser" | "typ">) => sko.granser ?? utrymme[sko.typ];
+
 export function doma(sko: Sko, storlek: Storlek, par: Fotpar): Dom {
   const { fot, sida } = langstaFoten(par);
   const matt = mattFor(storlek);
-  return { storlek: matt, passning: bedomPar(par, matt, sko.typ, sko.granser ?? undefined), langd: bedom(fot, matt, sko.typ, sko.granser ?? undefined), luft: luftFramforTan(fot, matt), sida };
+  return { storlek: matt, passning: bedomPar(par, matt, sko.typ, sko.granser ?? undefined), langd: bedom(fot, matt, sko.typ, sko.granser ?? undefined), luft: luftFramforTan(fot, matt, granserna(sko)), sida };
 }
 
 /** Bästa storleken som går att köpa. Räknar bara med riktiga innermått om inte raknade tillåts. */

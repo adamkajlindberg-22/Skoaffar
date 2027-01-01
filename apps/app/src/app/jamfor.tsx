@@ -17,7 +17,7 @@ import { Uppifran } from "@/komponenter/Uppifran";
 import { bild } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { useFotpass } from "@/lib/kund";
-import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
+import { doma, exempelfot, granserna, mattFor, narmast } from "@/lib/passa";
 import { useSkor } from "@/lib/skor";
 import { rada, skrivTal, sprak, t, tfri } from "@/lib/texter";
 import { medSkor } from "@/komponenter/Butiken";
@@ -66,7 +66,7 @@ function Jamfor() {
   const vem = t("passning.dig");
   const rubrik = !pass ? t("jamfor.domRubrik.exempel") : sitter.length === 2 ? t("jamfor.domRubrik.bada", { vem }) : sitter[0] ? t(utan.length ? "jamfor.domRubrik.en" : "jamfor.domRubrik.a", { a: sitter[0].sko.namn, vem })
     : utan.length === 2 ? t("jamfor.domRubrik.vetInte") : utan.length ? t("jamfor.domRubrik.inte", { a: skorna.find((r) => r.storlek.matt)!.sko.namn, vem }) : t("jamfor.domRubrik.ingen", { vem });
-  const luft = (r: Rad) => t(!r.storlek.matt ? "jamfor.utanMatt" : r.dom.luft < 0 ? "jamfor.kort" : "jamfor.luft", { namn: r.sko.namn, mm: Math.abs(r.dom.luft) });
+  const luft = (r: Rad) => t(!r.storlek.matt ? "jamfor.utanMatt" : r.dom.luft < 0 ? "jamfor.kort" : "jamfor.luft", { namn: r.sko.namn, mm: Math.abs(r.dom.luft), min: granserna(r.sko)[0], max: granserna(r.sko)[1] });
   const valj = (h: string) => sattValda(([p, q]) => (byter === 0 ? [h, h === q ? p : q] : [h === p ? q : p, h]));
 
   return (

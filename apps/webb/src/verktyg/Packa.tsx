@@ -46,7 +46,8 @@ export function Packa() {
   const ord = (x: string) => t(`ord.${x}` as "ord.regn");
   const vaxla = <T,>(alla: T[], x: T) => (alla.includes(x) ? alla.filter((y) => y !== x) : [...alla, x]);
   const tomt = !vader.length && !underlag.length;
-  const namn = lista(val.par.map((p) => kortnamn(p.sko.namn)));
+  /* Exempelskorna heter bara vad de är, så mitt i en mening skrivs de med liten bokstav. */
+  const namn = lista(val.par.map((p) => (egna ? kortnamn(p.sko.namn) : p.sko.namn.toLowerCase())));
   const fattas = tomt ? [] : [...val.saknas.vader, ...val.saknas.underlag];
   const nu = idag();
   const klarar = (p: (typeof mina)[number]) => [...vader.filter((v) => p.vader.includes(v) || (v === "varme" && p.vader.includes("torrt"))), ...underlag.filter((u) => (p.underlag as string[]).includes(u))].map(ord);

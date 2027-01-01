@@ -869,7 +869,7 @@
     "mat": "Mät dina fötter",
     "tillSkon": "Till {namn}",
     "byt": "Byt plats",
-    "luft": "{namn} har {mm} mm framför tån.",
+    "luft": "{namn} har {mm} mm framför tån och ska ha {min} till {max}.",
     "kort": "{namn} är {mm} mm för kort.",
     "utanMatt": "Innermåttet på {namn} saknas, så vi kan inte säga hur den sitter."
   },

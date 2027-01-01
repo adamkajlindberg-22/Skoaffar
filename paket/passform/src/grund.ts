@@ -82,8 +82,11 @@ export function bedom(fot: Fot, sko: Skostorlek, typ: Skotyp, g: Granser = utrym
   return "glappar";
 }
 
-/** Luften framför tån i hela millimeter, så som den visas för kunden. */
-export const luftFramforTan = (fot: Fot, sko: Skostorlek): number => Math.round(sko.inreLangd - fot.langd) + 0;
+/** Luften framför tån i hela millimeter, så som den visas för kunden. Med gränserna avrundas den åt samma håll som domen, så att siffran aldrig säger emot den. */
+export function luftFramforTan(fot: Fot, sko: Skostorlek, g?: Granser): number {
+  const luft = sko.inreLangd - fot.langd;
+  return (g && luft < g[0] ? Math.floor(luft) : g && luft > g[1] ? Math.ceil(luft) : Math.round(luft)) + 0;
+}
 
 export interface LangstaFoten {
   sida: Sida | "lika";

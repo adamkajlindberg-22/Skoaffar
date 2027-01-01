@@ -869,7 +869,7 @@
     "mat": "Measure your feet",
     "tillSkon": "Go to {namn}",
     "byt": "Swap",
-    "luft": "{namn} has {mm} mm in front of the toes.",
+    "luft": "{namn} has {mm} mm in front of the toes and should have {min} to {max}.",
     "kort": "{namn} is {mm} mm too short.",
     "utanMatt": "{namn} has no inside measurements, so we can't say how it fits."
   },

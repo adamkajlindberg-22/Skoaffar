@@ -14,7 +14,7 @@ import { kortnamn, rada, visaPris } from "@/lib/form";
 import { useAdress } from "@/lib/adress";
 import type { Skorna } from "@/lib/katalog";
 import { useFotpass } from "@/lib/kund";
-import { doma, exempelfot, mattFor, narmast } from "@/lib/passa";
+import { doma, exempelfot, granserna, mattFor, narmast } from "@/lib/passa";
 import { skrivFraga } from "@/lib/skrivfraga";
 import { MITT } from "@/lib/vitbild";
 import { medSkor } from "./medSkor";
@@ -73,7 +73,7 @@ function Jamforelsen(skorna: Skorna) {
   ];
 
   /* Saknas måttet säger vi det. Ritningen är då räknad från storleken, och det räcker inte till en dom. */
-  const luft = (s: Sko, matt: boolean, mm: number) => t(!matt ? "utanMatt" : mm < 0 ? "kort" : "luft", { namn: kortnamn(s.namn), mm: Math.abs(mm) });
+  const luft = (s: Sko, matt: boolean, mm: number) => t(!matt ? "utanMatt" : mm < 0 ? "kort" : "luft", { namn: kortnamn(s.namn), mm: Math.abs(mm), min: granserna(s)[0], max: granserna(s)[1] });
   const sitterA = !!sa.matt && da.passning === "sitter";
   const sitterB = !!sb.matt && db.passning === "sitter";
   const utan = !sa.matt || !sb.matt;

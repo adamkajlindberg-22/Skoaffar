@@ -55,6 +55,13 @@ describe("bedom, olika skotyper behöver olika luft", () => {
 
 describe("luft och längsta foten", () => {
   it("räknar luften i hela millimeter", () => expect(luftFramforTan(fot(267), sko(41))).toBe(6));
+  it("avrundas åt samma håll som domen, så att siffran aldrig säger emot den", () => {
+    const [f, g] = [fot(260), utrymme.sneaker];
+    for (let l = 255; l <= 290; l += 0.1) {
+      const dom = bedom(f, sko(41, l), "sneaker"), visad = luftFramforTan(f, sko(41, l), g);
+      expect(visad >= g[0] && visad <= g[1], `${l.toFixed(1)} mm`).toBe(dom === "sitter");
+    }
+  });
   it("ger noll luft som noll, inte minus noll", () => expect(Object.is(luftFramforTan(fot(280), sko(42)), 0)).toBe(true));
   it("kan bli negativ när skon är kortare än foten", () => expect(luftFramforTan(fot(285), sko(42))).toBe(-5));
   it("väljer höger när den är längst", () => expect(langstaFoten(par(264, 267))).toMatchObject({ sida: "hoger", fot: { langd: 267 }, skillnad: 3 }));
