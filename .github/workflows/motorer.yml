@@ -1,0 +1,56 @@
+name: Safari och Firefox
+
+# Samma tester som i Kontroll, men i Safaris och Firefox motorer. De flesta kunder med iPhone ser sajten i Safari.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motorer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  sajten:
+    name: Sajten i ${{ matrix.motor }}, del ${{ matrix.del }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [webkit, firefox]
+        del: [1, 2]
+    env:
+      KARDUA_MOTOR: ${{ matrix.motor }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium ${{ matrix.motor }}
+      - run: npm run build
+      - run: npm run e2e -- --retries=1 --shard=${{ matrix.del }}/2
+
+  provbutiken:
+    name: Köp och konto i ${{ matrix.motor }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [webkit, firefox]
+    env:
+      KARDUA_MOTOR: ${{ matrix.motor }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.motor }}
+      - run: npm run prov bygg
+      - run: npm run provtest -- --retries=1

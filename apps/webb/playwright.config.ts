@@ -5,6 +5,13 @@ import { existsSync } from "node:fs";
 const fardig = "/opt/pw-browsers/chromium";
 const adress = process.env.KARDUA_TEST ?? "http://localhost:3101";
 
+/* KARDUA_MOTOR=webkit kör samma tester i Safaris motor, och firefox i Firefox. Firefox har ingen telefon att härma. */
+const motor = process.env.KARDUA_MOTOR;
+const skarm = { viewport: { width: 1440, height: 900 } };
+export const dator = { ...devices[motor === "webkit" ? "Desktop Safari" : motor === "firefox" ? "Desktop Firefox" : "Desktop Chrome"], ...skarm };
+export const mobil = devices[motor === "webkit" ? "iPhone 17" : "Pixel 7"];
+export const harMobil = motor !== "firefox";
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -13,10 +20,10 @@ export default defineConfig({
   timeout: process.env.CI ? 60_000 : 25_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: [["line"]],
-  use: { baseURL: adress, locale: "sv-SE", ...(existsSync(fardig) ? { launchOptions: { executablePath: fardig } } : {}) },
+  use: { baseURL: adress, locale: "sv-SE", ...(!motor && existsSync(fardig) ? { launchOptions: { executablePath: fardig } } : {}) },
   projects: [
-    { name: "dator", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobil", use: { ...devices["Pixel 7"] } },
+    { name: "dator", use: dator },
+    ...(harMobil ? [{ name: "mobil", use: mobil }] : []),
   ],
   webServer: process.env.KARDUA_TEST ? undefined : { command: "npx next start -p 3101", url: adress, reuseExistingServer: true, timeout: 60_000 },
 });
