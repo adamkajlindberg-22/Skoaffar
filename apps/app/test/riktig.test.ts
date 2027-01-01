@@ -56,10 +56,14 @@ describe("korgen och kassan", () => {
     expect(anrop).toEqual(["POST /api/korg?sprak=sv", "GET /api/korg?sprak=sv"]);
   });
   it("hämtar kassans adress först när kunden går dit, och stannar om något har tagit slut", async () => {
-    const { arBetald, hamtaKassan, hamtaKorg } = await import("@/lib/korg");
+    const { arBetald, hamtaKassan, hamtaKorg, sakerKassa } = await import("@/lib/korg");
     svar = (vag) => (vag.startsWith("/api/kassa") ? [200, { kassa: "https://butik.invalid/kassa" }] : [200, { korg }]);
     await hamtaKorg();
     expect(await hamtaKassan()).toBe("https://butik.invalid/kassa");
+    /* En osäker adress öppnas aldrig, och kunden får veta att kassan inte svarar. */
+    svar = (vag) => (vag.startsWith("/api/kassa") ? [200, { kassa: "http://butik.invalid/kassa" }] : [200, { korg }]);
+    expect(await hamtaKassan()).toBeNull();
+    expect([sakerKassa("http://localhost:3106/kassa/1", "http://localhost:3105"), sakerKassa("http://localhost:3106/kassa/1", "https://kardua.se"), sakerKassa("http://localhost.ond.se/", "http://localhost:3105")]).toEqual([true, false, false]);
     expect(await arBetald()).toBe(false);
     svar = () => [409, { fel: "slutrad", korg: { ...korg, rader: [{ ...rad, slut: true }] } }];
     expect(await hamtaKassan()).toBeNull();

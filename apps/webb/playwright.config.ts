@@ -20,10 +20,17 @@ export default defineConfig({
   timeout: process.env.CI ? 60_000 : 25_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: [["line"]],
-  use: { baseURL: adress, locale: "sv-SE", ...(!motor && existsSync(fardig) ? { launchOptions: { executablePath: fardig } } : {}) },
+  use: {
+    baseURL: adress,
+    locale: "sv-SE",
+    /* Firefox på en maskin utan skärmkort vill annars inte rita i 3D. */
+    ...(motor === "firefox" ? { launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } } : {}),
+    ...(!motor && existsSync(fardig) ? { launchOptions: { executablePath: fardig } } : {}),
+  },
   projects: [
     { name: "dator", use: dator },
     ...(harMobil ? [{ name: "mobil", use: mobil }] : []),
   ],
-  webServer: process.env.KARDUA_TEST ? undefined : { command: "npx next start -p 3101", url: adress, reuseExistingServer: true, timeout: 60_000 },
+  /* Utan https slänger Safari kakorna, om servern inte vet att den körs på den egna datorn. */
+  webServer: process.env.KARDUA_TEST ? undefined : { command: "npx next start -p 3101", env: { KARDUA_ADRESS: adress }, url: adress, reuseExistingServer: true, timeout: 60_000 },
 });

@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { avbruten } from "../e2e/motor";
 
 export const TJANSTER = "http://localhost:3106";
 /** Styr låtsastjänsterna. Shopify som inte svarar: { shopify: "nere" }. Se prov/tjanster.mjs. */
@@ -19,8 +20,8 @@ export async function loggaIn(page: Page, sprak: "sv" | "en" = "sv", kund?: stri
 /** Allt som går fel i webbläsaren samlas här. Ett test avslutas med expect(fel).toEqual([]). */
 export function felen(page: Page): string[] {
   const fel: string[] = [];
-  page.on("pageerror", (e) => fel.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !m.location().url.startsWith(TJANSTER)) fel.push(`${m.text()} ${m.location().url}`); });
+  page.on("pageerror", (e) => { if (!avbruten(e.message)) fel.push(e.message); });
+  page.on("console", (m) => { if (m.type() === "error" && !avbruten(m.text()) && !m.location().url.startsWith(TJANSTER)) fel.push(`${m.text()} ${m.location().url}`); });
   return fel;
 }
 /** Ett meddelande från Shopify, signerat som deras. */

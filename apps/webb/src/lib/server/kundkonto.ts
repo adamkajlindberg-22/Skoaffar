@@ -3,13 +3,14 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { dekryptera, harHemlighet, kryptera, slump } from "./hemlig";
+import { baraHttps } from "./kakor";
 
 /** Inloggningen är Shopifys kundkonto: e-post och en engångskod. Vi ser aldrig något lösenord. */
 export const harKonto = () => Boolean(process.env.SHOPIFY_DOMAN && process.env.SHOPIFY_KUNDKLIENT && harHemlighet());
 
 const KONTO = "kardua_konto";
 const RESA = "kardua_inloggning";
-const kaka = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" } as const;
+const kaka = { httpOnly: true, sameSite: "lax", secure: baraHttps, path: "/" } as const;
 
 const Session = z.object({ tillgang: z.string(), fornya: z.string(), id: z.string(), kundId: z.string(), slut: z.number() });
 type Session = z.infer<typeof Session>;

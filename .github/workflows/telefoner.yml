@@ -1,0 +1,67 @@
+name: Appen i telefoner
+
+# Appen byggs så som den blir i butikerna och körs i en iPhone-simulator och en Android-emulator mot provbutiken.
+# Det tar en halvtimme, så det körs bara när appen eller det den bygger på ändras.
+on:
+  push:
+    paths: ["apps/app/**", "paket/**", ".github/workflows/telefoner.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telefoner-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  EXPO_NO_TELEMETRY: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "true"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  EXPO_PUBLIC_KARDUA_ADRESS: http://localhost:3105
+
+jobs:
+  iphone:
+    name: iPhone
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/app/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/app
+      - run: bash apps/app/telefonprov/iphone.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: iphone, path: apps/app/telefonprov/ut, if-no-files-found: ignore, retention-days: 7 }
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/app/package-lock.json
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/app
+      - run: bash apps/app/telefonprov/android.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: android, path: apps/app/telefonprov/ut, if-no-files-found: ignore, retention-days: 7 }

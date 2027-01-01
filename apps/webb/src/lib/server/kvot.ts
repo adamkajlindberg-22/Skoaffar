@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { databas } from "./data";
 import { slump, stampel } from "./hemlig";
+import { baraHttps } from "./kakor";
 import { ipAv } from "./ursprung";
 
 export type Slag = "studion" | "fraga";
@@ -26,7 +27,7 @@ async function gast(): Promise<string> {
   const finns = kakor.get(GAST)?.value;
   if (finns && /^[\w-]{22}$/.test(finns)) return finns;
   const ny = slump(16);
-  kakor.set(GAST, ny, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api", maxAge: 60 * 60 * 24 * 365 });
+  kakor.set(GAST, ny, { httpOnly: true, sameSite: "lax", secure: baraHttps, path: "/api", maxAge: 60 * 60 * 24 * 365 });
   return ny;
 }
 

@@ -24,7 +24,8 @@
 }
 @media (min-width: 75em) and (min-aspect-ratio: 5/4) { .valt { display: none; } }
 @media not ((min-width: 60em) and (min-aspect-ratio: 5/4)) {
-  .scen { gap: 16px; color: inherit; padding-top: calc(80px + env(safe-area-inset-top)); }
+  /* En kolumn som aldrig blir bredare än skärmen. Safari lät annars innehållet bestämma. */
+  .scen { grid-template-columns: minmax(0, 1fr); gap: 16px; color: inherit; padding-top: calc(80px + env(safe-area-inset-top)); }
   .foto { aspect-ratio: 16 / 9; }
   @media (max-aspect-ratio: 1/1) { .foto { aspect-ratio: 1 / .9; max-height: 52vh; max-height: 52svh; width: 100%; } }
   .prover { max-width: 44rem; }

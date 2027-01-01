@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { avbruten } from "./motor";
 
 /* Det kunden har sparat kan vara gammalt eller trasigt. Då ska varje verktyg ändå gå att använda. */
 const trasigt = {
@@ -18,7 +19,7 @@ const hopp = (page: Page) => page.addInitScript(() => {
 test("verktygen tål gamla och trasiga sparade uppgifter", async ({ page }) => {
   test.setTimeout(90_000);
   const fel: string[] = [];
-  page.on("pageerror", (e) => fel.push(e.message));
+  page.on("pageerror", (e) => { if (!avbruten(e.message)) fel.push(e.message); });
   await med(page, trasigt);
   for (const v of ["skohyllan", "packa", "dagens-skor", "provrundan", "snorningen", "skovard", "fotpasset", "matcha", "jamfor", "fraga", "konto", "hjalp-mig-valja", "skor", "skor/kangor/backe", ""]) {
     await page.goto(`/sv/${v}`);

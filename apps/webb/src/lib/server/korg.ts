@@ -3,12 +3,13 @@ import { hamtaKorg, laggTill, skapaKorg, type Butik, type Korg, type Korgvara } 
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { allaSkor } from "../butik";
+import { baraHttps } from "./kakor";
 
 /** Shopifys korg. Kunden har bara dess nummer, i en kaka som sidans kod inte kan läsa. */
 export const KORGKAKA = "kardua_korg";
 /** Korgen har varit kopplad till ett konto. Loggar kunden ut får nästa person vid datorn inte dess kassa. */
 export const KUNDKAKA = "kardua_korgkund";
-export const kakval = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 14 } as const;
+export const kakval = { httpOnly: true, sameSite: "lax", secure: baraHttps, path: "/", maxAge: 60 * 60 * 24 * 14 } as const;
 
 export const sprakAv = (req: NextRequest) => (req.nextUrl.searchParams.get("sprak") === "en" ? "en" : "sv") as "sv" | "en";
 

@@ -6,7 +6,6 @@ let kassa: ShopifyCheckout | null = null;
 
 /** Öppnar Shopifys kassa inne i appen. Finns inte den inbyggda delen, som i Expo Go, öppnas samma kassa i telefonens webbläsare. */
 export async function oppnaKassa(url: string, klart: () => void, betald: () => Promise<boolean>): Promise<void> {
-  if (!url.startsWith("https://")) return;
   try {
     const kit = require("@shopify/checkout-kit-react-native") as typeof import("@shopify/checkout-kit-react-native");
     kassa ??= new kit.ShopifyCheckout();

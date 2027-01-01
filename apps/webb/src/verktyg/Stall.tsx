@@ -13,6 +13,7 @@ import { lasLjus } from "@/lib/ljus";
 import { sparaFil } from "@/lib/sparafil";
 import type { Lage, Stallvy } from "@/lib/stall";
 import { narDetArDags } from "@/lib/dags";
+import { delaFil } from "@/lib/dela";
 import css from "./Stall.module.css";
 import studio from "./Studio.module.css";
 import v from "./Verktyg.module.css";
@@ -160,8 +161,7 @@ export function Stall({ skor, vald, valjare }: { skor: Skoval[]; vald: string; v
       const blob = await gorBild();
       if (!blob) return;
       const f = new File([blob], namnet, { type: "image/jpeg" });
-      if (hur === "dela" && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }).catch(() => {});
-      else await sparaFil(blob, namnet);
+      if (hur === "spara" || !(await delaFil(f))) await sparaFil(blob, namnet);
     } finally { sattSparar(false); }
   };
   const kanDela = redo && typeof navigator !== "undefined" && "canShare" in navigator;

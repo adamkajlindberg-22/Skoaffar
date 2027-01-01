@@ -7,11 +7,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Tradning } from "@/komponenter/Snore";
 import { useAdress } from "@/lib/adress";
+import { delaFil } from "@/lib/dela";
 import { klass } from "@/lib/form";
 import { krympFoto } from "@/lib/hylla";
 import type { Skorna } from "@/lib/katalog";
 import { useOppet } from "@/lib/oppet";
 import { piltangent } from "@/lib/rorelse";
+import { sparaFil } from "@/lib/sparafil";
 import { synligt } from "@/lib/synligt";
 import { Foreefter } from "./Foreefter";
 import { medSkor } from "./medSkor";
@@ -207,7 +209,7 @@ function Spara({ url, namn }: { url: string; namn: string }) {
   const fil = `kardua-${namn.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}.jpg`;
   const dela = async () => {
     const f = new File([await (await fetch(url)).blob()], fil, { type: "image/jpeg" });
-    if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text: t("delaText", { sko: namn }) }).catch(() => {});
+    if (!(await delaFil(f, t("delaText", { sko: namn })))) await sparaFil(f, fil);
   };
   const kanDela = typeof navigator !== "undefined" && "canShare" in navigator;
   return (

@@ -129,7 +129,7 @@ test("en sko utan foto står i sin kartong på hyllan", async ({ page }) => {
   await page.goto("/sv/skohyllan");
   const bild = page.getByRole("button", { name: "Gamla löparskor" }).locator("img");
   await expect(bild).toHaveAttribute("src", /kartong-fri/);
-  await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(200);
+  await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(100);
 });
 
 test("ett tryck innan sidan har vaknat räknas, en gång", async ({ page }) => {

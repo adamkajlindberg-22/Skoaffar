@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { urklipp } from "./motor";
 
 const dag = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const sko = (o: object = {}) => ({ id: "a", handle: "omvag", namn: "Omväg", bild: "/bilder/omvag-fri.webp", form: "lag", eu: 42, inre: 281, pris: 1495, material: "lader", vader: ["torrt"], underlag: ["gata"], burna: [], forut: 0, vardad: null, paVag: false, kom: dag(3), tillagd: dag(3), svar: null, ...o });
@@ -75,11 +76,11 @@ test("en delad länk har alltid en bild som appar kan visa", async ({ request })
 test("önskelistan tar med skorna och rätt storlek till den som ska köpa", async ({ page, context, browser, isMobile }) => {
   await med(page, { personer: [maja], aktiv: "p", svep: [{ handle: "omvag", ja: true }, { handle: "torg", ja: true }, { handle: "vals", ja: false }] });
   await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: (d: { url: string }) => { (window as unknown as { delat: string }).delat = d.url; return Promise.resolve(); } }); });
-  if (!isMobile) await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const kopierat = isMobile ? () => page.evaluate(() => (window as unknown as { delat: string }).delat) : await urklipp(page, context);
   await page.goto("/sv/skor?gillade=1&sitter=0");
   await page.getByRole("button", { name: "Skicka önskelistan" }).click();
   if (!isMobile) await expect(page.getByText("Länken är kopierad")).toBeVisible();
-  const lank = await page.evaluate((m) => (m ? (window as unknown as { delat: string }).delat : navigator.clipboard.readText()), isMobile);
+  const lank = await kopierat();
   /* Måtten får bara ligga efter #, som aldrig skickas till servern. */
   expect(lank.split("#")[0]).not.toMatch(/264|Maja/);
 

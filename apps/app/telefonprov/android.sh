@@ -1,0 +1,33 @@
+#!/bin/bash
+# Bygger appen för Android och går igenom den i en emulator. Körs på Linux med KVM: bash apps/app/telefonprov/android.sh
+source "$(dirname "$0")/gemensamt.sh"
+export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$SDK"
+BILD="system-images;android-36;google_apis;x86_64"
+if [ -n "${CI:-}" ]; then
+  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+  sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+fi
+(butiken) &
+B=$!
+( (yes || true) | sdkmanager --install emulator "$BILD" > "$UT/sdk.log" 2>&1 || { tail -20 "$UT/sdk.log"; exit 1; } ) &
+K=$!
+cd "$HAR/.."
+CI=1 npx expo prebuild --platform android --clean --no-install > "$UT/prebuild.log" 2>&1 || { tail -40 "$UT/prebuild.log"; exit 1; }
+# Provbutiken ligger på den egna datorn utan https. Det är bara det här bygget som får prata med den.
+sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+wait $B
+(cd android && ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=x86_64 > "$UT/gradle.log" 2>&1) || { grep -nE "error:|FAILED|What went wrong" -A6 "$UT/gradle.log" | head -60; tail -30 "$UT/gradle.log"; exit 1; }
+wait $K
+echo no | avdmanager create avd -n kardua -k "$BILD" -d pixel_7 --force > /dev/null
+nohup emulator -avd kardua -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$UT/emulator.log" 2>&1 &
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+for a in window_animation_scale transition_animation_scale; do adb shell settings put global $a 1; done
+adb reverse tcp:3105 tcp:3105; adb reverse tcp:3106 tcp:3106
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+adb shell cmd locale set-app-locales se.kardua.app --locales sv-SE || true
+maestro_finns
+adb logcat -c
+K2=0; kor || K2=1
+adb logcat -d -s ReactNativeJS:V AndroidRuntime:E > "$UT/logg.txt" || true
+exit $K2

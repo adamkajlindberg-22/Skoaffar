@@ -1,0 +1,20 @@
+# Öppnar en skärm med appens egen länk och fotograferar den. Telefonen kan fråga om appen får öppnas.
+appId: se.kardua.app
+---
+- openLink: kardua://${VAG}
+- runFlow:
+    when:
+      visible: "Öppna|Open"
+    commands:
+      - tapOn: "Öppna|Open"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: ${NAMN}
+- runFlow:
+    when:
+      true: ${NER == "ja"}
+    commands:
+      - scroll
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: ${NAMN}-ner

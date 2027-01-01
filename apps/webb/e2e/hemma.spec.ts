@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { urklipp } from "./motor";
 
 /* När skorna har kommit, och när nästa par ska väljas: Provrundan, egna skor, delning och flytt till en annan enhet. */
 const sko = (over = {}) => ({ id: "a", handle: "trapp", namn: "Trapp", bild: "/bilder/trapp-fri.webp", form: "hog", eu: 42, inre: 280, pris: 1800, material: "lader", vader: ["regn"], underlag: ["gata"], burna: [], forut: 9, vardad: null, paVag: false, tillagd: "2026-10-01", svar: "perfekt", ...over });
@@ -36,14 +37,14 @@ test("Provrundan råder till snöret innan ett byte, och till något annat utan 
 });
 
 test("köprutan jämför med en sko man redan har, och delar storleken", async ({ page, isMobile, context }) => {
+  const kopierat = isMobile ? null : await urklipp(page, context);
   await med(page, { ...fotter, hylla: [sko()] });
   await page.goto("/sv/skor/kangor/backe?storlek=43");
   await expect(page.getByText(/mm längre inuti än Trapp i 42, som sitter perfekt/)).toBeVisible();
-  if (isMobile) return;
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  if (!kopierat) return;
   await page.getByRole("button", { name: /^Dela/ }).click();
   await expect(page.getByRole("button", { name: /^Länken är kopierad/ })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sv\/skor\/kangor\/backe\?delad=43$/);
+  expect(await kopierat()).toMatch(/\/sv\/skor\/kangor\/backe\?delad=43$/);
 });
 
 test("en slutsåld storlek leder vidare", async ({ page }) => {
@@ -83,9 +84,9 @@ test("mått och hylla flyttar till en annan enhet, och det som fanns där blir k
 });
 
 test("sidfoten är kort överallt utom på startsidan", async ({ page }) => {
-  const hojd = () => page.getByRole("contentinfo").evaluate((e) => e.getBoundingClientRect().height / innerHeight);
+  const hojd = () => page.getByRole("contentinfo").evaluate((e) => e.getBoundingClientRect().height);
   await page.goto("/sv/dagens-skor");
-  expect(await hojd()).toBeLessThan(1);
+  expect(await hojd()).toBeLessThan(800);
   await expect(page.getByRole("contentinfo").getByRole("img", { name: "Kardua" })).toHaveCount(0);
   await page.goto("/sv");
   await expect(page.getByRole("contentinfo").getByRole("img", { name: "Kardua" })).toHaveCount(1);

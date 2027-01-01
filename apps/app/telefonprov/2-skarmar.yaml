@@ -1,0 +1,135 @@
+# Varje skärm, uppifrån och en bit ner.
+appId: se.kardua.app
+name: Alla skärmar
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Hyllan"
+    timeout: 90000
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "verktyg"
+      NAMN: "skarm-01-verktyg"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "rontgen"
+      NAMN: "skarm-02-rontgen"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "studion"
+      NAMN: "skarm-03-studion"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "fraga"
+      NAMN: "skarm-04-fraga"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan"
+      NAMN: "skarm-05-hyllan"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "valj"
+      NAMN: "skarm-06-valj"
+      NER: "nej"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "matcha"
+      NAMN: "skarm-07-matcha"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "svep"
+      NAMN: "skarm-08-svep"
+      NER: "nej"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "jamfor"
+      NAMN: "skarm-09-jamfor"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "skoaret"
+      NAMN: "skarm-10-skoaret"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "uppgifter"
+      NAMN: "skarm-11-uppgifter"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/dagens"
+      NAMN: "skarm-12-dagens"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/packa"
+      NAMN: "skarm-13-packa"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/laga"
+      NAMN: "skarm-14-laga"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/prova"
+      NAMN: "skarm-15-prova"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/snorning"
+      NAMN: "skarm-16-snorning"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/vard"
+      NAMN: "skarm-17-vard"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/lagg-till"
+      NAMN: "skarm-18-lagg-till"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "hyllan/andra"
+      NAMN: "skarm-19-andra"
+      NER: "nej"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "sko/${SKO}"
+      NAMN: "skarm-20-sko"
+      NER: "ja"
+- runFlow:
+    file: steg/till.yaml
+    env:
+      VAG: "finns-inte"
+      NAMN: "skarm-21-finns-inte"
+      NER: "nej"

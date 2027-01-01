@@ -15,7 +15,7 @@ import { Tryck } from "@/komponenter/Tryck";
 import { bild } from "@/lib/bilder";
 import { leveransdag, visaDag, visaPris } from "@/lib/form";
 import { oppnaKassa } from "@/lib/kassa";
-import { andraAntal, arBetald, hamtaKassan, hamtaKorg, kopKlart, laggIKorgen, useKorg } from "@/lib/korg";
+import { andraAntal, arBetald, hamtaKassan, hamtaKorg, kassanStangd, kopKlart, laggIKorgen, useKorg } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { doma } from "@/lib/passa";
 import { adress } from "@/lib/server";
@@ -143,7 +143,7 @@ function Kassa({ korg, jobbar }: { korg: Korg; jobbar: boolean }) {
     sattOppnar(true);
     const kassa = await hamtaKassan();
     sattOppnar(false);
-    if (kassa) await oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); }, arBetald);
+    if (kassa) await oppnaKassa(kassa, () => { kopKlart(korg); router.dismissAll(); router.replace("/hyllan"); }, arBetald).catch(kassanStangd);
   };
   return (
     <View style={{ gap: 10 }}>

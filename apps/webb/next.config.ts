@@ -47,9 +47,13 @@ const config: NextConfig = {
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       ...(oppen ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
     ];
+    /* Next låter annars webbläsaren visa en gammal sida medan en ny hämtas, och Firefox gör det: en sko som kommit in igen stod kvar som slut. Webbläsaren ska fråga först. Servern har kvar sin egen kopia. */
+    const fraga = [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }];
     const lange = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
       { source: "/:path*", headers: alltid },
+      { source: "/:sprak(sv|en)/:path*", headers: fraga },
+      { source: "/api/skor/:path*", headers: fraga },
       { source: "/film/:path*", headers: lange },
       { source: "/slinga/:path*", headers: lange },
       { source: "/3d/:path*", headers: lange },

@@ -75,11 +75,18 @@ export const andraRader = (rader: readonly Lokalrad[], radId: string, antal: num
 export const andraAntal = async (radId: string, antal: number, variantId?: string): Promise<boolean> =>
   adress ? anropa({ method: "PATCH", body: JSON.stringify({ radId, antal, variantId }) }) : lokalt((r) => andraRader(r, radId, antal, variantId));
 
+/** Kunden skickas bara till en säker kassa. Provas appen mot en butik på den egna datorn får kassan ligga där också. */
+export const sakerKassa = (url: string, server = adress) => url.startsWith("https://") || (!!server?.startsWith("http://localhost:") && url.startsWith("http://localhost:"));
+
+/** Kassan gick inte att visa. */
+export const kassanStangd = () => satt({ fel: "kassa" });
+
 /** Adressen till Shopifys kassa, på kundens språk. Hämtas först när kunden går dit, så att den är färsk och servern har kollat lagret. null när det inte går, och då står det varför. */
 export async function hamtaKassan(): Promise<string | null> {
   satt({ jobbar: true, fel: null });
   try {
     const { kassa } = await hamta<{ kassa: string }>(`/api/kassa?sprak=${sprak}`, { method: "POST" });
+    if (!sakerKassa(kassa)) throw new Error("Kassans adress är inte säker");
     satt({ jobbar: false });
     return kassa;
   } catch (e) {
