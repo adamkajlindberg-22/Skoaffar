@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: telefoner-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   EXPO_NO_TELEMETRY: "1"
@@ -26,6 +22,9 @@ env:
 jobs:
   iphone:
     name: iPhone
+    concurrency:
+      group: telefoner-iphone-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: macos-26
     timeout-minutes: 75
     steps:
@@ -47,6 +46,9 @@ jobs:
 
   android:
     name: Android
+    concurrency:
+      group: telefoner-android-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

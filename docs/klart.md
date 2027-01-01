@@ -69,7 +69,7 @@ Varje sak provades på samma sätt:
 | Vädret går inte att hämta | Kunden väljer vädret själv |
 | Leverantören tar bort ett foto | Skon står i sin kartong |
 | Webbläsaren kan inte spara | Sidan säger till |
-| Långsam telefon | Tryck, foton, text och skickade formulär från innan sidan har vaknat följer med |
+| Långsam telefon | Tryck, foton, text och skickade formulär från innan sidan har vaknat följer med. Ett tryck medan fotot görs klart väntar in fotot, och Visa fler räknas även innan alla skor har kommit |
 
 ## Servern
 
