@@ -1,6 +1,7 @@
 /**
  * Öppnar den färdiga länkversionen i en riktig webbläsare, innan den läggs ut på GitHub Pages.
  * Att den går att bygga säger inte att den går att öppna: en serverdel för mycket, och alla sidor blir vita.
+ * Den utlagda sidan provas på samma sätt: node visning/prova.mjs https://adressen/till/sidan/
  */
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -21,8 +22,9 @@ const server = createServer((q, s) => {
   s.writeHead(206, { ...typ, "content-range": `bytes ${fran}-${till}/${storlek}`, "content-length": till - fran + 1 });
   createReadStream(fil, { start: fran, end: till }).pipe(s);
 });
-await new Promise((klar) => server.listen(0, klar));
-const adress = `http://localhost:${server.address().port}/Skoaffar/`;
+const ute = process.argv[2];
+if (!ute) await new Promise((klar) => server.listen(0, klar));
+const adress = ute ?? `http://localhost:${server.address().port}/Skoaffar/`;
 
 /* Alla sidor i start.tsx, och några som behöver en sko, en sort, en guide eller det andra språket. */
 const egna = [...readFileSync(new URL("start.tsx", import.meta.url), "utf8").matchAll(/^ {2}"\/([a-z-]*)": /gm)].map((m) => m[1] || "start");
@@ -69,6 +71,6 @@ ko.push(() => handla().catch((e) => fel.push(`köpet: ${e.message.slice(0, 300)}
 const NOG = 8;
 await Promise.all(Array.from({ length: 4 }, async () => { for (let gor = ko.shift(); gor && fel.length < NOG; gor = ko.shift()) await gor(); }));
 await webb.close();
-server.close();
+if (!ute) server.close();
 if (fel.length) { console.error(`${fel.length} fel i länkversionen:\n${fel.slice(0, 40).join("\n")}`); process.exit(1); }
 console.log(`Länkversionen fungerar: ${sidor.length} sidor i dator och telefon, och ett par i varukorgen.`);
