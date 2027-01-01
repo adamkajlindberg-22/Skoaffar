@@ -164,7 +164,7 @@ export default function Skor() {
         ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <>{kortad && <View style={stil.fler}><Text sort="liten" farg="tyst">{t("butik.visar", { antal: FORST, alla: visas.length })}</Text><Knapp sort="ram" onPress={() => visaHela(true)}>{t("butik.visaFler", { antal: visas.length - FORST })}</Knapp></View>}<Erbjudandet bredd={width} /></> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
-      {under === "sida" && <Klockyta farg={ljus.botten} />}
+      {under !== "foto" && <Klockyta farg={under === "sockel" ? SOCKELBLA : ljus.botten} />}
     </View>
   );
 }
@@ -242,6 +242,8 @@ function Svepbild({ bredd }: { bredd: number }) {
   );
 }
 
+/** Sockelns egen blå, mätt i fotot. Ytan bakom klockan syns då inte mot den. */
+const SOCKELBLA = "#1A31A3";
 const herohojd = (bredd: number) => (bredd * 2116) / 1290;
 /* Med stor text eller på en smal telefon får orden inte plats på sockeln. Då står de under bilden, och sockeln skärs av så att rubriken ändå syns direkt. */
 const ordenUnder = (bredd: number, fontScale: number) => fontScale > 1.2 || bredd < 350;
