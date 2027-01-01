@@ -20,3 +20,6 @@ __pycache__/
 bildverkstad/.venv/
 3d/node_modules/
 .visning
+
+safariprov/ut/
+telefonprov/ut/

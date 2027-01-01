@@ -1,0 +1,23 @@
+# En kund i Safari: tittar på en känga, lägger den i korgen, byter flik och hittar den igen.
+appId: com.apple.mobilesafari
+name: Korgen i Safari
+---
+- openLink: http://localhost:3101/sv/skor/kangor/backe?storlek=42
+- extendedWaitUntil:
+    visible: "Lägg 42 i varukorgen.*"
+    timeout: 60000
+- tapOn: "Lägg 42 i varukorgen.*"
+- extendedWaitUntil:
+    visible: "En till Backe"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: kop-1-lagd
+- tapOn: "En till Backe"
+- openLink: http://localhost:3101/sv/varukorg
+- extendedWaitUntil:
+    visible: "En till Backe"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: kop-2-korgen

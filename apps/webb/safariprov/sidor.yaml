@@ -1,0 +1,130 @@
+# Varje sida i Safari, uppifrån och en bit ner.
+appId: com.apple.mobilesafari
+name: Sidorna i Safari
+---
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: ""
+      NAMN: "sida-01-hem"
+      NER: "2"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skor"
+      NAMN: "sida-02-skor"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skor/sneakers/omvag"
+      NAMN: "sida-03-omvag"
+      NER: "2"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skor/kangor"
+      NAMN: "sida-04-kangor"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/verktyg"
+      NAMN: "sida-05-verktyg"
+      NER: "2"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/fotpasset"
+      NAMN: "sida-06-fotpasset"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skorontgen"
+      NAMN: "sida-07-rontgen"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/studion"
+      NAMN: "sida-08-studion"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/fraga?q=bekv%C3%A4ma%20skor%20till%20jobbet"
+      NAMN: "sida-09-fraga"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/hjalp-mig-valja"
+      NAMN: "sida-10-valj"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/matcha"
+      NAMN: "sida-11-matcha"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/svep"
+      NAMN: "sida-12-svep"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/jamfor"
+      NAMN: "sida-13-jamfor"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skohyllan"
+      NAMN: "sida-14-skohyllan"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/dagens-skor"
+      NAMN: "sida-15-dagens"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/packa"
+      NAMN: "sida-16-packa"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/skovard"
+      NAMN: "sida-18-skovard"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/snorningen"
+      NAMN: "sida-19-snorningen"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/provrundan"
+      NAMN: "sida-20-provrundan"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/konto"
+      NAMN: "sida-22-konto"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
+      VAG: "/kundservice"
+      NAMN: "sida-23-kundservice"
+      NER: "1"

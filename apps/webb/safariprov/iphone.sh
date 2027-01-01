@@ -1,0 +1,18 @@
+#!/bin/bash
+# Öppnar sajten i Safari i en iPhone-simulator och går igenom den. Körs på en Mac: bash apps/webb/safariprov/iphone.sh
+set -euo pipefail
+HAR="$(cd "$(dirname "$0")" && pwd)"; ROT="$(cd "$HAR/../../.." && pwd)"; UT="$HAR/ut"; mkdir -p "$UT"
+TELEFON="${TELEFON:-iPhone 17}"
+export KARDUA_ADRESS=http://localhost:3101
+(xcrun simctl boot "$TELEFON"; xcrun simctl bootstatus "$TELEFON" -b) > /dev/null 2>&1 &
+(cd "$ROT" && npm run build > "$UT/bygge.log" 2>&1) || { tail -30 "$UT/bygge.log"; exit 1; }
+(cd "$HAR/.." && nohup npx next start -p 3101 > "$UT/sajten.log" 2>&1 &)
+for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3101/sv && break; sleep 1; done
+xcrun simctl bootstatus "$TELEFON" -b > /dev/null
+command -v maestro > /dev/null || { curl -fsSL "https://get.maestro.mobile.dev" | bash > /dev/null; export PATH="$PATH:$HOME/.maestro/bin"; }
+fel=0
+for f in kop sidor; do maestro test --test-output-dir "$UT/$f" --debug-output "$UT/$f" "$HAR/$f.yaml" || fel=1; done
+# Rör sig filmerna? Åtta sekunder av startsidan.
+xcrun simctl openurl booted http://localhost:3101/sv; sleep 6
+xcrun simctl io booted recordVideo --codec=h264 --force "$UT/startsidan.mp4" & V=$!; sleep 8; kill -INT $V; wait $V || true
+exit $fel

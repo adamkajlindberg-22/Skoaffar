@@ -1,0 +1,34 @@
+name: Sajten i Safari på en iPhone
+
+# Riktiga Safari i en iPhone-simulator. Bilderna och filmen ligger under körningen på GitHub i sju dagar.
+on:
+  push:
+    paths: ["apps/webb/**", "paket/**", ".github/workflows/safari.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "true"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+
+jobs:
+  iphone:
+    name: Sajten i Safari på en iPhone
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: bash apps/webb/safariprov/iphone.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: safari, path: apps/webb/safariprov/ut, if-no-files-found: ignore, retention-days: 7 }
