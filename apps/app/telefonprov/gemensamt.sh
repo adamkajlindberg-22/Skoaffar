@@ -26,10 +26,10 @@ skon() {
     })'
 }
 
-# Kör båda flödena även om det första faller, så att alla bilder kommer med. De läggs också i loggen, se skript/ark.mjs.
+# Kör alla flöden även om ett faller, så att alla bilder kommer med. De läggs också i loggen, se skript/ark.mjs.
 kor() {
   local sko fel=0; sko="$(skon)"; echo "Provar med skon $sko"
-  for f in 1-kop 2-skarmar; do
+  for f in 1-kop 2-skarmar 3-betala "$@"; do
     maestro test --env SKO="$sko" --test-output-dir "$UT/$f" --debug-output "$UT/$f" "$HAR/$f.yaml" || fel=1
   done
   (cd "$ROT/apps/webb" && node "$ROT/skript/ark.mjs" "$UT") || true

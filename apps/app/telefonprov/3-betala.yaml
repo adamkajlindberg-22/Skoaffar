@@ -1,0 +1,53 @@
+# Korgen från det första provet betalas i kassan. När kunden stänger kassan ska skorna stå på hyllan, på väg.
+appId: se.kardua.app
+name: Betala och se skorna på hyllan
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Hyllan"
+    timeout: 90000
+- openLink: kardua://korg
+- runFlow:
+    when:
+      visible: "Öppna|Open"
+    commands:
+      - tapOn: "Öppna|Open"
+- extendedWaitUntil:
+    visible: "Till kassan"
+    timeout: 30000
+- tapOn: "Till kassan"
+- extendedWaitUntil:
+    visible: "Låtsaskassan"
+    timeout: 120000
+- takeScreenshot: betala-01-kassan
+- tapOn: "Betala"
+- extendedWaitUntil:
+    visible: "Tack för köpet"
+    timeout: 60000
+- takeScreenshot: betala-02-kvittot
+# Kassan stängs som en kund gör det: på iPhone dras bladet ner, på Android trycker man bakåt tills appen syns.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "50%,9%"
+          end: "50%,95%"
+          duration: 500
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - runFlow:
+          when:
+            visible: "Låtsaskassan"
+          commands:
+            - back
+- extendedWaitUntil:
+    visible: ".*På väg.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: betala-03-hyllan

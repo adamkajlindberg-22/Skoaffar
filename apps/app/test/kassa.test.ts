@@ -47,7 +47,7 @@ it("går vidare till telefonens webbläsare när den inbyggda kassan inte klarar
     const s = svar(true), kassa = await oppna(s);
     kassa.onFail({ error: { code: "sdk_error" } });
     expect([visat.stangda, visat.webben]).toEqual([1, 0]);
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1200);
     expect([visat.webben, s.kopt.mock.calls.length, s.klart.mock.calls.length, s.stangd.mock.calls.length]).toEqual([1, 1, 1, 0]);
   } finally { vi.useRealTimers(); }
 });

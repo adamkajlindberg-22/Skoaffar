@@ -1,8 +1,9 @@
 import { StatusBar } from "expo-status-bar";
-import { useIsFocused, useScrollToTop } from "expo-router";
-import { useRef, type ReactNode, type RefObject } from "react";
+import { useIsFocused, useNavigation, useScrollToTop } from "expo-router";
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ScrollViewInstance, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { yttersta } from "@/lib/yttersta";
 import { useLjus } from "./Ljus";
 
 /** Sidans marginal. Bilder går ut till kanten, text håller sig innanför. */
@@ -10,7 +11,12 @@ export const SIDA = 20;
 
 /** Klockan och batteriet högst upp. Flikarna ligger kvar i minnet, så bara den som syns får bestämma. */
 export function Statusrad({ ljus }: { ljus: boolean }) {
-  return useIsFocused() ? <StatusBar style={ljus ? "light" : "dark"} /> : null;
+  const syns = useIsFocused(), nav = useNavigation(), ton = ljus ? "light" : "dark", iphone = process.env.EXPO_OS === "ios";
+  /* iPhone frågar skärmen i navigeringen om färgen och bryr sig inte om StatusBar. */
+  useLayoutEffect(() => {
+    if (iphone && syns) yttersta(nav).setOptions({ statusBarStyle: ton });
+  }, [iphone, syns, nav, ton]);
+  return syns && !iphone ? <StatusBar style={ton} /> : null;
 }
 
 /** Ytan bakom klockan. Utan den krockar text som rullas upp med klockan och batteriet. */

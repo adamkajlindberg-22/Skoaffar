@@ -45,8 +45,8 @@ export async function oppnaKassa(url: string, { kopt, klart, stangd, betald }: S
         const k = kit.CheckoutErrorCode;
         const provaWebben = ([k.sdkError, k.unknown, k.webViewNotSupported, k.webContentProcessTerminated] as string[]).includes(error.code);
         if (!provaWebben) return void stangs();
-        /* Bladet måste hinna ner innan webbläsaren kan glida upp. */
-        setTimeout(() => void iWebben().catch(stangs), 700);
+        /* Bladet måste hinna ner innan webbläsaren kan glida upp, även på en långsam telefon. Kommer den för tidigt visas den inte alls. */
+        setTimeout(() => void iWebben().catch(stangs), 1200);
       },
       onDismiss: () => void stangs(),
     });

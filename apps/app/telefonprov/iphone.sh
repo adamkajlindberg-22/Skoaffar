@@ -2,6 +2,16 @@
 # Bygger appen för iPhone-simulatorn och går igenom den. Körs på en Mac: bash apps/app/telefonprov/iphone.sh
 source "$(dirname "$0")/gemensamt.sh"
 TELEFON="${TELEFON:-iPhone 17}"
+# Shopifys inbyggda kassa öppnar bara https. Provet gör ett eget bevis som bara den här simulatorn litar på.
+export KARDUA_KASSATLS="$(mktemp -d)"
+(
+  cd "$KARDUA_KASSATLS"
+  printf "[req]\ndistinguished_name=dn\nprompt=no\n[dn]\nCN=Kardua prov\n[rot]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n" > rot.txt
+  printf "subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n" > bevis.txt
+  openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -config rot.txt -extensions rot -keyout rotnyckel.pem -out rot.pem
+  openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -keyout nyckel.pem -out begaran.pem
+  openssl x509 -req -in begaran.pem -CA rot.pem -CAkey rotnyckel.pem -CAcreateserial -days 30 -sha256 -extfile bevis.txt -out bevis.pem
+) 2> "$UT/tls.log" || { cat "$UT/tls.log"; exit 1; }
 butiken &
 B=$!
 cd "$HAR/.."
@@ -18,5 +28,7 @@ xcrun simctl spawn booted defaults write "Apple Global Domain" AppleLanguages -a
 xcrun simctl spawn booted defaults write "Apple Global Domain" AppleLocale -string sv_SE
 xcrun simctl shutdown "$TELEFON"; xcrun simctl boot "$TELEFON"; xcrun simctl bootstatus "$TELEFON" -b > /dev/null
 xcrun simctl install booted "$(ls -d ios/bygge/Build/Products/Release-iphonesimulator/*.app | head -1)"
+xcrun simctl keychain booted add-root-cert "$KARDUA_KASSATLS/rot.pem"
+curl -s --cacert "$KARDUA_KASSATLS/rot.pem" -o /dev/null -w "Kassan över https: %{http_code}\n" https://localhost:3107/kassa/prov
 maestro_finns
-kor
+kor 4-kassan-i-webben

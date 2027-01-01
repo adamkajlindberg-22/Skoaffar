@@ -6,6 +6,7 @@
  *   node prov/tjanster.mjs            startar på 3106
  *   POST /styr {"shopify":"nere"}     nere | seg | null för shopify, konto, databas, mejl, ai, bild, vader.
  *                                     shopify kan också vara "fel200" (ett fel med status 200) och mejl "nekad" (adressen finns inte)
+ *                                     kassa "http" lägger kassan utan https även när den annars har det
  *   GET  /styr                        vad som har skickats: mejl och anrop
  */
 import { PGlite } from "@electric-sql/pglite";
@@ -13,6 +14,7 @@ import { parse } from "graphql";
 import { createHmac, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -20,6 +22,8 @@ import { sortiment, vardvaror } from "./skor.mjs";
 
 const PORT = Number(process.env.KARDUA_TJANSTPORT ?? 3106);
 const HEM = `http://localhost:${PORT}`;
+/* KARDUA_KASSATLS: en mapp med nyckel.pem och bevis.pem. Då ligger kassan på https, porten efter, för Shopifys inbyggda kassa i appen öppnar inget annat. */
+const TLS = process.env.KARDUA_KASSATLS, KASSAHEM = `https://localhost:${PORT + 1}`;
 const rot = new URL("../../../", import.meta.url).pathname;
 const bilder = new URL("../public/bilder/", import.meta.url).pathname;
 
@@ -38,7 +42,7 @@ const sida = (lista, { first = 10, after } = {}) => { const fran = after ? Numbe
 const korg = (k) => {
   const rader = k.rader.map((r) => { const v = variant(r.variant); return { __typename: "CartLine", id: r.id, quantity: r.antal, attributes: r.attribut ?? [], merchandise: v, cost: { amountPerQuantity: v.price, compareAtAmountPerQuantity: v.compareAtPrice, totalAmount: pengar(v.price.amount * r.antal), subtotalAmount: pengar(v.price.amount * r.antal) } }; });
   const summa = pengar(rader.reduce((s, r) => s + Number(r.cost.totalAmount.amount), 0));
-  return { id: k.id, checkoutUrl: `${HEM}/kassa/${encodeURIComponent(k.id.split("/").at(-1).split("?")[0])}?locale=${k.sprak}`, totalQuantity: rader.reduce((s, r) => s + r.quantity, 0), note: null, cost: { subtotalAmount: summa, totalAmount: summa }, buyerIdentity: k.kopare, discountCodes: [], lines: rader };
+  return { id: k.id, checkoutUrl: `${TLS && lage.kassa !== "http" ? KASSAHEM : HEM}/kassa/${encodeURIComponent(k.id.split("/").at(-1).split("?")[0])}?locale=${k.sprak}`, totalQuantity: rader.reduce((s, r) => s + r.quantity, 0), note: null, cost: { subtotalAmount: summa, totalAmount: summa }, buyerIdentity: k.kopare, discountCodes: [], lines: rader };
 };
 /* {"kvar": {"<variant>": 2}} i /styr: så många par finns. */
 const kvar = (id) => lage.kvar?.[id] ?? 99;
@@ -195,7 +199,7 @@ const las = async (req) => { const b = []; for await (const d of req) b.push(d);
 const tjanst = { "prov.myshopify.com": "shopify", "api.resend.com": "mejl", "api.anthropic.com": "ai", "api.fashn.ai": "bild", "fal.run": "bild", "api.met.no": "vader" };
 const provbild = async () => `data:image/jpeg;base64,${(await sharp(`${bilder}kat-sneakers-telefon.webp`).resize(1024, 1365, { fit: "cover" }).jpeg({ quality: 80 }).toBuffer()).toString("base64")}`;
 
-http.createServer(async (req, res) => {
+const svara = async (req, res) => {
   const url = new URL(req.url, HEM), kropp = await las(req);
   const skicka = (status, data, huvud = {}) => { res.writeHead(status, { "Content-Type": Buffer.isBuffer(data) ? "image/jpeg" : typeof data === "string" ? "text/html; charset=utf-8" : "application/json", ...huvud }); res.end(data === null ? undefined : Buffer.isBuffer(data) || typeof data === "string" ? data : JSON.stringify(data)); };
   const json = () => { try { return JSON.parse(kropp.toString("utf8")); } catch { return null; } };
@@ -211,7 +215,8 @@ http.createServer(async (req, res) => {
     }
     /* Betalar man finns korgen inte längre, precis som hos Shopify. */
     if (url.pathname.startsWith("/kassa/") && url.searchParams.has("betala")) { for (const id of korgar.keys()) if (id.includes(url.pathname.slice(7))) korgar.delete(id); return skicka(302, null, { Location: url.searchParams.get("betala") }); }
-    if (url.pathname.startsWith("/kassa/")) return skicka(200, `<!doctype html><title>Kassan</title><h1>Låtsaskassan</h1><p id=korg>${url.pathname.slice(7)}</p><p id=sprak>${url.searchParams.get("locale")}</p><p id=kund>${[...korgar.values()].find((k) => k.id.includes(url.pathname.slice(7)))?.kopare.customer ? "inloggad" : "gäst"}</p>`);
+    if (url.pathname.startsWith("/kassa/")) return skicka(200, `<!doctype html><meta name=viewport content="width=device-width"><title>Kassan</title><h1>Låtsaskassan</h1><p><a href="?betala=/kassa-klar" style="font-size:2em">Betala</a></p><p id=korg>${url.pathname.slice(7)}</p><p id=sprak>${url.searchParams.get("locale")}</p><p id=kund>${[...korgar.values()].find((k) => k.id.includes(url.pathname.slice(7)))?.kopare.customer ? "inloggad" : "gäst"}</p>`);
+    if (url.pathname === "/kassa-klar") return skicka(200, `<!doctype html><meta name=viewport content="width=device-width"><title>Klart</title><h1>Tack för köpet</h1>`);
     if (url.pathname.startsWith("/order/")) return skicka(200, `<!doctype html><title>Order</title><h1>Order ${url.pathname.slice(7)}</h1>`);
     if (url.pathname.startsWith("/supabase/")) {
       if (lage.databas === "nere") return skicka(503, { message: "nere" });
@@ -269,5 +274,7 @@ http.createServer(async (req, res) => {
     }
     return skicka(404, { message: `ingen låtsastjänst för ${url.pathname}` });
   } catch (e) { logg.fel.push(`${url.pathname}: ${e.stack?.slice(0, 300)}`); return skicka(500, { message: e.message }); }
-}).listen(PORT, () => console.log(`Låtsastjänsterna är igång på ${HEM}`));
+};
+http.createServer(svara).listen(PORT, () => console.log(`Låtsastjänsterna är igång på ${HEM}`));
+if (TLS) https.createServer({ key: readFileSync(join(TLS, "nyckel.pem")), cert: readFileSync(join(TLS, "bevis.pem")) }, svara).listen(PORT + 1);
 export const skrivUnder = (kropp, hemlig) => createHmac("sha256", hemlig).update(kropp).digest("base64");
