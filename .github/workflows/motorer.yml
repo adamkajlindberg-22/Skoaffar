@@ -33,11 +33,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium ${{ matrix.motor }}
-      # Firefox behöver ett ritprogram för 3D på en maskin utan skärmkort.
+      # Firefox ritar bara i 3D när det finns en skärm, om så en låtsad. Därför körs den med fönster.
       - if: matrix.motor == 'firefox'
-        run: sudo apt-get install -y --no-install-recommends libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
+        run: sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
       - run: npm run build
-      - run: npm run e2e -- --retries=1 --shard=${{ matrix.del }}/2
+      - run: ${{ matrix.motor == 'firefox' && 'xvfb-run -a -s "-screen 0 1600x1100x24" ' || '' }}npm run e2e -- --retries=1 --shard=${{ matrix.del }}/2 ${{ matrix.motor == 'firefox' && '--headed' || '' }}
+      - if: failure()
+        run: bash skript/visafel.sh
 
   provbutiken:
     name: Köp och konto i ${{ matrix.motor }}
@@ -57,3 +59,5 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.motor }}
       - run: npm run prov bygg
       - run: npm run provtest -- --retries=1
+      - if: failure()
+        run: bash skript/visafel.sh

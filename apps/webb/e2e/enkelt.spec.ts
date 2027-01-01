@@ -255,6 +255,26 @@ test("måttet som skrivs innan sidan har vaknat räknas, och trycket på Nästa 
   await expect(page.getByText("264 mm", { exact: true }).first()).toBeVisible();
 });
 
+/* React märker fältet en stund innan det lyssnar. I Safari är den stunden så lång att kunden hinner skriva då. */
+test("måttet som skrivs just när sidan vaknar räknas", async ({ page }) => {
+  await page.addInitScript(() => {
+    const m = new MessageChannel();
+    m.port1.onmessage = () => {
+      const f = document.querySelector<HTMLInputElement>("#fotmatt");
+      if (!f || !Object.keys(f).some((n) => n.startsWith("__reactProps"))) return m.port2.postMessage(0);
+      f.focus();
+      document.execCommand("insertText", false, "264");
+      document.documentElement.dataset.skrev = "ja";
+    };
+    m.port2.postMessage(0);
+  });
+  await page.goto("/sv/fotpasset");
+  await expect(page.locator("html")).toHaveAttribute("data-skrev", "ja");
+  await page.getByRole("button", { name: "Nästa" }).click();
+  await expect(page.getByLabel(/Höger fot/)).toBeVisible();
+  await expect(page.getByLabel(/Höger fot/)).toHaveValue("");
+});
+
 test("ett val i en lista som görs innan sidan har vaknat gäller", async ({ page }) => {
   const ordning = page.getByLabel("Ordning");
   await langsam(page, "/sv/skor", async () => { await ordning.selectOption({ index: 2 }); });
