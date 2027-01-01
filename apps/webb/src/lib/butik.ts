@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { exempelskor, exempelvard, fraga, hamtaSkor, hamtaVard, latt, type Butik, type Helsko, type Sko, type Vardvara } from "@kardua/shopify";
+import { bastaFoto, exempelskor, exempelvard, fraga, hamtaSkor, hamtaVard, latt, ryms, type Butik, type Helsko, type Sko, type Vardvara } from "@kardua/shopify";
 import { arVit, bildslag } from "@/lib/server/bildslag";
 
 /** Sajten är öppen för riktiga kunder. Då visas aldrig en exempelsko någonstans. */
@@ -51,7 +51,15 @@ export async function kanHamtaOm(): Promise<boolean> {
 /** Produktbilder på vit botten märks ut, och ett parfoto på vit botten räknas inte som en miljö. */
 async function medBilder(skor: Helsko[]): Promise<Helsko[]> {
   const slag = await bildslag(skor.flatMap((s) => [s.bilder.kort, s.bilder.par]));
-  return skor.map((s) => {
+  /* Bara när skon klipps behöver de andra fotona mätas. Har skon en röntgenbild hör den ihop med sitt foto och får inte bytas. */
+  const klipps = new Set(skor.filter((s) => { const k = slag.get(s.bilder.kort); return s.bilder.dag === s.bilder.kort && k && !arVit(k) && ryms(k, 1) < 0.8; }));
+  const fler = klipps.size ? await bildslag([...klipps].flatMap((s) => s.bilder.nara.slice(0, 6).map((f) => f.src))) : slag;
+  return skor.map((forut) => {
+    const val = klipps.has(forut) ? bastaFoto([slag.get(forut.bilder.kort), ...forut.bilder.nara.slice(0, 6).map((f) => fler.get(f.src))], ["stovlar", "kangor"].includes(forut.kategori)) : 0;
+    const nytt = val ? forut.bilder.nara[val - 1]! : null;
+    if (nytt) slag.set(nytt.src, fler.get(nytt.src)!);
+    /* Det breda fotot ligger kvar bland skons övriga foton. */
+    const s = !nytt ? forut : { ...forut, bilder: { ...forut.bilder, kort: nytt.src, dag: nytt.src, nara: [{ src: forut.bilder.kort, text: forut.alt }, ...forut.bilder.nara.filter((f) => f !== nytt)] } };
     const kort = slag.get(s.bilder.kort), par = slag.get(s.bilder.par);
     const motiv = { ...(kort && !arVit(kort) ? { kort } : {}), ...(par && !arVit(par) ? { par } : {}) };
     return { ...s, bilder: { ...s.bilder, ...(arVit(kort) ? { vitt: kort } : {}), ...(kort || par ? { motiv } : {}), par: arVit(par) ? s.bilder.kort : s.bilder.par } };

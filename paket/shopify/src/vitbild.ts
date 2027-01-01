@@ -25,6 +25,17 @@ export const vittform = (v: Vitbild) => (v.b * v.form) / v.h;
 /** Hur stor del av motivet som syns när fotot fyller rutan. */
 export const ryms = (m: Motiv, ruta: number) => Math.min(1, m.form > ruta ? ruta / m.form / m.b : m.form / ruta / m.h);
 
+/**
+ * Vilket foto som ska visa skon i en kvadratisk ruta. I ett brett miljöfoto syns ibland bara halva skon.
+ * Finns ett foto där hela skon får plats tas det första sådana, annars behålls leverantörens ordning. En bild bakifrån eller av sulan duger inte.
+ */
+export function bastaFoto(foton: readonly (Vitbild | Motiv | undefined)[], hog: boolean): number {
+  const [forst] = foton;
+  if (!forst || "ljus" in forst || ryms(forst, 1) >= 0.8) return 0;
+  const i = foton.findIndex((f) => !!f && ("ljus" in f ? vittform(f) >= (hog ? 0.6 : 1.5) && vittform(f) <= 3 : ryms(f, 1) >= 0.95));
+  return Math.max(0, i);
+}
+
 /** Var fotot ska ligga för att motivet ska stå mitt i rutan, i procent. */
 export function fokus(m: Motiv, ruta: number): { x: number; y: number } {
   const las = (mitt: number, syns: number) => (syns >= 0.999 ? 50 : Math.round(Math.min(1, Math.max(0, (mitt - syns / 2) / (1 - syns))) * 100));
