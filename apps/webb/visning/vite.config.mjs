@@ -47,6 +47,7 @@ export default defineConfig(async () => {
         { find: /^@\/komponenter\/Texter$/, replacement: har("Texter.tsx") },
         { find: /^next\/image$/, replacement: har("next-image.tsx") },
         { find: /^next\/navigation$/, replacement: har("next-navigation.ts") },
+        { find: /^next\/cache$/, replacement: har("next-cache.ts") },
         { find: /^next-intl\/server$/, replacement: har("next-intl-server.ts") },
         { find: /^server-only$/, replacement: har("../test/tom.ts") },
         { find: /^@\//, replacement: har("../src/") },

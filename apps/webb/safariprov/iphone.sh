@@ -8,6 +8,8 @@ export KARDUA_ADRESS=http://localhost:3101
 (cd "$ROT" && npm run build > "$UT/bygge.log" 2>&1) || { tail -30 "$UT/bygge.log"; exit 1; }
 (cd "$HAR/.." && nohup npx next start -p 3101 > "$UT/sajten.log" 2>&1 &)
 for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3101/sv && break; sleep 1; done
+# Första gången en bild visas måste den göras om, och det tar lång tid på en lånad dator. Här görs det innan telefonen tittar.
+node "$HAR/varm.mjs" http://localhost:3101 "$HAR"/*.yaml || true
 xcrun simctl bootstatus "$TELEFON" -b > /dev/null
 command -v maestro > /dev/null || { curl -fsSL "https://get.maestro.mobile.dev" | bash > /dev/null; export PATH="$PATH:$HOME/.maestro/bin"; }
 fel=0

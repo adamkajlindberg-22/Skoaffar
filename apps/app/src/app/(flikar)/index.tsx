@@ -9,9 +9,9 @@ import { Erbjudandet } from "@/komponenter/Erbjudandet";
 import { Falt } from "@/komponenter/Falt";
 import { Knapp } from "@/komponenter/Knapp";
 import { Lampa } from "@/komponenter/Lampa";
-import { Ljus } from "@/komponenter/Ljus";
+import { Ljus, useLjus } from "@/komponenter/Ljus";
 import { Reglage } from "@/komponenter/Reglage";
-import { SIDA, Statusrad } from "@/komponenter/Skarm";
+import { Klockyta, SIDA, Statusrad } from "@/komponenter/Skarm";
 import { Skokort } from "@/komponenter/Skokort";
 import { Sortrad } from "@/komponenter/Sortrad";
 import { Skovagg } from "@/komponenter/Skovagg";
@@ -97,12 +97,19 @@ export default function Skor() {
   useEffect(() => { if (hit !== "|") lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: false }); }, [hit, kant.top]);
   const sokPa = (ord: string) => { sattSort(null); sattText(ord); tillSvaret(); };
 
+  /* Klockan ligger först på fotot, sedan på den blå sockeln och sist på själva sidan. */
+  const [rullat, sattRullat] = useState<"foto" | "sockel" | "sida">("foto");
+  const under = pass ? "sida" : rullat;
+  const ljus = useLjus();
+
   return (
     <View style={stil.full}>
-      <Statusrad ljus={false} />
+      <Statusrad ljus={under === "sockel"} />
       <FlatList<Sko[]>
         ref={lista}
         data={data}
+        onScroll={pass ? undefined : (e) => sattRullat(klockanPa(e.nativeEvent.contentOffset.y + kant.top / 2, width, fontScale))}
+        scrollEventThrottle={32}
         keyExtractor={(r) => r.map((s) => s.handle).join()}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
@@ -157,6 +164,7 @@ export default function Skor() {
         ListFooterComponent={bara && visas.length > 0 ? <View style={stil.huvud}>{onskan && <Onskelista lank={onskan} matt={!!pass} />}<Knapp sort="ram" onPress={() => router.push("/svep")}>{t("app.skor.svep")}</Knapp></View> : hela && !sort ? <>{kortad && <View style={stil.fler}><Text sort="liten" farg="tyst">{t("butik.visar", { antal: FORST, alla: visas.length })}</Text><Knapp sort="ram" onPress={() => visaHela(true)}>{t("butik.visaFler", { antal: visas.length - FORST })}</Knapp></View>}<Erbjudandet bredd={width} /></> : undefined}
         renderItem={({ item, index }) => <Rad skor={item} bredd={width} svep={index === svepEfter} />}
       />
+      {under === "sida" && <Klockyta farg={ljus.botten} />}
     </View>
   );
 }
@@ -234,13 +242,20 @@ function Svepbild({ bredd }: { bredd: number }) {
   );
 }
 
+const herohojd = (bredd: number) => (bredd * 2116) / 1290;
+/* Med stor text eller på en smal telefon får orden inte plats på sockeln. Då står de under bilden, och sockeln skärs av så att rubriken ändå syns direkt. */
+const ordenUnder = (bredd: number, fontScale: number) => fontScale > 1.2 || bredd < 350;
+const klockanPa = (y: number, bredd: number, fontScale: number) => {
+  const hojd = herohojd(bredd);
+  return y > hojd * (ordenUnder(bredd, fontScale) ? 0.6 : 1) ? "sida" : y > hojd * 0.53 ? "sockel" : "foto";
+};
+
 /** Första mötet: skon på sockeln, lampan över foten och en knapp. */
 function Hero({ bredd, mat }: { bredd: number; mat: () => void }) {
   const [hel, sattHel] = useState(false);
   const { fontScale } = useWindowDimensions();
-  const hojd = (bredd * 2116) / 1290;
-  /* Med stor text eller på en smal telefon får orden inte plats på sockeln. Då står de under bilden, och sockeln skärs av så att rubriken ändå syns direkt. */
-  const under = fontScale > 1.2 || bredd < 350;
+  const hojd = herohojd(bredd);
+  const under = ordenUnder(bredd, fontScale);
   const ord = (
     <View style={under ? stil.under : [stil.pa, { height: hojd * 0.46 }]} pointerEvents="box-none">
       <View style={stil.ord} pointerEvents="none">

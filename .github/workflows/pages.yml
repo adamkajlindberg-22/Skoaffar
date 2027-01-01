@@ -32,6 +32,9 @@ jobs:
       - run: npm run visning -w @kardua/webb
         env:
           KARDUA_PAGES: "1"
+      # Öppnar sidan i en webbläsare. En trasig version läggs aldrig ut, och den gamla får ligga kvar.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run visning:prova -w @kardua/webb
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/webb/.visning

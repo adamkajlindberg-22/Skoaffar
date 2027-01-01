@@ -17,6 +17,7 @@
       "bundleIdentifier": "se.kardua.app",
       "supportsTablet": false,
       "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": true,
         "CFBundleDevelopmentRegion": "sv",
         "CFBundleAllowMixedLocalizations": true,
         "CADisableMinimumFrameDurationOnPhone": true,

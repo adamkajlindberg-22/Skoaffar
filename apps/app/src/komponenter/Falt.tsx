@@ -1,6 +1,7 @@
 import { appsnitt } from "@kardua/design";
 import { useState, type Ref } from "react";
 import { StyleSheet, TextInput, View, type StyleProp, type TextInputInstance, type TextInputProps, type ViewStyle } from "react-native";
+import { t } from "@/lib/texter";
 import { useLjus } from "./Ljus";
 import { Text } from "./Text";
 
@@ -26,6 +27,8 @@ export function Falt({ etikett, doldEtikett = false, hjalp, fel, enhet, style, r
           ref={ref}
           {...rest}
           multiline={multiline}
+          /* Siffertangenterna har ingen egen returknapp. Knappen ovanför dem skulle annars stå på engelska. */
+          inputAccessoryViewButtonLabel={t("gemensamt.klar")}
           accessibilityLabel={rest.accessibilityLabel ?? etikett}
           accessibilityHint={fel ?? hjalp}
           aria-invalid={!!fel}

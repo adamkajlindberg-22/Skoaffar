@@ -126,8 +126,6 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
         </div>
       </div>
 
-      {sko.modell && <><Golvknapp className={`textknapp ${css.golv}`} /><UrAdressen><Golvet sko={sko} eu={visad.eu} valj={valjStorlek} /></UrAdressen></>}
-
       <div className={css.handla}>
         <button ref={kopknapp} type="button" className="knapp knapp-full" disabled={slut || heltSlut || jobbar} onClick={lagg}>{vantar === "lagger" ? t("korg.lagger") : klar ? t("produkt.iKorgen") : koptext}</button>
         {heltSlut ? <p>{t("produkt.heltSlut")} <a href="#liknande">{t("produkt.seLiknande")}</a></p> : slut && (
@@ -140,6 +138,9 @@ export function Kopruta({ sko, farger }: { sko: Sko; farger: { handle: string; k
         {saknar && <p className="fel" role="alert">{t("produkt.valjForst")}</p>}
         {!heltSlut && !slut && <p>{sko.leveransdagar && klient && `${t("produkt.hosDig", { dag: visaDag(leveransdag(sko.leveransdagar[1]), sprak) })} `}{t("korg.oppetKop")}</p>}
       </div>
+
+      {/* Köpknappen kommer först. Det här är för den som vill titta en gång till. */}
+      {sko.modell && <><Golvknapp className={`textknapp ${css.golv}`} /><UrAdressen><Golvet sko={sko} eu={visad.eu} valj={valjStorlek} /></UrAdressen></>}
 
       <UrAdressen><FranLank storlekar={sko.storlekar.map((s) => s.eu)} valj={valj} lankad={sattLank} /></UrAdressen>
 

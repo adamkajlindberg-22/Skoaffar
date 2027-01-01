@@ -9,10 +9,11 @@ name: Korgen i Safari
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: kop-0-skon
-# På telefonen ligger knappen under bilden.
+# På telefonen ligger knappen under bilden. Mitt på skärmen täcks den inte av flikarna eller av Safaris egen rad.
 - scrollUntilVisible:
     element: "Lägg 42 i varukorgen.*"
     direction: DOWN
+    centerElement: true
     timeout: 30000
 - tapOn: "Lägg 42 i varukorgen.*"
 - extendedWaitUntil:

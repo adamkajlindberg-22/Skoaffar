@@ -26,6 +26,8 @@ export async function oppnaKassa(url: string, { kopt, klart, stangd, betald }: S
     if (betalt) klart();
     else if (fel) stangd();
   };
+  /* Samma kassa i telefonens webbläsare. Går den att öppna är det kunden som stänger den, och då är inget fel. */
+  const iWebben = async () => { await WebBrowser.openBrowserAsync(url); fel = false; await stangs(); };
   try {
     const kit = kassadelen();
     kassa ??= new kit.ShopifyCheckout();
@@ -34,11 +36,21 @@ export async function oppnaKassa(url: string, { kopt, klart, stangd, betald }: S
     await kassa.setConfig({ title: t("app.korg.kassan"), telemetry: false, allowedMessageOrigins: [new URL(url).origin], appearance: { type: kit.CheckoutAppearanceType.storefront, colors: { ios: farg, android: farg } } });
     kassa.present(url, {
       onComplete: () => { if (!betalt) { betalt = true; kopt(); } },
-      onFail: () => { fel = true; },
+      onFail: ({ error }) => {
+        /* Kvittot får ligga kvar även om något går fel efter köpet. */
+        if (betalt) return;
+        fel = true;
+        /* Kassan lämnar annars kvar en tom yta. Stänger vi den själva kommer inget onDismiss. */
+        kassa?.dismiss();
+        const k = kit.CheckoutErrorCode;
+        const provaWebben = ([k.sdkError, k.unknown, k.webViewNotSupported, k.webContentProcessTerminated] as string[]).includes(error.code);
+        if (!provaWebben) return void stangs();
+        /* Bladet måste hinna ner innan webbläsaren kan glida upp. */
+        setTimeout(() => void iWebben().catch(stangs), 700);
+      },
       onDismiss: () => void stangs(),
     });
   } catch {
-    await WebBrowser.openBrowserAsync(url);
-    await stangs();
+    await iWebben();
   }
 }

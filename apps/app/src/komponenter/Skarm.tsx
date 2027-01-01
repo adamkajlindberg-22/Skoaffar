@@ -13,6 +13,11 @@ export function Statusrad({ ljus }: { ljus: boolean }) {
   return useIsFocused() ? <StatusBar style={ljus ? "light" : "dark"} /> : null;
 }
 
+/** Ytan bakom klockan. Utan den krockar text som rullas upp med klockan och batteriet. */
+export function Klockyta({ farg }: { farg: string }) {
+  return <View style={[stil.klocka, { height: useSafeAreaInsets().top, backgroundColor: farg }]} />;
+}
+
 interface Props {
   children: ReactNode;
   /** Ligger kvar längst ner när sidan rullas. */
@@ -24,6 +29,8 @@ interface Props {
   /** Sidor utanför flikarna måste själva undvika hemstrecket. */
   utanFlikar?: boolean;
   ljusStatus?: boolean;
+  /** Sidan glider upp som ett blad. På iPhone börjar bladet under klockan. */
+  blad?: boolean;
   /** Vilket av barnen som stannar överst när resten rullar, till exempel en bild som ändras av valen under den. */
   stannar?: number;
   botten?: "botten" | "yta";
@@ -33,9 +40,10 @@ interface Props {
   ref?: RefObject<ScrollViewInstance | null>;
 }
 
-export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = false, ljusStatus = false, stannar, botten = "botten", rullad, style, ref }: Props) {
+export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = false, ljusStatus = false, blad = false, stannar, botten = "botten", rullad, style, ref }: Props) {
   const ljus = useLjus();
   const kant = useSafeAreaInsets();
+  const topp = blad && process.env.EXPO_OS === "ios" ? 0 : kant.top;
   const egen = useRef<ScrollViewInstance>(null);
   const rulle = ref ?? egen;
   /* Ett tryck på fliken man redan står i rullar till toppen, som i telefonens egna appar. */
@@ -50,9 +58,9 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
         onScroll={rullad && ((e) => rullad(e.nativeEvent.contentOffset.y))}
         scrollEventThrottle={rullad ? 32 : undefined}
         /* Det som stannar överst ska ligga under klockan, inte bakom den. */
-        style={[stil.full, stannar !== undefined && { marginTop: kant.top }]}
+        style={[stil.full, stannar !== undefined && { marginTop: topp }]}
         stickyHeaderIndices={stannar === undefined ? undefined : [stannar]}
-        contentContainerStyle={[{ paddingTop: utanTopp ? 0 : (stannar === undefined ? kant.top : 0) + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
+        contentContainerStyle={[{ paddingTop: utanTopp ? 0 : (stannar === undefined ? topp : 0) + 12, paddingBottom: (utanFlikar && !fot ? kant.bottom : 0) + 32, flexGrow: 1 }, style]}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
@@ -60,6 +68,7 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
       >
         {children}
       </ScrollView>
+      {!utanTopp && stannar === undefined && topp > 0 && <Klockyta farg={ljus[botten]} />}
       {over}
       {fot && <View style={[stil.fot, { backgroundColor: ljus[botten], borderTopColor: ljus.kant, paddingBottom: (utanFlikar ? kant.bottom : 0) + 12 }]}>{fot}</View>}
     </KeyboardAvoidingView>
@@ -68,5 +77,6 @@ export function Skarm({ children, fot, over, utanTopp = false, utanFlikar = fals
 
 const stil = StyleSheet.create({
   full: { flex: 1 },
+  klocka: { position: "absolute", top: 0, left: 0, right: 0, pointerEvents: "none" },
   fot: { paddingHorizontal: SIDA, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
 });

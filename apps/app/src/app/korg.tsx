@@ -32,7 +32,7 @@ export default function Varukorg() {
   const tillSkorna = () => { router.dismissAll(); router.replace("/"); };
   const tom = !korg?.rader.length;
   return (
-    <Skarm utanFlikar fot={korg && !tom ? <Kassa korg={korg} jobbar={jobbar} /> : undefined}>
+    <Skarm utanFlikar blad fot={korg && !tom ? <Kassa korg={korg} jobbar={jobbar} /> : undefined}>
       <Topprad stang />
       <View style={stil.del}>
         <Text sort="rubrik">{t("korg.rubrik")}</Text>

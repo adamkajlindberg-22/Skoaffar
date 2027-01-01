@@ -65,6 +65,8 @@ jobs:
       - run: npm run visning -w @kardua/webb
         env:
           KARDUA_PAGES: "1"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run visning:prova -w @kardua/webb
 
   sajten:
     name: Sajten i webbläsare

@@ -111,12 +111,17 @@ export const snoren: Record<Snorningsnamn, readonly number[]> = {
 /** Upp till den här bredden på skärmen räcker den lilla bilden. */
 const LITEN = 200;
 
+/* Provas appen mot den egna datorn hämtas leverantörens foton genom sajten, precis som i webbläsaren. Provbutikens foton finns bara där. */
+const egenDator = /^http:\/\/(localhost|10\.0\.2\.2)(:|$)/.test(adress ?? "");
+const genomSajten = (vag: string, px: number) => `${adress}/_next/image?url=${encodeURIComponent(vag)}&w=${[320, 640, 828, 1080, 1290].find((b) => b >= px) ?? 1290}&q=86`;
+
 /** Bilden för en väg ur skodatan: inbyggd om den finns i appen, annars från sajten eller Shopify. Bredden är rutans, i punkter. */
 export function bild(vag: string, bredd?: number): number | ImageSource | null {
   if (!vag) return null;
   const namn = vag.replace(/^\/bilder\//, "").replace(/\.webp$/, "");
   const inbyggd = (bredd !== undefined && bredd <= LITEN ? inbyggda[`${namn}-liten`] : undefined) ?? inbyggda[namn];
   if (inbyggd !== undefined) return inbyggd;
+  if (/^https:\/\//.test(vag) && egenDator) return { uri: genomSajten(vag, (bredd ?? 480) * PixelRatio.get()) };
   if (/^https:\/\//.test(vag)) return { uri: bredd === undefined ? vag : iBredd(vag, bredd * PixelRatio.get()) };
   return adress ? { uri: `${adress}${vag}` } : null;
 }

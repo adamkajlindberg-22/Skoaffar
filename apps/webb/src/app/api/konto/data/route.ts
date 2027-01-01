@@ -40,8 +40,10 @@ export async function GET(req: NextRequest) {
   if (k.nej) return k.nej;
   const { data, error } = await k.db.rpc("hamta_kund", { p_kund: k.id });
   if (error) return nej("nat", 502);
-  const { version = "", ...resten } = (data ?? {}) as { version?: string };
-  return NextResponse.json({ data: data ? resten : null, version }, { headers: { "Cache-Control": "no-store" } });
+  const { version = "", personer = [], ...resten } = (data ?? {}) as { version?: string; personer?: { uppdaterad: string }[] };
+  /* Databasen skriver tiden på sitt sätt. Skiljer den sig från det kunden sparade ser kontot ändrat ut, och då laddas allt upp igen på varje sida. */
+  const medTid = personer.map((p) => ({ ...p, uppdaterad: new Date(p.uppdaterad).toISOString() }));
+  return NextResponse.json({ data: data ? { ...resten, personer: medTid } : null, version }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(req: NextRequest) {

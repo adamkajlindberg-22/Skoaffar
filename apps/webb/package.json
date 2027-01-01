@@ -13,6 +13,7 @@
     "provtest": "playwright test --config playwright.prov.config.ts --trace off",
     "koll": "node koll/starta.mjs",
     "visning": "vite build --config visning/vite.config.mjs",
+    "visning:prova": "node visning/prova.mjs",
     "delning": "node skript/delning.mjs",
     "toner": "node skript/toner.mjs",
     "ikoner": "node skript/ikoner.mjs"

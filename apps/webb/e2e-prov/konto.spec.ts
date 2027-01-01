@@ -26,6 +26,23 @@ test("det man har sparat flyttar med in i kontot, och finns på nästa enhet", a
   expect(fel).toEqual([]);
 });
 
+/* Hyllan kan ha många foton. De får bara laddas upp när något är ändrat. */
+test("kontot laddas inte upp igen när inget är ändrat", async ({ page }) => {
+  const sko = { id: "s1", handle: null, namn: "Mina gamla", eu: 42, inre: 268.5, pris: 1200, material: "lader", vader: ["regn"], underlag: [], burna: ["2026-12-30"], vardad: "2026-12-01", paVag: false, tillagd: "2026-11-01", svar: "perfekt" };
+  await med(page, { personer: [maja], aktiv: "p", hylla: [sko], svep: [{ handle: "backe", ja: true }], stad: "Uppsala" });
+  await loggaIn(page, "sv", nummer(7));
+  await expect(page.getByText(/^Senast sparat/)).toBeVisible();
+  const upp: string[] = [];
+  page.on("request", (r) => { if (r.method() === "PUT") upp.push(r.postData() ?? ""); });
+  for (const vag of ["/sv/konto", "/sv/skor", "/sv/konto"]) {
+    const hamtat = page.waitForResponse((r) => r.url().includes("/api/konto/data"));
+    await page.goto(vag);
+    await hamtat;
+    await page.waitForTimeout(600);
+  }
+  expect(upp).toEqual([]);
+});
+
 /* På ett långsamt nät hinner man gå vidare innan sidan har sparat klart. */
 test("det man tar bort på en ny enhet är borta, även om man går vidare direkt", async ({ page, browser }) => {
   const kund = nummer(5);
