@@ -30,3 +30,6 @@ export async function shopify(request: APIRequestContext, amne: string, data: ob
   return request.post("/api/shopify", { data: kropp, headers: { "Content-Type": "application/json", "X-Shopify-Topic": amne, "X-Shopify-Hmac-Sha256": createHmac("sha256", hemlighet).update(kropp).digest("base64") } });
 }
 export const mejlTill = async (adress: string) => (await lage()).mejl.filter((m) => m.to.includes(adress));
+
+/** En påhittad adress på nätet. Spärrarna räknar per adress och dygn. */
+export const egenAdress = () => `10.${Array.from({ length: 3 }, () => Math.floor(Math.random() * 254) + 1).join(".")}`;

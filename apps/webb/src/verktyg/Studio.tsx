@@ -24,14 +24,14 @@ import v from "./Verktyg.module.css";
 
 type Lage = "stall" | "prova" | "look" | "miljo" | "fritt";
 type Plats = "kullersten" | "sno" | "kontor" | "dansgolv";
-type Fel = "prova" | "manad" | "dag" | "tak" | "barn" | "naken" | "ingen_person" | "oklart" | "onskan" | "bild" | "stangd" | "nat" | "samtycke" | "foto" | "text";
+type Fel = "prova" | "manad" | "delat" | "tak" | "barn" | "naken" | "ingen_person" | "oklart" | "onskan" | "bild" | "stangd" | "nat" | "samtycke" | "foto" | "text";
 interface Lagesinfo { oppen: boolean; miljoer: boolean; kvar: number; konto?: boolean }
 interface Bild { handle: string; url: string }
 
 export const platsbilder: Record<Plats, string> = { kullersten: "/bilder/underlag-kullersten.webp", sno: "/bilder/underlag-sno.webp", kontor: "/bilder/kontor.webp", dansgolv: "/bilder/dans.webp" };
 const platser = Object.keys(platsbilder) as Plats[];
 const lagen: Lage[] = ["stall", "prova", "look", "miljo", "fritt"];
-const kandaFel = new Set<string>(["prova", "manad", "dag", "tak", "barn", "naken", "ingen_person", "oklart", "onskan", "bild", "stangd"]);
+const kandaFel = new Set<string>(["prova", "manad", "delat", "tak", "barn", "naken", "ingen_person", "oklart", "onskan", "bild", "stangd"]);
 
 /** Studion. Skon i 3D i kundens eget foto, och när AI:n är igång även på kundens ben. children är fotot av papperet man ställer sig framför. Till AI:n skickas fotot först när man trycker på knappen. */
 export const Studio = medSkor(Studion, { ur: ["sko"], minst: 1, barnenMed: true });
@@ -95,7 +95,11 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
           klara++;
           sattBilder((b) => [...b, { handle, url: kropp.bild! }].sort((a, z) => handtag.indexOf(a.handle) - handtag.indexOf(z.handle)));
           if (kropp.kvar !== undefined) sattInfo((i) => i && { ...i, kvar: Math.min(i.kvar, kropp.kvar!) });
-        } else sattFel(kropp.fel && kandaFel.has(kropp.fel) ? (kropp.fel as Fel) : "nat");
+        } else {
+          sattFel(kropp.fel && kandaFel.has(kropp.fel) ? (kropp.fel as Fel) : "nat");
+          /* En annan flik eller enhet kan ha tagit de sista. */
+          if (kropp.fel === "prova" || kropp.fel === "manad") sattInfo((i) => i && { ...i, kvar: 0 });
+        }
       } catch { sattFel("nat"); }
       sattArbetar((n) => n - 1);
     }));
@@ -199,7 +203,7 @@ function Studion({ children, ...skorna }: Skorna & { children: ReactNode }) {
         </label>
         <div className={css.gor}>
           <button type="submit" className="knapp" disabled={arbetar > 0 || !info || miljoStangd}>{t(lage === "look" ? "gorTre" : "gor")}</button>
-          {info?.oppen && <span className="tyst">{t("kvar", { antal: info.kvar })}{antal > 1 && ` ${t("drar", { antal })}`}</span>}
+          {info?.oppen && fel !== "delat" && fel !== "tak" && <span className="tyst">{t("kvar", { antal: info.kvar })}{antal > 1 && ` ${t("drar", { antal })}`}</span>}
         </div>
         {!bilder.length && felrad}
         {miljoStangd && <p className="tyst">{t("miljoStangd")}</p>}

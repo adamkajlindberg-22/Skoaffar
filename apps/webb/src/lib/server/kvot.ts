@@ -7,7 +7,8 @@ import { baraHttps } from "./kakor";
 import { ipAv } from "./ursprung";
 
 export type Slag = "studion" | "fraga";
-export type Stopp = "prova" | "manad" | "dag" | "tak";
+/** delat: många har gjort bilder från samma nät i dag, till exempel på en skola. Kunden själv kan ha alla sina kvar. */
+export type Stopp = "prova" | "manad" | "dag" | "delat" | "tak";
 interface Kvot { nyckel: string; tak: number; galler_till: string; stopp: Stopp }
 
 const tal = (s: string | undefined, annars: number) => { const n = Number(s); return s && Number.isInteger(n) && n >= 0 ? n : annars; };
@@ -46,7 +47,7 @@ async function kvoter(slag: Slag, vem: Vem, req: NextRequest): Promise<Kvot[]> {
       : { nyckel: `fraga:g:${await gast()}:${d}`, tak: g.gast, galler_till: om(2), stopp: "dag" };
   return [
     egen,
-    { nyckel: `${slag}:ip:${ip}`, tak: g.ip, galler_till: om(2), stopp: vem.kundId ? "dag" : slag === "studion" ? "prova" : "dag" },
+    { nyckel: `${slag}:ip:${ip}`, tak: g.ip, galler_till: om(2), stopp: slag === "studion" ? "delat" : "dag" },
     { nyckel: `${slag}:alla:${d}`, tak: slag === "studion" ? tal(process.env.KARDUA_STUDIOTAK, 200) : tal(process.env.KARDUA_FRAGETAK, 1000), galler_till: om(2), stopp: "tak" },
   ];
 }

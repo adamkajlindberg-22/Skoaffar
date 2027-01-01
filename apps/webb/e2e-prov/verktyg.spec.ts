@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { felen, skorna, type Provsko } from "./hjalp";
+import { egenAdress, felen, skorna, type Provsko } from "./hjalp";
 
 /* Verktygen med ett riktigt sortiment: 240 skor med luckor i uppgifterna, långa namn och leverantörsbilder. */
 const par = { vanster: { langd: 264, fel: 1, bredd: 98 }, hoger: { langd: 267, fel: 1, bredd: 99 }, metod: "linjal" };
@@ -141,8 +141,31 @@ test("Fotpasset: räknar från en sko i butiken som redan sitter", async ({ page
   expect(fel).toEqual([]);
 });
 
+/* Skolor, kaféer och mobilnät delar ofta adress. Den som inte har gjort en enda bild ska inte få höra att den har gjort sina. */
+test("Studion: är nätets bilder slut står det så, och inte att kunden har gjort sina", async ({ page, request, baseURL }) => {
+  const adress = egenAdress(), sko = (await skorna(request))[0]!;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": adress });
+  await page.goto("/sv/studion");
+  const foto = Buffer.from(await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 600; c.height = 800; const g = c.getContext("2d")!; g.fillStyle = "#8a6f52"; g.fillRect(0, 0, 600, 800); return c.toDataURL("image/png").split(",")[1]!; }), "base64");
+  const annan = async () => {
+    const form = new FormData();
+    form.set("foto", new Blob([new Uint8Array(foto)], { type: "image/png" }), "foto.png");
+    form.set("sko", sko.handle);
+    return (await fetch(`${baseURL}/api/studion`, { method: "POST", body: form, headers: { origin: baseURL!, "x-forwarded-for": adress } })).status;
+  };
+  const svar = [...await Promise.all(Array.from({ length: 6 }, annan)), ...await Promise.all(Array.from({ length: 6 }, annan))];
+  expect(svar).toEqual(Array(12).fill(200));
+  await page.locator('#stall input[type="file"]').setInputFiles({ name: "jag.png", mimeType: "image/png", buffer: foto });
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Prova skon" }).click();
+  await expect(page.getByText("Det har redan gjorts många bilder från ditt nät i dag. Fortsätt i morgon.")).toBeVisible();
+  await expect(page.getByText(/bilder kvar/)).toHaveCount(0);
+  await expect(page.getByText(/dina två provbilder/)).toHaveCount(0);
+});
+
 test("Studion: utan 3D-modeller är den ett provrum, och säger att fotot skickas", async ({ page }) => {
   const fel = felen(page);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": egenAdress() });
   await page.goto("/sv/studion");
   await expect(page.getByRole("heading", { name: "Se den på dig." })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Prova", exact: true })).toBeChecked();

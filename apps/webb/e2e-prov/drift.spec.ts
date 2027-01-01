@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adressen, lage, loggaIn, mejlTill, shopify, skorna, styr } from "./hjalp";
+import { adressen, egenAdress, lage, loggaIn, mejlTill, shopify, skorna, styr } from "./hjalp";
 
 /* Allt ställs tillbaka efter varje test, även när det går fel. */
 const vanligt = { shopify: null, konto: null, databas: null, mejl: null, ai: null, bild: null, vader: null, kvar: {}, kort: false };
@@ -82,7 +82,8 @@ test("svarar Shopify långsamt står det vad som händer, och korgen ser aldrig 
 
 /* På telefonen kan beskedet hamna under skärmkanten. Då ser det ut som att ingenting hände. */
 test.describe("beskedet syns på telefonen när något är nere", () => {
-  test.use({ viewport: { width: 390, height: 760 } });
+  /* En egen adress varje gång, så att tidigare prov inte har tagit dagens bilder. */
+  test.use({ viewport: { width: 390, height: 760 }, extraHTTPHeaders: { "x-forwarded-for": egenAdress() } });
 
   test("Studion", async ({ page }) => {
     await page.goto("/sv/studion");
