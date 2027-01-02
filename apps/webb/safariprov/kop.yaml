@@ -28,11 +28,12 @@ name: Korgen i Safari
     timeout: 4000
 - takeScreenshot: kop-0-skon
 # På telefonen ligger knappen under bilden. Mitt på skärmen täcks den inte av flikarna eller av Safaris egen rad.
+# På en långsam dator tar varje rullning flera sekunder, och verktyget rullar några gånger till för att få den mitt på.
 - scrollUntilVisible:
     element: "Lägg 42 i varukorgen.*"
     direction: DOWN
     centerElement: true
-    timeout: 30000
+    timeout: 120000
 - tapOn: "Lägg 42 i varukorgen.*"
 - extendedWaitUntil:
     visible: "En till Backe"
