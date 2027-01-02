@@ -1,6 +1,6 @@
 import { ovanform } from "@kardua/design";
 import { langstaFoten } from "@kardua/passform";
-import { plaggen, plaggton, pristak, tillfallen, valjTre, type Kategori, type Plagg, type Tillfalle } from "@kardua/shopify";
+import { plaggen, plaggton, pristak, valjTre, type Kategori, type Plagg } from "@kardua/shopify";
 import { useRouter } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
@@ -12,12 +12,13 @@ import { Ljus, useLjus } from "@/komponenter/Ljus";
 import { SIDA, Skarm } from "@/komponenter/Skarm";
 import { Skokort } from "@/komponenter/Skokort";
 import { Text } from "@/komponenter/Text";
+import { Tillfallen } from "@/komponenter/Tillfallen";
 import { Topprad } from "@/komponenter/Topprad";
 import { Tryck } from "@/komponenter/Tryck";
 import { Tyg } from "@/komponenter/Tyg";
 import { Uppifran } from "@/komponenter/Uppifran";
 import { Val } from "@/komponenter/Val";
-import { bild, scener } from "@/lib/bilder";
+import { scener } from "@/lib/bilder";
 import { visaPris } from "@/lib/form";
 import { langdrad } from "@/lib/fotmatt";
 import { kannVal } from "@/lib/kann";
@@ -30,11 +31,6 @@ import { punkten } from "@/lib/verktygsbild";
 import { brukar, fragorna, nastaFraga, sitsen, skalen, type Falt, type Svar } from "@/lib/valj";
 import { medSkor } from "@/komponenter/Butiken";
 import { Skobild } from "@/komponenter/Skobild";
-
-const platser: Record<Tillfalle, [source: Parameters<typeof Bild>[0]["source"], punkt: [number, number]]> = {
-  regn: [scener.regn, [50, 70]], kontor: [scener.kontor, [62, 84]], fest: [scener.dans, [60, 82]], lopning: [scener.kullersten, [50, 60]],
-  skog: [bild("/bilder/backe.webp"), [50, 60]], sommar: [bild("/bilder/omvag.webp"), [50, 70]], hemma: [bild("/bilder/torg.webp"), [50, 70]],
-};
 
 /** Hjälp mig välja. Fyra frågor i varsin miljö, och sedan ett par med skälen. Samma frågor och samma svar som på sajten. */
 export default medSkor(Valj);
@@ -69,18 +65,10 @@ function Valj() {
   const foto = Math.min(width * 0.62, height * 0.3);
 
   if (!svar.for || nu === "for") {
-    const halv = (width - 3) / 2, hojd = Math.max(116, Math.min(220, (height - kant.top - kant.bottom - 180) / 4)) * Math.max(1, fontScale * 0.8);
     return ram(<>
       {huvud(t("valj.for.rubrik"))}
-      <View style={stil.platser}>
-        {tillfallen.map((x, i) => (
-          <Tryck key={x} ner={0.985} accessibilityLabel={t(`meny.tillfalle.${x}.namn`)} onPress={() => svara("for", x)} style={{ width: i ? halv : width, height: hojd, justifyContent: "flex-end" }}>
-            <Bild source={platser[x][0]} contentPosition={punkten(platser[x][1])} style={StyleSheet.absoluteFill} accessible={false} />
-            <View style={stil.morker} />
-            <Text sort="stark" style={stil.plats}>{t(`meny.tillfalle.${x}.namn`)}</Text>
-          </Tryck>
-        ))}
-      </View>
+      {/* Alla sju får plats på en skärm. */}
+      <Tillfallen bredd={width} hojd={Math.max(116, Math.min(220, (height - kant.top - kant.bottom - 180) / 4))} valj={(x) => svara("for", x)} />
     </>);
   }
 
@@ -210,10 +198,6 @@ function Skallista({ rader }: { rader: string[] }) {
 const stil = StyleSheet.create({
   huvud: { paddingHorizontal: SIDA, paddingTop: 18, paddingBottom: 18, gap: 6 },
   del: { paddingHorizontal: SIDA, gap: 18 },
-  platser: { flexDirection: "row", flexWrap: "wrap", gap: 3 },
-  /* Mörkret finns bara för att namnet ska gå att läsa. */
-  morker: { ...StyleSheet.absoluteFill, backgroundImage: "linear-gradient(rgba(5, 15, 51, 0) 40%, rgba(5, 15, 51, 0.74))" },
-  plats: { color: "#FFFFFF", paddingHorizontal: 14, paddingBottom: 12 },
   prover: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 12, paddingHorizontal: SIDA, paddingBottom: 8 },
   mitt: { textAlign: "center" },
   siffror: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: SIDA, paddingBottom: 12 },

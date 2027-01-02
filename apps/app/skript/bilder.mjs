@@ -43,9 +43,12 @@ const jobb = [
   ["provrunda", 1290, 82, { x: 0.33, y: 0.12, b: 0.6, h: 0.86 }],
   ["paket", 1290, 80, { x: 0.33, y: 0.2, b: 0.56, h: 0.797 }],
   ["studio", 1440, 78, { x: 0.18, y: 0, b: 0.72, h: 1 }],
-  /* Tillfällena i Hjälp mig välja: dansen och kontoret. */
+  /* Tillfällena på startsidan och i Hjälp mig välja: dansen, kontoret, skogen, bryggan och golvet hemma. */
   ["dans", 1290, 78, { x: 0.42, y: 0.1, b: 0.56, h: 0.88 }],
   ["kontor", 1290, 78, { x: 0.4, y: 0.12, b: 0.58, h: 0.88 }],
+  ["trapp-par", 1080, 78, { x: 0.36, y: 0.1, b: 0.62, h: 0.85 }],
+  ["borta", 1080, 78, { x: 0.34, y: 0.12, b: 0.62, h: 0.85 }],
+  ["vals-par", 1080, 78, { x: 0.36, y: 0.12, b: 0.62, h: 0.85 }],
   ["fotpass", 1440, 78, { x: 0.4, y: 0, b: 0.6, h: 1 }],
   /* Gatan bredvid skorna, där korten ligger, och de två paren som möts. */
   ["svep-gata", 1000, 72, { x: 0.24, y: 0, b: 0.28, h: 1 }, "svep"],
@@ -62,6 +65,7 @@ const jobb = [
   /* Arbetsbordet i verkstaden, med skon och verktygen. */
   /* Skoväggen med alla sorter. Var varje sort står finns i paket/shopify/src/sorter.ts. */
   ["skovagg", 2400, 78],
+  ["skovagg-telefon", 1440, 82],
   /* Byxorna i Matcha är vita. Färgen och vecken läggs på i komponenter/Byxor.tsx. */
   ...sneakers.map((n) => [`matcha-${n}`, 1290, 82, undefined, `matcha-${n}-telefon`]),
   ["verkstad", 1290, 78, { x: 0.1, y: 0.42, b: 0.52, h: 0.56 }],

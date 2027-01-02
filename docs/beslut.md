@@ -111,7 +111,8 @@
 | Fråga visar inte samma modell i tre färger | Stämmer en annan sko nästan lika bra, inom ett betygssteg, får den plats. Ber kunden om en sort får den sorten alla platserna. Se `deBasta` i `paket/shopify/src/sok.ts`. |
 | Sidfoten börjar aldrig på första skärmen | Varukorgen och svaren hämtas i webbläsaren, och sidfoten hoppade när de kom. På telefonen visar den fem verktyg i stället för åtta, eftersom alla ligger bakom Alla verktyg. |
 | Provbutiken har stökiga skor med flit | 255 skor med luckor, långa namn och udda foton, som från en riktig leverantör. Snygga exempel hittar inga fel. Se `apps/webb/prov`. |
-| Skoväggen på startsidan visas från fem sorter | Den lovar ett brett utbud. Med färre sorter börjar sidan med skorna i stället. |
+| Skoväggen på startsidan visas från fem sorter | Den lovar ett brett utbud. Med färre sorter börjar sidan med skorna i stället, både på sajten och i appen. Se `paVaggen` i `paket/shopify/src/sorter.ts`. |
+| Telefonen får en stående skovägg | På den breda syntes bara en del av sorterna, och resten fick ligga i en lista under. Den är klippt ur samma foto, och appen har samma vägg. |
 | En sort utan skor behåller sin sida | Tar pumpsen slut en dag ska länken inte leda till ett fel. Sidan säger att de är slut och göms för sökmotorer så länge. |
 | Korgen säger vad den väntar på | Svarar butiken långsamt står det att skon läggs i. Förut såg korgen tom ut under tiden. |
 | Saknat foto blir en skokartong | Leverantörer byter och tar bort bilder. En kartong ser ut som en skoaffär, en trasig bild gör det inte. |

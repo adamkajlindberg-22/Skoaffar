@@ -35,6 +35,7 @@ export default function Rot() {
     [appsnitt.brod]: require("@kardua/design/typsnitt/app/Kardua-Brod.ttf"),
     [appsnitt.knapp]: require("@kardua/design/typsnitt/app/Kardua-Knapp.ttf"),
     [appsnitt.stark]: require("@kardua/design/typsnitt/app/Kardua-Stark.ttf"),
+    [appsnitt.hylla]: require("@kardua/design/typsnitt/app/Kardua-Hylla.ttf"),
     [appsnitt.siffraSmal]: require("@kardua/design/typsnitt/app/Kardua-SiffraSmal.ttf"),
     [appsnitt.siffraNormal]: require("@kardua/design/typsnitt/app/Kardua-SiffraNormal.ttf"),
     [appsnitt.siffraBred]: require("@kardua/design/typsnitt/app/Kardua-SiffraBred.ttf"),

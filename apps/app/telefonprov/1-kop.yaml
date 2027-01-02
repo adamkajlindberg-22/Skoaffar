@@ -15,6 +15,21 @@ name: Mät, välj, lägg i korgen och gå till kassan
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: kop-02-start-ner
+# Fotona under skoväggen, och att ett tryck på ett av dem leder till skorna.
+- scrollUntilVisible:
+    element: "Löprundan"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: kop-02b-foton
+- tapOn: "Löprundan"
+- extendedWaitUntil:
+    visible: "Vi hittade .* skor.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: kop-02c-svar
 - openLink: kardua://fotpass
 - runFlow:
     when:

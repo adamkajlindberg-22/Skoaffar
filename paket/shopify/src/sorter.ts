@@ -74,5 +74,19 @@ export const vaggplatserHog: typeof vaggplatser = [
   hogplats("ballerinor", 3, 270, 280, 150), hogplats("sandaler", 3, 557, 288, 150), hogplats("tofflor", 3, 848, 290, 150),
 ];
 
+/** Väggen visar tio sorter. Har butiken färre än så här lovar den för mycket, och då börjar sidan med skorna i stället. */
+const VAGGEN_MINST = 5;
+
+/** Vad skoväggen får visa och säga med skorna som finns just nu, lika på sajten och i appen. `null` när sorterna är för få. */
+export function paVaggen(skor: readonly Pick<Sko, "kategori" | "material">[]) {
+  const finns = sorterI(skor), gummi = skor.some((s) => s.material.ovandel === "gummi");
+  if (finns.length < VAGGEN_MINST) return null;
+  return {
+    /** Nyckeln under start.skovaggen. Den långa nämner gummistövlar och pumps. */
+    text: gummi && finns.includes("pumps") ? "text" : "textKort",
+    platser: (vagg: typeof vaggplatser) => vagg.filter((p) => finns.includes(p.sort) && (!p.gummi || gummi)),
+  } as const;
+}
+
 /** Vad det är för sko, utan lästen: "Löpsko i ljusgrå stickad väv". Står på kortet när vi inte vet hur skon sitter. */
 export const utanLast = (rubrik: string) => rubrik.replace(/, [^,]+ (läst|last)$/, "");

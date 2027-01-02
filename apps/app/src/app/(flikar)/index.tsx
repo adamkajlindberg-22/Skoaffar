@@ -1,4 +1,4 @@
-import { blanda, sokLista, sorterI, tillfallen, type Kategori, type Sko } from "@kardua/shopify";
+import { blanda, paVaggen, sokLista, sorterI, type Kategori, type Sko, type Tillfalle } from "@kardua/shopify";
 import { useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { FlatList, ScrollView, Share, StyleSheet, useWindowDimensions, View, type FlatListInstance } from "react-native";
@@ -16,12 +16,14 @@ import { Skokort } from "@/komponenter/Skokort";
 import { Sortrad } from "@/komponenter/Sortrad";
 import { Skovagg } from "@/komponenter/Skovagg";
 import { Text } from "@/komponenter/Text";
+import { Tillfallen, Tillfallsrad } from "@/komponenter/Tillfallen";
 import { Tryck } from "@/komponenter/Tryck";
 import { Val } from "@/komponenter/Val";
 import { bild, scener } from "@/lib/bilder";
 import { listbrist } from "@/lib/brist";
 import { sockelns } from "@/lib/foten";
 import { skopris } from "@/lib/form";
+import { kannVal } from "@/lib/kann";
 import { useAntalVaror } from "@/lib/korg";
 import { useFotpass, useGillade } from "@/lib/kund";
 import { delaUpp } from "@/lib/passa";
@@ -77,6 +79,7 @@ export default function Skor() {
   const urval = utvalda.length ? skor.filter((s) => utvalda.includes(s.handle)) : krav ? somKlarar(skor, krav) : skor;
   /* Sorterna visas när hela butiken är framme. Utan val blandas de, så att bredden syns direkt. */
   const hela = !fraga && !krav && !utvalda.length && visa !== "gillade";
+  const vagg = paVaggen(skor);
   const traffar = fraga ? sokLista(urval, fraga) : !hela ? urval : sort ? skor.filter((s) => s.kategori === sort) : blanda(skor);
   /* De gillade visas alltid, även de som inte sitter. Det står på varje sko. */
   const bara = visa === "gillade";
@@ -96,6 +99,7 @@ export default function Skor() {
   const tillSvaret = () => lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: !lugnt });
   useEffect(() => { if (hit !== "|") lista.current?.scrollToOffset({ offset: Math.max(0, rubriken.current - kant.top), animated: false }); }, [hit, kant.top]);
   const sokPa = (ord: string) => { sattSort(null); sattText(ord); tillSvaret(); };
+  const goraNagot = (x: Tillfalle) => { kannVal(); sokPa(t(`meny.tillfalle.${x}.sok`)); };
 
   /* Klockan ligger först på fotot, sedan på den blå sockeln och sist på själva sidan. */
   const [rullat, sattRullat] = useState<"foto" | "sockel" | "sida">("foto");
@@ -121,7 +125,16 @@ export default function Skor() {
         ListHeaderComponent={
           <View style={{ paddingTop: pass ? kant.top + 12 : 0 }}>
             {!pass && <Hero bredd={width} mat={() => router.push("/fotpass")} />}
-            {!pass && <Skovagg skor={skor} bredd={width} valj={({ sort: s, gummi }) => { if (gummi) return sokPa(t("start.skovaggen.gummistovlar")); sattText(""); sattSort(s); tillSvaret(); }} />}
+            {!pass && vagg && <Skovagg vagg={vagg} bredd={width} valj={({ sort: s, gummi }) => { if (gummi) return sokPa(t("start.skovaggen.gummistovlar")); sattText(""); sattSort(s); tillSvaret(); }} />}
+            {!pass && vagg && (
+              <View style={stil.tillfallen}>
+                <View style={stil.inledning}>
+                  <Text sort="rubrik">{t("meny.tillfallen")}</Text>
+                  <Text>{t("meny.tillfallenText")}</Text>
+                </View>
+                <Tillfallen bredd={width} valj={goraNagot} />
+              </View>
+            )}
             <View onLayout={(e) => { rubriken.current = e.nativeEvent.layout.y; }} style={[stil.huvud, !pass && { paddingTop: 32 }]}>
               <View style={stil.rubrikrad}>
                 <Text sort={pass ? "rubrik" : "mellan"}>{t("butik.rubrik")}</Text>
@@ -133,12 +146,11 @@ export default function Skor() {
               </View>
               <Falt etikett={t("sokning.etikett")} doldEtikett placeholder={t("sokning.platshallare")} value={text} onChangeText={sattText} returnKeyType="search" autoCorrect={false} enterKeyHint="search" />
               {hela && <Sortrad sorter={sorterI(skor)} vald={sort} valj={sattSort} />}
-              {hela && !sort && (
+              {/* Den som har mätt sig kommer direkt till skorna, så där ligger fotona på en rad. */}
+              {pass && vagg && hela && !sort && (
                 <View style={stil.gora}>
-                  <Text sort="stark">{t("meny.tillfallen")}</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={stil.rulle} contentContainerStyle={stil.genvagar}>
-                    {tillfallen.map((n) => <Knapp key={n} sort="ram" onPress={() => sokPa(t(`meny.tillfalle.${n}.sok`))}>{t(`meny.tillfalle.${n}.namn`)}</Knapp>)}
-                  </ScrollView>
+                  <Text sort="stark" accessibilityRole="header">{t("meny.tillfallen")}</Text>
+                  <Tillfallsrad valj={goraNagot} />
                 </View>
               )}
               {hela && !sort && <Nyss skor={skor} />}
@@ -298,6 +310,8 @@ const stil = StyleSheet.create({
   huvud: { paddingHorizontal: SIDA, paddingBottom: 24, gap: 12 },
   rubrikrad: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, minHeight: 48 },
   genvag: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", columnGap: 18, flexShrink: 1 },
+  tillfallen: { paddingTop: 40, paddingBottom: 8, gap: 20 },
+  inledning: { paddingHorizontal: SIDA, gap: 8 },
   gora: { gap: 10 },
   rulle: { flexGrow: 0, marginHorizontal: -SIDA },
   genvagar: { paddingHorizontal: SIDA, gap: 8 },

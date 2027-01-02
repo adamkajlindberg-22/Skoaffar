@@ -9,6 +9,6 @@ export const rorelse = { knapp: 140, delad: 420, rontgen: 480, snore: 700, kurva
 
 /** Appen kan inte läsa ett variabelt typsnitts breddaxel, så den har fasta snitt ur samma fil. */
 export const appsnitt = {
-  hero: "Kardua-Hero", rubrik: "Kardua-Rubrik", brod: "Kardua-Brod", knapp: "Kardua-Knapp", stark: "Kardua-Stark",
+  hero: "Kardua-Hero", rubrik: "Kardua-Rubrik", brod: "Kardua-Brod", knapp: "Kardua-Knapp", stark: "Kardua-Stark", hylla: "Kardua-Hylla",
   siffraSmal: "Kardua-SiffraSmal", siffraNormal: "Kardua-SiffraNormal", siffraBred: "Kardua-SiffraBred",
 } as const;
