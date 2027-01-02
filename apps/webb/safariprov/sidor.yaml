@@ -12,6 +12,13 @@ name: Sidorna i Safari
 - runFlow:
     file: steg/sida.yaml
     env:
+      VAG: "#skovaggen"
+      SYNS: "Hela skobutiken på en vägg.*"
+      NAMN: "sida-01-vaggen"
+      NER: "1"
+- runFlow:
+    file: steg/sida.yaml
+    env:
       VAG: "/skor"
       SYNS: "Mät och se vad som sitter.*"
       NAMN: "sida-02-skor"
